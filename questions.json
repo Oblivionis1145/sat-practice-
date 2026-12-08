@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "rw-cs-0001",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "Although the new library was modest in size, its architect designed the reading room with tall windows that made the space feel ______, as if the walls opened onto the surrounding park.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "cramped"
+        },
+        {
+          "label": "B",
+          "text": "expansive"
+        },
+        {
+          "label": "C",
+          "text": "ordinary"
+        },
+        {
+          "label": "D",
+          "text": "fragile"
+        }
+      ],
+      "answer": "B",
+      "explanation": "“Although … modest in size” 表示转折：虽然图书馆不大，但阅览室给人的感觉相反。“as if the walls opened onto the park” 说明空间显得开阔，所以选 expansive（宽敞的）。",
+      "choice_explanations": {
+        "A": "cramped（狭窄的）和后文“墙仿佛通向公园”的开阔感相反。",
+        "C": "ordinary（普通的）体现不出转折，也和高窗带来的效果无关。",
+        "D": "fragile（易碎的）和空间感无关。"
+      },
+      "tags": [
+        "转折词",
+        "上下文推断"
+      ],
+      "source": "original",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0001",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "The volunteers planted more than two hundred trees along the riverbank______ by the end of the summer, the first saplings had already grown several inches.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": ","
+        },
+        {
+          "label": "B",
+          "text": ";"
+        },
+        {
+          "label": "C",
+          "text": ""
+        },
+        {
+          "label": "D",
+          "text": ", which"
+        }
+      ],
+      "answer": "B",
+      "explanation": "空格前后都是完整的独立分句（The volunteers planted… / the first saplings had already grown…），连接两个独立分句可以用分号。",
+      "choice_explanations": {
+        "A": "只用逗号连接两个独立分句，是逗号粘连（comma splice）。",
+        "C": "什么都不加，两个句子直接连在一起，是融合句（run-on）。",
+        "D": "which 引导的从句后面又跟了完整的句子，结构不通。"
+      },
+      "tags": [
+        "标点",
+        "独立分句"
+      ],
+      "source": "original",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0001",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_equations_one_variable",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": null,
+      "question": "If \\(3x + 7 = 22\\), what is the value of \\(6x - 4\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "11"
+        },
+        {
+          "label": "B",
+          "text": "26"
+        },
+        {
+          "label": "C",
+          "text": "30"
+        },
+        {
+          "label": "D",
+          "text": "34"
+        }
+      ],
+      "answer": "B",
+      "explanation": "3x = 22 − 7 = 15，所以 x = 5，6x − 4 = 30 − 4 = 26。更快的方法：6x = 2 × 3x = 30。",
+      "choice_explanations": {
+        "A": "把 3x = 15 直接代进去算成了 15 − 4，忘了是 6x。",
+        "C": "只算出 6x，忘了减 4。",
+        "D": "把 −4 当成了 +4。"
+      },
+      "tags": [
+        "整体代入"
+      ],
+      "source": "original",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-psda-0001",
+      "section": "math",
+      "domain": "problem_solving_data_analysis",
+      "skill": "rates_and_units",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": null,
+      "question": "A store sells notebooks for $2.50 each. Maya has $20.00 and must spend $3.50 on a pen. What is the greatest number of notebooks she can buy with the remaining money?",
+      "choices": null,
+      "answer": "6",
+      "acceptable_answers": [
+        "6"
+      ],
+      "explanation": "剩下 20.00 − 3.50 = 16.50 元，16.50 ÷ 2.50 = 6.6。本子只能买整数本，所以最多 6 本。",
+      "choice_explanations": null,
+      "tags": [
+        "向下取整",
+        "实际问题"
+      ],
+      "source": "original",
+      "author": "Gary",
+      "status": "draft"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单词 · SAT 练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">SAT 练习</a>
+  <nav class="topnav">
+    <a href="section.html">练习</a>
+    <a href="mock.html">模考</a>
+    <a href="mistakes.html">错题本</a>
+    <a href="goals.html">目标</a>
+    <a href="vocab.html" aria-current="page">单词</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- 查词 -->
+  <section aria-labelledby="h-lookup">
+    <h1 class="page-title" id="h-lookup">查单词</h1>
+    <form class="search" id="search-form" autocomplete="off">
+      <input type="text" id="q" placeholder="输入英文单词，比如 ubiquitous" aria-label="要查的单词" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="primary">查询</button>
+      <button type="button" id="random">随机一个</button>
+    </form>
+    <div class="suggest" id="suggest"></div>
+    <div id="result"></div>
+  </section>
+
+  <!-- 单词本 -->
+  <section id="book" aria-labelledby="h-book">
+    <div class="book-head">
+      <h2 class="page-title" id="h-book">我的单词本 <span class="muted" id="book-count"></span></h2>
+      <div class="seg" role="group" aria-label="显示方式">
+        <button type="button" data-mode="both" aria-pressed="true">中英</button>
+        <button type="button" data-mode="en" aria-pressed="false">只看英文</button>
+        <button type="button" data-mode="zh" aria-pressed="false">只看中文</button>
+      </div>
+    </div>
+    <p class="hint" id="mode-hint"></p>
+    <ul class="wordlist" id="book-list"></ul>
+  </section>
+</main>
+
+<footer class="foot">
+  词库释义和例句为本站编写。查不到的词会用免费的在线英英词典（dictionaryapi.dev），只有英文释义，中文可以自己补充。
+</footer>
+
+<script src="goals.js"></script>
+<script src="words.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- 查词 ----------
+  let current = null; // 当前查到的词
+
+  async function search(word) {
+    $('suggest').innerHTML = '';
+    if (!word.trim()) return;
+    $('result').innerHTML = '<p class="muted">正在查询…</p>';
+    current = await WordKit.lookup(word);
+    const near = current ? [] : await WordKit.similar(word);
+    showResult(word, near);
+  }
+
+  function showResult(word, near = []) {
+    if (!current) {
+      $('result').innerHTML = `<div class="wcard">
+        <p>${I18N.t('没有找到 “{w}”。', { w: esc(word) })}${I18N.t(near.length ? '你要找的是不是：' : '词库里还没有这个词，检查一下拼写？')}</p>
+        ${near.length ? `<div class="suggest near">${near.map((w) => `<button type="button" data-w="${esc(w.word)}">${esc(w.word)} <span>${esc(w.zh)}</span></button>`).join('')}</div>` : ''}
+      </div>`;
+      return;
+    }
+    const saved = WordKit.has(current.word);
+    $('result').innerHTML = `<div class="wcard">
+      <div class="whead"><span class="wword">${esc(current.word)}</span><span class="pos">${esc(current.pos)}</span></div>
+      ${current.zh ? `<p class="zh">${esc(current.zh)}</p>` : ''}
+      <p class="en">${esc(current.en)}</p>
+      ${current.example ? `<p class="ex">${esc(current.example)}</p>` : ''}
+      ${current.online && !current.zh ? `<label class="own">中文释义（自己填）<input type="text" id="own-zh" placeholder="例如：无处不在的"></label>` : ''}
+      <button type="button" class="primary" id="add" ${saved ? 'disabled' : ''}>${saved ? '已在单词本' : '加入单词本'}</button>
+    </div>`;
+    if (!saved) {
+      $('add').addEventListener('click', () => {
+        const own = $('own-zh');
+        WordKit.add({ ...current, zh: current.zh || (own ? own.value.trim() : '') });
+        $('add').disabled = true; $('add').textContent = '已在单词本';
+        renderBook();
+      });
+    }
+  }
+
+  $('search-form').addEventListener('submit', (e) => { e.preventDefault(); search($('q').value); });
+
+  // 输入联想
+  $('q').addEventListener('input', async () => {
+    const list = await WordKit.suggest($('q').value);
+    $('suggest').innerHTML = list.map((w) => `<button type="button" data-w="${esc(w.word)}">${esc(w.word)} <span>${esc(w.zh)}</span></button>`).join('');
+  });
+  // 点“你要找的是不是”里的词
+  $('result').addEventListener('click', (e) => {
+    const b = e.target.closest('.near button'); if (!b) return;
+    $('q').value = b.dataset.w; search(b.dataset.w);
+  });
+  $('suggest').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('q').value = b.dataset.w; search(b.dataset.w);
+  });
+
+  $('random').addEventListener('click', async () => {
+    const words = await WordKit.loadWords();
+    if (!words.length) return;
+    const w = words[Math.floor(Math.random() * words.length)].word;
+    $('q').value = w; search(w);
+  });
+
+  // ---------- 单词本 ----------
+  let mode = 'both';
+  try { mode = localStorage.getItem('sat-wordbook-mode') || 'both'; } catch {}
+  const HINTS = {
+    both: '',
+    en: '自测模式：看英文想中文，点卡片显示答案。',
+    zh: '自测模式：看中文想英文，点卡片显示答案。',
+  };
+
+  function renderBook() {
+    const list = WordKit.book();
+    $('book-count').textContent = list.length ? I18N.t('{n} 个', { n: list.length }) : '';
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    $('mode-hint').textContent = HINTS[mode];
+    if (!list.length) {
+      $('book-list').innerHTML = '<li class="empty">单词本还是空的。查一个词点“加入单词本”，或者做题时双击文章里的生词。</li>';
+      return;
+    }
+    $('book-list').innerHTML = list.map((w) => `
+      <li class="witem mode-${mode}" tabindex="0" data-w="${esc(w.word)}">
+        <div class="side en-side">
+          <span class="wword">${esc(w.word)}</span> <span class="pos">${esc(w.pos)}</span>
+          <p class="en">${esc(w.en)}</p>
+        </div>
+        <div class="side zh-side"><p class="zh">${esc(w.zh) || '<span class="muted">（还没有中文释义）</span>'}</p></div>
+        <button type="button" class="del" data-del="${esc(w.word)}" aria-label="${I18N.t('删除')} ${esc(w.word)}">删除</button>
+      </li>`).join('');
+  }
+
+  document.querySelector('.seg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.mode;
+    try { localStorage.setItem('sat-wordbook-mode', mode); } catch {}
+    renderBook();
+  });
+
+  $('book-list').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del]');
+    if (del) { WordKit.remove(del.dataset.del); renderBook(); return; }
+    const item = e.target.closest('.witem');
+    if (item) item.classList.toggle('reveal'); // 自测模式下点一下显示被遮住的一边
+  });
+  $('book-list').addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('witem')) { e.preventDefault(); e.target.classList.toggle('reveal'); }
+  });
+
+  renderBook();
+}
+</script>
+</body>
+</html>

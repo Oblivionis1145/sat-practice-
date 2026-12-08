@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模考 · SAT 练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="exam.css">
+<link rel="stylesheet" href="mock.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body class="exam">
+<!-- 顶栏 -->
+<header class="xtop">
+  <div class="xleft">
+    <h1 class="xtitle" id="x-title">模考</h1>
+    <button type="button" class="xlink" id="dir-btn" aria-expanded="false" hidden>说明 <span aria-hidden="true">⌄</span></button>
+  </div>
+  <div class="xcenter" id="timer-box" hidden>
+    <div class="timer" id="timer">0:00</div>
+    <button type="button" class="pill" id="timer-btn">隐藏</button>
+  </div>
+  <div class="xright">
+    <button type="button" class="tool" id="calc-btn" hidden><span class="ico" aria-hidden="true">▦</span>计算器</button>
+    <button type="button" class="tool" id="ref-btn" hidden><span class="ico serif" aria-hidden="true">x²</span>公式表</button>
+    <button type="button" class="tool" id="more-btn" aria-expanded="false"><span class="ico" aria-hidden="true">⋮</span>更多</button>
+    <div class="menu" id="more-menu" hidden>
+      <button type="button" data-go="exit">退出模考</button>
+    </div>
+  </div>
+</header>
+<div class="xrule" aria-hidden="true"></div>
+
+<div class="drawer" id="directions" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- 做题区域 -->
+<main class="xmain" id="xmain" hidden>
+  <aside class="calc" id="calc" hidden>
+    <div class="calc-head">
+      <div class="seg dark" role="group" aria-label="计算器类型">
+        <button type="button" data-calc="graphing" aria-pressed="true">图形</button>
+        <button type="button" data-calc="scientific" aria-pressed="false">科学</button>
+      </div>
+      <button type="button" class="x" id="calc-close" aria-label="关闭计算器">×</button>
+    </div>
+    <div class="calc-body" id="calc-body"></div>
+  </aside>
+  <section class="pane left" id="pane-left"><div id="passage"></div></section>
+  <div class="divider" id="divider" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖动调整左右宽度"><span aria-hidden="true">◂▸</span></div>
+  <section class="pane right" id="pane-right"><div id="card"></div></section>
+</main>
+
+<!-- 其他画面：选择模考、规则、检查页、休息、成绩 -->
+<main class="screen" id="screen"></main>
+
+<div class="xrule" aria-hidden="true" id="bottom-rule" hidden></div>
+<footer class="xbottom" id="xbottom" hidden>
+  <div class="who" id="who"></div>
+  <button type="button" class="qnav" id="qnav-btn" aria-expanded="false"><span id="pos"></span> <span aria-hidden="true">⌃</span></button>
+  <div class="xbtns">
+    <button type="button" class="blue" id="prev">上一题</button>
+    <button type="button" class="blue" id="next">下一题</button>
+  </div>
+</footer>
+
+<div class="pop-panel qgrid-panel" id="qgrid-panel" hidden>
+  <div class="pp-head"><strong id="qgrid-title"></strong><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+  <div class="legend"><span><i class="lg cur"></i>当前</span><span><i class="lg todo"></i>未作答</span><span><i class="lg lgflag"></i>已标记</span></div>
+  <div class="qgrid" id="qgrid"></div>
+  <div class="pp-foot"><button type="button" class="pill big" id="go-review">前往检查页</button></div>
+</div>
+
+<div class="pop-panel ref-panel" id="ref" hidden>
+  <div class="pp-head"><span class="ref-tag">公式表</span><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+  <div class="ref-body" id="ref-body"></div>
+</div>
+
+<!-- 页面内确认框（预览环境不允许 confirm 弹窗） -->
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+    <p id="modal-text"></p>
+    <div class="row-actions"><button type="button" class="pill big" id="modal-no">取消</button><button type="button" class="blue" id="modal-yes">确定</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="goals.js"></script>
+<script src="exam-tools.js"></script>
+<script src="mock.js"></script>
+</body>
+</html>

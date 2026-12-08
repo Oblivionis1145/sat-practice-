@@ -1,0 +1,490 @@
+{
+  "id": "demo",
+  "title": "Demo Practice Test (short)",
+  "demo": true,
+  "description": "用来体验模考流程的缩短版：每个模块只有 3 道题，时间也缩短了。规则和正式 SAT 一样：两个科目，每科两个模块，第二模块按第一模块的表现变难或变易，中间休息。",
+  "break_seconds": 60,
+  "sections": [
+    {
+      "section": "reading_writing",
+      "route_threshold": 0.6,
+      "modules": {
+        "m1": {
+          "time": 240,
+          "questions": [
+            "rw-cs-0001",
+            "rw-sec-0001",
+            {
+              "id": "demo-rw-1",
+              "section": "reading_writing",
+              "domain": "expression_of_ideas",
+              "skill": "transitions",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": "Maria had practiced the piano piece every day for weeks. ______, she still felt nervous as she walked onto the stage for the recital.",
+              "question": "Which choice completes the text with the most logical transition?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "Therefore"
+                },
+                {
+                  "label": "B",
+                  "text": "Nevertheless"
+                },
+                {
+                  "label": "C",
+                  "text": "Similarly"
+                },
+                {
+                  "label": "D",
+                  "text": "For example"
+                }
+              ],
+              "answer": "B",
+              "explanation": "前一句说她练了很久，后一句说她仍然紧张，是让步转折关系，所以用 Nevertheless（尽管如此）。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            }
+          ]
+        },
+        "m2_easier": {
+          "time": 240,
+          "questions": [
+            {
+              "id": "demo-rw-2",
+              "section": "reading_writing",
+              "domain": "craft_and_structure",
+              "skill": "words_in_context",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": "The tour guide spoke in a ______ voice, so even the visitors standing at the very back of the large hall could hear every word.",
+              "question": "Which choice completes the text with the most logical and precise word or phrase?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "faint"
+                },
+                {
+                  "label": "B",
+                  "text": "booming"
+                },
+                {
+                  "label": "C",
+                  "text": "hesitant"
+                },
+                {
+                  "label": "D",
+                  "text": "monotonous"
+                }
+              ],
+              "answer": "B",
+              "explanation": "后半句说最后面的人也能听清，说明声音很大，booming（洪亮的）符合。monotonous 是“单调的”，说的是语调不是音量。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-rw-3",
+              "section": "reading_writing",
+              "domain": "standard_english_conventions",
+              "skill": "form_structure_sense",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": "The collection of old maps ______ displayed in the library's main hall during the month of May.",
+              "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "are"
+                },
+                {
+                  "label": "B",
+                  "text": "were"
+                },
+                {
+                  "label": "C",
+                  "text": "is"
+                },
+                {
+                  "label": "D",
+                  "text": "have been"
+                }
+              ],
+              "answer": "C",
+              "explanation": "主语是 collection（单数），of old maps 只是修饰，所以谓语用单数 is。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-rw-4",
+              "section": "reading_writing",
+              "domain": "expression_of_ideas",
+              "skill": "transitions",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": "Bees are important pollinators for many crops, from apples to almonds. ______, roughly one third of the food people eat depends on pollination by animals.",
+              "question": "Which choice completes the text with the most logical transition?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "In fact"
+                },
+                {
+                  "label": "B",
+                  "text": "However"
+                },
+                {
+                  "label": "C",
+                  "text": "Instead"
+                },
+                {
+                  "label": "D",
+                  "text": "Meanwhile"
+                }
+              ],
+              "answer": "A",
+              "explanation": "后一句用具体数据进一步强调前一句的观点，是递进关系，用 In fact（事实上）。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            }
+          ]
+        },
+        "m2_harder": {
+          "time": 240,
+          "questions": [
+            {
+              "id": "demo-rw-5",
+              "section": "reading_writing",
+              "domain": "craft_and_structure",
+              "skill": "words_in_context",
+              "difficulty": "hard",
+              "type": "multiple_choice",
+              "passage": "Although the committee's report ran to more than two hundred pages, its central recommendation was strikingly ______: the city should simply plant more trees.",
+              "question": "Which choice completes the text with the most logical and precise word or phrase?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "convoluted"
+                },
+                {
+                  "label": "B",
+                  "text": "succinct"
+                },
+                {
+                  "label": "C",
+                  "text": "dubious"
+                },
+                {
+                  "label": "D",
+                  "text": "provisional"
+                }
+              ],
+              "answer": "B",
+              "explanation": "Although 引出对比：报告很长，但核心建议却非常简洁，succinct（简明的）符合；冒号后的建议也确实只有一句话。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-rw-6",
+              "section": "reading_writing",
+              "domain": "standard_english_conventions",
+              "skill": "boundaries",
+              "difficulty": "hard",
+              "type": "multiple_choice",
+              "passage": "The researchers, who had spent three summers studying the coral reef______ that rising water temperatures were the main cause of the bleaching they observed.",
+              "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "concluded"
+                },
+                {
+                  "label": "B",
+                  "text": ", concluded"
+                },
+                {
+                  "label": "C",
+                  "text": "; concluded"
+                },
+                {
+                  "label": "D",
+                  "text": "concluding"
+                }
+              ],
+              "answer": "B",
+              "explanation": "who 引导的非限制性定语从句前面有逗号，后面也要用逗号关上，再接主句谓语 concluded。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-rw-7",
+              "section": "reading_writing",
+              "domain": "information_and_ideas",
+              "skill": "inferences",
+              "difficulty": "hard",
+              "type": "multiple_choice",
+              "passage": "In a study of urban gardens, ecologist Dana Ruiz found that gardens with a greater variety of flowering plants attracted more species of bees than gardens of the same size that contained only a few kinds of flowers. Ruiz suggests that city planners who want to support bee populations should therefore focus less on ______",
+              "question": "Which choice most logically completes the text?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "the total number of gardens in a city."
+                },
+                {
+                  "label": "B",
+                  "text": "the size of individual gardens and more on the diversity of plants within them."
+                },
+                {
+                  "label": "C",
+                  "text": "the types of bees found in rural areas."
+                },
+                {
+                  "label": "D",
+                  "text": "planting flowers that all bloom at the same time."
+                }
+              ],
+              "answer": "B",
+              "explanation": "研究比较的是大小相同、植物种类不同的花园，结论是种类多样性更重要，所以应该少关注面积，多关注植物多样性。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "section": "math",
+      "route_threshold": 0.6,
+      "modules": {
+        "m1": {
+          "time": 300,
+          "questions": [
+            "m-alg-0001",
+            "m-psda-0001",
+            {
+              "id": "demo-m-1",
+              "section": "math",
+              "domain": "algebra",
+              "skill": "linear_functions",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": null,
+              "question": "A line in the xy-plane passes through the points \\((0, 3)\\) and \\((2, 7)\\). What is the slope of the line?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "1"
+                },
+                {
+                  "label": "B",
+                  "text": "2"
+                },
+                {
+                  "label": "C",
+                  "text": "3"
+                },
+                {
+                  "label": "D",
+                  "text": "4"
+                }
+              ],
+              "answer": "B",
+              "explanation": "斜率 = (7 − 3) ÷ (2 − 0) = 2。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            }
+          ]
+        },
+        "m2_easier": {
+          "time": 300,
+          "questions": [
+            {
+              "id": "demo-m-2",
+              "section": "math",
+              "domain": "problem_solving_data_analysis",
+              "skill": "percentages",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": null,
+              "question": "What is 15% of 80?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "8"
+                },
+                {
+                  "label": "B",
+                  "text": "12"
+                },
+                {
+                  "label": "C",
+                  "text": "15"
+                },
+                {
+                  "label": "D",
+                  "text": "65"
+                }
+              ],
+              "answer": "B",
+              "explanation": "80 × 0.15 = 12。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-m-3",
+              "section": "math",
+              "domain": "algebra",
+              "skill": "linear_equations_one_variable",
+              "difficulty": "easy",
+              "type": "student_produced_response",
+              "passage": null,
+              "question": "If \\(2x = 18\\), what is the value of \\(x\\)?",
+              "choices": null,
+              "answer": "9",
+              "acceptable_answers": [
+                "9"
+              ],
+              "explanation": "两边同时除以 2，x = 9。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-m-4",
+              "section": "math",
+              "domain": "geometry_trigonometry",
+              "skill": "area_volume",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": null,
+              "question": "A rectangle has a length of 8 centimeters and a width of 5 centimeters. What is the area of the rectangle, in square centimeters?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "13"
+                },
+                {
+                  "label": "B",
+                  "text": "26"
+                },
+                {
+                  "label": "C",
+                  "text": "40"
+                },
+                {
+                  "label": "D",
+                  "text": "80"
+                }
+              ],
+              "answer": "C",
+              "explanation": "面积 = 长 × 宽 = 8 × 5 = 40。26 是周长。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            }
+          ]
+        },
+        "m2_harder": {
+          "time": 300,
+          "questions": [
+            {
+              "id": "demo-m-5",
+              "section": "math",
+              "domain": "advanced_math",
+              "skill": "nonlinear_equations",
+              "difficulty": "hard",
+              "type": "student_produced_response",
+              "passage": null,
+              "question": "If \\(f(x) = x^2 - 4x + 3\\), what is the smallest value of \\(x\\) for which \\(f(x) = 0\\)?",
+              "choices": null,
+              "answer": "1",
+              "acceptable_answers": [
+                "1"
+              ],
+              "explanation": "x² − 4x + 3 = (x − 1)(x − 3) = 0，所以 x = 1 或 x = 3，最小的是 1。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-m-6",
+              "section": "math",
+              "domain": "algebra",
+              "skill": "systems_linear",
+              "difficulty": "hard",
+              "type": "multiple_choice",
+              "passage": null,
+              "question": "If \\(x + y = 10\\) and \\(x - y = 4\\), what is the value of \\(xy\\)?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "21"
+                },
+                {
+                  "label": "B",
+                  "text": "24"
+                },
+                {
+                  "label": "C",
+                  "text": "16"
+                },
+                {
+                  "label": "D",
+                  "text": "40"
+                }
+              ],
+              "answer": "A",
+              "explanation": "两式相加得 2x = 14，x = 7；代入得 y = 3，所以 xy = 21。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "demo-m-7",
+              "section": "math",
+              "domain": "geometry_trigonometry",
+              "skill": "circles",
+              "difficulty": "hard",
+              "type": "multiple_choice",
+              "passage": null,
+              "question": "A circle has an area of \\(36\\pi\\) square units. What is the circumference of the circle, in units?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "\\(6\\pi\\)"
+                },
+                {
+                  "label": "B",
+                  "text": "\\(12\\pi\\)"
+                },
+                {
+                  "label": "C",
+                  "text": "\\(18\\pi\\)"
+                },
+                {
+                  "label": "D",
+                  "text": "\\(36\\pi\\)"
+                }
+              ],
+              "answer": "B",
+              "explanation": "πr² = 36π，r = 6，周长 = 2πr = 12π。",
+              "source": "original",
+              "author": "Gary",
+              "status": "draft"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "allow_early_submit": true
+}

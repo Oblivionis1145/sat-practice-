@@ -1,0 +1,11 @@
+{
+  "tests": [
+    {
+      "id": "demo",
+      "file": "demo.json",
+      "title": "Demo Practice Test (short)",
+      "demo": true,
+      "summary": "A short demo (3 questions per module, shortened timers) to try the flow. Real tests use 27/22 questions and 32/35-minute modules."
+    }
+  ]
+}

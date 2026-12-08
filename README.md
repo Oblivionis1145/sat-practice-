@@ -1,0 +1,61 @@
+# SAT 练习网站（第一版）
+
+纯前端网站，没有服务器，也没有数据库。
+
+- `index.html`：首页（导航）
+- `section.html`：练习页，阅读和写作、数学两个科目在同一页，网址后加 `#reading-writing` 或 `#math` 跳到对应位置
+- `mock.html`、`mock.js`、`mock.css`：模考（规则见下面「模考格式」）
+- `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
+- `practice.html`：做题页，网址后加 `#math`、`#reading-writing`、`#wrong` 或考点名（如 `#algebra`）可以直接进入对应内容
+- `vocab.html`：查单词和单词本（中英切换、遮住一边自测）
+- `words.js`：查词和单词本的公共代码
+- `words.json`：SAT 常用词词库（单词、词性、英文释义、中文、例句）
+- `mistakes.html`：错题本。网站练习的错题可以导出为 Word；也可以上传自己的 PDF，识别文字、加备注、保存、导出 Word（.docx）
+- `vendor/`：第三方库（pdf.js 读 PDF，docx 生成 Word），放在本地是为了不依赖外部网站。扫描版 PDF 的文字识别用 Tesseract.js，需要联网时才从 jsdelivr 加载
+- `goals.html`：每日和每周学习目标（可调整目标数、添加自定义目标）
+- `goals.js`：学习记录和目标的公共代码（做题、复习错题、新单词自动记录）
+- `i18n.js`、`i18n-en.js`：中英文切换。界面文字写中文，英文翻译放在 `i18n-en.js`；新增界面文字时要在那里加一行
+- `style.css`：全站样式。开头的 `--font-ui`、`--font-serif` 和颜色变量参考 Bluebook（Roboto + Noto Serif，浅蓝顶栏、蓝色按钮）
+- `exam.css`：做题页的考试界面布局（顶栏、左右分栏、题号栏、排除选项、题目导航、计算器面板）
+- `app.js`：做题逻辑（筛选、判分、解析、错题记录）
+- `questions.json`：题库，格式见 `question-bank/FORMAT.md`
+
+查词时先查 words.json，查不到再用免费的在线英英词典 dictionaryapi.dev（只有英文释义）。在 Claude 的预览页面里在线词典用不了，上线后才能用。
+
+做题记录和单词本都存在学生自己浏览器的 localStorage 里，换电脑或清空浏览器就没了。账号和云端记录放在第 3 步做。
+
+## 模考格式
+
+模考放在 `tests/` 文件夹：`tests/index.json` 是列表，每套题一个 JSON 文件（参考 `tests/demo.json`）。
+
+- `sections`：两个部分，`reading_writing` 和 `math`，按顺序考
+- 每个部分有 `modules.m1`、`modules.m2_easier`、`modules.m2_harder`；第 1 模块答对比例 ≥ `route_threshold`（默认 0.6）进入难的第 2 模块
+- 每个模块有 `time`（秒）和 `questions`（题目 id，引用 questions.json；或直接写完整题目）
+- 正式规则：阅读和写作每模块 27 题、1920 秒（32 分钟）；数学每模块 22 题、2100 秒（35 分钟）；`break_seconds` 600（休息 10 分钟）
+- `allow_early_submit`：默认允许时间没到就提前交卷（和 Bluebook 一样）；设成 false 就必须等时间用完
+- 分数是估算（200–800 每科，总分 400–1600），不是官方算法
+
+## 本地预览
+
+直接双击 index.html 打不开题库（浏览器不允许本地页面读文件），要起一个小服务器：
+
+```
+cd web
+python3 -m http.server 8000
+```
+
+然后浏览器打开 http://localhost:8000 。
+
+## 免费上线（GitHub Pages）
+
+1. 在 GitHub 建一个仓库，把 web 文件夹里的文件放到仓库根目录。
+2. 仓库 Settings → Pages → Source 选 "Deploy from a branch"，分支选 main，目录选 / (root)。
+3. 等一两分钟，网址是 `https://你的用户名.github.io/仓库名/`。
+
+## 上线前
+
+把 `app.js` 第一行的 `SHOW_DRAFTS` 改成 `false`，网站就只显示审核过（status 为 reviewed）的题。
+
+## Desmos 计算器
+
+数学题的计算器用 Desmos API。`app.js` 开头的 `DESMOS_API_KEY` 现在是 Desmos 文档里的演示密钥，只能用来测试。正式上线前到 https://www.desmos.com/my-api 申请自己的密钥并替换。Claude 的预览页面不允许加载 Desmos，上线后才能看到。

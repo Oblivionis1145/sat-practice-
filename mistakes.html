@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>错题本 · SAT 练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">SAT 练习</a>
+  <nav class="topnav">
+    <a href="section.html">练习</a>
+    <a href="mock.html">模考</a>
+    <a href="mistakes.html" aria-current="page">错题本</a>
+    <a href="goals.html">目标</a>
+    <a href="vocab.html">单词</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <h1 class="page-title">错题本</h1>
+
+  <!-- 网站上做错的题 -->
+  <section class="mcard site-wrong">
+    <div>
+      <h2>网站练习的错题</h2>
+      <p class="muted" id="site-count">正在统计…</p>
+    </div>
+    <div class="row-actions">
+      <a class="btn primary small" href="practice.html#wrong">去重做</a>
+      <button type="button" class="btn small" id="export-site">导出为 Word</button>
+    </div>
+  </section>
+
+  <!-- 上传 PDF -->
+  <section class="gsec">
+    <h2 class="sub">上传自己的错题</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+      <strong>选择 PDF 文件</strong>
+      <span>或者把文件拖到这里。文件只在你的浏览器里处理，不会上传到任何服务器。</span>
+    </label>
+    <p class="hint" id="status"></p>
+
+    <form id="editor" class="editor" hidden>
+      <div class="erow">
+        <label>标题<input type="text" id="e-title"></label>
+        <label>科目
+          <select id="e-section">
+            <option value="reading_writing">阅读和写作</option>
+            <option value="math">数学</option>
+            <option value="">其他</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint step">核对一遍：左边是原文，右边是识别出的文字，有错直接改，确认无误再保存。</p>
+      <div class="compare">
+        <div class="preview" id="e-preview" aria-label="PDF 原文预览"></div>
+        <label>识别出的文字（可以直接修改）<textarea id="e-text" rows="16"></textarea></label>
+      </div>
+      <label>备注：错在哪里、正确思路<textarea id="e-note" rows="3" placeholder="例如：没注意到转折词 although"></textarea></label>
+      <div class="row-actions">
+        <button type="submit" class="primary">核对无误，保存</button>
+        <button type="button" class="btn small" id="e-word">直接导出为 Word</button>
+        <button type="button" class="btn small" id="e-cancel">取消</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 已保存的错题 -->
+  <section class="gsec">
+    <div class="book-head">
+      <h2 class="sub">我上传的错题 <span class="muted" id="mine-count"></span></h2>
+      <div class="row-actions">
+        <button type="button" class="btn small" id="export-all">全部导出为 Word</button>
+        <button type="button" class="btn small" id="copy-all">复制全部文字</button>
+      </div>
+    </div>
+    <p class="hint" id="export-msg"></p>
+    <ul class="mlist" id="mine"></ul>
+  </section>
+</main>
+
+<footer class="foot">上传的错题保存在你的浏览器里，只有你自己能看到。文字版 PDF 可以直接识别；扫描版 PDF 需要联网做文字识别（OCR），识别结果请核对一遍。</footer>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/docx.iife.js"></script>
+<script src="goals.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const t = (s, v) => I18N.t(s, v);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = 'sat-mymistakes-v1';
+  const SECTION_NAMES = { reading_writing: '阅读和写作', math: '数学', '': '其他' };
+
+  // pdf.js 的后台线程文件，和页面放在同一个网站下
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+
+  // ---------- 存取 ----------
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const save = (list) => {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
+    catch { $('status').textContent = t('浏览器存储空间满了，请先导出并删除一些旧的错题。'); return false; }
+  };
+
+  // ---------- 读 PDF ----------
+  let editing = null; // 正在编辑的条目 { id?, fileName }
+
+  async function readPdf(file) {
+    $('status').textContent = t('正在读取 {f}…', { f: file.name });
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const pages = [];
+    let scanned = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      // 按 pdf.js 给的换行标记拼成一行一行的文字
+      const text = tc.items.map((it) => it.str + (it.hasEOL ? '\n' : '')).join('').replace(/[ \t]+\n/g, '\n').trim();
+      if (text.replace(/\s/g, '').length < 20) scanned.push(i);
+      pages.push({ page, text });
+      $('status').textContent = t('正在读取第 {i} / {n} 页…', { i, n: pdf.numPages });
+    }
+    if (scanned.length) {
+      $('status').textContent = t('第 {p} 页看起来是扫描图片，正在做文字识别（OCR），第一次需要下载识别模型，请稍等…', { p: scanned.join(', ') });
+      try {
+        await ocrPages(pages, scanned);
+        $('status').textContent = t('读取完成，扫描页已识别。请核对文字后保存。');
+      } catch {
+        $('status').textContent = t('扫描页的文字识别失败（需要联网），可以手动把题目打进下面的文本框。');
+      }
+    } else {
+      $('status').textContent = t('读取完成，共 {n} 页。请核对文字后保存。', { n: pdf.numPages });
+    }
+    await renderPreviews(pages.map((p) => p.page));
+    const joined = pages.length === 1 ? pages[0].text
+      : pages.map((p, i) => `${t('—— 第 {n} 页 ——', { n: i + 1 })}\n${p.text}`).join('\n\n');
+    openEditor({ title: file.name.replace(/\.pdf$/i, ''), text: joined, note: '', section: 'reading_writing', fileName: file.name });
+  }
+
+  // 扫描页：先把页面画成图片，再用 Tesseract.js 识别英文。只在需要时才加载（文件比较大）
+  function loadScript(src) {
+    return new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = fail;
+      document.head.appendChild(s);
+    });
+  }
+  async function ocrPages(pages, nums) {
+    if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const worker = await Tesseract.createWorker('eng');
+    try {
+      for (const n of nums) {
+        const page = pages[n - 1].page;
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        const { data } = await worker.recognize(canvas);
+        pages[n - 1].text = data.text.trim();
+        $('status').textContent = t('已识别第 {n} 页…', { n });
+      }
+    } finally {
+      await worker.terminate();
+    }
+  }
+
+  // 把 PDF 每一页画成图片放在文本框旁边，方便对照修改（只在这次编辑时显示，不保存）
+  async function renderPreviews(pdfPages) {
+    const box = $('e-preview');
+    box.innerHTML = '';
+    for (let i = 0; i < pdfPages.length; i++) {
+      const page = pdfPages[i];
+      const viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const fig = document.createElement('figure');
+      const cap = document.createElement('figcaption');
+      cap.textContent = t('第 {n} 页', { n: i + 1 });
+      fig.append(canvas, cap);
+      box.appendChild(fig);
+    }
+  }
+
+  function openEditor(item) {
+    if (!item.fileName || item.id) $('e-preview').innerHTML = '';
+    $('e-preview').hidden = !$('e-preview').children.length;
+    editing = item;
+    $('e-title').value = item.title;
+    $('e-section').value = item.section ?? '';
+    $('e-text').value = item.text;
+    $('e-note').value = item.note || '';
+    $('editor').hidden = false;
+    $('e-title').focus();
+  }
+  function closeEditor() { editing = null; $('editor').hidden = true; $('file').value = ''; }
+  const editorValue = () => ({
+    title: $('e-title').value.trim() || t('未命名错题'),
+    section: $('e-section').value,
+    text: $('e-text').value,
+    note: $('e-note').value.trim(),
+  });
+
+  function handleFile(file) {
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { $('status').textContent = t('请选择 PDF 文件。'); return; }
+    if (!window.pdfjsLib) { $('status').textContent = t('PDF 组件加载失败，请刷新页面再试。'); return; }
+    readPdf(file).catch(() => { $('status').textContent = t('这个 PDF 读不出来，可能已损坏或有密码。'); });
+  }
+  $('file').addEventListener('change', () => handleFile($('file').files[0]));
+  const drop = $('drop');
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
+
+  $('editor').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const list = load();
+    const v = editorValue();
+    if (editing.id) {
+      const i = list.findIndex((x) => x.id === editing.id);
+      if (i >= 0) list[i] = { ...list[i], ...v };
+    } else {
+      list.unshift({ id: 'm-' + Date.now(), created: Date.now(), fileName: editing.fileName || '', ...v });
+    }
+    if (save(list)) {
+      $('status').textContent = t('已保存到错题本。');
+      closeEditor();
+      render();
+    }
+  });
+  $('e-cancel').addEventListener('click', () => { closeEditor(); $('status').textContent = ''; });
+  $('e-word').addEventListener('click', () => exportWord([{ ...editorValue(), created: Date.now() }], editorValue().title));
+
+  // ---------- 列表 ----------
+  function render() {
+    const list = load();
+    $('mine-count').textContent = list.length ? t('{n} 条', { n: list.length }) : '';
+    $('mine').innerHTML = list.length ? list.map((m) => `
+      <li class="mitem">
+        <div class="mtop">
+          <strong>${esc(m.title)}</strong>
+          <span class="muted">${esc(t(SECTION_NAMES[m.section] ?? '其他'))} · ${new Date(m.created).toLocaleDateString()}</span>
+        </div>
+        <p class="snippet">${esc(m.text.slice(0, 180))}${m.text.length > 180 ? '…' : ''}</p>
+        ${m.note ? `<p class="mnote">${esc(m.note)}</p>` : ''}
+        <div class="row-actions">
+          <button type="button" class="btn small" data-act="edit" data-id="${esc(m.id)}">查看和编辑</button>
+          <button type="button" class="btn small" data-act="word" data-id="${esc(m.id)}">导出为 Word</button>
+          <button type="button" class="del" data-act="del" data-id="${esc(m.id)}">删除</button>
+        </div>
+      </li>`).join('') : `<li class="empty">${t('还没有上传过错题。')}</li>`;
+  }
+  $('mine').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const list = load();
+    const m = list.find((x) => x.id === b.dataset.id); if (!m) return;
+    if (b.dataset.act === 'edit') { openEditor(m); window.scrollTo({ top: $('editor').offsetTop - 80, behavior: 'smooth' }); }
+    if (b.dataset.act === 'word') exportWord([m], m.title);
+    if (b.dataset.act === 'del') { save(list.filter((x) => x.id !== m.id)); render(); }
+  });
+
+  // ---------- 导出 Word（.docx） ----------
+  function paragraphsOf(text) {
+    return String(text).split('\n').map((line) => new docx.Paragraph({ children: [new docx.TextRun(line)] }));
+  }
+  async function exportWord(items, name) {
+    if (!window.docx) { $('export-msg').textContent = t('Word 组件加载失败，请刷新页面再试。'); return; }
+    const children = [];
+    items.forEach((m, i) => {
+      children.push(new docx.Paragraph({ heading: docx.HeadingLevel.HEADING_2, children: [new docx.TextRun(m.title)], pageBreakBefore: i > 0 }));
+      if (m.section !== undefined) children.push(new docx.Paragraph({ children: [new docx.TextRun({ text: t(SECTION_NAMES[m.section] ?? '其他'), italics: true, color: '666666' })] }));
+      children.push(...paragraphsOf(m.text));
+      if (m.note) {
+        children.push(new docx.Paragraph({ heading: docx.HeadingLevel.HEADING_3, children: [new docx.TextRun(t('备注'))] }));
+        children.push(...paragraphsOf(m.note));
+      }
+    });
+    const doc = new docx.Document({ creator: 'SAT 练习', title: name, sections: [{ children }] });
+    const blob = await docx.Packer.toBlob(doc);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (name || 'mistakes').replace(/[\\/:*?"<>|]/g, '_') + '.docx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    $('export-msg').textContent = t('已生成 Word 文件。如果没有开始下载，可以用“复制全部文字”。');
+  }
+  $('export-all').addEventListener('click', () => {
+    const list = load();
+    if (!list.length) { $('export-msg').textContent = t('还没有上传过错题。'); return; }
+    exportWord(list, t('我的错题本'));
+  });
+  $('copy-all').addEventListener('click', async () => {
+    const text = load().map((m) => `${m.title}\n\n${m.text}${m.note ? `\n\n${t('备注')}：${m.note}` : ''}`).join('\n\n----------\n\n');
+    try { await navigator.clipboard.writeText(text); $('export-msg').textContent = t('已复制，可以粘贴到 Word 里。'); }
+    catch { $('export-msg').textContent = t('浏览器不允许复制。'); }
+  });
+
+  // ---------- 网站练习的错题 ----------
+  let siteWrong = [];
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem('sat-progress-v1')) || {}; } catch {}
+  fetch('questions.json').then((r) => r.json()).then((d) => {
+    siteWrong = (d.questions || []).filter((q) => progress[q.id] && !progress[q.id].lastCorrect);
+    $('site-count').textContent = siteWrong.length ? t('{n} 道题待重做', { n: siteWrong.length }) : t('没有错题，继续保持。');
+  }).catch(() => { $('site-count').textContent = ''; });
+  $('export-site').addEventListener('click', () => {
+    if (!siteWrong.length) { $('site-count').textContent = t('没有错题，继续保持。'); return; }
+    const items = siteWrong.map((q) => ({
+      title: q.id,
+      section: q.section,
+      text: [q.passage, q.question, ...(q.choices || []).map((c) => `${c.label}. ${c.text}`), '', `${t('正确答案')}：${q.answer}`].filter((x) => x != null).join('\n'),
+      note: q.explanation,
+    }));
+    exportWord(items, t('网站练习的错题'));
+  });
+
+  render();
+}
+</script>
+</body>
+</html>

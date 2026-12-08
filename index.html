@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT 练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">SAT 练习</a>
+  <nav class="topnav">
+    <a href="section.html">练习</a>
+    <a href="mock.html">模考</a>
+    <a href="mistakes.html">错题本</a>
+    <a href="goals.html">目标</a>
+    <a href="vocab.html">单词</a>
+  </nav>
+</header>
+
+<!-- 首屏：标题 + 答题卡图案 -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>免费的 SAT 练习题，每道都有详细解析</h1>
+    <p>按考点和难度分类，做完马上知道为什么对、为什么错。错题自动收进错题本，随时回来复习。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="practice.html">开始练习</a>
+      <a class="btn" href="practice.html#wrong">复习错题</a>
+    </div>
+    <p class="progress" id="progress"></p>
+    <a class="today" href="goals.html" id="today" aria-label="今日目标，点击查看详情"></a>
+  </div>
+  <div class="sheet" aria-hidden="true" id="sheet"></div>
+</section>
+
+<main class="wrap wide">
+  <h2>选择练习内容</h2>
+  <div class="tiles">
+    <a class="tile" href="section.html#reading-writing">
+      <h3>阅读和写作</h3>
+      <p class="count" id="count-rw">…</p>
+      <ul>
+        <li>信息与观点</li><li>写作手法与结构</li><li>观点表达</li><li>标准英语规范</li>
+      </ul>
+    </a>
+    <a class="tile" href="section.html#math">
+      <h3>数学</h3>
+      <p class="count" id="count-math">…</p>
+      <ul>
+        <li>代数</li><li>高级数学</li><li>问题解决与数据分析</li><li>几何与三角</li>
+      </ul>
+    </a>
+    <a class="tile" href="mock.html">
+      <h3>模考</h3>
+      <p class="count">按正式规则计时</p>
+      <ul>
+        <li>两个部分、四个模块，第二模块自适应</li><li>中间休息 10 分钟，时间到自动交卷</li><li>预估分数和逐题解析</li>
+      </ul>
+    </a>
+    <a class="tile" href="mistakes.html">
+      <h3>错题本</h3>
+      <p class="count" id="count-wrong">还没有错题</p>
+      <ul>
+        <li>答错的题自动收集</li><li>上传自己的 PDF 错题</li><li>一键导出为 Word</li>
+      </ul>
+    </a>
+    <a class="tile" href="vocab.html">
+      <h3>单词</h3>
+      <p class="count" id="count-words">查词和单词本</p>
+      <ul>
+        <li>SAT 常用词，中英释义和例句</li><li>做题时双击生词直接查</li><li>单词本可遮住中文或英文自测</li>
+      </ul>
+    </a>
+  </div>
+
+  <div class="split">
+    <section>
+      <h2>官方免费资源</h2>
+      <ul class="links">
+        <li><a href="https://bluebook.collegeboard.org/">Bluebook</a>：College Board 官方考试软件，含完整模考</li>
+        <li><a href="https://www.khanacademy.org/digital-sat">Khan Academy</a>：官方合作的免费课程和练习</li>
+        <li><a href="https://satsuitequestionbank.collegeboard.org/">SAT Suite Question Bank</a>：官方题库，可按考点筛选</li>
+      </ul>
+    </section>
+    <section>
+      <h2>即将推出</h2>
+      <ul class="links soon">
+        <li>账号登录，换设备也能看到记录</li>
+        <li>按考试日期生成学习计划</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="foot wide">
+  本站所有题目均为原创，与 College Board 无关。SAT 是 College Board 的注册商标。
+</footer>
+
+<script src="goals.js"></script>
+<script>
+{
+  // 答题卡图案：5 行 A–D 圆圈，随机涂几个
+  const rows = 5, sheet = document.getElementById('sheet');
+  let html = '';
+  for (let i = 1; i <= rows; i++) {
+    const filled = (i * 7) % 4;
+    html += `<div class="row"><span class="num">${i}</span>` +
+      ['A', 'B', 'C', 'D'].map((l, j) => `<span class="b${j === filled ? ' on' : ''}">${l}</span>`).join('') + '</div>';
+  }
+  sheet.innerHTML = html;
+
+  // 读取做题记录
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem('sat-progress-v1')) || {}; } catch {}
+  const ids = Object.keys(progress);
+  const wrong = ids.filter((id) => !progress[id].lastCorrect).length;
+  if (ids.length) {
+    const rate = Math.round(((ids.length - wrong) / ids.length) * 100);
+    document.getElementById('progress').textContent = I18N.t('你已经做了 {n} 题，正确率 {r}%。', { n: ids.length, r: rate });
+  }
+  try {
+    const nb = (JSON.parse(localStorage.getItem('sat-wordbook-v1')) || []).length;
+    if (nb) document.getElementById('count-words').textContent = I18N.t('单词本里有 {n} 个词', { n: nb });
+  } catch {}
+  if (wrong) document.getElementById('count-wrong').textContent = I18N.t('{n} 道待复习', { n: wrong });
+
+  // 今日目标进度
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const daily = Goals.config().daily;
+  if (daily.length) {
+    document.getElementById('today').innerHTML = '<span class="tlabel">今日目标 →</span>' + daily.map((g) => {
+      const info = Goals.info(g), n = Goals.today(g.id), pct = Math.min(100, Math.round((n / g.target) * 100));
+      return `<div class="trow${n >= g.target ? ' done' : ''}"><span>${esc(I18N.t(info.name))}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="gnum">${n}/${g.target}</span></div>`;
+    }).join('');
+  }
+
+  // 读取题库，统计每科题数
+  fetch('questions.json')
+    .then((r) => r.json())
+    .then((data) => {
+      const qs = data.questions || [];
+      const n = (sec) => qs.filter((q) => q.section === sec).length;
+      document.getElementById('count-rw').textContent = I18N.t('{n} 道题', { n: n('reading_writing') });
+      document.getElementById('count-math').textContent = I18N.t('{n} 道题', { n: n('math') });
+    })
+    .catch(() => {
+      document.getElementById('count-rw').textContent = '';
+      document.getElementById('count-math').textContent = '';
+    });
+}
+</script>
+</body>
+</html>

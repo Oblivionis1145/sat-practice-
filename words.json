@@ -1,0 +1,369 @@
+{
+ "version": 1,
+ "words": [
+  {
+   "word": "abate",
+   "pos": "v.",
+   "en": "to become less intense or widespread",
+   "zh": "减弱；减少",
+   "example": "The storm finally began to abate after midnight."
+  },
+  {
+   "word": "ambiguous",
+   "pos": "adj.",
+   "en": "open to more than one interpretation",
+   "zh": "模棱两可的；含糊的",
+   "example": "The ending of the novel is deliberately ambiguous."
+  },
+  {
+   "word": "ameliorate",
+   "pos": "v.",
+   "en": "to make something bad better",
+   "zh": "改善；改进",
+   "example": "The new policy was meant to ameliorate traffic in the city center."
+  },
+  {
+   "word": "anomalous",
+   "pos": "adj.",
+   "en": "deviating from what is normal or expected",
+   "zh": "反常的；异常的",
+   "example": "One anomalous result led the team to repeat the experiment."
+  },
+  {
+   "word": "arbitrary",
+   "pos": "adj.",
+   "en": "based on random choice rather than reason",
+   "zh": "任意的；武断的",
+   "example": "The deadline seemed arbitrary, so the students asked for an explanation."
+  },
+  {
+   "word": "assert",
+   "pos": "v.",
+   "en": "to state a fact or belief confidently",
+   "zh": "断言；坚称",
+   "example": "The author asserts that cities should invest in public parks."
+  },
+  {
+   "word": "benevolent",
+   "pos": "adj.",
+   "en": "well meaning and kindly",
+   "zh": "仁慈的；善意的",
+   "example": "A benevolent neighbor offered to tutor the children for free."
+  },
+  {
+   "word": "candid",
+   "pos": "adj.",
+   "en": "truthful and straightforward",
+   "zh": "坦率的；直言的",
+   "example": "She gave a candid account of her early failures."
+  },
+  {
+   "word": "compelling",
+   "pos": "adj.",
+   "en": "evoking interest or belief in a powerful way",
+   "zh": "令人信服的；引人入胜的",
+   "example": "The researchers presented compelling evidence for their theory."
+  },
+  {
+   "word": "concede",
+   "pos": "v.",
+   "en": "to admit that something is true, often reluctantly",
+   "zh": "（勉强）承认；让步",
+   "example": "He conceded that his first plan had been too ambitious."
+  },
+  {
+   "word": "conventional",
+   "pos": "adj.",
+   "en": "based on what is generally done or believed",
+   "zh": "传统的；常规的",
+   "example": "Her design rejected conventional ideas about how a library should look."
+  },
+  {
+   "word": "corroborate",
+   "pos": "v.",
+   "en": "to confirm or give support to a statement or theory",
+   "zh": "证实；确证",
+   "example": "Later studies corroborated the original findings."
+  },
+  {
+   "word": "cultivate",
+   "pos": "v.",
+   "en": "to develop a quality or skill; to grow crops",
+   "zh": "培养；耕种",
+   "example": "Reading widely helps cultivate a strong vocabulary."
+  },
+  {
+   "word": "discern",
+   "pos": "v.",
+   "en": "to recognize or find out, often with difficulty",
+   "zh": "察觉；辨别",
+   "example": "It was hard to discern any pattern in the early data."
+  },
+  {
+   "word": "disparate",
+   "pos": "adj.",
+   "en": "essentially different in kind; not comparable",
+   "zh": "截然不同的；不相关的",
+   "example": "The museum connects disparate cultures through shared themes."
+  },
+  {
+   "word": "diverge",
+   "pos": "v.",
+   "en": "to separate and go in different directions",
+   "zh": "分歧；岔开",
+   "example": "The two scientists' conclusions diverged sharply."
+  },
+  {
+   "word": "elusive",
+   "pos": "adj.",
+   "en": "difficult to find, catch, or achieve",
+   "zh": "难以捉摸的；难以达到的",
+   "example": "A complete explanation of the phenomenon remains elusive."
+  },
+  {
+   "word": "empirical",
+   "pos": "adj.",
+   "en": "based on observation or experiment rather than theory",
+   "zh": "以经验为依据的；实证的",
+   "example": "The claim lacks empirical support."
+  },
+  {
+   "word": "endorse",
+   "pos": "v.",
+   "en": "to declare public approval or support of",
+   "zh": "支持；赞同",
+   "example": "Several experts endorsed the new teaching method."
+  },
+  {
+   "word": "exacerbate",
+   "pos": "v.",
+   "en": "to make a problem worse",
+   "zh": "加剧；使恶化",
+   "example": "Cutting the budget would only exacerbate the shortage."
+  },
+  {
+   "word": "explicit",
+   "pos": "adj.",
+   "en": "stated clearly and in detail",
+   "zh": "明确的；清楚的",
+   "example": "The instructions were explicit about the deadline."
+  },
+  {
+   "word": "feasible",
+   "pos": "adj.",
+   "en": "possible and practical to do",
+   "zh": "可行的",
+   "example": "Building the bridge in one year was not feasible."
+  },
+  {
+   "word": "fluctuate",
+   "pos": "v.",
+   "en": "to rise and fall irregularly",
+   "zh": "波动；起伏",
+   "example": "Prices fluctuate depending on the season."
+  },
+  {
+   "word": "hypothesis",
+   "pos": "n.",
+   "en": "a proposed explanation made as a starting point for investigation",
+   "zh": "假设；假说",
+   "example": "The experiment was designed to test the hypothesis."
+  },
+  {
+   "word": "implication",
+   "pos": "n.",
+   "en": "a conclusion that can be drawn though not explicitly stated",
+   "zh": "含意；影响",
+   "example": "The implications of the discovery are still being debated."
+  },
+  {
+   "word": "inadvertent",
+   "pos": "adj.",
+   "en": "not resulting from deliberate planning",
+   "zh": "无意的；疏忽的",
+   "example": "The error was inadvertent, but it still had to be corrected."
+  },
+  {
+   "word": "indifferent",
+   "pos": "adj.",
+   "en": "having no particular interest or concern",
+   "zh": "漠不关心的",
+   "example": "The audience seemed indifferent to the speaker's jokes."
+  },
+  {
+   "word": "inevitable",
+   "pos": "adj.",
+   "en": "certain to happen; unavoidable",
+   "zh": "不可避免的",
+   "example": "Some delay was inevitable given the weather."
+  },
+  {
+   "word": "innovative",
+   "pos": "adj.",
+   "en": "introducing new ideas; original and creative",
+   "zh": "创新的",
+   "example": "The company is known for its innovative designs."
+  },
+  {
+   "word": "intricate",
+   "pos": "adj.",
+   "en": "very complicated or detailed",
+   "zh": "复杂的；错综的",
+   "example": "The clock has an intricate system of gears."
+  },
+  {
+   "word": "meticulous",
+   "pos": "adj.",
+   "en": "showing great attention to detail",
+   "zh": "一丝不苟的；极仔细的",
+   "example": "She kept meticulous notes on every trial."
+  },
+  {
+   "word": "mitigate",
+   "pos": "v.",
+   "en": "to make less severe or serious",
+   "zh": "减轻；缓和",
+   "example": "Planting trees can help mitigate the effects of heat."
+  },
+  {
+   "word": "novel",
+   "pos": "adj.",
+   "en": "new or unusual in an interesting way",
+   "zh": "新颖的",
+   "example": "The team proposed a novel approach to recycling plastic."
+  },
+  {
+   "word": "obscure",
+   "pos": "adj./v.",
+   "en": "not well known; to hide or make unclear",
+   "zh": "晦涩的；不出名的；遮掩",
+   "example": "The poem refers to an obscure historical event."
+  },
+  {
+   "word": "plausible",
+   "pos": "adj.",
+   "en": "seeming reasonable or probable",
+   "zh": "貌似合理的；可信的",
+   "example": "Both explanations are plausible, but only one fits the data."
+  },
+  {
+   "word": "pragmatic",
+   "pos": "adj.",
+   "en": "dealing with things sensibly and realistically",
+   "zh": "务实的",
+   "example": "They took a pragmatic approach and fixed the cheapest problem first."
+  },
+  {
+   "word": "precede",
+   "pos": "v.",
+   "en": "to come before in time or order",
+   "zh": "在……之前；先于",
+   "example": "A short introduction precedes each chapter."
+  },
+  {
+   "word": "preliminary",
+   "pos": "adj.",
+   "en": "coming before a more important action; initial",
+   "zh": "初步的；预备的",
+   "example": "The preliminary results were promising."
+  },
+  {
+   "word": "prevalent",
+   "pos": "adj.",
+   "en": "widespread in a particular area or time",
+   "zh": "普遍的；流行的",
+   "example": "The belief was prevalent among sailors of the time."
+  },
+  {
+   "word": "profound",
+   "pos": "adj.",
+   "en": "very great or intense; showing deep insight",
+   "zh": "深刻的；极大的",
+   "example": "The invention had a profound effect on daily life."
+  },
+  {
+   "word": "refute",
+   "pos": "v.",
+   "en": "to prove a statement or theory to be wrong",
+   "zh": "驳斥；反驳",
+   "example": "New evidence refuted the long-held assumption."
+  },
+  {
+   "word": "reluctant",
+   "pos": "adj.",
+   "en": "unwilling and hesitant",
+   "zh": "不情愿的",
+   "example": "He was reluctant to share his unfinished work."
+  },
+  {
+   "word": "scrutinize",
+   "pos": "v.",
+   "en": "to examine closely and thoroughly",
+   "zh": "仔细检查",
+   "example": "Reviewers scrutinized every figure in the report."
+  },
+  {
+   "word": "skeptical",
+   "pos": "adj.",
+   "en": "not easily convinced; having doubts",
+   "zh": "怀疑的",
+   "example": "Many critics remained skeptical of the claim."
+  },
+  {
+   "word": "substantiate",
+   "pos": "v.",
+   "en": "to provide evidence to support",
+   "zh": "证实；证明",
+   "example": "The author fails to substantiate her main argument."
+  },
+  {
+   "word": "subtle",
+   "pos": "adj.",
+   "en": "so delicate or precise as to be difficult to notice",
+   "zh": "细微的；微妙的",
+   "example": "There is a subtle shift in tone in the last paragraph."
+  },
+  {
+   "word": "tentative",
+   "pos": "adj.",
+   "en": "not certain or fixed; provisional",
+   "zh": "暂定的；试探性的",
+   "example": "They made a tentative plan to meet in spring."
+  },
+  {
+   "word": "ubiquitous",
+   "pos": "adj.",
+   "en": "present or found everywhere",
+   "zh": "无处不在的",
+   "example": "Smartphones have become ubiquitous in modern life."
+  },
+  {
+   "word": "undermine",
+   "pos": "v.",
+   "en": "to weaken gradually or secretly",
+   "zh": "削弱；破坏",
+   "example": "Constant interruptions undermined the speaker's confidence."
+  },
+  {
+   "word": "venerable",
+   "pos": "adj.",
+   "en": "respected because of age, wisdom, or character",
+   "zh": "德高望重的；古老而受尊敬的",
+   "example": "The venerable oak has stood in the square for centuries."
+  },
+  {
+   "word": "viable",
+   "pos": "adj.",
+   "en": "capable of working successfully; feasible",
+   "zh": "可行的；能存活的",
+   "example": "Solar power is now a viable option for many homes."
+  },
+  {
+   "word": "yield",
+   "pos": "v./n.",
+   "en": "to produce or provide; to give way",
+   "zh": "产生；屈服；产量",
+   "example": "The new method yielded more accurate measurements."
+  }
+ ]
+}

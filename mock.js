@@ -1,0 +1,476 @@
+// 模考：规则按 Digital SAT。
+// 两个科目（阅读和写作、数学），每科两个模块，各自单独计时；第二模块根据第一模块的正确率变难或变易；
+// 两科之间休息；模块内可以前后翻题、标记、排除选项；时间到自动交卷；进入下一模块后不能返回。
+// 模考题目在 tests/ 文件夹里，格式见 README。
+{
+  const $ = (id) => document.getElementById(id);
+  const t = (s, v) => I18N.t(s, v);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
+  const STATE_KEY = 'sat-mock-state-v1';
+  const ATTEMPTS_KEY = 'sat-mock-attempts-v1';
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 忽略 */ } };
+
+  const SECTION_TITLES = { reading_writing: 'Reading and Writing', math: 'Math' };
+  const MODULE_NAMES = { m1: 'Module 1', m2_easier: 'Module 2', m2_harder: 'Module 2' };
+
+  let index = { tests: [] };   // tests/index.json
+  let test = null;             // 当前模考（题目已经展开成完整对象）
+  let st = null;               // 当前进度，会保存到 localStorage，刷新页面也能接着做
+  let tick = null;
+  let strikeMode = false;
+  const struck = {};
+
+  const save = () => write(STATE_KEY, st);
+  const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
+  const section = () => test.sections[st.sec];
+  const mod = () => section().modules[st.mod];
+  const qs = () => mod().questions;
+  const answers = () => (st.answers[`${st.sec}.${st.mod}`] ||= {});
+  const flags = () => (st.flags[`${st.sec}.${st.mod}`] ||= {});
+
+  // ---------- 读取题目 ----------
+  async function loadTest(entry) {
+    const data = await fetch('tests/' + entry.file).then((r) => r.json());
+    // 题目可以直接写在模考文件里，也可以只写 id，从 questions.json 里找
+    const needIds = data.sections.some((s) => Object.values(s.modules).some((m) => m.questions.some((q) => typeof q === 'string')));
+    let bank = {};
+    if (needIds) {
+      const qb = await fetch('questions.json').then((r) => r.json());
+      for (const q of qb.questions || []) bank[q.id] = q;
+    }
+    for (const s of data.sections) {
+      for (const m of Object.values(s.modules)) m.questions = m.questions.map((q) => (typeof q === 'string' ? bank[q] : q)).filter(Boolean);
+    }
+    data.file = entry.file;
+    return data;
+  }
+
+  // ---------- 画面切换 ----------
+  function chrome(mode) {
+    // mode: 'module' 做题；'review' 检查页；'screen' 其他画面
+    const inExam = mode === 'module';
+    $('xmain').hidden = !inExam;
+    $('screen').hidden = inExam;
+    $('xbottom').hidden = mode === 'screen';
+    $('bottom-rule').hidden = mode === 'screen';
+    $('timer-box').hidden = mode === 'screen';
+    $('dir-btn').hidden = mode === 'screen';
+    const isMath = mode !== 'screen' && section()?.section === 'math';
+    $('calc-btn').hidden = !isMath;
+    $('ref-btn').hidden = !isMath;
+    if (!isMath) ExamTools.closeCalc();
+    $('qnav-btn').hidden = mode !== 'module';
+    document.querySelectorAll('.pop-panel, .menu').forEach((p) => (p.hidden = true));
+  }
+
+  // ---------- 1. 选择模考 ----------
+  function showList() {
+    stopTimer();
+    chrome('screen');
+    $('x-title').textContent = 'Practice Tests';
+    const saved = read(STATE_KEY, null);
+    const attempts = read(ATTEMPTS_KEY, []);
+    $('screen').innerHTML = `<div class="sc-wrap">
+      <h2 class="sc-title">Full-length practice tests</h2>
+      <p class="sc-lead">Timed like the real Digital SAT: two sections, two modules each, an adaptive second module, and a 10-minute break between sections.</p>
+      ${saved && saved.phase !== 'done' ? `<div class="resume">You have a test in progress. <button type="button" class="blue" id="resume">Resume</button> <button type="button" class="pill big" id="discard">Discard</button></div>` : ''}
+      <div class="tlist">${index.tests.map((e, i) => `
+        <article class="tcard">
+          <h3>${esc(e.title)} ${e.demo ? '<span class="badge">Demo</span>' : ''}</h3>
+          <p class="muted">${esc(e.summary || '')}</p>
+          <button type="button" class="blue" data-start="${i}">Start</button>
+        </article>`).join('') || '<p class="muted">No practice tests yet.</p>'}</div>
+      ${attempts.length ? `<h3 class="sc-sub">Past attempts</h3><table class="att"><thead><tr><th>Test</th><th>Date</th><th>Total</th><th>R&amp;W</th><th>Math</th><th></th></tr></thead><tbody>
+        ${attempts.slice().reverse().map((a, i) => `<tr><td>${esc(a.title)}</td><td>${new Date(a.at).toLocaleDateString()}</td><td><b>${a.total}</b></td><td>${a.scores.reading_writing ?? '–'}</td><td>${a.scores.math ?? '–'}</td><td><button type="button" class="linkish" data-att="${attempts.length - 1 - i}">Review</button></td></tr>`).join('')}
+      </tbody></table>` : ''}
+      <p class="sc-foot"><a href="index.html">← Back to home</a></p>
+    </div>`;
+    $('screen').querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', async () => {
+      const entry = index.tests[Number(b.dataset.start)];
+      test = await loadTest(entry);
+      showIntro();
+    }));
+    $('resume')?.addEventListener('click', resume);
+    $('discard')?.addEventListener('click', () => ask('Discard the test in progress? Your answers will be lost.', () => { localStorage.removeItem(STATE_KEY); showList(); }));
+    $('screen').querySelectorAll('[data-att]').forEach((b) => b.addEventListener('click', () => showResults(read(ATTEMPTS_KEY, [])[Number(b.dataset.att)])));
+  }
+
+  // ---------- 2. 规则说明 ----------
+  function showIntro() {
+    chrome('screen');
+    $('x-title').textContent = test.title;
+    const rows = test.sections.map((s) => {
+      const m1 = s.modules.m1, m2 = s.modules.m2_harder || s.modules.m2_easier;
+      return `<tr><td>${SECTION_TITLES[s.section]}</td><td>${m1.questions.length} + ${m2.questions.length}</td><td>${fmt(m1.time)} + ${fmt(m2.time)}</td></tr>`;
+    }).join('');
+    $('screen').innerHTML = `<div class="sc-wrap">
+      <h2 class="sc-title">${esc(test.title)}</h2>
+      ${test.demo ? `<p class="note">${esc(test.description || '')}</p>` : ''}
+      <table class="att"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
+      <ul class="rules">
+        <li>Each section has two modules. Each module is timed separately, and the clock keeps running if you leave the page.</li>
+        <li>Within a module you can move between questions, mark questions for review, and cross out answer choices.</li>
+        <li>How you do on Module 1 decides whether Module 2 is easier or harder.</li>
+        <li>${test.allow_early_submit !== false ? 'If you finish early, you can review your answers and move on to the next module.' : 'You can only move on to the next module when time runs out.'} When time runs out, the module is submitted automatically.</li>
+        <li>Once you move to the next module, you can't go back.</li>
+        <li>There is a ${fmt(test.break_seconds ?? 600)} break between the two sections.</li>
+        <li>Math: the Desmos calculator and the reference sheet are available for every question. There is no penalty for wrong answers.</li>
+        <li>Answers are not shown during the test. You'll see your estimated score and a full review at the end.</li>
+      </ul>
+      <div class="row-actions"><button type="button" class="blue" id="begin">Begin test</button><button type="button" class="pill big" id="back-list">Back</button></div>
+    </div>`;
+    $('begin').addEventListener('click', () => {
+      st = { testFile: test.file, title: test.title, phase: 'module', sec: 0, mod: 'm1', q: 0, answers: {}, flags: {}, routes: {}, startedAt: Date.now() };
+      startModule();
+    });
+    $('back-list').addEventListener('click', showList);
+  }
+
+  // ---------- 3. 做一个模块 ----------
+  function startModule() {
+    st.phase = 'module';
+    st.q = 0;
+    st.deadline = Date.now() + mod().time * 1000;
+    st.warned = mod().time <= 300; // 本来就不到 5 分钟的模块（演示版）不提醒
+    save();
+    showModule();
+  }
+  function moduleTitle() {
+    return `Section ${st.sec + 1}, ${MODULE_NAMES[st.mod]}: ${SECTION_TITLES[section().section]}`;
+  }
+  function showModule() {
+    chrome('module');
+    $('x-title').textContent = moduleTitle();
+    $('directions').innerHTML = section().section === 'math'
+      ? '<p>The questions in this section address a number of important math skills. Use of a calculator is permitted for all questions. A reference sheet, calculator, and these directions can be accessed throughout the test. Unless otherwise indicated, all variables and expressions represent real numbers, figures are drawn to scale, and all figures lie in a plane.</p><p>For student-produced response questions, enter only one answer. You can enter up to 5 characters for a positive answer and up to 6 characters (including the negative sign) for a negative answer. Fractions and decimals are both accepted.</p>'
+      : '<p>The questions in this section address a number of important reading and writing skills. Each question includes one or more passages, which may include a table or graph. Read each passage and question carefully, and then choose the best answer to the question based on the passage(s).</p><p>All questions in this section are multiple-choice with four answer choices. Each question has a single best answer.</p>';
+    startTimer();
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const list = qs();
+    const q = list[st.q];
+    const isMath = section().section === 'math';
+    document.body.classList.toggle('math', isMath);
+    document.body.classList.toggle('single', isMath || !q.passage);
+    $('pos').textContent = `Question ${st.q + 1} of ${list.length}`;
+    $('prev').hidden = st.q === 0;
+    $('next').hidden = false;
+    $('next').textContent = 'Next';
+    $('who').textContent = test.title;
+
+    $('passage').innerHTML = !isMath && q.passage ? `<p class="passage">${esc(q.passage)}</p>` : '';
+    const s = struck[q.id] || (struck[q.id] = new Set());
+    const a = answers()[q.id];
+    const f = flags()[q.id];
+    let html = `<div class="qbar">
+        <span class="qnum">${st.q + 1}</span>
+        <button type="button" class="flag${f ? ' on' : ''}" id="flag" aria-pressed="${!!f}"><span class="bm" aria-hidden="true"></span>Mark for Review</button>
+        ${q.type === 'multiple_choice' ? `<button type="button" class="abc${strikeMode ? ' on' : ''}" id="abc" aria-pressed="${strikeMode}" title="Cross out answer choices">ABC</button>` : ''}
+      </div>`;
+    if (isMath && q.passage) html += `<p class="stem">${esc(q.passage)}</p>`;
+    html += `<p class="question">${esc(q.question)}</p>`;
+    if (q.type === 'multiple_choice') {
+      html += '<ul class="choices">' + q.choices.map((c) => `
+        <li class="crow${s.has(c.label) ? ' struck' : ''}">
+          <button type="button" class="choice${a === c.label ? ' picked' : ''}" data-label="${esc(c.label)}">
+            <span class="bubble">${esc(c.label)}</span><span class="ctext">${esc(c.text) || '<em>(no punctuation)</em>'}</span>
+          </button>
+          ${strikeMode ? `<button type="button" class="strike" data-strike="${esc(c.label)}" aria-label="Cross out ${esc(c.label)}">${s.has(c.label) ? 'Undo' : `<span>${esc(c.label)}</span>`}</button>` : ''}
+        </li>`).join('') + '</ul>';
+    } else {
+      html += `<div class="spr"><input type="text" id="spr-input" maxlength="6" inputmode="decimal" autocomplete="off" value="${esc(a || '')}" aria-label="Your answer"></div>
+        <p class="preview-label">Answer Preview: <span id="spr-preview">${esc(a || '')}</span></p>`;
+    }
+    $('card').innerHTML = html;
+    ExamTools.renderMath($('card'));
+    ExamTools.renderMath($('passage'));
+    $('pane-right').scrollTop = 0; $('pane-left').scrollTop = 0;
+
+    $('card').querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
+      if (b.closest('.crow').classList.contains('struck')) return;
+      answers()[q.id] = b.dataset.label; save();
+      $('card').querySelectorAll('.choice').forEach((x) => x.classList.toggle('picked', x === b));
+    }));
+    $('card').querySelectorAll('[data-strike]').forEach((b) => b.addEventListener('click', () => {
+      const l = b.dataset.strike;
+      if (s.has(l)) s.delete(l); else { s.add(l); if (answers()[q.id] === l) { delete answers()[q.id]; save(); } }
+      renderQuestion();
+    }));
+    $('abc')?.addEventListener('click', () => { strikeMode = !strikeMode; renderQuestion(); });
+    $('flag').addEventListener('click', () => {
+      if (flags()[q.id]) delete flags()[q.id]; else flags()[q.id] = true;
+      save();
+      $('flag').classList.toggle('on', !!flags()[q.id]);
+    });
+    const inp = $('spr-input');
+    if (inp) inp.addEventListener('input', () => {
+      const v = inp.value.trim();
+      if (v) answers()[q.id] = v; else delete answers()[q.id];
+      $('spr-preview').textContent = v;
+      save();
+    });
+  }
+
+  // ---------- 检查页 ----------
+  function showReview() {
+    st.phase = 'review'; save();
+    chrome('review');
+    $('xmain').hidden = true; $('screen').hidden = false;
+    $('pos').textContent = '';
+    $('prev').hidden = false;
+    $('next').textContent = 'Next';
+    const early = test.allow_early_submit !== false; // Bluebook 允许提前进入下一模块
+    $('next').hidden = !early;
+    $('screen').innerHTML = `<div class="sc-wrap center">
+      <h2 class="sc-title">Check Your Work</h2>
+      <p class="sc-lead">${early
+        ? 'Review your answers before you move on. Select a question to go back to it. When you\'re ready, select Next to submit this module.'
+        : 'Select a question to go back to it. This module will be submitted automatically when time runs out; you can\'t move on before then.'}</p>
+      <div class="review-box">
+        <div class="rv-head"><strong>${esc(moduleTitle())}</strong>
+          <span class="legend"><span><i class="lg todo"></i>Unanswered</span><span><i class="lg lgflag"></i>For Review</span></span></div>
+        <div class="qgrid">${gridCells(false)}</div>
+      </div>
+    </div>`;
+    $('screen').querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { st.q = Number(b.dataset.i); st.phase = 'module'; save(); chrome('module'); renderQuestion(); }));
+  }
+  function gridCells(markCurrent) {
+    return qs().map((q, i) => {
+      const cls = [markCurrent && i === st.q ? 'cur' : '', answers()[q.id] ? '' : 'todo', flags()[q.id] ? 'flag' : ''].join(' ');
+      return `<button type="button" class="qcell ${cls}" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
+    }).join('');
+  }
+
+  // ---------- 交卷和分配第二模块 ----------
+  function correctCount(secIdx, modKey) {
+    const m = test.sections[secIdx].modules[modKey];
+    const a = st.answers[`${secIdx}.${modKey}`] || {};
+    return m.questions.filter((q) => isCorrect(q, a[q.id])).length;
+  }
+  function isCorrect(q, ans) {
+    if (ans == null || ans === '') return false;
+    if (q.type === 'multiple_choice') return ans === q.answer;
+    const okList = q.acceptable_answers || [q.answer];
+    const toNum = (x) => { const s = norm(x); if (/^-?\d+\/\d+$/.test(s)) { const [n, d] = s.split('/'); return Number(n) / Number(d); } return Number(s); };
+    return okList.some((x) => norm(x) === norm(ans) || (!isNaN(toNum(x)) && Math.abs(toNum(x) - toNum(ans)) < 1e-4));
+  }
+  function submitModule() {
+    stopTimer();
+    strikeMode = false;
+    if (st.mod === 'm1') {
+      const s = section();
+      const ratio = correctCount(st.sec, 'm1') / Math.max(1, s.modules.m1.questions.length);
+      st.mod = ratio >= (s.route_threshold ?? 0.6) && s.modules.m2_harder ? 'm2_harder' : 'm2_easier';
+      st.routes[st.sec] = st.mod;
+      st.phase = 'transition'; save();
+      showTransition(`Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[s.section]} is next.`, startModule);
+    } else if (st.sec + 1 < test.sections.length) {
+      startBreak();
+    } else {
+      finish();
+    }
+  }
+  function showTransition(msg, next) {
+    chrome('screen');
+    $('screen').innerHTML = `<div class="sc-wrap center"><h2 class="sc-title">${esc(msg)}</h2><p class="sc-lead">The next module starts when you're ready.</p><button type="button" class="blue" id="go">Continue</button></div>`;
+    $('go').addEventListener('click', next);
+  }
+
+  // ---------- 休息 ----------
+  function startBreak() {
+    st.phase = 'break';
+    st.breakEnd = Date.now() + (test.break_seconds ?? 600) * 1000;
+    save();
+    showBreak();
+  }
+  function showBreak() {
+    chrome('screen');
+    $('x-title').textContent = 'Break';
+    $('screen').innerHTML = `<div class="sc-wrap center break">
+      <p class="sc-lead">Remaining break time:</p>
+      <div class="bigclock" id="bclock"></div>
+      <button type="button" class="blue" id="resume-test">Resume Testing</button>
+      <div class="note">You can take a break before the next section. Stay on this page; the next section begins when the break ends or when you select Resume Testing.</div>
+    </div>`;
+    const upd = () => {
+      const left = Math.ceil((st.breakEnd - Date.now()) / 1000);
+      if ($('bclock')) $('bclock').textContent = fmt(Math.max(0, left));
+      if (left <= 0) endBreak();
+    };
+    upd();
+    stopTimer();
+    tick = setInterval(upd, 500);
+    $('resume-test').addEventListener('click', endBreak);
+  }
+  function endBreak() {
+    stopTimer();
+    st.sec += 1; st.mod = 'm1';
+    startModule();
+  }
+
+  // ---------- 计时 ----------
+  let hidden = false;
+  function startTimer() {
+    stopTimer();
+    const upd = () => {
+      const left = Math.ceil((st.deadline - Date.now()) / 1000);
+      $('timer').textContent = fmt(Math.max(0, left));
+      if (left <= 300 && !st.warned) {
+        st.warned = true; save();
+        hidden = false; $('timer').style.visibility = ''; $('timer-btn').textContent = 'Hide';
+        toast('5 minutes remaining in this module.');
+      }
+      $('timer').classList.toggle('low', left <= 300 && mod().time > 300);
+      if (left <= 0) { toast('Time is up. This module has been submitted.'); submitModule(); }
+    };
+    upd();
+    tick = setInterval(upd, 500);
+  }
+  function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
+  $('timer-btn').addEventListener('click', () => {
+    hidden = !hidden;
+    $('timer').style.visibility = hidden ? 'hidden' : '';
+    $('timer-btn').textContent = hidden ? 'Show' : 'Hide';
+  });
+  function toast(msg) {
+    $('toast').textContent = msg; $('toast').hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(() => ($('toast').hidden = true), 5000);
+  }
+
+  // ---------- 成绩 ----------
+  // 注意：官方用复杂的统计模型（IRT）算分，这里只是根据正确率和第二模块难度做的估算
+  function scaled(c1, n1, c2, n2, harder) {
+    const w = harder ? 1.2 : 1;
+    const p = (c1 + c2 * w) / Math.max(1, n1 + n2 * w);
+    const raw = harder ? 200 + 600 * p : 200 + 450 * p; // 简单路线最高约 650
+    return Math.round(raw / 10) * 10;
+  }
+  function finish() {
+    stopTimer();
+    const result = { title: test.title, file: test.file, at: Date.now(), scores: {}, detail: [], total: 0 };
+    test.sections.forEach((s, i) => {
+      const m2 = st.routes[i] || 'm2_easier';
+      const c1 = correctCount(i, 'm1'), n1 = s.modules.m1.questions.length;
+      const c2 = correctCount(i, m2), n2 = s.modules[m2].questions.length;
+      const score = scaled(c1, n1, c2, n2, m2 === 'm2_harder');
+      result.scores[s.section] = score;
+      result.total += score;
+      for (const mk of ['m1', m2]) {
+        const a = st.answers[`${i}.${mk}`] || {};
+        s.modules[mk].questions.forEach((q, qi) => result.detail.push({ sec: s.section, mod: mk, n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]) }));
+      }
+      result[`route_${s.section}`] = m2;
+      result[`count_${s.section}`] = { c1, n1, c2, n2 };
+    });
+    const attempts = read(ATTEMPTS_KEY, []);
+    attempts.push(result);
+    write(ATTEMPTS_KEY, attempts.slice(-20));
+    if (window.Goals) Goals.log('mocks');
+    // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
+    const progress = read('sat-progress-v1', {});
+    for (const d of result.detail) if (!/^demo-/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
+    write('sat-progress-v1', progress);
+    localStorage.removeItem(STATE_KEY);
+    st = null;
+    showResults(result);
+  }
+  function showResults(r) {
+    stopTimer();
+    chrome('screen');
+    $('x-title').textContent = 'Your Results';
+    const secs = Object.keys(r.scores);
+    $('screen').innerHTML = `<div class="sc-wrap">
+      <p class="muted">${esc(r.title)} · ${new Date(r.at).toLocaleString()}</p>
+      <div class="score-hero">
+        <div><span class="lbl">Total score (estimate)</span><span class="big">${r.total}</span><span class="muted">400–1600</span></div>
+        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k]}</span><span class="muted">200–800 · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>
+          <span class="muted">M1 ${r['count_' + k].c1}/${r['count_' + k].n1} · M2 ${r['count_' + k].c2}/${r['count_' + k].n2}</span></div>`).join('')}
+      </div>
+      <p class="note">This score is an estimate. The real SAT uses a statistical model (item response theory) that also weighs how hard each question is, so your official score can differ.</p>
+      <h3 class="sc-sub">Question review</h3>
+      ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
+        <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
+          <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> ${MODULE_NAMES[d.mod]} · Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}</span></summary>
+          ${d.q.passage ? `<p class="passage">${esc(d.q.passage)}</p>` : ''}
+          <p class="question">${esc(d.q.question)}</p>
+          ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
+          <div class="expl">${esc(d.q.explanation || '')}</div>
+          ${d.q.choice_explanations ? `<dl class="expl">${Object.entries(d.q.choice_explanations).map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+        </details>`).join('')}</div>`).join('')}
+      <div class="row-actions"><button type="button" class="blue" id="to-list">Back to practice tests</button><a class="pill big" href="mistakes.html">Mistakes</a></div>
+    </div>`;
+    ExamTools.renderMath($('screen'));
+    $('to-list').addEventListener('click', showList);
+  }
+
+  // ---------- 恢复进度 ----------
+  async function resume() {
+    st = read(STATE_KEY, null);
+    if (!st) return showList();
+    const entry = index.tests.find((e) => e.file === st.testFile);
+    if (!entry) { localStorage.removeItem(STATE_KEY); return showList(); }
+    test = await loadTest(entry);
+    if (st.phase === 'break') return showBreak();
+    if (st.phase === 'transition') return showTransition(`Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[section().section]} is next.`, startModule);
+    if (Date.now() >= st.deadline) return submitModule(); // 离开期间时间已经用完
+    if (st.phase === 'review') { showModule(); return showReview(); }
+    showModule();
+  }
+
+  // ---------- 按钮 ----------
+  $('prev').addEventListener('click', () => {
+    if (st.phase === 'review') { st.phase = 'module'; st.q = qs().length - 1; save(); chrome('module'); renderQuestion(); return; }
+    if (st.q > 0) { st.q--; save(); renderQuestion(); }
+  });
+  $('next').addEventListener('click', () => {
+    if (st.phase === 'review') {
+      const left = qs().filter((q) => !answers()[q.id]).length;
+      ask(left ? `You have ${left} unanswered question${left > 1 ? 's' : ''}. Submit this module anyway? You can't come back to it.` : 'Submit this module? You can\'t come back to it.', submitModule);
+      return;
+    }
+    if (st.q < qs().length - 1) { st.q++; save(); renderQuestion(); } else showReview();
+  });
+  $('qnav-btn').addEventListener('click', () => {
+    const p = $('qgrid-panel');
+    $('qgrid-title').textContent = moduleTitle();
+    $('qgrid').innerHTML = gridCells(true);
+    p.hidden = !p.hidden;
+  });
+  $('qgrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    st.q = Number(b.dataset.i); save(); renderQuestion(); $('qgrid-panel').hidden = true;
+  });
+  $('go-review').addEventListener('click', () => { $('qgrid-panel').hidden = true; showReview(); });
+  $('ref-btn').addEventListener('click', () => { ExamTools.renderRef(); $('ref').hidden = !$('ref').hidden; });
+  $('dir-btn').addEventListener('click', () => { $('directions').hidden = !$('directions').hidden; });
+  $('more-btn').addEventListener('click', () => { $('more-menu').hidden = !$('more-menu').hidden; });
+  $('more-menu').addEventListener('click', (e) => {
+    if (e.target.closest('[data-go=exit]')) {
+      $('more-menu').hidden = true;
+      if (!st) return showList();
+      ask('Exit the test? Your progress is saved and you can resume later, but the timer keeps running.', () => { stopTimer(); showList(); });
+    }
+  });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) e.target.closest('.pop-panel').hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.pop-panel, .menu').forEach((p) => (p.hidden = true)); });
+
+  // 页面内的确认框
+  function ask(text, yes) {
+    $('modal-text').textContent = text;
+    $('modal').hidden = false;
+    $('modal-yes').onclick = () => { $('modal').hidden = true; yes(); };
+    $('modal-no').onclick = () => { $('modal').hidden = true; };
+  }
+
+  // ---------- 启动 ----------
+  ExamTools.init();
+  fetch('tests/index.json').then((r) => r.json()).then((d) => {
+    index = d;
+    const saved = read(STATE_KEY, null);
+    if (saved && saved.phase && location.hash === '#resume') resume(); else showList();
+  }).catch(() => { chrome('screen'); $('screen').innerHTML = '<div class="sc-wrap"><p>Could not load practice tests.</p></div>'; });
+}

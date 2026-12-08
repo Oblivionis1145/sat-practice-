@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>做题 · SAT 练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="exam.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body class="exam">
+<!-- 顶栏：模仿 Bluebook -->
+<header class="xtop">
+  <div class="xleft">
+    <h1 class="xtitle" id="x-title">练习</h1>
+    <button type="button" class="xlink" id="dir-btn" aria-expanded="false">说明 <span aria-hidden="true">⌄</span></button>
+  </div>
+  <div class="xcenter">
+    <div class="timer" id="timer">0:00</div>
+    <button type="button" class="pill" id="timer-btn">隐藏</button>
+  </div>
+  <div class="xright">
+    <button type="button" class="tool" id="calc-btn" hidden><span class="ico" aria-hidden="true">▦</span>计算器</button>
+    <button type="button" class="tool" id="ref-btn" hidden><span class="ico serif" aria-hidden="true">x²</span>公式表</button>
+    <button type="button" class="tool" id="more-btn" aria-expanded="false"><span class="ico" aria-hidden="true">⋮</span>更多</button>
+    <div class="menu" id="more-menu" hidden>
+      <button type="button" data-go="filters">选题和筛选</button>
+      <a href="index.html">返回首页</a>
+      <a href="section.html">练习</a>
+      <a href="mock.html">模考</a>
+      <a href="mistakes.html">错题本</a>
+      <a href="vocab.html">单词本</a>
+      <a href="goals.html">学习目标</a>
+    </div>
+  </div>
+</header>
+<div class="xrule" aria-hidden="true"></div>
+
+<!-- 说明 -->
+<div class="drawer" id="directions" hidden>
+  <p>每道题都有一个最佳答案。阅读和写作题请根据左边的短文作答；数学题可以随时打开 Desmos 计算器和公式表。</p>
+  <p>做完点“检查答案”可以马上看到解析。双击文章里的单词可以查词。点题号栏右边的 ABC 可以排除选项，点“标记”可以把题目留到最后复查。</p>
+</div>
+
+<!-- 主体：计算器 | 文章 | 题目 -->
+<main class="xmain" id="xmain">
+  <aside class="calc" id="calc" hidden>
+    <div class="calc-head">
+      <div class="seg dark" role="group" aria-label="计算器类型">
+        <button type="button" data-calc="graphing" aria-pressed="true">图形</button>
+        <button type="button" data-calc="scientific" aria-pressed="false">科学</button>
+      </div>
+      <button type="button" class="x" id="calc-close" aria-label="关闭计算器">×</button>
+    </div>
+    <div class="calc-body" id="calc-body"><p class="calc-msg">正在加载 Desmos…</p></div>
+  </aside>
+
+  <section class="pane left" id="pane-left"><div id="passage"></div></section>
+  <div class="divider" id="divider" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖动调整左右宽度"><span aria-hidden="true">◂▸</span></div>
+  <section class="pane right" id="pane-right">
+    <div id="card" aria-live="polite"><p class="loading">正在加载题目…</p></div>
+  </section>
+</main>
+
+<div class="xrule" aria-hidden="true"></div>
+<!-- 底栏 -->
+<footer class="xbottom">
+  <div class="who" id="stats">还没有做题记录</div>
+  <button type="button" class="qnav" id="qnav-btn" aria-expanded="false"><span id="pos"></span> <span aria-hidden="true">⌃</span></button>
+  <div class="xbtns">
+    <button type="button" class="blue" id="prev">上一题</button>
+    <button type="button" class="blue" id="next">下一题</button>
+  </div>
+</footer>
+
+<!-- 题目导航 -->
+<div class="pop-panel qgrid-panel" id="qgrid-panel" hidden>
+  <div class="pp-head"><strong>题目导航</strong><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+  <div class="legend"><span><i class="lg cur"></i>当前</span><span><i class="lg todo"></i>未作答</span><span><i class="lg lgflag"></i>已标记</span></div>
+  <div class="qgrid" id="qgrid"></div>
+</div>
+
+<!-- 筛选 -->
+<div class="pop-panel" id="filters" hidden>
+  <div class="pp-head"><strong>选题和筛选</strong><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+  <section class="filters" aria-label="选题">
+    <label>科目
+      <select id="f-section">
+        <option value="">全部</option>
+        <option value="reading_writing">阅读和写作</option>
+        <option value="math">数学</option>
+      </select>
+    </label>
+    <label>大类
+      <select id="f-domain"><option value="">全部</option></select>
+    </label>
+    <label>难度
+      <select id="f-diff">
+        <option value="">全部</option>
+        <option value="easy">简单</option>
+        <option value="medium">中等</option>
+        <option value="hard">困难</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="f-wrong"> 只看错题</label>
+    <label class="check"><input type="checkbox" id="f-flag"> 只看已标记</label>
+  </section>
+</div>
+
+<!-- 公式表（本站自己整理的常用公式） -->
+<div class="pop-panel ref-panel" id="ref" hidden>
+  <div class="pp-head"><span class="ref-tag">公式表</span><button type="button" class="x" data-close aria-label="关闭">×</button></div>
+  <div class="ref-body" id="ref-body"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="goals.js"></script>
+<script src="words.js"></script>
+<script src="exam-tools.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
