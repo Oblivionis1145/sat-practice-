@@ -58,4 +58,4 @@ python3 -m http.server 8000
 
 ## Desmos 计算器
 
-数学题的计算器用 Desmos API。`app.js` 开头的 `DESMOS_API_KEY` 现在是 Desmos 文档里的演示密钥，只能用来测试。正式上线前到 https://www.desmos.com/my-api 申请自己的密钥并替换。Claude 的预览页面不允许加载 Desmos，上线后才能看到。
+数学题的计算器用 Desmos API v1.12。密钥写在 `exam-tools.js` 开头的 `DESMOS_API_KEY`，是在 https://www.desmos.com/my-api 申请的正式密钥（这种密钥本来就会出现在网页代码里，可以公开）。Claude 的预览页面不允许加载 Desmos，上线后才能看到。

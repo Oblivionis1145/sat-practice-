@@ -3,7 +3,7 @@
 window.ExamTools = (() => {
   // Desmos 计算器的 API 密钥。下面这个是 Desmos 文档里的演示密钥，只能用来测试。
   // 正式上线前请到 https://www.desmos.com/my-api 申请自己的密钥，替换掉它。
-  const DESMOS_API_KEY = 'dcb31709b452b1cf9dc26972add0fda6';
+  const DESMOS_API_KEY = '86c3c406bf5d46a1afe909f59bfe600a';
   const DESMOS_VERSION = 'v1.12';
 
   const $ = (id) => document.getElementById(id);
