@@ -128,9 +128,26 @@
     showQuestion();
   }
 
+  // ---------- 每道题的用时（离开页面时暂停） ----------
+  const clock = { id: null, ms: 0, since: null };
+  function startClock(id) {
+    if (clock.id === id) return; // 同一道题重新画（比如排除选项）不重新计时
+    clock.id = id; clock.ms = 0; clock.since = document.hidden ? null : Date.now();
+  }
+  function takeClock() {
+    const ms = clock.ms + (clock.since ? Date.now() - clock.since : 0);
+    clock.ms = 0; clock.since = document.hidden ? null : Date.now();
+    return Math.min(900, Math.round(ms / 1000));
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (clock.since) clock.ms += Date.now() - clock.since; clock.since = null; }
+    else if (clock.id) clock.since = Date.now();
+  });
+
   // ---------- 显示题目 ----------
   function showQuestion() {
     picked = null;
+    if (list[index]) startClock(list[index].id);
     closePop();
     $('prev').disabled = index <= 0;
     $('next').disabled = index >= list.length - 1;
@@ -248,7 +265,7 @@
     // 每次作答都记下来，学习看板用它算各题型正确率的变化
     try {
       const log = JSON.parse(localStorage.getItem('sat-answers-v1') || '[]');
-      log.push({ id: q.id, domain: q.domain, ok: correct, t: Date.now() });
+      log.push({ id: q.id, domain: q.domain, diff: q.difficulty, ok: correct, t: Date.now(), sec: takeClock() });
       localStorage.setItem('sat-answers-v1', JSON.stringify(log.slice(-3000)));
     } catch {}
     updateStats();

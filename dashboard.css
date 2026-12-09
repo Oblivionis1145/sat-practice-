@@ -102,3 +102,17 @@
   .hero-num { font-size: 48px; }
 }
 @media (max-width: 640px) { .dtable.plan { min-width: 560px; } }
+/* 答题节奏：分段条（一个整体分成 4 部分） */
+.dash { --q1: light-dark(#257de0, #338ced); --q2: light-dark(#f47230, #e76624); --q3: light-dark(#00b894, #00a888); --q4: light-dark(#f2a600, #d28e05); }
+.pace { display: grid; gap: 16px; }
+.pace .empty { display: grid; place-items: center; min-height: 100px; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; border: 1px dashed var(--line); border-radius: 10px; }
+.pace-head { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; font-size: 14px; margin-bottom: 6px; }
+.pace-head .bad { color: var(--bad); }
+.segbar { display: flex; gap: 2px; height: 28px; }
+.segbar .seg { min-width: 2px; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; overflow: visible; font-size: 12px; font-weight: 600; color: #fff; cursor: default; }
+.segbar .seg:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.segbar .seg.q1 { background: var(--q1); } .segbar .seg.q2 { background: var(--q2); }
+.segbar .seg.q3 { background: var(--q3); } .segbar .seg.q4 { background: var(--q4); color: light-dark(#0b0b0b, #fff); }
+.segbar .seg span { white-space: nowrap; }
+.sw.q1, .key.q1 { background: var(--q1); } .sw.q2, .key.q2 { background: var(--q2); }
+.sw.q3, .key.q3 { background: var(--q3); } .sw.q4, .key.q4 { background: var(--q4); }

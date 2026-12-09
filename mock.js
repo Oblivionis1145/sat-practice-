@@ -158,9 +158,28 @@
     renderQuestion();
   }
 
+  // ---------- 每道题的用时 ----------
+  // st.times['0.m1'][题目 id] = 秒数。切换题目、去检查页、交卷、离开页面时把时间记上
+  let clk = null; // { key, id, since }
+  function flushTime() {
+    if (!clk || !st) return;
+    const add = (Date.now() - clk.since) / 1000;
+    st.times ||= {};
+    const tm = (st.times[clk.key] ||= {});
+    tm[clk.id] = Math.min(3600, Math.round(((tm[clk.id] || 0) + add) * 10) / 10);
+    clk = null;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { flushTime(); if (st) save(); }
+    else if (st && st.phase === 'module' && !$('xmain').hidden) clk = { key: `${st.sec}.${st.mod}`, id: qs()[st.q].id, since: Date.now() };
+  });
+  addEventListener('pagehide', () => { flushTime(); if (st) save(); });
+
   function renderQuestion() {
     const list = qs();
     const q = list[st.q];
+    flushTime();
+    clk = { key: `${st.sec}.${st.mod}`, id: q.id, since: Date.now() };
     const isMath = section().section === 'math';
     document.body.classList.toggle('math', isMath);
     document.body.classList.toggle('single', isMath || !q.passage);
@@ -225,6 +244,7 @@
 
   // ---------- 检查页 ----------
   function showReview() {
+    flushTime();
     st.phase = 'review'; save();
     chrome('review');
     $('xmain').hidden = true; $('screen').hidden = false;
@@ -267,6 +287,7 @@
     return okList.some((x) => norm(x) === norm(ans) || (!isNaN(toNum(x)) && Math.abs(toNum(x) - toNum(ans)) < 1e-4));
   }
   function submitModule() {
+    flushTime();
     stopTimer();
     strikeMode = false;
     if (st.mod === 'm1') {
@@ -369,7 +390,7 @@
       result.total += score;
       for (const mk of ['m1', m2]) {
         const a = st.answers[`${i}.${mk}`] || {};
-        s.modules[mk].questions.forEach((q, qi) => result.detail.push({ sec: s.section, mod: mk, n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]) }));
+        s.modules[mk].questions.forEach((q, qi) => result.detail.push({ sec: s.section, mod: mk, n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.${mk}`]?.[q.id] != null ? Math.round(st.times[`${i}.${mk}`][q.id]) : null }));
       }
       result[`route_${s.section}`] = m2;
       result[`count_${s.section}`] = { c1, n1, c2, n2 };
@@ -404,7 +425,7 @@
       <h3 class="sc-sub">Question review</h3>
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
-          <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> ${MODULE_NAMES[d.mod]} · Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}</span></summary>
+          <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> ${MODULE_NAMES[d.mod]} · Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>
           ${d.q.passage ? `<p class="passage">${esc(d.q.passage)}</p>` : ''}
           <p class="question">${esc(d.q.question)}</p>
           ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}

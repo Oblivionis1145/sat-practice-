@@ -120,8 +120,12 @@
   <!-- 题型 -->
   <section class="dcard">
     <div class="dhead">
-      <h2>各题型正确率</h2>
+      <h2>各题型表现</h2>
       <div class="row compare-pick">
+        <select id="metric" aria-label="指标">
+          <option value="ability">能力分（按难度加权）</option>
+          <option value="pct">正确率</option>
+        </select>
         <select id="cmp-a" aria-label="对比项 A"></select>
         <span class="muted small">对比</span>
         <select id="cmp-b" aria-label="对比项 B"></select>
@@ -129,10 +133,22 @@
     </div>
     <div class="legend" id="lg-bars"></div>
     <div class="chart bars" id="ch-bars"></div>
-    <p class="muted small">数据来自网站上的练习题和模考。做的题少于 3 道的题型不参与分析。</p>
+    <p class="muted small">能力分 0–100，表示答对一道中等难度题的把握：难题做对加分多，简单题做错扣分多；做的题少时会往 50 靠，避免几道题就下结论。数据来自网站上的练习和模考，少于 3 道题的题型不显示。</p>
     <details class="tableview">
       <summary>查看表格</summary>
       <table class="dtable" id="bar-table"></table>
+    </details>
+  </section>
+
+  <!-- 答题节奏 -->
+  <section class="dcard">
+    <div class="dhead"><h2>答题节奏</h2></div>
+    <div class="legend" id="pace-legend"></div>
+    <div id="pace" class="pace"></div>
+    <p class="muted small">「快」指用时不超过正式考试的平均节奏：阅读和写作每题约 71 秒，数学每题约 95 秒。只统计记录了用时的题。</p>
+    <details class="tableview">
+      <summary>查看表格</summary>
+      <table class="dtable" id="pace-table"></table>
     </details>
   </section>
 
@@ -145,7 +161,7 @@
     <ul class="advice" id="advice"></ul>
     <h3 class="h3">考前计划</h3>
     <div class="plan-wrap"><table class="dtable plan" id="plan"></table></div>
-    <p class="muted small">建议是根据你的成绩、各题型正确率和剩下的时间按固定规则算出来的，只作参考。</p>
+    <p class="muted small">建议是根据你的成绩、各题型能力分、答题节奏和剩下的时间按固定规则算出来的，只作参考。</p>
     <p class="muted small" id="apply-status"></p>
   </section>
 </main>
