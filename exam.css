@@ -222,3 +222,53 @@ button.blue:disabled { opacity: .35; cursor: default; }
 body.exam .skill-note { margin: 4px 0 0; font-size: 14px; }
 body.exam .linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
 .result .similar { margin-top: 12px; }
+
+/* ---------- 高亮和笔记 ---------- */
+.tool { position: relative; }
+#ann-btn.has::after {
+  content: attr(data-count); position: absolute; top: 0; right: 2px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: var(--accent); color: #fff; font: 700 10px/16px var(--font-ui);
+}
+mark.ann { color: inherit; border-radius: 2px; cursor: pointer; padding: 1px 0; }
+mark.ann.c-yellow { background: #ffe680; }
+mark.ann.c-blue { background: #c4dbff; }
+mark.ann.c-pink { background: #ffc6e0; }
+mark.ann.u { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+mark.ann.has-note::after { content: "✎"; font-size: .7em; vertical-align: super; margin-left: 1px; color: var(--accent); }
+mark.ann mark.ann { padding: 0; }
+mark.ann:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ann-menu {
+  position: fixed; z-index: 40; display: flex; gap: 6px; align-items: center; padding: 6px 8px;
+  background: var(--paper); border: 1px solid var(--line, #ccc); border-radius: 10px; box-shadow: 0 8px 24px -8px rgba(0,0,0,.35);
+}
+.ann-menu button, .ann-tools button { font: 600 14px var(--font-ui); cursor: pointer; }
+.sw { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.25); padding: 0; }
+.sw.c-yellow, .dot.c-yellow { background: #ffe680; }
+.sw.c-blue, .dot.c-blue { background: #c4dbff; }
+.sw.c-pink, .dot.c-pink { background: #ffc6e0; }
+.sw[aria-pressed=true] { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.ub { width: 30px; height: 30px; border: 1.5px solid var(--strong-line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.ub[aria-pressed=true] { background: var(--ink); color: #fff; }
+.ann-menu .nb { height: 30px; padding: 0 10px; border: 1.5px solid var(--strong-line); border-radius: 999px; background: var(--paper); color: var(--ink); }
+.ann-panel {
+  position: fixed; z-index: 35; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(560px, calc(100vw - 24px));
+  max-height: min(60vh, 520px); overflow-y: auto; background: var(--paper); border: 1px solid #c8c8c8; border-radius: 12px;
+  box-shadow: 0 20px 50px -18px rgba(0,0,0,.45); padding: 12px 16px 14px; display: grid; gap: 10px; font-family: var(--font-ui);
+}
+.ann-head { display: flex; align-items: baseline; gap: 10px; padding-right: 36px; position: relative; }
+.ann-head strong { white-space: nowrap; }
+.ann-quote { color: var(--muted); font-size: 14px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ann-head .x { position: absolute; top: -6px; right: -8px; width: 40px; height: 40px; font-size: 22px; line-height: 1; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.ann-tools { display: flex; gap: 10px; align-items: center; }
+.ann-panel textarea { width: 100%; font: 15px/1.45 var(--font-ui); padding: 8px 10px; border: 1.5px solid var(--choice-line); border-radius: 8px; resize: vertical; color: var(--ink); background: var(--paper); }
+.ann-foot { display: flex; gap: 10px; align-items: center; }
+.ann-foot .sp { flex: 1; }
+.ann-foot .blue { min-height: 38px; padding: 0 20px; }
+.ann-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ann-list button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px; cursor: pointer; font: inherit; color: var(--ink); }
+.ann-list button:hover { background: var(--chrome); }
+.ann-list .dot { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; border: 1px solid rgba(0,0,0,.2); }
+.ann-list .q { display: block; font-style: italic; }
+.ann-list .n { display: block; color: var(--muted); font-size: 14px; white-space: pre-wrap; margin-top: 2px; }
+.ann-empty { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 700px) { .ann-panel { bottom: 76px; } }

@@ -10,6 +10,7 @@
 - `supabase/functions/classify-questions/index.ts`：Claude 校对用的 Supabase 云函数（见下面「Claude 校对和分类」）
 - `supabase-config.js`：Supabase 网址和 publishable key（可以公开）。数据库设置脚本在 `supabase/setup.sql`
 - `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
+- `annotate.js`：做题页和模考共用的「高亮和笔记」（类似 Bluebook 的 Annotate）。选中文章或题目里的文字后可以选三种颜色高亮、加下划线、写笔记；点高亮可以修改或删除；顶栏按钮列出本题全部标注。做题页的笔记按题目存在浏览器里（`sat-notes-v1`），模考的只在这次模考里有效，交卷后清掉
 - `practice.html`：做题页，网址后加 `#math`、`#reading-writing`、`#wrong` 或考点名（如 `#algebra`）可以直接进入对应内容
 - `dashboard.html`、`dashboard.js`、`dashboard.css`：学习看板。考试倒计时（默认下一次官方考试，官方日期写在 `dashboard.js` 开头的 `OFFICIAL`，每年要按 College Board 日历更新一次）、成绩折线图、各题型正确率对比、分析建议和考前计划。做题页和模考会记录每道题的用时（`sat-answers-v1` 的 `sec`、模考成绩里的 `time`），看板用它分析答题节奏；能力分按题目难度加权（Rasch 模型，简单 -1、中等 0、难 +1）
 - `skills.js`：College Board 的 30 个具体技能和每个技能的提高建议，看板、做题页（`practice.html#skill-words-in-context` 只练一个技能）和管理员后台共用。看板的技能详情里每个技能都有 Khan Academy 链接（Khan 的具体课程地址经常变，所以链到站内搜索；总课程是 https://www.khanacademy.org/digital-sat）

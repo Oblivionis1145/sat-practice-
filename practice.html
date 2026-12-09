@@ -24,6 +24,7 @@
     <button type="button" class="pill" id="timer-btn">隐藏</button>
   </div>
   <div class="xright">
+    <button type="button" class="tool" id="ann-btn" aria-expanded="false" title="选中文章或题目里的文字后点这里"><span class="ico" aria-hidden="true">✎</span>高亮和笔记</button>
     <button type="button" class="tool" id="calc-btn" hidden><span class="ico" aria-hidden="true">▦</span>计算器</button>
     <button type="button" class="tool" id="ref-btn" hidden><span class="ico serif" aria-hidden="true">x²</span>公式表</button>
     <button type="button" class="tool" id="more-btn" aria-expanded="false"><span class="ico" aria-hidden="true">⋮</span>更多</button>
@@ -45,6 +46,7 @@
 <div class="drawer" id="directions" hidden>
   <p>每道题都有一个最佳答案。阅读和写作题请根据左边的短文作答；数学题可以随时打开 Desmos 计算器和公式表。</p>
   <p>做完点“检查答案”可以马上看到解析。双击文章里的单词可以查词。点题号栏右边的 ABC 可以排除选项，点“标记”可以把题目留到最后复查。</p>
+  <p>选中文章或题目里的文字，可以高亮、加下划线或写笔记；点顶栏的“高亮和笔记”可以看本题所有的笔记。笔记会保存在这台电脑的浏览器里。</p>
 </div>
 
 <!-- 主体：计算器 | 文章 | 题目 -->
@@ -126,6 +128,7 @@
 <script src="words.js"></script>
 <script src="exam-tools.js"></script>
 <script src="skills.js"></script>
+<script src="annotate.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

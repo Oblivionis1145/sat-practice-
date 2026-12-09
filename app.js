@@ -51,6 +51,16 @@
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+  // 高亮和笔记：按题目 id 存在这台电脑的浏览器里
+  const NOTES_KEY = 'sat-notes-v1';
+  const NOTES = {
+    get: (k) => { try { return (JSON.parse(localStorage.getItem(NOTES_KEY)) || {})[k]; } catch { return null; } },
+    set: (k, v) => {
+      let all = {}; try { all = JSON.parse(localStorage.getItem(NOTES_KEY)) || {}; } catch { /* 忽略 */ }
+      if (v.length) all[k] = v; else delete all[k];
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(all)); } catch { /* 忽略 */ }
+    },
+  };
   function renderMath(el) {
     if (window.renderMathInElement) {
       renderMathInElement(el, {
@@ -156,6 +166,7 @@
 
     if (!list.length) {
       setLayout(null);
+      Annotate.attach({ roots: {}, key: '', store: { get: () => [], set() {} } });
       $('passage').innerHTML = '';
       card.innerHTML = `<p class="empty">${esc(t(fWrong.checked ? '没有错题，继续保持。' : skillFilter ? '这个技能还没有题目，题库会慢慢补上。' : '这个条件下还没有题目，换个筛选试试。'))}</p>
         <button type="button" class="blue" data-open-filters>${esc(t('选题和筛选'))}</button>`;
@@ -197,6 +208,10 @@
     renderMath(card);
     renderMath($('passage'));
     $('pane-right').scrollTop = 0; $('pane-left').scrollTop = 0;
+    Annotate.attach({
+      roots: { passage: $('passage').querySelector('.passage'), stem: card.querySelector('.stem'), question: card.querySelector('.question') },
+      key: q.id, store: NOTES,
+    });
 
     card.querySelectorAll('.choice').forEach((btn) => {
       btn.addEventListener('click', () => {

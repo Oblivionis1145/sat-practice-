@@ -23,6 +23,11 @@
   const struck = {};
 
   const save = () => write(STATE_KEY, st);
+  // 高亮和笔记只在这次模考里有效（和进度一起保存，交卷或放弃后清掉）
+  const ANN = {
+    get: (k) => st?.ann?.[k],
+    set: (k, v) => { if (!st) return; st.ann ||= {}; if (v.length) st.ann[k] = v; else delete st.ann[k]; save(); },
+  };
   const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
   const section = () => test.sections[st.sec];
   const mod = () => section().modules[st.mod];
@@ -109,6 +114,8 @@
     $('ref-btn').hidden = !isMath;
     if (!isMath) ExamTools.closeCalc();
     $('qnav-btn').hidden = mode !== 'module';
+    $('ann-btn').hidden = !inExam;
+    if (!inExam) Annotate.close();
     document.querySelectorAll('.pop-panel, .menu').forEach((p) => (p.hidden = true));
   }
 
@@ -269,6 +276,10 @@
     ExamTools.renderMath($('card'));
     ExamTools.renderMath($('passage'));
     $('pane-right').scrollTop = 0; $('pane-left').scrollTop = 0;
+    Annotate.attach({
+      roots: { passage: $('passage').querySelector('.passage'), stem: $('card').querySelector('.stem'), question: $('card').querySelector('.question') },
+      key: `${st.sec}.${st.mod}.${q.id}`, store: ANN,
+    });
 
     $('card').querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       if (b.closest('.crow').classList.contains('struck')) return;
