@@ -10,6 +10,7 @@ window.Goals = (() => {
     questions: { name: '做题', unit: '题', auto: true, hint: '在做题页提交答案时自动记录' , link: 'practice.html', go: '去做题' },
     reviews: { name: '复习错题', unit: '题', auto: true, hint: '重做错题本里的题时自动记录' , link: 'practice.html#wrong', go: '去错题本' },
     words: { name: '新单词', unit: '个', auto: true, hint: '把单词加入单词本时自动记录' , link: 'vocab.html', go: '去背单词' },
+    minutes: { name: '学习时间', unit: '分钟', auto: true, hint: '做题和模考时自动计时（离开页面时暂停）', link: 'practice.html', go: '去做题' },
     mocks: { name: '模考', unit: '次', auto: false, hint: '在 Bluebook 做完一次完整模考后点 +1' , link: 'https://bluebook.collegeboard.org/', go: '打开 Bluebook' },
   };
 
@@ -18,6 +19,7 @@ window.Goals = (() => {
       { id: 'questions', target: 10 },
       { id: 'reviews', target: 5 },
       { id: 'words', target: 10 },
+      { id: 'minutes', target: 30 },
     ],
     weekly: [
       { id: 'mocks', target: 1 },
@@ -44,7 +46,7 @@ window.Goals = (() => {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 不能存储时忽略 */ }
   }
 
-  // 记录一次学习行为。metric 是 questions / reviews / words / mocks 或自定义目标的 id
+  // 记录一次学习行为。metric 是 questions / reviews / words / minutes / mocks 或自定义目标的 id
   function log(metric, n = 1) {
     const all = read(LOG_KEY, {});
     const k = dayKey();
@@ -56,7 +58,8 @@ window.Goals = (() => {
   // 某个项目在一组日期里的总数
   function sum(metric, keys) {
     const all = read(LOG_KEY, {});
-    return keys.reduce((s, k) => s + ((all[k] && all[k][metric]) || 0), 0);
+    const total = keys.reduce((s, k) => s + ((all[k] && all[k][metric]) || 0), 0);
+    return metric === 'minutes' ? Math.floor(total) : total; // 学习时间按秒累计，显示整分钟
   }
   const today = (metric) => sum(metric, [dayKey()]);
   const thisWeek = (metric) => sum(metric, weekKeys());

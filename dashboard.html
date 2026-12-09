@@ -27,6 +27,19 @@
 <main class="wrap dash">
   <h1 class="page-title">学习看板</h1>
 
+  <!-- 第一次来：还没有任何数据时提示先做诊断测试 -->
+  <section class="dcard onboard" id="onboard" hidden>
+    <div>
+      <h2>第一次来？先做一次诊断测试</h2>
+      <p class="muted">24 道题，大约 35 分钟，覆盖全部 8 个题型。做完会估一个分数，并告诉你哪些技能最该先练。</p>
+    </div>
+    <div class="row">
+      <a class="btn small primary" href="mock.html#diagnostic">开始诊断测试</a>
+      <button type="button" class="btn small" id="onboard-score">已经考过？添加成绩</button>
+      <button type="button" class="linkish small" id="onboard-hide">不用了</button>
+    </div>
+  </section>
+
   <!-- 倒计时 + 目标分 -->
   <section class="dgrid top-row">
     <article class="dcard countdown">
@@ -156,6 +169,7 @@
       <span class="muted small" id="bench-note"></span>
     </div>
     <p class="lvl-legend" id="lvl-legend"></p>
+    <p class="muted small">想看讲解视频：<a href="https://www.khanacademy.org/digital-sat" target="_blank" rel="noopener">Khan Academy 免费 SAT 课程 ↗</a>。每个技能旁边的 Khan Academy 链接会打开对应的搜索结果。</p>
     <div id="skills" class="skills"></div>
   </section>
 

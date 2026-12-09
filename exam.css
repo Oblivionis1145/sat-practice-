@@ -132,7 +132,7 @@ body.calc-open .pane.right { justify-self: stretch; width: auto; }
 .spr input { width: 220px; border: 1.5px solid var(--strong-line); border-radius: 8px; padding: 10px 14px; background: var(--paper); }
 
 .actions { margin-top: 24px; }
-button.blue {
+button.blue, a.blue {
   font: 600 17px/1 var(--font-ui); color: #fff; background: var(--accent); border: 0; border-radius: 999px;
   padding: 0 26px; min-height: 48px; cursor: pointer; white-space: nowrap;
 }
@@ -221,3 +221,4 @@ button.blue:disabled { opacity: .35; cursor: default; }
 @media (max-width: 760px) { .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ref-grid figure, .ref-grid figure:nth-child(n+6) { grid-column: span 1; } .ref-grid figure.wide { grid-column: span 2; } }
 body.exam .skill-note { margin: 4px 0 0; font-size: 14px; }
 body.exam .linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+.result .similar { margin-top: 12px; }

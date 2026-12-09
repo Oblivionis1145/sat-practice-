@@ -40,18 +40,58 @@
     else if (entry.file.startsWith('remote:')) data = (await sbFetch(`mock_tests?select=data&id=eq.${encodeURIComponent(entry.id)}`))[0]?.data;
     else data = await fetch('tests/' + entry.file).then((r) => r.json());
     if (!data) throw new Error('test not found');
-    // 题目可以直接写在模考文件里，也可以只写 id，从 questions.json 里找
-    const needIds = data.sections.some((s) => Object.values(s.modules).some((m) => m.questions.some((q) => typeof q === 'string')));
+    // 题目可以直接写在模考文件里，也可以只写 id，从 questions.json 里找。
+    // 诊断测试用「题位」：{ slot, domain, skill, difficulty, question }。question 空着时，自动从题库挑一道符合条件的题
+    const items = data.sections.flatMap((s) => Object.values(s.modules).flatMap((m) => m.questions));
+    const needIds = items.some((q) => typeof q === 'string' || (q && q.slot && typeof q.question !== 'object'));
     let bank = {};
     if (needIds) {
       const qb = await fetch('questions.json').then((r) => r.json());
       for (const q of qb.questions || []) bank[q.id] = q;
     }
+    const empty = items.some((q) => q && q.slot && !q.question);
+    const pool = empty ? await questionPool(bank) : [];
+    const used = new Set();
+    const pick = (slot, sec) => {
+      const free = pool.filter((q) => q.section === sec && !used.has(q.id));
+      const tries = [
+        (q) => q.skill === slot.skill && q.difficulty === slot.difficulty,
+        (q) => q.skill === slot.skill,
+        (q) => q.domain === slot.domain && q.difficulty === slot.difficulty,
+        (q) => q.domain === slot.domain,
+      ];
+      for (const f of tries) { const q = free.find(f); if (q) return q; }
+      return null;
+    };
+    let filled = 0, slots = 0;
     for (const s of data.sections) {
-      for (const m of Object.values(s.modules)) m.questions = m.questions.map((q) => (typeof q === 'string' ? bank[q] : q)).filter(Boolean);
+      for (const m of Object.values(s.modules)) {
+        // 先放固定的题，再给空题位挑题，避免挑到后面固定要用的题
+        m.questions.forEach((q) => { const id = typeof q === 'string' ? q : q?.slot ? (typeof q.question === 'string' ? q.question : q.question?.id) : q?.id; if (id) used.add(id); });
+        m.questions = m.questions.map((q) => {
+          if (typeof q === 'string') return bank[q];
+          if (q && q.slot) {
+            slots++;
+            const got = typeof q.question === 'string' ? bank[q.question] : q.question || pick(q, s.section);
+            if (got) { filled++; used.add(got.id); }
+            return got;
+          }
+          return q;
+        }).filter(Boolean);
+      }
     }
+    data.slotInfo = slots ? { slots, filled } : null;
     data.file = entry.file;
     return data;
+  }
+  // 诊断测试的题库：questions.json + 演示模考里写好的原创题
+  async function questionPool(bank) {
+    const pool = Object.values(bank).filter((q) => q.status !== 'retired');
+    try {
+      const demo = await fetch('tests/demo.json').then((r) => r.json());
+      demo.sections.forEach((s) => Object.values(s.modules).forEach((m) => m.questions.forEach((q) => { if (typeof q === 'object' && q.id && !bank[q.id]) pool.push(q); })));
+    } catch {}
+    return pool;
   }
 
   // ---------- 画面切换 ----------
@@ -85,7 +125,7 @@
       ${saved && saved.phase !== 'done' ? `<div class="resume">You have a test in progress. <button type="button" class="blue" id="resume">Resume</button> <button type="button" class="pill big" id="discard">Discard</button></div>` : ''}
       <div class="tlist">${index.tests.map((e, i) => `
         <article class="tcard">
-          <h3>${esc(e.title)} ${e.demo ? '<span class="badge">Demo</span>' : ''}</h3>
+          <h3>${esc(e.title)} ${e.demo ? '<span class="badge">Demo</span>' : ''}${e.diagnostic ? '<span class="badge diag">Start here</span>' : ''}</h3>
           <p class="muted">${esc(e.summary || '')}</p>
           <button type="button" class="blue" data-start="${i}">Start</button>
         </article>`).join('') || '<p class="muted">No practice tests yet.</p>'}</div>
@@ -106,9 +146,11 @@
   }
 
   // ---------- 2. 规则说明 ----------
+  const singleModule = (s) => !s.modules.m2_easier && !s.modules.m2_harder;
   function showIntro() {
     chrome('screen');
     $('x-title').textContent = test.title;
+    if (test.sections.every(singleModule)) return showDiagIntro();
     const rows = test.sections.map((s) => {
       const m1 = s.modules.m1, m2 = s.modules.m2_harder || s.modules.m2_easier;
       return `<tr><td>${SECTION_TITLES[s.section]}</td><td>${m1.questions.length} + ${m2.questions.length}</td><td>${fmt(m1.time)} + ${fmt(m2.time)}</td></tr>`;
@@ -146,6 +188,7 @@
     showModule();
   }
   function moduleTitle() {
+    if (singleModule(section())) return `Section ${st.sec + 1}: ${SECTION_TITLES[section().section]}`;
     return `Section ${st.sec + 1}, ${MODULE_NAMES[st.mod]}: ${SECTION_TITLES[section().section]}`;
   }
   function showModule() {
@@ -167,6 +210,8 @@
     st.times ||= {};
     const tm = (st.times[clk.key] ||= {});
     tm[clk.id] = Math.min(3600, Math.round(((tm[clk.id] || 0) + add) * 10) / 10);
+    // 学习时间目标：管理员试做不算
+    if (window.Goals && test && test.file !== 'preview' && add > 0) Goals.log('minutes', Math.min(add, 3600) / 60);
     clk = null;
   }
   document.addEventListener('visibilitychange', () => {
@@ -290,11 +335,23 @@
     flushTime();
     stopTimer();
     strikeMode = false;
+    if (singleModule(section())) {
+      if (st.sec + 1 < test.sections.length) {
+        if ((test.break_seconds ?? 0) > 0) return startBreak();
+        const nextTitle = SECTION_TITLES[test.sections[st.sec + 1].section];
+        st.transMsg = `${SECTION_TITLES[section().section]} is complete. ${nextTitle} is next.`;
+        st.sec += 1; st.mod = 'm1';
+        st.phase = 'transition'; save();
+        return showTransition(st.transMsg, startModule);
+      }
+      return finish();
+    }
     if (st.mod === 'm1') {
       const s = section();
       const ratio = correctCount(st.sec, 'm1') / Math.max(1, s.modules.m1.questions.length);
       st.mod = ratio >= (s.route_threshold ?? 0.6) && s.modules.m2_harder ? 'm2_harder' : 'm2_easier';
       st.routes[st.sec] = st.mod;
+      st.transMsg = `Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[s.section]} is next.`;
       st.phase = 'transition'; save();
       showTransition(`Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[s.section]} is next.`, startModule);
     } else if (st.sec + 1 < test.sections.length) {
@@ -381,6 +438,7 @@
   function finish() {
     stopTimer();
     const result = { title: test.title, file: test.file, at: Date.now(), scores: {}, detail: [], total: 0 };
+    if (test.sections.every(singleModule)) return finishDiagnostic(result);
     test.sections.forEach((s, i) => {
       const m2 = st.routes[i] || 'm2_easier';
       const c1 = correctCount(i, 'm1'), n1 = s.modules.m1.questions.length;
@@ -409,8 +467,94 @@
     st = null;
     showResults(result);
   }
+  // ---------- 诊断测试 ----------
+  // 每科一个模块，不分难易路线。用能力分（按难度加权）估分：每科分数 ≈ 200 + 6 × 能力分
+  const DIFF_B = { easy: -1, medium: 0, hard: 1 };
+  function ability(rs) {
+    let th = 0;
+    for (let k = 0; k < 30; k++) {
+      let g = -th, h = -1;
+      for (const r of rs) { const p = 1 / (1 + Math.exp(-(th - (DIFF_B[r.q.difficulty] ?? 0)))); g += (r.ok ? 1 : 0) - p; h -= p * (1 - p); }
+      const step = g / h; th -= step; if (Math.abs(step) < 1e-6) break;
+    }
+    return 100 / (1 + Math.exp(-th));
+  }
+  function showDiagIntro() {
+    const n = test.sections.reduce((a, s) => a + s.modules.m1.questions.length, 0);
+    const rows = test.sections.map((s) => `<tr><td>${SECTION_TITLES[s.section]}</td><td>${s.modules.m1.questions.length}</td><td>${fmt(s.modules.m1.time)}</td></tr>`).join('');
+    const info = test.slotInfo;
+    $('screen').innerHTML = `<div class="sc-wrap">
+      <h2 class="sc-title">${esc(test.title)}</h2>
+      <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so we can estimate your score and find what to practice first.')}</p>
+      ${info && info.filled < info.slots ? `<p class="note">The question bank is still growing: ${info.filled} of ${info.slots} questions are available right now, so the estimate will be rough.</p>` : ''}
+      <table class="att"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
+      <ul class="rules">
+        <li>${n} questions in total, from easy to hard, covering all 8 question types.</li>
+        <li>Each section is timed. You can move between questions, mark them for review, and cross out choices.</li>
+        <li>Answers are shown at the end, with an estimated score, your level in each skill, and a study plan on the dashboard.</li>
+        <li>Math: the Desmos calculator and the reference sheet are available.</li>
+      </ul>
+      <div class="row-actions"><button type="button" class="blue" id="begin"${n ? '' : ' disabled'}>Begin</button><button type="button" class="pill big" id="back-list">Back</button></div>
+      ${n ? '' : '<p class="note">Not enough questions in the bank yet.</p>'}
+    </div>`;
+    $('begin').addEventListener('click', () => {
+      st = { testFile: test.file, title: test.title, phase: 'module', sec: 0, mod: 'm1', q: 0, answers: {}, flags: {}, routes: {}, startedAt: Date.now() };
+      startModule();
+    });
+    $('back-list').addEventListener('click', showList);
+  }
+  function finishDiagnostic(result) {
+    result.diagnostic = true;
+    test.sections.forEach((s, i) => {
+      const a = st.answers[`${i}.m1`] || {};
+      const rs = s.modules.m1.questions.map((q, qi) => ({ sec: s.section, mod: 'm1', n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.m1`]?.[q.id] != null ? Math.round(st.times[`${i}.m1`][q.id]) : null }));
+      result.detail.push(...rs);
+      const score = rs.length ? Math.max(200, Math.min(800, Math.round((200 + 6 * ability(rs)) / 10) * 10)) : null;
+      result.scores[s.section] = score;
+      result.total += score || 0;
+      result[`count_${s.section}`] = { c1: rs.filter((r) => r.ok).length, n1: rs.length, c2: 0, n2: 0 };
+    });
+    if (test.file !== 'preview') {
+      const attempts = read(ATTEMPTS_KEY, []);
+      attempts.push(result);
+      write(ATTEMPTS_KEY, attempts.slice(-20));
+      const progress = read('sat-progress-v1', {});
+      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
+      write('sat-progress-v1', progress);
+    }
+    localStorage.removeItem(STATE_KEY);
+    st = null;
+    showResults(result);
+  }
+  function showDiagResults(r) {
+    chrome('screen');
+    $('x-title').textContent = 'Diagnostic Results';
+    const secs = Object.keys(r.scores);
+    $('screen').innerHTML = `<div class="sc-wrap">
+      <p class="muted">${esc(r.title)} · ${new Date(r.at).toLocaleString()}</p>
+      <div class="score-hero">
+        <div><span class="lbl">Estimated total</span><span class="big">${r.total}</span><span class="muted">400–1600 · ±60</span></div>
+        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k] ?? '–'}</span><span class="muted">${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`).join('')}
+      </div>
+      <p class="note">This is a rough estimate from a short test. It weighs harder questions more, but a full practice test gives a more reliable score.</p>
+      <div class="row-actions"><a class="blue" href="dashboard.html#report-${r.at}">See your skill levels and study plan</a><button type="button" class="pill big" id="to-list">Back to practice tests</button></div>
+      <h3 class="sc-sub">Question review</h3>
+      ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
+        <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
+          <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>
+          ${d.q.passage ? `<p class="passage">${esc(d.q.passage)}</p>` : ''}
+          <p class="question">${esc(d.q.question)}</p>
+          ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
+          <div class="expl">${esc(d.q.explanation || '')}</div>
+        </details>`).join('')}</div>`).join('')}
+    </div>`;
+    ExamTools.renderMath($('screen'));
+    $('to-list').addEventListener('click', showList);
+  }
+
   function showResults(r) {
     stopTimer();
+    if (r.diagnostic) return showDiagResults(r);
     chrome('screen');
     $('x-title').textContent = 'Your Results';
     const secs = Object.keys(r.scores);
@@ -446,7 +590,7 @@
     if (!entry) { localStorage.removeItem(STATE_KEY); return showList(); }
     test = await loadTest(entry);
     if (st.phase === 'break') return showBreak();
-    if (st.phase === 'transition') return showTransition(`Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[section().section]} is next.`, startModule);
+    if (st.phase === 'transition') return showTransition(st.transMsg || `Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[section().section]} is next.`, startModule);
     if (Date.now() >= st.deadline) return submitModule(); // 离开期间时间已经用完
     if (st.phase === 'review') { showModule(); return showReview(); }
     showModule();
@@ -518,9 +662,20 @@
     }
     return d;
   }
+  // #diagnostic：直接打开诊断测试的说明页（看板上的“开始诊断测试”用）
+  function openDiagnostic() {
+    const e = index && index.tests.find((x) => x.diagnostic);
+    if (e) loadTest(e).then((d) => { test = d; showIntro(); }).catch(showList); else showList();
+  }
+  addEventListener('hashchange', () => {
+    const saved = read(STATE_KEY, null);
+    if (index && location.hash === '#diagnostic' && !(saved && saved.phase)) openDiagnostic();
+  });
   loadIndex().then((d) => {
     index = d;
     const saved = read(STATE_KEY, null);
-    if (saved && saved.phase && location.hash === '#resume') resume(); else showList();
+    if (saved && saved.phase && location.hash === '#resume') resume();
+    else if (location.hash === '#diagnostic' && !(saved && saved.phase)) openDiagnostic();
+    else showList();
   }).catch(() => { chrome('screen'); $('screen').innerHTML = '<div class="sc-wrap"><p>Could not load practice tests.</p></div>'; });
 }

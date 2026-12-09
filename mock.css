@@ -66,3 +66,5 @@ body.exam [hidden] { display: none !important; }
   .bigclock { font-size: 2.6rem; }
   .score-hero { gap: 18px; }
 }
+.badge.diag { background: #e3ecff; color: #1f3a9e; }
+a.blue { display: inline-flex; align-items: center; text-decoration: none; }

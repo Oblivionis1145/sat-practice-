@@ -35,7 +35,7 @@
     { code: 'geometry_trigonometry', short: '几何三角', sec: 'math', name: '几何与三角', w: 0.15 },
   ];
   const DOMAIN_LINK = (code) => 'practice.html#' + code.replace(/_/g, '-');
-  const KIND_NAMES = { official: 'SAT 正式考试', bluebook: 'Bluebook 官方模考', psat: 'PSAT', other: '其他模考', site: '网站模考' };
+  const KIND_NAMES = { official: 'SAT 正式考试', bluebook: 'Bluebook 官方模考', psat: 'PSAT', other: '其他模考', site: '网站模考', diagnostic: '诊断测试' };
 
   // ---------- 日期工具（全部按本地日期算） ----------
   const p2 = (n) => String(n).padStart(2, '0');
@@ -92,7 +92,7 @@
     const mine = cfg.scores.map((s) => ({ ...s, total: s.rw + s.math, official: s.kind === 'official' || s.kind === 'psat' }));
     const site = read('sat-mock-attempts-v1', []).filter((a) => a.scores && a.scores.reading_writing != null && a.scores.math != null)
       .filter((a) => inc || a.file !== 'demo.json')
-      .map((a, i) => ({ id: 'site-' + a.at, date: ymd(new Date(a.at)), at: a.at, kind: 'site', note: a.title, rw: a.scores.reading_writing, math: a.scores.math, total: a.total, official: false, site: true, idx: i }));
+      .map((a, i) => ({ id: 'site-' + a.at, date: ymd(new Date(a.at)), at: a.at, kind: a.diagnostic ? 'diagnostic' : 'site', note: a.title, rw: a.scores.reading_writing, math: a.scores.math, total: a.total, official: false, site: true, idx: i }));
     return [...mine, ...site].sort((a, b) => a.date.localeCompare(b.date) || (a.at || 0) - (b.at || 0));
   }
 
@@ -134,6 +134,10 @@
   }
 
   // ---------- 技能详情 ----------
+  // Khan Academy 的 Digital SAT 课程是免费的。每个技能的具体页面地址经常变，所以链接到站内搜索
+  const KHAN = 'https://www.khanacademy.org/digital-sat';
+  const khanLink = (k) => 'https://www.khanacademy.org/search?page_search_query=' + encodeURIComponent('SAT ' + ((window.I18N_EN && I18N_EN[k.name]) || k.name));
+
   function renderSkills() {
     const recs = answerRecords();
     const B = benchmark();
@@ -151,7 +155,7 @@
             const v = statOf(drs.filter((r) => r.skill === k.code)), lv = levelOf(v);
             return `<li>
               <div class="sk-top"><b>${escH(t(k.name))}</b>${chip(lv)}<span class="muted small">${v.n ? escH(t('能力分 {a} · 正确率 {p}%', { a: v.ability, p: v.pct })) + ` (${v.ok}/${v.n})` + (v.avgSec != null ? ' · ' + escH(t('平均 {s}', { s: fmtSec(v.avgSec) })) : '') : escH(t('还没做过'))}</span>
-                <a class="sk-go" href="practice.html#skill-${k.code.replace(/_/g, '-')}">${escH(t('练这个技能'))} →</a></div>
+                <span class="sk-go"><a href="practice.html#skill-${k.code.replace(/_/g, '-')}">${escH(t('练这个技能'))} →</a><a href="${khanLink(k)}" target="_blank" rel="noopener" title="${escH(t('在 Khan Academy 搜这个技能的免费课程'))}">Khan Academy ↗</a></span></div>
               <p class="sk-tip"><span>${escH(t('怎么提高：'))}</span>${escH(t(k.tip))}</p>
             </li>`;
           }).join('')}</ul>
@@ -757,7 +761,20 @@
     $('apply-status').innerHTML = `${escH(t('已更新：每天做题 {n} 题，复习错题 {r} 道，每周模考 1 次。', { n: plan.daily, r: plan.reviews }))} <a href="goals.html">${escH(t('查看目标'))}</a>`;
   });
 
-  function renderAll() { renderCountdown(); renderScores(); renderReport(); renderBars(); renderSkills(); renderPace(); renderAdvice(); }
+  // ---------- 第一次来的提示 ----------
+  // 没做过诊断测试、没填过成绩、做题少于 20 道时显示；点“不用了”以后不再显示
+  function renderOnboard() {
+    const attempts = read('sat-mock-attempts-v1', []);
+    const answered = read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
+    $('onboard').hidden = !!cfg.hideOnboard || attempts.some((a) => a.diagnostic) || cfg.scores.length > 0 || answered >= 20;
+  }
+  $('onboard-hide').addEventListener('click', () => { cfg.hideOnboard = true; save(); renderOnboard(); });
+  $('onboard-score').addEventListener('click', () => {
+    if (form.hidden) $('add-score-btn').click();
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  function renderAll() { renderOnboard(); renderCountdown(); renderScores(); renderReport(); renderBars(); renderSkills(); renderPace(); renderAdvice(); }
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderScores(); renderBars(); renderPace(); }, 150); });
   // 从模考成绩页跳过来：#report-时间戳

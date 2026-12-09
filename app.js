@@ -256,7 +256,8 @@
       : (q.acceptable_answers || [q.answer]).some((a) => norm(a) === norm(picked));
 
     const wasWrong = progress[q.id] && !progress[q.id].lastCorrect;
-    if (window.Goals) { Goals.log('questions'); if (wasWrong) Goals.log('reviews'); }
+    const sec = takeClock();
+    if (window.Goals) { Goals.log('questions'); if (wasWrong) Goals.log('reviews'); if (sec) Goals.log('minutes', sec / 60); }
 
     const rec = progress[q.id] || { tries: 0 };
     rec.tries += 1;
@@ -266,7 +267,7 @@
     // 每次作答都记下来，学习看板用它算各题型正确率的变化
     try {
       const log = JSON.parse(localStorage.getItem('sat-answers-v1') || '[]');
-      log.push({ id: q.id, domain: q.domain, skill: q.skill, diff: q.difficulty, ok: correct, t: Date.now(), sec: takeClock() });
+      log.push({ id: q.id, domain: q.domain, skill: q.skill, diff: q.difficulty, ok: correct, t: Date.now(), sec });
       localStorage.setItem('sat-answers-v1', JSON.stringify(log.slice(-3000)));
     } catch {}
     updateStats();
@@ -286,9 +287,30 @@
     if (q.choice_explanations) {
       html += '<dl>' + Object.entries(q.choice_explanations).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
     }
+    if (!correct) html += `<button type="button" class="pill similar" data-similar="${esc(q.id)}">${esc(t('再来一道同类题'))}</button>`;
     $('result').innerHTML = html + '</div>';
     renderMath($('result'));
   }
+
+  // 做错以后再来一道同技能的题（没有同技能的就找同题型的），优先选还没做对过的
+  function similarTo(q) {
+    const pool = allQuestions.filter((x) => x.id !== q.id && (SHOW_DRAFTS || x.status === 'reviewed'));
+    const fresh = (x) => !(progress[x.id] && progress[x.id].lastCorrect);
+    return pool.find((x) => q.skill && x.skill === q.skill && fresh(x)) || pool.find((x) => q.skill && x.skill === q.skill)
+      || pool.find((x) => x.domain === q.domain && fresh(x)) || pool.find((x) => x.domain === q.domain) || null;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-similar]'); if (!b) return;
+    const q = list.find((x) => x.id === b.dataset.similar) || list[index];
+    const next = similarTo(q);
+    if (!next) { b.replaceWith(Object.assign(document.createElement('p'), { className: 'muted', textContent: t('题库里暂时没有同类题。') })); return; }
+    const at = list.indexOf(next);
+    if (at >= 0) list.splice(at, 1);
+    const cur = list.indexOf(q);
+    list.splice(cur + 1, 0, next);
+    index = cur + 1;
+    showQuestion();
+  });
 
   // ---------- 题目导航 ----------
   function renderGrid() {

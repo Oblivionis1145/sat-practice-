@@ -1,6 +1,13 @@
 {
   "tests": [
     {
+      "id": "diagnostic",
+      "file": "diagnostic.json",
+      "title": "Diagnostic Test",
+      "diagnostic": true,
+      "summary": "24 questions, about 35 minutes. Covers every question type and gives you a starting score, skill levels, and a study plan."
+    },
+    {
       "id": "demo",
       "file": "demo.json",
       "title": "Demo Practice Test (short)",
