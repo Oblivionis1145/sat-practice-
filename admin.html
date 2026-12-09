@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>管理员 · SAT 练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">SAT 练习 · 管理员</a>
+  <nav class="topnav">
+    <a href="mock.html">模考</a>
+    <span class="who-am-i" id="who" hidden></span>
+    <button type="button" class="btn small" id="logout" hidden>退出登录</button>
+  </nav>
+</header>
+
+<main class="wrap admin">
+  <p class="banner-note" id="cfg-missing" hidden>还没有设置 Supabase：请在 <code>supabase-config.js</code> 里填好网址和 publishable key。</p>
+
+  <!-- 登录 -->
+  <section id="v-login" hidden>
+    <h1 class="page-title">管理员登录</h1>
+    <form class="acard narrow" id="login-form">
+      <label>邮箱 <input type="email" id="l-email" autocomplete="username" required></label>
+      <label>密码 <input type="password" id="l-pass" autocomplete="current-password" required></label>
+      <button type="submit" class="btn primary">登录</button>
+      <p class="muted small" id="l-status"></p>
+    </form>
+    <p class="muted small">管理员账号在 Supabase 控制台里创建，网站上不能自己注册。</p>
+  </section>
+
+  <!-- 已登录但不是管理员 -->
+  <section id="v-noadmin" hidden>
+    <h1 class="page-title">这个账号还不是管理员</h1>
+    <div class="acard">
+      <p>已登录：<b id="na-email"></b>。在 Supabase 控制台 → SQL Editor 运行下面这一行，再刷新本页：</p>
+      <pre class="code" id="na-sql"></pre>
+    </div>
+  </section>
+
+  <!-- 模考列表 -->
+  <section id="v-list" hidden>
+    <div class="head-row">
+      <h1 class="page-title">模考管理</h1>
+      <div class="row-actions">
+        <label class="btn small filebtn">导入 JSON<input type="file" id="import-json" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn primary small" id="new-test">新建模考</button>
+      </div>
+    </div>
+    <p class="notice">只能上传<b>原创</b>或<b>已获授权</b>的题目。真题、泄露题和改编的真题都不能放到网站上。</p>
+    <div class="acard flush">
+      <table class="tbl">
+        <thead><tr><th>模考</th><th>题数</th><th>状态</th><th>最后修改</th><th></th></tr></thead>
+        <tbody id="list-body"><tr><td colspan="5" class="muted">正在读取…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="muted small" id="list-status"></p>
+  </section>
+
+  <!-- 编辑一套模考 -->
+  <section id="v-edit" hidden>
+    <div class="edit-bar">
+      <button type="button" class="btn small" id="back">← 返回列表</button>
+      <span class="pub-state" id="pub-state"></span>
+      <span class="spacer"></span>
+      <span class="muted small" id="e-status"></span>
+      <button type="button" class="btn small" id="export">导出 JSON</button>
+      <button type="button" class="btn small" id="preview">试做</button>
+      <button type="button" class="btn small" id="publish">发布</button>
+      <button type="button" class="btn primary small" id="save">保存</button>
+    </div>
+    <p class="banner-note" id="restore-note" hidden>这套题有上次没保存的修改。<button type="button" class="linkish" id="restore">恢复</button> · <button type="button" class="linkish" id="drop-draft">丢弃</button></p>
+
+    <div class="acard meta">
+      <div class="grid2">
+        <label>网址代号（小写字母、数字和 -）<input type="text" id="m-id" placeholder="practice-1" pattern="[a-z0-9][a-z0-9\-]{1,39}"></label>
+        <label>标题（学生看到的，建议英文）<input type="text" id="m-title" placeholder="Practice Test 1"></label>
+      </div>
+      <label>简介（显示在模考列表里）<input type="text" id="m-summary" placeholder="Full-length test, 98 questions."></label>
+      <div class="grid3">
+        <label>中间休息（分钟）<input type="number" id="m-break" min="0" max="30" step="1"></label>
+        <label class="check"><input type="checkbox" id="m-early"> 允许提前交卷（Bluebook 允许）</label>
+        <label>题目来源
+          <select id="m-source"><option value="original">原创</option><option value="licensed">已获授权</option></select>
+        </label>
+      </div>
+      <label class="check confirm"><input type="checkbox" id="m-confirm"> 我确认这套题是原创或已获授权，不含 SAT 真题或改编的真题。</label>
+    </div>
+
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+
+    <div class="acard">
+      <div class="grid3">
+        <label>本模块时间（分钟）<input type="number" id="mod-time" min="1" max="120" step="1"></label>
+        <label id="thr-wrap">进入难的第 2 模块需要答对（%）<input type="number" id="mod-threshold" min="0" max="100" step="5"></label>
+        <p class="count-note" id="mod-count"></p>
+      </div>
+
+      <details class="pdf-import" id="pdf-import">
+        <summary>从 PDF 导入题目到本模块</summary>
+        <label class="drop" id="pdf-drop">
+          <strong>选择或拖入 PDF</strong>
+          <span>识别出文字后，先在左边核对修改，再按题号拆成题目。扫描版 PDF 会自动做文字识别（需要联网）。</span>
+          <input type="file" id="pdf-file" accept="application/pdf,.pdf" hidden>
+        </label>
+        <p class="muted small" id="pdf-status"></p>
+        <div id="pdf-box" hidden>
+          <div class="compare">
+            <textarea id="pdf-text" rows="22" spellcheck="false"></textarea>
+            <div class="preview" id="pdf-preview"></div>
+          </div>
+          <p class="muted small">拆分规则：题号单独一行或写成 <code>12.</code>；选项写成 <code>A)</code>、<code>A.</code> 或 <code>(A)</code>；可选写 <code>Answer: B</code> 和 <code>Explanation: …</code>。没有选项的会当作填空题。</p>
+          <div class="row-actions">
+            <button type="button" class="btn primary small" id="pdf-parse">按题号拆成题目，加到本模块</button>
+            <button type="button" class="btn small" id="pdf-close">关闭</button>
+          </div>
+        </div>
+      </details>
+
+      <ol class="qlist" id="qlist"></ol>
+      <button type="button" class="btn small" id="add-q">＋ 添加一道题</button>
+    </div>
+
+    <div class="acard" id="issues-card">
+      <h2 class="h3">检查</h2>
+      <ul class="issues" id="issues"></ul>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -5,6 +5,8 @@
 - `index.html`：首页（导航）
 - `section.html`：练习页，阅读和写作、数学两个科目在同一页，网址后加 `#reading-writing` 或 `#math` 跳到对应位置
 - `mock.html`、`mock.js`、`mock.css`：模考（规则见下面「模考格式」）
+- `admin.html`、`admin.js`、`admin.css`：管理员后台（登录、新建和编辑整套模考、从 PDF 导入题目、试做、发布）
+- `supabase-config.js`：Supabase 网址和 publishable key（可以公开）。数据库设置脚本在 `supabase/setup.sql`
 - `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
 - `practice.html`：做题页，网址后加 `#math`、`#reading-writing`、`#wrong` 或考点名（如 `#algebra`）可以直接进入对应内容
 - `vocab.html`：查单词和单词本（中英切换、遮住一边自测）
@@ -34,6 +36,21 @@
 - 正式规则：阅读和写作每模块 27 题、1920 秒（32 分钟）；数学每模块 22 题、2100 秒（35 分钟）；`break_seconds` 600（休息 10 分钟）
 - `allow_early_submit`：默认允许时间没到就提前交卷（和 Bluebook 一样）；设成 false 就必须等时间用完
 - 分数是估算（200–800 每科，总分 400–1600），不是官方算法
+
+## 管理员后台（Supabase）
+
+模考题可以放在网站自带的 `tests/` 文件夹，也可以在后台 `admin.html` 编辑，存进 Supabase。后台发布的模考会自动出现在模考页。
+
+第一次设置：
+1. Supabase 控制台 → SQL Editor，运行 `supabase/setup.sql`。
+2. Authentication → Users → Add user → Create new user，填邮箱和密码，勾选 Auto Confirm User。
+3. 在 SQL Editor 运行 `insert into public.admins (user_id) select id from auth.users where email = '你的邮箱';`
+4. Authentication → Sign In / Providers，关掉 Allow new users to sign up（只有你能登录）。
+5. 打开网站的 `admin.html` 登录。
+
+权限由数据库控制：没发布的模考只有管理员能看到，只有管理员能新建、修改、删除。网站代码里只有 publishable key，不能放 secret / service_role key 或数据库密码。
+
+只能上传原创或已获授权的题目。
 
 ## 本地预览
 

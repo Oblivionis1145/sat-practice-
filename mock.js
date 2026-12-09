@@ -31,8 +31,15 @@
   const flags = () => (st.flags[`${st.sec}.${st.mod}`] ||= {});
 
   // ---------- 读取题目 ----------
+  const PREVIEW_KEY = 'sat-mock-preview-v1';
+  const SB = window.SAT_SUPABASE || null;
+  const sbFetch = (q) => fetch(`${SB.url}/rest/v1/${q}`, { headers: { apikey: SB.key } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   async function loadTest(entry) {
-    const data = await fetch('tests/' + entry.file).then((r) => r.json());
+    let data;
+    if (entry.file === 'preview') data = JSON.parse(localStorage.getItem(PREVIEW_KEY));
+    else if (entry.file.startsWith('remote:')) data = (await sbFetch(`mock_tests?select=data&id=eq.${encodeURIComponent(entry.id)}`))[0]?.data;
+    else data = await fetch('tests/' + entry.file).then((r) => r.json());
+    if (!data) throw new Error('test not found');
     // 题目可以直接写在模考文件里，也可以只写 id，从 questions.json 里找
     const needIds = data.sections.some((s) => Object.values(s.modules).some((m) => m.questions.some((q) => typeof q === 'string')));
     let bank = {};
@@ -89,8 +96,9 @@
     </div>`;
     $('screen').querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', async () => {
       const entry = index.tests[Number(b.dataset.start)];
-      test = await loadTest(entry);
-      showIntro();
+      b.disabled = true;
+      try { test = await loadTest(entry); showIntro(); }
+      catch { b.disabled = false; toast('Could not load this test. Check your connection and try again.'); }
     }));
     $('resume')?.addEventListener('click', resume);
     $('discard')?.addEventListener('click', () => ask('Discard the test in progress? Your answers will be lost.', () => { localStorage.removeItem(STATE_KEY); showList(); }));
@@ -366,14 +374,16 @@
       result[`route_${s.section}`] = m2;
       result[`count_${s.section}`] = { c1, n1, c2, n2 };
     });
-    const attempts = read(ATTEMPTS_KEY, []);
-    attempts.push(result);
-    write(ATTEMPTS_KEY, attempts.slice(-20));
-    if (window.Goals) Goals.log('mocks');
-    // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
-    const progress = read('sat-progress-v1', {});
-    for (const d of result.detail) if (!/^demo-/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
-    write('sat-progress-v1', progress);
+    if (test.file !== 'preview') { // 管理员试做不算成绩
+      const attempts = read(ATTEMPTS_KEY, []);
+      attempts.push(result);
+      write(ATTEMPTS_KEY, attempts.slice(-20));
+      if (window.Goals) Goals.log('mocks');
+      // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
+      const progress = read('sat-progress-v1', {});
+      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
+      write('sat-progress-v1', progress);
+    }
     localStorage.removeItem(STATE_KEY);
     st = null;
     showResults(result);
@@ -468,7 +478,26 @@
 
   // ---------- 启动 ----------
   ExamTools.init();
-  fetch('tests/index.json').then((r) => r.json()).then((d) => {
+  // 网站自带的模考 + 管理员在后台发布的模考（Supabase）+ 管理员试做
+  async function loadIndex() {
+    const d = await fetch('tests/index.json').then((r) => r.json());
+    if (SB?.url && SB?.key) {
+      try {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+        const remote = await fetch(`${SB.url}/rest/v1/mock_tests?select=id,title,summary&published=eq.true&order=updated_at.desc`, { headers: { apikey: SB.key }, signal: ctl.signal }).then((r) => (r.ok ? r.json() : []));
+        clearTimeout(tm);
+        d.tests = [...remote.map((r) => ({ id: r.id, title: r.title, summary: r.summary, file: 'remote:' + r.id })), ...d.tests];
+      } catch { /* 连不上数据库时只显示自带的模考 */ }
+    }
+    if (location.hash === '#preview' && localStorage.getItem(PREVIEW_KEY)) {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREVIEW_KEY));
+        d.tests.unshift({ id: 'preview', title: (p.title || 'Untitled') + ' (admin preview)', summary: 'Preview of the version in the admin editor. Results are not saved to your progress.', file: 'preview', preview: true });
+      } catch {}
+    }
+    return d;
+  }
+  loadIndex().then((d) => {
     index = d;
     const saved = read(STATE_KEY, null);
     if (saved && saved.phase && location.hash === '#resume') resume(); else showList();
