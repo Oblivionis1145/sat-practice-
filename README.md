@@ -5,7 +5,9 @@
 - `index.html`：首页（导航）
 - `section.html`：练习页，阅读和写作、数学两个科目在同一页，网址后加 `#reading-writing` 或 `#math` 跳到对应位置
 - `mock.html`、`mock.js`、`mock.css`：模考（规则见下面「模考格式」）
-- `admin.html`、`admin.js`、`admin.css`：管理员后台（登录、新建和编辑整套模考、从 PDF 导入题目、试做、发布）
+- `admin.html`、`admin.js`、`admin.css`：管理员后台（登录、新建和编辑整套模考、从 PDF 导入题目、自动识别考点和难度、Claude 校对、试做、发布）
+- `classify.js`：后台用的免费自动分类（按题干说法和关键词）
+- `supabase/functions/classify-questions/index.ts`：Claude 校对用的 Supabase 云函数（见下面「Claude 校对和分类」）
 - `supabase-config.js`：Supabase 网址和 publishable key（可以公开）。数据库设置脚本在 `supabase/setup.sql`
 - `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
 - `practice.html`：做题页，网址后加 `#math`、`#reading-writing`、`#wrong` 或考点名（如 `#algebra`）可以直接进入对应内容
@@ -69,6 +71,24 @@
 权限由数据库控制：没发布的模考只有管理员能看到，只有管理员能新建、修改、删除。网站代码里只有 publishable key，不能放 secret / service_role key 或数据库密码。
 
 只能上传原创或已获授权的题目。
+
+### 自动识别考点和难度（免费）
+
+`classify.js`：PDF 拆题后自动填考点、技能和难度，也可以点「自动识别考点和难度」。阅读和写作的题干很固定，考点和技能比较准；数学按关键词判断，把握低一些；难度只是粗估（看文章长度、用词、计算步骤）。自动填的题会标「自动识别」，管理员改一下或点「确认」后标签消失，没确认的在「检查」里会提醒。
+
+### Claude 校对和分类（需要设置，按用量付费）
+
+点「Claude 校对和分类」会把本模块的题分批（每批 5 道）发给 Claude：分类和难度、自己做一遍核对答案、找 PDF 识别错字（每处都可以点「采用」）。已经确认过的分类不会被改，Claude 有不同意见时只显示建议。
+
+费用（粗估）：默认用 claude-opus-5-5，每道题大约 1–2 美分，一整套 98 题大约 1–2 美元；Secrets 里加 `CLAUDE_MODEL` = `claude-haiku-5-5` 会便宜很多（一整套几美分），但核对难题的答案不如 Opus 可靠。每次跑完后台会显示这次大约花了多少钱。
+
+设置步骤：
+1. 在 https://console.anthropic.com 注册（和 Claude 聊天的订阅是分开的，API 按用量另外付费），在 Billing 充值，建议在 Limits 里设一个每月花费上限；然后在 API Keys 创建一个 key。
+2. Supabase 控制台 → Edge Functions → Deploy a new function → Via Editor，函数名填 `classify-questions`，把 `supabase/functions/classify-questions/index.ts` 的内容整个粘贴进去，点 Deploy function。保留默认的 JWT 验证。
+3. Edge Functions → Secrets，添加 `ANTHROPIC_API_KEY`，值是第 1 步的 key。可选：`CLAUDE_MODEL`。
+4. 回到后台点「Claude 校对和分类」试一下。
+
+API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要提交到 GitHub，也不要发到聊天里。云函数会先检查登录的账号是不是管理员（`is_admin()`），别人拿不到也用不了。
 
 ## 本地预览
 

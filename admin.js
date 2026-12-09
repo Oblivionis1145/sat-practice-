@@ -219,6 +219,7 @@
         <select data-f="domain"><option value="">考点…</option>${doms}</select>
         <select data-f="skill"><option value="">技能…</option>${(window.SAT_SKILLS || []).filter((k) => k.domain === q.domain).map((k) => `<option value="${k.code}"${q.skill === k.code ? ' selected' : ''}>${k.name}</option>`).join('')}</select>
         <select data-f="difficulty">${Object.entries(DIFFS).map(([k, v]) => `<option value="${k}"${q.difficulty === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+        ${q._auto ? `<span class="auto-tag conf-${q._auto.conf}" title="${esc(q._auto.why || '')}">${q._auto.by === 'claude' ? 'Claude' : '自动'}识别 · 把握${CONF[q._auto.conf] || '低'}</span><button type="button" class="linkish small" data-act="auto-ok">确认</button>` : ''}
         <span class="spacer"></span>
         <button type="button" class="icon" data-act="up" title="上移" aria-label="上移">↑</button>
         <button type="button" class="icon" data-act="down" title="下移" aria-label="下移">↓</button>
@@ -229,8 +230,111 @@
       ${mc ? `<div class="choices-edit">${q.choices.map((c, ci) => `<label class="ch"><span class="L">${c.label}</span><input type="text" data-c="${ci}" value="${esc(c.text)}"><input type="radio" name="ans-${i}" value="${c.label}"${q.answer === c.label ? ' checked' : ''} title="正确答案" aria-label="${c.label} 是正确答案"></label>`).join('')}<p class="muted small">右边的圆点选正确答案。</p></div>`
       : `<label>正确答案（多个写法用逗号分开，比如 <code>3/4, .75, 0.75</code>）<input type="text" data-f="acceptable" value="${esc((q.acceptable_answers || []).join(', '))}"></label>`}
       <label>解析（学生交卷后看到，中文也可以）<textarea data-f="explanation" rows="2">${esc(q.explanation)}</textarea></label>
+      ${q._ai ? aiBox(q) : ''}
     </li>`;
   }
+  const CONF = { high: '高', medium: '中', low: '低' };
+  const FIELD_NAMES = { passage: '文章', question: '问题', choice_A: '选项 A', choice_B: '选项 B', choice_C: '选项 C', choice_D: '选项 D', explanation: '解析' };
+  const skillName = (code) => (window.SAT_SKILLS || []).find((k) => k.code === code)?.name || code;
+  const domainName = (code) => DOMAINS.reading_writing[code] || DOMAINS.math[code] || code;
+  // 读写题目里的某个字段（选项用 choice_A 这种名字）
+  const getField = (q, f) => (f.startsWith('choice_') ? q.choices?.find((c) => c.label === f.slice(7))?.text ?? '' : q[f] ?? '');
+  const setField = (q, f, v) => { if (f.startsWith('choice_')) { const c = q.choices?.find((x) => x.label === f.slice(7)); if (c) c.text = v; } else q[f] = v; };
+  function aiBox(q) {
+    const a = q._ai, ac = a.answer_check || {};
+    const ansLine = {
+      agrees: `<li class="ok">答案核对：和填的答案一致（${esc(ac.correct_answer)}）。</li>`,
+      disagrees: `<li class="bad">答案核对：Claude 算出来是 <b>${esc(ac.correct_answer)}</b>，和填的不一样。${esc(ac.reason)} ${ac.correct_answer && (q.type !== 'multiple_choice' || /^[A-D]$/.test(ac.correct_answer)) ? '<button type="button" class="linkish" data-act="ai-answer">改成这个答案</button>' : ''}</li>`,
+      no_answer: `<li class="warn">还没填答案。Claude 算出来是 <b>${esc(ac.correct_answer || '?')}</b>。${esc(ac.reason)} ${ac.correct_answer && (q.type !== 'multiple_choice' || /^[A-D]$/.test(ac.correct_answer)) ? '<button type="button" class="linkish" data-act="ai-answer">填上这个答案</button>' : ''}</li>`,
+      unsure: `<li class="warn">答案核对：Claude 没法确定。${esc(ac.reason)}</li>`,
+    }[ac.status] || '';
+    const sug = a.suggest ? `<li>Claude 建议的分类：${esc(domainName(a.suggest.domain))} · ${esc(skillName(a.suggest.skill))} · ${esc(DIFFS[a.suggest.difficulty] || '')}（和现在的不一样）<button type="button" class="linkish" data-act="ai-suggest">采用</button></li>` : '';
+    const fixes = (a.fixes || []).map((f, fi) => {
+      const ok = getField(q, f.field).includes(f.find);
+      return `<li>${esc(FIELD_NAMES[f.field] || f.field)}：<del>${esc(f.find)}</del> → <ins>${esc(f.replace)}</ins>${f.reason ? `（${esc(f.reason)}）` : ''} ${ok ? `<button type="button" class="linkish" data-act="ai-fix" data-fix="${fi}">采用</button>` : '<span class="muted">已改过</span>'}</li>`;
+    }).join('');
+    return `<div class="ai-box"><div class="ai-head"><b>Claude 校对</b><button type="button" class="linkish small" data-act="ai-close">收起</button></div>
+      <ul>${ansLine}${sug}${fixes || '<li class="muted">没发现识别错字。</li>'}${a.notes ? `<li>${esc(a.notes)}</li>` : ''}</ul></div>`;
+  }
+  // 自动识别：只改空的或者还没确认的题，管理员确认过的不动
+  function autoClassify(qs, section) {
+    let n = 0;
+    for (const q of qs) {
+      if (q.domain && !q._auto) continue;
+      const r = window.SATClassify.classify(q, section);
+      if (!r.domain) continue;
+      Object.assign(q, { domain: r.domain, skill: r.skill, difficulty: r.difficulty });
+      q._auto = { by: 'rules', conf: r.conf, why: `考点：${r.why}。难度（粗估）：${r.diffWhy}` };
+      n++;
+    }
+    return n;
+  }
+  $('auto-classify').addEventListener('click', () => {
+    const n = autoClassify(mod().questions, sec().section);
+    $('ai-status').textContent = n ? `识别了 ${n} 道题，标了「自动识别」，请逐题确认。难度是粗估。` : '没有需要识别的题（确认过的题不会改）。';
+    if (n) { renderModule(); touch(); }
+  });
+  $('auto-ok-all').addEventListener('click', () => {
+    let n = 0;
+    for (const q of mod().questions) if (q._auto) { delete q._auto; n++; }
+    $('ai-status').textContent = n ? `确认了 ${n} 道题的分类。` : '本模块没有待确认的题。';
+    if (n) { renderModule(); touch(); }
+  });
+
+  // ---------- Claude 校对（Supabase 云函数 classify-questions） ----------
+  // 每百万 token 的价格（美元），用来估算这次花了多少钱
+  const PRICES = { 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] };
+  const cost = (model, u) => {
+    const p = PRICES[Object.keys(PRICES).find((k) => model?.startsWith(k))]; if (!p) return null;
+    return ((u.input_tokens || 0) * p[0] + (u.cache_creation_input_tokens || 0) * p[0] * 1.25 + (u.cache_read_input_tokens || 0) * p[0] * 0.1 + (u.output_tokens || 0) * p[1]) / 1e6;
+  };
+  const AI_ERRORS = {
+    not_admin: '这个账号不是管理员。',
+    no_key: '还没在 Supabase 设置 ANTHROPIC_API_KEY（步骤见 README「Claude 校对」）。',
+    bad_key: 'Anthropic API key 无效或没有权限，请在 Supabase 的 Secrets 里检查。',
+    rate_limited: '请求太频繁，等一分钟再试。',
+    refused: 'Claude 拒绝看这几道题。',
+    too_long: '题目太长，Claude 的回答被截断了。',
+  };
+  const slimQ = (q) => ({ id: q.id, type: q.type, passage: q.passage, question: q.question, choices: q.choices, answer: q.type === 'multiple_choice' ? q.answer : (q.acceptable_answers || []).join(', '), explanation: q.explanation });
+  let aiBusy = false;
+  $('ai-check').addEventListener('click', async () => {
+    if (aiBusy) return;
+    const s = sec(), qs = mod().questions.filter((q) => (q.question || q.passage).trim());
+    if (!qs.length) { $('ai-status').textContent = '本模块还没有题目。'; return; }
+    aiBusy = true; $('ai-check').disabled = true;
+    let spent = 0, model = '', done = 0, msg = '';
+    try {
+      for (let i = 0; i < qs.length; i += 5) {
+        const chunk = qs.slice(i, i + 5);
+        $('ai-status').textContent = `Claude 正在看第 ${i + 1}–${i + chunk.length} 题（共 ${qs.length} 题），每批大约半分钟…`;
+        const { data, error } = await sb.functions.invoke('classify-questions', { body: { section: s.section, questions: chunk.map(slimQ) } });
+        if (error) {
+          let code = '', detail = '';
+          try { const j = await error.context.json(); code = j.error; detail = j.message; } catch {}
+          const status = error.context?.status;
+          msg = AI_ERRORS[code] || (status === 404 ? '还没部署 classify-questions 云函数（步骤见 README「Claude 校对」）。' : `出错了：${detail || error.message}`);
+          break;
+        }
+        model = data.model || model;
+        spent += cost(data.model, data.usage || {}) || 0;
+        for (const r of data.results || []) {
+          const q = qs.find((x) => x.id === r.id); if (!q) continue;
+          const same = q.domain === r.domain && q.skill === r.skill && q.difficulty === r.difficulty;
+          const takeOver = !q.domain || q._auto; // 空的或者没确认的，直接用 Claude 的分类
+          if (takeOver) { Object.assign(q, { domain: r.domain, skill: r.skill, difficulty: r.difficulty }); q._auto = { by: 'claude', conf: r.confidence, why: r.notes || 'Claude 分类' }; }
+          q._ai = { answer_check: r.answer_check, fixes: (r.fixes || []).filter((f) => f.find && f.find !== f.replace), notes: r.notes, suggest: !takeOver && !same ? { domain: r.domain, skill: r.skill, difficulty: r.difficulty } : null };
+          done++;
+        }
+        renderModule(); touch();
+      }
+    } catch (err) { msg = '出错了：' + err.message; }
+    aiBusy = false; $('ai-check').disabled = false;
+    const bad = qs.filter((q) => q._ai?.answer_check?.status === 'disagrees').length;
+    const fixes = qs.reduce((n, q) => n + (q._ai?.fixes?.length || 0), 0);
+    $('ai-status').textContent = (done ? `Claude 看完了 ${done} 道题：${bad} 道答案可能不对，${fixes} 处可能是识别错字。${spent ? `这次大约花了 $${spent.toFixed(spent < 0.1 ? 3 : 2)}（${model}）。` : ''}` : '') + msg;
+  });
+
   $('qlist').addEventListener('input', (e) => {
     const li = e.target.closest('.qcard'); if (!li) return;
     const q = mod().questions[li.dataset.i];
@@ -242,13 +346,28 @@
       Object.assign(q, fixQ({ ...q, type: el.value, choices: el.value === 'multiple_choice' ? q.choices : undefined, answer: '', acceptable_answers: [] }, sec().section));
       if (el.value !== 'multiple_choice') delete q.choices; else delete q.acceptable_answers;
       renderModule();
-    } else if (el.dataset.f === 'domain') { q.domain = el.value; q.skill = ''; renderModule(); }
-    else if (el.dataset.f) q[el.dataset.f] = el.value;
+    } else if (el.dataset.f === 'domain') { q.domain = el.value; q.skill = ''; delete q._auto; renderModule(); }
+    else if (el.dataset.f) { q[el.dataset.f] = el.value; if (el.dataset.f === 'skill' || el.dataset.f === 'difficulty') { delete q._auto; renderModule(); } }
     touch();
   });
   $('qlist').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const list = mod().questions, i = Number(b.closest('.qcard').dataset.i);
+    const q = list[i], act = b.dataset.act;
+    if (act === 'auto-ok') { delete q._auto; renderModule(); touch(); return; }
+    if (act === 'ai-close') { delete q._ai; renderModule(); touch(); return; }
+    if (act === 'ai-suggest') { Object.assign(q, q._ai.suggest); q._ai.suggest = null; delete q._auto; renderModule(); touch(); return; }
+    if (act === 'ai-answer') {
+      const a = q._ai.answer_check.correct_answer;
+      if (q.type === 'multiple_choice') q.answer = a; else { q.acceptable_answers = a.split(/\s*,\s*/).filter(Boolean); q.answer = q.acceptable_answers[0] || ''; }
+      q._ai.answer_check = { ...q._ai.answer_check, status: 'agrees' };
+      renderModule(); touch(); return;
+    }
+    if (act === 'ai-fix') {
+      const f = q._ai.fixes[Number(b.dataset.fix)];
+      setField(q, f.field, getField(q, f.field).replace(f.find, f.replace));
+      renderModule(); touch(); return;
+    }
     if (b.dataset.act === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
     if (b.dataset.act === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
     if (b.dataset.act === 'del') {
@@ -296,10 +415,13 @@
           else if (empty === 1) warns.push(`${at}：有一个选项是空的（如果是故意的，比如「不加标点」，可以忽略）。`);
           if (!q.answer) errors.push(`${at}：还没选正确答案。`);
         } else if (!(q.acceptable_answers || []).length) errors.push(`${at}：还没填正确答案。`);
+        if (q._ai?.answer_check?.status === 'disagrees') warns.push(`${at}：Claude 算出来的答案是 ${q._ai.answer_check.correct_answer}，和填的不一样。`);
         if (!q.domain) warns.push(`${at}：没选考点。`);
         else if (!q.skill) warns.push(`${at}：没选技能（学习看板的技能分析要用）。`);
       });
     }));
+    const autoN = T.sections.reduce((n, s) => n + MOD_KEYS.reduce((m, k) => m + s.modules[k].questions.filter((q) => q._auto).length, 0), 0);
+    if (autoN) warns.push(`${autoN} 道题的考点和难度是自动识别的，还没确认（改一下或点「确认」）。`);
     if (T.break_seconds !== 600) warns.push(`休息 ${Math.round(T.break_seconds / 60)} 分钟，正式考试是 10 分钟。`);
     return { errors, warns };
   }
@@ -315,7 +437,7 @@
   // ---------- 保存 / 发布 ----------
   function cleanData() {
     const d = structuredClone(T);
-    d.sections.forEach((s) => Object.values(s.modules).forEach((m) => m.questions.forEach((q) => { q.source = T.source; if (!q.skill) delete q.skill; })));
+    d.sections.forEach((s) => Object.values(s.modules).forEach((m) => m.questions.forEach((q) => { q.source = T.source; if (!q.skill) delete q.skill; delete q._auto; delete q._ai; })));
     return d;
   }
   async function save(pub = published) {
@@ -428,10 +550,11 @@
   $('pdf-parse').addEventListener('click', () => {
     const found = parseQuestions($('pdf-text').value, sec().section);
     if (!found.length) { $('pdf-status').textContent = '没找到题号。题号要在一行的开头，比如「1.」或单独一行的「1」。'; return; }
+    const auto = autoClassify(found, sec().section);
     mod().questions.push(...found);
     renderModule(); touch();
     const noAns = found.filter((q) => !q.answer).length;
-    $('pdf-status').textContent = `加了 ${found.length} 道题到「${SECTION_NAMES[sec().section]} ${MODULE_NAMES[cur.m]}」。${noAns ? `其中 ${noAns} 道还没有答案，请在下面补上。` : ''}请逐题核对。`;
+    $('pdf-status').textContent = `加了 ${found.length} 道题到「${SECTION_NAMES[sec().section]} ${MODULE_NAMES[cur.m]}」。${auto ? `${auto} 道自动识别了考点和难度（标「自动识别」）。` : ''}${noAns ? `其中 ${noAns} 道还没有答案，请在下面补上。` : ''}请逐题核对，也可以点「Claude 校对和分类」。`;
     $('qlist').children[mod().questions.length - found.length]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 

@@ -63,3 +63,16 @@
   .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
   .edit-bar { position: static; }
 }
+
+/* 自动识别和 Claude 校对 */
+.ai-bar { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; margin: 4px 0 12px; }
+.auto-tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--line); color: var(--muted); cursor: help; }
+.auto-tag.conf-high { border-color: var(--accent); color: var(--accent); }
+.auto-tag.conf-low { border-style: dotted; }
+.ai-box { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.ai-box .ai-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.ai-box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.ai-box li.bad { color: var(--bad, #c62828); }
+.ai-box li.ok { color: var(--ok); }
+.ai-box del { background: light-dark(#fde8e8, #4a2323); text-decoration: line-through; }
+.ai-box ins { background: light-dark(#e6f4ea, #1f3b2a); text-decoration: none; }

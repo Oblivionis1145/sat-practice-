@@ -123,6 +123,12 @@
         </div>
       </details>
 
+      <div class="ai-bar">
+        <button type="button" class="btn small" id="auto-classify" title="按题干的固定说法和关键词猜，不联网、不花钱">自动识别考点和难度</button>
+        <button type="button" class="btn small primary" id="ai-check" title="用 Claude 分类、核对答案、找识别错字（需要先在 Supabase 设置，按用量付费）">Claude 校对和分类</button>
+        <button type="button" class="linkish small" id="auto-ok-all">全部确认</button>
+        <span class="muted small" id="ai-status" aria-live="polite"></span>
+      </div>
       <ol class="qlist" id="qlist"></ol>
       <button type="button" class="btn small" id="add-q">＋ 添加一道题</button>
     </div>
@@ -138,6 +144,7 @@
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script src="skills.js"></script>
+<script src="classify.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>
