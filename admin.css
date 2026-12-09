@@ -76,3 +76,20 @@
 .ai-box li.ok { color: var(--ok); }
 .ai-box del { background: light-dark(#fde8e8, #4a2323); text-decoration: line-through; }
 .ai-box ins { background: light-dark(#e6f4ea, #1f3b2a); text-decoration: none; }
+
+/* 高频词 */
+.tbl.compact th, .tbl.compact td { padding: 8px 12px; font-size: 14px; vertical-align: top; }
+.nowrap { white-space: nowrap; flex-wrap: nowrap; }
+.wtoolbar { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.wtoolbar input[type=search] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; flex: 1; max-width: 360px; }
+.wform { display: grid; gap: 12px; }
+.wb-scroll { max-height: 460px; overflow-y: auto; }
+.wb-scroll thead th { position: sticky; top: 0; background: var(--paper); z-index: 1; }
+.admin input.cell { min-height: 32px; padding: 4px 8px; font-size: 14px; min-width: 70px; }
+#wb-bulk { margin: 0 0 16px; }
+#wb-bulk textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--bg); color: var(--ink); }
+label.check.small { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+.admin input.cell.word { font-weight: 600; min-width: 110px; }
+.admin input.cell[data-k=pos] { min-width: 60px; width: 70px; }
+.admin input.cell[data-k=en] { min-width: 240px; }
+#wb-body td[data-state] { white-space: nowrap; }

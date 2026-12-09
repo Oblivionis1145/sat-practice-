@@ -115,7 +115,7 @@
 
   async function readPdf(file) {
     $('status').textContent = t('正在读取 {f}…', { f: file.name });
-    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), cMapUrl: 'vendor/cmaps/', cMapPacked: true }).promise;
     const pages = [];
     let scanned = [];
     for (let i = 1; i <= pdf.numPages; i++) {

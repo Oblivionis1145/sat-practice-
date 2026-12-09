@@ -49,6 +49,7 @@
     <div class="head-row">
       <h1 class="page-title">模考管理</h1>
       <div class="row-actions">
+        <button type="button" class="btn small" id="go-words">管理高频词</button>
         <label class="btn small filebtn">导入 JSON<input type="file" id="import-json" accept=".json,application/json" hidden></label>
         <button type="button" class="btn primary small" id="new-test">新建模考</button>
       </div>
@@ -138,11 +139,87 @@
       <ul class="issues" id="issues"></ul>
     </div>
   </section>
+  <!-- 高频词 -->
+  <section id="v-words" hidden>
+    <div class="edit-bar">
+      <button type="button" class="btn small" id="w-back">← 返回模考列表</button>
+      <span class="spacer"></span>
+      <span class="muted small" id="w-status" aria-live="polite"></span>
+      <button type="button" class="btn small" id="w-export">导出 JSON</button>
+    </div>
+    <h1 class="page-title">高频词</h1>
+    <p class="notice">高频词所有学生都能看到，只有管理员能改，保存后学生刷新页面就能看到。中文意思和例句请自己写，或用有授权的资料，不要整本复制别人的单词书。</p>
+    <p class="banner-note" id="w-seed" hidden></p>
+
+    <div class="acard">
+      <h2 class="h3" id="wf-title">添加单词</h2>
+      <form id="w-form" class="wform" novalidate>
+        <div class="grid3">
+          <label>单词（小写英文）<input type="text" id="wf-word" maxlength="48" autocomplete="off" spellcheck="false" placeholder="abate"></label>
+          <label>词性 <input type="text" id="wf-pos" maxlength="20" placeholder="v."></label>
+          <label>中文意思 <input type="text" id="wf-zh" maxlength="200" placeholder="减弱；减少"></label>
+        </div>
+        <label>英文释义 <input type="text" id="wf-en" maxlength="500" placeholder="to become less intense or widespread"></label>
+        <label>例句（可以不填）<input type="text" id="wf-example" maxlength="500"></label>
+        <div class="row-actions">
+          <button type="submit" class="btn primary small" id="wf-save">保存</button>
+          <button type="button" class="btn small" id="wf-clear">清空</button>
+          <span class="muted small" id="wf-status" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+
+    <details class="pdf-import" id="wb-bulk">
+      <summary>批量导入（PDF 或粘贴单词表）</summary>
+      <label class="drop" id="wb-drop">
+        <strong>选择或拖入 PDF</strong>
+        <span>单词表（每行「单词 词性 意思」）按行识别；文章会挑出比较难的词。读出来的文字会放进下面的框里，可以先改再识别。扫描版会自动做文字识别（需要联网）。</span>
+        <input type="file" id="wb-file" accept="application/pdf,.pdf" hidden>
+      </label>
+      <textarea id="wb-text" rows="10" spellcheck="false" placeholder="也可以直接粘贴，每行一个词，例如：&#10;abate v. 减弱；减少&#10;candid adj. 坦率的 frank and honest"></textarea>
+      <div class="row-actions">
+        <button type="button" class="btn primary small" id="wb-parse">识别单词</button>
+        <span class="muted small" id="wb-status" aria-live="polite"></span>
+      </div>
+      <div id="wb-review" hidden>
+        <div class="row-actions">
+          <b id="wb-count"></b>
+          <button type="button" class="linkish small" id="wb-all">全选</button>
+          <button type="button" class="linkish small" id="wb-none">全不选</button>
+          <button type="button" class="linkish small" id="wb-new">只选新词</button>
+        </div>
+        <div class="acard flush wb-scroll">
+          <table class="tbl compact">
+            <thead><tr><th></th><th>单词</th><th>词性</th><th>中文意思</th><th>英文释义</th><th>状态</th></tr></thead>
+            <tbody id="wb-body"></tbody>
+          </table>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn primary small" id="wb-save">保存选中的词</button>
+          <label class="check small"><input type="checkbox" id="wb-overwrite"> 已有的词用这里的内容覆盖（不勾只补空白的地方）</label>
+        </div>
+      </div>
+    </details>
+
+    <div class="acard flush">
+      <div class="wtoolbar">
+        <input type="search" id="w-filter" placeholder="搜索单词或意思" aria-label="搜索高频词">
+        <span class="muted small" id="w-count"></span>
+      </div>
+      <table class="tbl compact">
+        <thead><tr><th>单词</th><th>词性</th><th>中文意思</th><th>英文释义 / 例句</th><th></th></tr></thead>
+        <tbody id="w-body"><tr><td colspan="5" class="muted">正在读取…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="muted small" id="w-more"></p>
+  </section>
 </main>
 
 <script src="vendor/pdf.min.js"></script>
+<script src="pdftext.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<script src="words.js"></script>
 <script src="skills.js"></script>
 <script src="classify.js"></script>
 <script src="admin.js"></script>

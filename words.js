@@ -1,19 +1,42 @@
-// 单词功能的公共代码：查词 + 单词本。查词页和做题页都会用到。
-// 用法：WordKit.lookup('abate').then(...)、WordKit.book()、WordKit.add(entry)、WordKit.remove(word)
+// 单词功能的公共代码：查词 + 高频词 + 单词本。查词页、做题页和管理员后台都会用到。
+// 用法：WordKit.lookup('abate').then(...)、WordKit.loadWords()（高频词）、WordKit.book()、WordKit.add(entry)、WordKit.remove(word)
+// 高频词：管理员在后台编辑，存在 Supabase 的 vocab_words 表；表是空的或连不上时用网站自带的 words.json。
+// 我的单词本：现在存在浏览器 localStorage（sat-wordbook-v1）；以后有学生账号后同步到 user_words 表。
 window.WordKit = (() => {
   const BOOK_KEY = 'sat-wordbook-v1';
   let wordsPromise = null;
+  let wordsSource = 'local';
 
-  // 读取本地词库 words.json（只读一次）
+  // 从 Supabase 读高频词（超过 1000 个时分页读）
+  async function remoteWords() {
+    const cfg = window.SAT_SUPABASE;
+    if (!cfg || !cfg.url || !cfg.key) return null;
+    const out = [];
+    for (let offset = 0; offset < 20000; offset += 1000) {
+      const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 6000);
+      try {
+        const r = await fetch(`${cfg.url}/rest/v1/vocab_words?select=word,pos,en,zh,example&order=word.asc&limit=1000&offset=${offset}`, { headers: { apikey: cfg.key }, signal: ctrl.signal });
+        if (!r.ok) return null;
+        const rows = await r.json();
+        out.push(...rows);
+        if (rows.length < 1000) break;
+      } catch { return null; } finally { clearTimeout(tm); }
+    }
+    return out.length ? out : null;
+  }
+  // 高频词（只读一次）
   function loadWords() {
     if (!wordsPromise) {
-      wordsPromise = fetch('words.json')
-        .then((r) => r.json())
-        .then((d) => d.words || [])
+      wordsPromise = remoteWords()
+        .then((rows) => {
+          if (rows) { wordsSource = 'remote'; return rows; }
+          return fetch('words.json').then((r) => r.json()).then((d) => d.words || []);
+        })
         .catch(() => []);
     }
     return wordsPromise;
   }
+  const source = () => wordsSource;
 
   // 简单的词形还原：devices → device，studied → study，running → run
   function candidates(w) {
@@ -108,6 +131,154 @@ window.WordKit = (() => {
     save(list);
   }
   function remove(word) { save(book().filter((x) => x.word !== word)); }
+  // 一次加很多个（PDF 导入用）。已经在单词本里的只补空的释义，不重复加
+  function addMany(entries) {
+    const list = book(), at = Date.now();
+    let added = 0;
+    for (const e of entries) {
+      const old = list.find((x) => x.word === e.word);
+      if (old) { for (const k of ['pos', 'en', 'zh', 'example']) if (!old[k] && e[k]) old[k] = e[k]; continue; }
+      list.unshift({ word: e.word, pos: e.pos || '', en: e.en || '', zh: e.zh || '', example: e.example || '', added: at });
+      added++;
+    }
+    save(list);
+    if (added && window.Goals) Goals.log('words', added);
+    return added;
+  }
+  function update(word, patch) {
+    const list = book(), w = list.find((x) => x.word === word);
+    if (w) { Object.assign(w, patch); save(list); }
+  }
+  // 补释义：单词本里没有英文释义的词，去在线词典查（一次最多 n 个，慢慢查，不占满网络）
+  async function fillDefinitions(n = 40, onProgress = () => {}) {
+    const todo = book().filter((x) => !x.en).slice(0, n);
+    let done = 0;
+    for (const w of todo) {
+      const hit = await onlineLookup(w.word);
+      if (hit) update(w.word, { en: hit.en, pos: w.pos || hit.pos, example: w.example || hit.example });
+      onProgress(++done, todo.length);
+    }
+    return done;
+  }
 
-  return { loadWords, lookup, suggest, similar, book, has, add, remove };
+  // ---------- 从文字里找单词（PDF 导入用） ----------
+  // 两种情况：
+  // 1. 单词表：每行「单词 (词性) 释义」，比如 "abate (v.) 减弱"、"abate - to become less intense"、"abate, v., 减弱"
+  // 2. 普通文章：挑出比较难的词（5 个字母以上、不在常用词表里），高频词表里有的排在前面
+  const CJK = /[\u3400-\u9fff]/;
+  const POS_WORD = /^(?:n|v|vt|vi|adj|adv|prep|conj|pron|int|phr|a|ad)\.?(?:\s*[/&]\s*(?:n|v|vt|vi|adj|adv|prep|conj|pron|int|phr|a|ad)\.?)*$/i;
+  const WORD_TOKEN = /^[A-Za-z][A-Za-z'’-]*$/;
+  const COMMON = new Set(('about above across actually after again against almost alone along already also although always among another answer anyone anything around asked away basic became because become before began begin behind being believe below best better between beyond black board body book both bring brought build built business called came cannot carry cause center certain change children city class clear close come common complete could country course cover cross current dark daily decide deep develop different direction does done door down draw during each early earth easy either else enough even evening ever every example face fact family father feel field figure final find fine first follow food force form found four free friend from front full further game gave general give given going good great green ground group grow half hand happen hard have head hear heard heart heavy help here high himself history hold home hour house however human hundred idea important include inside instead interest into itself just keep kind knew know known land large last late later learn least leave left less letter level life light like line list little live local long look lose love made main major make many mark matter mean means might mind minute miss model money month more morning most mother move much music must name nation natural near need never next night nothing notice number often once only open order other others outside over own page paper part past people perhaps person place plan plant play point possible power present pretty problem produce program provide public pull question quite rather reach read ready real really reason receive record remember report rest result return right river road room round rule said same school second seem seen sense series serve several shall shape short should show side simple since single small social some something sometimes soon sound south space special stand start state still stood story street strong study such sure system table take taken talk tell than that their them then there these they thing think third this those though thought three through time today together told took toward town tree true turn under until upon used using usually very voice walk want watch water week well went were west what when where whether which while white whole whose will with within without woman women word words work world would write written wrong year years young your yourself student students teacher researchers research researcher study studies text texts passage author authors claim scientist scientists data table graph which choice following based according committee decision member experiment finding earlier eventually initially another because during including several various example percent percentage number result process possible people person problem information important however therefore although whereas though while since until itself themselves himself herself someone something everything everyone nothing anything morning evening summer winter spring autumn water animal plant years months weeks hours minutes seconds').split(' '));
+
+  function cleanLine(l) {
+    return l.replace(/^\s*(?:\d{1,4}\s*[.)、]\s*|[•·▪●■◦*]\s*|[-–]\s+)/, '').replace(/[  ]+/g, ' ').trim();
+  }
+  // 把释义分成中文、英文释义和例句：含中文的部分算中文释义；英文里出现这个单词本身的算例句
+  function splitDef(word, def, e) {
+    const runs = def.match(/[㐀-鿿][^A-Za-z]*|[A-Za-z][^㐀-鿿]*/g) || [];
+    const stem = word.split(' ')[0].toLowerCase().slice(0, Math.max(4, word.length - 2));
+    const zh = [], en = [], ex = [];
+    for (const r0 of runs) {
+      const r = r0.trim().replace(/^[;；,，:：]\s*|[;；,，]\s*$/g, '').trim();
+      if (!r) continue;
+      if (CJK.test(r)) { zh.push(r); continue; }
+      // 英文部分按分号或句号再拆开：释义和例句常常写在一起
+      for (const piece of r.split(/\s*;\s*|(?<=[.!?])\s+(?=[A-Z])/)) {
+        const x = piece.trim(); if (!x) continue;
+        if (x.toLowerCase().includes(stem) && x.split(' ').length >= 3) ex.push(x); else en.push(x);
+      }
+    }
+    e.zh = zh.join('；'); e.en = en.join('; '); e.example = ex.join(' ');
+    return e;
+  }
+  const POS_START = /^((?:n|v|vt|vi|adj|adv|prep|conj|pron|int|phr|a|ad)\.(?:\s*[/&]\s*(?:n|v|vt|vi|adj|adv|prep|conj|pron|int|phr|a|ad)\.)*)\s*/i;
+  function parseLine(l) {
+    // 表格或 CSV：单词 , 词性 , 英文释义 , 中文
+    if (/\t|\|/.test(l) || (/[,，]/.test(l) && CJK.test(l))) {
+      const cells = l.split(/\t|\s*\|\s*|\s*[,，]\s*/).map((x) => x.trim()).filter(Boolean);
+      if (cells.length >= 2 && /^[A-Za-z][A-Za-z'’ -]{0,40}$/.test(cells[0]) && cells[0].split(' ').length <= 4) {
+        const e = { word: cells[0], pos: '', en: '', zh: '', example: '' };
+        const stem = e.word.toLowerCase().slice(0, Math.max(4, e.word.length - 2));
+        for (const c of cells.slice(1)) {
+          if (!e.pos && POS_WORD.test(c)) e.pos = c;
+          else if (CJK.test(c)) e.zh = e.zh ? e.zh + '；' + c : c;
+          else if (c.toLowerCase().includes(stem) && c.split(' ').length >= 3) e.example = c;
+          else e.en = e.en ? e.en + '; ' + c : c;
+        }
+        if (e.zh || e.en) return e;
+      }
+    }
+    // 「单词 (词性) 分隔符 释义」：单词可以是 1 到 4 个词的短语，先试长的
+    const toks = l.split(' ');
+    for (let n = Math.min(4, toks.length - 1); n >= 1; n--) {
+      const head = toks.slice(0, n), last = head[n - 1].replace(/[:：=]$/, '');
+      const glued = last !== head[n - 1]; // 冒号直接粘在单词后面，比如 "give rise to:"
+      if (!head.slice(0, -1).every((x) => WORD_TOKEN.test(x)) || !WORD_TOKEN.test(last)) continue;
+      let rest = toks.slice(n).join(' ');
+      let pos = '';
+      const pm = rest.match(/^[(（[]\s*([^)）\]]{1,15})\s*[)）\]]\s*/) || rest.match(POS_START);
+      if (pm && POS_WORD.test(pm[1].trim())) { pos = pm[1].trim(); rest = rest.slice(pm[0].length); }
+      const sm = rest.match(/^([:：\-–—=|])\s*/);
+      const sep = glued || !!sm;
+      if (sm) rest = rest.slice(sm[0].length);
+      rest = rest.trim();
+      if (!rest) continue;
+      // 只有「有分隔符」「有词性」或「释义以中文开头」时才算单词表的一行，避免把文章里的句子当成单词
+      if (!(sep || pos || CJK.test(rest[0]))) continue;
+      const word = [...head.slice(0, -1), last].join(' ');
+      return splitDef(word, rest, { word, pos, en: '', zh: '', example: '' });
+    }
+    return null;
+  }
+  const lemma = (w, known) => {
+    for (const c of candidates(w)) if (known.has(c)) return c;
+    // 不认识的词只去掉最常见的复数 -s（experiments → experiment）；-ss、-us、-is、-ics（physics）等不动
+    if (w.length >= 6 && /[^aeiousy]s$/.test(w) && !/ics$/.test(w)) return w.slice(0, -1);
+    return w;
+  };
+  // 返回 [{ word, pos, en, zh, example, from: 'list'|'text', hf: 是否高频词, count }]
+  // hfList：后台传入刚读出的高频词，避免用到缓存的旧数据
+  async function extract(text, { maxText = 200, hfList = null } = {}) {
+    hfList = hfList || await loadWords().catch(() => []);
+    const hf = new Map(hfList.map((w) => [w.word, w]));
+    const lines = String(text || '').replace(/\r/g, '').split('\n').map(cleanLine).filter(Boolean);
+    const listed = [], rest = [];
+    for (const l of lines) {
+      const e = l.length <= 300 ? parseLine(l) : null;
+      if (e) listed.push(e); else rest.push(l);
+    }
+    const out = new Map();
+    const put = (e, from) => {
+      const word = e.word.toLowerCase().replace(/[’]/g, "'").trim();
+      if (!/^[a-z][a-z' -]{1,47}$/.test(word)) return;
+      const h = hf.get(word);
+      const cur = out.get(word);
+      if (cur) { cur.count++; for (const k of ['pos', 'en', 'zh']) if (!cur[k] && e[k]) cur[k] = e[k]; return; }
+      out.set(word, { word, pos: e.pos || h?.pos || '', en: e.en || h?.en || '', zh: e.zh || h?.zh || '', example: e.example || h?.example || '', from, hf: !!h, count: 1 });
+    };
+    listed.forEach((e) => put(e, 'list'));
+    // 单词表为主的文件就不再从正文里挑词（标题、页眉会混进来）
+    const listMode = listed.length >= 5 && listed.length >= rest.length * 0.5;
+    if (!listMode) {
+      const counts = new Map();
+      const capsOnly = new Map(); // 只以大写出现的多半是人名地名
+      for (const l of rest) {
+        for (const m of l.matchAll(/[A-Za-z][a-z]+(?:-[a-z]+)?/g)) {
+          const raw = m[0], w = raw.toLowerCase();
+          if (w.length < 5 || candidates(w).some((c) => COMMON.has(c))) continue;
+          const lw = lemma(w, hf);
+          counts.set(lw, (counts.get(lw) || 0) + 1);
+          capsOnly.set(lw, (capsOnly.get(lw) ?? true) && raw[0] !== w[0]);
+        }
+      }
+      [...counts.entries()]
+        .filter(([w]) => !capsOnly.get(w) || hf.has(w))
+        .sort((a, b) => (hf.has(b[0]) - hf.has(a[0])) || b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, maxText)
+        .forEach(([w, n]) => { if (!out.has(w)) { put({ word: w }, 'text'); out.get(w).count = n; } });
+    }
+    return { mode: listMode ? 'list' : 'text', words: [...out.values()] };
+  }
+
+  return { loadWords, source, lookup, suggest, similar, book, has, add, addMany, update, remove, fillDefinitions, extract, parseLine };
 })();

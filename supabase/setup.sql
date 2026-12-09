@@ -62,7 +62,49 @@ drop trigger if exists mock_tests_touch on public.mock_tests;
 create trigger mock_tests_touch before insert or update on public.mock_tests
   for each row execute function public.touch_mock_test();
 
--- 3. 把你自己设成管理员
+-- 3. 高频词：所有人都能看，只有管理员能改
+create table if not exists public.vocab_words (
+  word text primary key check (word ~ '^[a-z][a-z'' -]{0,47}$'),
+  pos text not null default '' check (length(pos) <= 20),
+  en text not null default '' check (length(en) <= 500),
+  zh text not null default '' check (length(zh) <= 200),
+  example text not null default '' check (length(example) <= 500),
+  updated_at timestamptz not null default now()
+);
+alter table public.vocab_words enable row level security;
+drop policy if exists "anyone can read words" on public.vocab_words;
+create policy "anyone can read words" on public.vocab_words
+  for select to anon, authenticated using (true);
+drop policy if exists "admin insert words" on public.vocab_words;
+create policy "admin insert words" on public.vocab_words
+  for insert to authenticated with check (public.is_admin());
+drop policy if exists "admin update words" on public.vocab_words;
+create policy "admin update words" on public.vocab_words
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admin delete words" on public.vocab_words;
+create policy "admin delete words" on public.vocab_words
+  for delete to authenticated using (public.is_admin());
+grant select on public.vocab_words to anon, authenticated;
+grant insert, update, delete on public.vocab_words to authenticated;
+
+-- 4. 个人单词本（以后开放学生账号时用，跨设备同步）：每个人只能看到和修改自己的
+create table if not exists public.user_words (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  word text not null check (length(word) between 1 and 48),
+  pos text not null default '',
+  en text not null default '',
+  zh text not null default '',
+  example text not null default '',
+  added_at timestamptz not null default now(),
+  primary key (user_id, word)
+);
+alter table public.user_words enable row level security;
+drop policy if exists "own words" on public.user_words;
+create policy "own words" on public.user_words
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on public.user_words to authenticated;
+
+-- 5. 把你自己设成管理员
 -- 先在 Authentication → Users → Add user → Create new user 建好账号（勾选 Auto Confirm User），
 -- 再把下面的邮箱换成你的，去掉开头的 -- 后单独运行这一行：
 -- insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;

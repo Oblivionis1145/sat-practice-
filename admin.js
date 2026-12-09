@@ -17,7 +17,7 @@
   };
   const DIFFS = { easy: '简单', medium: '中等', hard: '难' };
 
-  const views = ['v-login', 'v-noadmin', 'v-list', 'v-edit'];
+  const views = ['v-login', 'v-noadmin', 'v-list', 'v-edit', 'v-words'];
   const show = (v) => views.forEach((x) => ($(x).hidden = x !== v));
 
   const cfg = window.SAT_SUPABASE || {};
@@ -45,7 +45,7 @@
       $('na-sql').textContent = `insert into public.admins (user_id) values ('${user.id}') on conflict do nothing;`;
       return;
     }
-    showList();
+    if (location.hash === '#words') showWords(); else showList();
   }
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -62,6 +62,7 @@
   const countQs = (data) => (data?.sections || []).reduce((n, s) => n + (s.modules?.m1?.questions?.length || 0) + (s.modules?.m2_harder?.questions?.length || s.modules?.m2_easier?.questions?.length || 0), 0);
   async function showList() {
     show('v-list');
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     $('list-body').innerHTML = '<tr><td colspan="5" class="muted">正在读取…</td></tr>';
     const { data, error } = await sb.from('mock_tests').select('id,title,summary,published,updated_at,data').order('updated_at', { ascending: false });
     if (error) { $('list-body').innerHTML = `<tr><td colspan="5" class="bad">读取失败：${esc(error.message)}</td></tr>`; return; }
@@ -497,7 +498,7 @@
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { st.textContent = '请选择 PDF 文件。'; return; }
     try {
       st.textContent = `正在读取 ${file.name}…`;
-      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), cMapUrl: 'vendor/cmaps/', cMapPacked: true }).promise;
       const pages = [], scanned = [];
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
@@ -617,6 +618,250 @@
     }, section);
   }
   window.__parseQuestions = parseQuestions; // 方便在控制台测试
+
+  // ---------- 高频词（vocab_words 表：所有人能读，只有管理员能改） ----------
+  const WORD_RE = /^[a-z][a-z' -]{0,47}$/;
+  const LIMITS = { pos: 20, zh: 200, en: 500, example: 500 };
+  const SHOW_MAX = 300;
+  let vw = [];            // 数据库里的全部高频词
+  let vwMap = new Map();
+  let editing = null;     // 正在编辑的词
+  const normWord = (w) => String(w || '').trim().toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
+  const clip = (e) => { const o = { word: e.word }; for (const k of Object.keys(LIMITS)) o[k] = String(e[k] || '').trim().slice(0, LIMITS[k]); return o; };
+  const wStatus = (t) => ($('w-status').textContent = t);
+  const NO_TABLE = '数据库里还没有高频词的表：请在 Supabase → SQL Editor 把 supabase/setup.sql 整个再运行一次（重复运行没关系），再刷新本页。';
+  const tableMissing = (err) => /PGRST205|42P01/.test(err?.code || '') || /vocab_words/.test(err?.message || '');
+
+  async function fetchVocab() {
+    const out = [];
+    for (let from = 0; from < 50000; from += 1000) {
+      const { data, error } = await sb.from('vocab_words').select('word,pos,en,zh,example,updated_at').order('word').range(from, from + 999);
+      if (error) throw error;
+      out.push(...data);
+      if (data.length < 1000) break;
+    }
+    return out;
+  }
+  async function upsertWords(list) {
+    const now = new Date().toISOString();
+    for (let i = 0; i < list.length; i += 500) {
+      const { error } = await sb.from('vocab_words').upsert(list.slice(i, i + 500).map((e) => ({ ...clip(e), updated_at: now })), { onConflict: 'word' });
+      if (error) throw error;
+    }
+  }
+
+  async function showWords() {
+    show('v-words');
+    if (location.hash !== '#words') history.replaceState(null, '', '#words');
+    await reloadWords();
+  }
+  async function reloadWords() {
+    $('w-body').innerHTML = '<tr><td colspan="5" class="muted">正在读取…</td></tr>';
+    try {
+      vw = await fetchVocab();
+    } catch (err) {
+      vw = [];
+      $('w-body').innerHTML = `<tr><td colspan="5" class="bad">${esc(tableMissing(err) ? NO_TABLE : '读取失败：' + err.message)}</td></tr>`;
+      $('w-count').textContent = '';
+      return;
+    }
+    vwMap = new Map(vw.map((w) => [w.word, w]));
+    renderWords();
+    renderSeed();
+  }
+  async function renderSeed() {
+    const box = $('w-seed');
+    if (vw.length) { box.hidden = true; return; }
+    const local = await fetch('words.json').then((r) => r.json()).then((d) => d.words || []).catch(() => []);
+    box.hidden = false;
+    box.innerHTML = local.length
+      ? `数据库里还没有高频词，学生现在看到的是网站自带的 ${local.length} 个词。<button type="button" class="linkish" id="w-seed-btn">把这 ${local.length} 个词放进数据库</button>，以后就在这里增删改。`
+      : '数据库里还没有高频词。用上面的表单添加，或者用「批量导入」。';
+    const b = $('w-seed-btn');
+    if (b) b.onclick = async () => {
+      b.disabled = true; wStatus('正在导入…');
+      try { await upsertWords(local.filter((w) => WORD_RE.test(normWord(w.word))).map((w) => ({ ...w, word: normWord(w.word) }))); wStatus(`已导入 ${local.length} 个词。`); }
+      catch (err) { wStatus('导入失败：' + (tableMissing(err) ? NO_TABLE : err.message)); b.disabled = false; return; }
+      reloadWords();
+    };
+  }
+  function renderWords() {
+    const q = $('w-filter').value.trim().toLowerCase();
+    const hits = q ? vw.filter((w) => w.word.includes(q) || (w.zh || '').includes(q) || (w.en || '').toLowerCase().includes(q)) : vw;
+    $('w-count').textContent = q ? `找到 ${hits.length} 个（共 ${vw.length} 个）` : `共 ${vw.length} 个词`;
+    $('w-body').innerHTML = hits.length ? hits.slice(0, SHOW_MAX).map((w) => `<tr>
+        <td><b>${esc(w.word)}</b></td>
+        <td class="muted">${esc(w.pos)}</td>
+        <td>${esc(w.zh)}</td>
+        <td>${esc(w.en)}${w.example ? `<div class="muted small"><i>${esc(w.example)}</i></div>` : ''}</td>
+        <td><div class="row-actions nowrap">
+          <button type="button" class="btn small" data-wedit="${esc(w.word)}">编辑</button>
+          <button type="button" class="btn small danger" data-wdel="${esc(w.word)}">删除</button>
+        </div></td></tr>`).join('')
+      : `<tr><td colspan="5" class="muted">${vw.length ? '没有找到。' : '还没有高频词。'}</td></tr>`;
+    $('w-more').textContent = hits.length > SHOW_MAX ? `只显示前 ${SHOW_MAX} 个，用上面的搜索框找其他的词。` : '';
+  }
+  $('go-words').addEventListener('click', showWords);
+  $('w-back').addEventListener('click', showList);
+  $('w-filter').addEventListener('input', renderWords);
+
+  // 添加和编辑
+  const FIELDS = ['word', 'pos', 'zh', 'en', 'example'];
+  function fillForm(w) {
+    editing = w ? w.word : null;
+    FIELDS.forEach((k) => ($('wf-' + k).value = w ? w[k] || '' : ''));
+    $('wf-word').readOnly = !!w;
+    $('wf-title').textContent = w ? `编辑「${w.word}」` : '添加单词';
+    $('wf-status').textContent = w ? '要改拼写的话，删掉这个词再重新添加。' : '';
+  }
+  $('wf-clear').addEventListener('click', () => fillForm(null));
+  $('w-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('wf-status');
+    const entry = { word: normWord($('wf-word').value) };
+    ['pos', 'zh', 'en', 'example'].forEach((k) => (entry[k] = $('wf-' + k).value.trim()));
+    if (!WORD_RE.test(entry.word)) { st.textContent = '单词只能用小写英文字母、空格、连字符和撇号，最长 48 个字符。'; $('wf-word').focus(); return; }
+    if (!entry.zh && !entry.en) { st.textContent = '中文意思和英文释义至少填一个。'; $('wf-zh').focus(); return; }
+    if (!editing && vwMap.has(entry.word)) {
+      // 已经有这个词：切换成编辑它，空着的地方保留原来的内容，不直接覆盖
+      const old = vwMap.get(entry.word);
+      fillForm({ ...old, ...Object.fromEntries(Object.entries(entry).filter(([, v]) => v)) });
+      st.textContent = `「${entry.word}」已经在高频词里了，已切换成编辑它：空着的地方填回了原来的内容。检查后再点「保存」。`;
+      return;
+    }
+    $('wf-save').disabled = true; st.textContent = '正在保存…';
+    try { await upsertWords([entry]); }
+    catch (err) { st.textContent = '保存失败：' + (tableMissing(err) ? NO_TABLE : err.message); $('wf-save').disabled = false; return; }
+    $('wf-save').disabled = false;
+    const wasEdit = !!editing;
+    fillForm(null);
+    st.textContent = wasEdit ? `已保存「${entry.word}」。` : `已添加「${entry.word}」。`;
+    await reloadWords();
+    $('wf-word').focus();
+  });
+  $('w-body').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.wedit) {
+      fillForm(vwMap.get(b.dataset.wedit));
+      $('w-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('wf-zh').focus({ preventScroll: true });
+    }
+    if (b.dataset.wdel) {
+      const w = b.dataset.wdel;
+      if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '再点一次确认'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '删除'; }, 4000); return; }
+      const { error } = await sb.from('vocab_words').delete().eq('word', w);
+      wStatus(error ? '删除失败：' + error.message : `已删除「${w}」。`);
+      if (!error && editing === w) fillForm(null);
+      reloadWords();
+    }
+  });
+
+  // 导出（格式和网站自带的 words.json 一样，可以拿去替换它当备用）
+  $('w-export').addEventListener('click', () => {
+    const data = { version: 1, words: vw.map(({ word, pos, en, zh, example }) => ({ word, pos, en, zh, example })) };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+    a.download = 'words.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    wStatus(`已导出 ${vw.length} 个词。`);
+  });
+
+  // 批量导入：PDF / 粘贴的文字 → 识别 → 核对 → 保存
+  let picks = [];
+  $('wb-file').addEventListener('change', (e) => { if (e.target.files[0]) readWordPdf(e.target.files[0]); e.target.value = ''; });
+  const wdrop = $('wb-drop');
+  wdrop.addEventListener('dragover', (e) => { e.preventDefault(); wdrop.classList.add('over'); });
+  wdrop.addEventListener('dragleave', () => wdrop.classList.remove('over'));
+  wdrop.addEventListener('drop', (e) => { e.preventDefault(); wdrop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) readWordPdf(f); });
+  async function readWordPdf(file) {
+    const st = $('wb-status');
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { st.textContent = '请选择 PDF 文件。'; return; }
+    try {
+      const r = await PdfText.read(file, (m) => (st.textContent = m), { langs: 'eng+chi_sim' });
+      $('wb-text').value = r.text;
+      st.textContent = `读出了 ${r.pages} 页文字` + (r.ocrFailed ? '（扫描页的文字识别失败了，检查网络后再试，或者直接粘贴文字）' : r.scanned.length ? `（第 ${r.scanned.join(', ')} 页是扫描图片，做了文字识别，请仔细核对）` : '') + '。核对后点「识别单词」。';
+    } catch (err) { st.textContent = 'PDF 读取失败：' + err.message; }
+  }
+  $('wb-parse').addEventListener('click', async () => {
+    const st = $('wb-status');
+    const text = $('wb-text').value;
+    if (!text.trim()) { st.textContent = '先选择 PDF，或者把单词表粘贴到框里。'; return; }
+    const { mode, words } = await WordKit.extract(text, { maxText: 300, hfList: vw });
+    picks = words.map((w) => {
+      const old = vwMap.get(w.word);
+      return { ...clip(w), old, on: mode === 'list' ? !old || !!(w.zh || w.en) : false };
+    });
+    // 文章里挑的词：新词排前面（已有的词一般不用再加）
+    if (mode === 'text') picks.sort((a, b) => !!a.old - !!b.old);
+    st.textContent = words.length
+      ? (mode === 'list' ? `按单词表识别出 ${words.length} 个词。` : `这像是一篇文章，挑出了 ${words.length} 个比较难的词（出现多的排前面），勾选要加的，再补上意思。`)
+      : '没有识别出单词。单词表请写成每行「单词 词性 意思」。';
+    renderPicks();
+  });
+  const pickState = (p) => {
+    if (!p.old) return '新词';
+    const over = $('wb-overwrite').checked;
+    const changes = ['pos', 'zh', 'en', 'example'].some((k) => p[k] && p[k] !== p.old[k] && (over || !p.old[k]));
+    return changes ? (over ? '已有，会覆盖' : '已有，会补空白') : '已有，没有新内容';
+  };
+  function renderPicks() {
+    $('wb-review').hidden = !picks.length;
+    $('wb-body').innerHTML = picks.map((p, i) => `<tr>
+        <td><input type="checkbox" data-i="${i}" ${p.on ? 'checked' : ''} aria-label="选择 ${esc(p.word)}"></td>
+        <td><input type="text" class="cell word" data-i="${i}" data-k="word" value="${esc(p.word)}" maxlength="48" spellcheck="false" aria-label="单词"></td>
+        <td><input type="text" class="cell" data-i="${i}" data-k="pos" value="${esc(p.pos)}" maxlength="20"></td>
+        <td><input type="text" class="cell" data-i="${i}" data-k="zh" value="${esc(p.zh)}" maxlength="200" placeholder="${p.old?.zh ? esc(p.old.zh) : ''}"></td>
+        <td><input type="text" class="cell" data-i="${i}" data-k="en" value="${esc(p.en)}" maxlength="500" placeholder="${p.old?.en ? esc(p.old.en) : ''}"></td>
+        <td class="small ${p.old ? 'muted' : ''}" data-state="${i}">${pickState(p)}</td></tr>`).join('');
+    countPicks();
+  }
+  const countPicks = () => { const n = picks.filter((p) => p.on).length; $('wb-count').textContent = `选了 ${n} / ${picks.length} 个`; $('wb-save').disabled = !n; };
+  $('wb-body').addEventListener('input', (e) => {
+    const i = e.target.dataset.i; if (i === undefined) return;
+    const p = picks[i];
+    if (e.target.type === 'checkbox') { p.on = e.target.checked; return countPicks(); }
+    const k = e.target.dataset.k;
+    if (k === 'word') { p.word = normWord(e.target.value); p.old = vwMap.get(p.word); }
+    else p[k] = e.target.value.trim();
+    if (!p.on && e.target.value.trim()) { p.on = true; $('wb-body').querySelector(`input[type=checkbox][data-i="${i}"]`).checked = true; countPicks(); }
+    $('wb-body').querySelector(`[data-state="${i}"]`).textContent = pickState(p);
+  });
+  $('wb-overwrite').addEventListener('change', () => picks.forEach((p, i) => { const c = $('wb-body').querySelector(`[data-state="${i}"]`); if (c) c.textContent = pickState(p); }));
+  const setAll = (fn) => { picks.forEach((p) => (p.on = fn(p))); renderPicks(); };
+  $('wb-all').addEventListener('click', () => setAll(() => true));
+  $('wb-none').addEventListener('click', () => setAll(() => false));
+  $('wb-new').addEventListener('click', () => setAll((p) => !p.old));
+  $('wb-save').addEventListener('click', async () => {
+    const st = $('wb-status');
+    const over = $('wb-overwrite').checked;
+    const chosen = picks.filter((p) => p.on);
+    const list = [], noMeaning = [];
+    let added = 0, updated = 0;
+    const badWords = chosen.filter((p) => !WORD_RE.test(p.word));
+    if (badWords.length) { st.textContent = `这些单词的写法不对（只能用小写英文字母、空格、连字符和撇号）：${badWords.slice(0, 8).map((p) => p.word || '（空）').join(', ')}。`; return; }
+    if (new Set(chosen.map((p) => p.word)).size < chosen.length) { st.textContent = '选中的词里有重复的，改一下或者取消勾选其中一个。'; return; }
+    for (const p of chosen) {
+      if (!p.old) {
+        if (!p.zh && !p.en) { noMeaning.push(p.word); continue; }
+        list.push(p); added++;
+        continue;
+      }
+      const merged = { word: p.word };
+      for (const k of ['pos', 'zh', 'en', 'example']) merged[k] = (over ? p[k] || p.old[k] : p.old[k] || p[k]) || '';
+      if (['pos', 'zh', 'en', 'example'].some((k) => merged[k] !== (p.old[k] || ''))) { list.push(merged); updated++; }
+    }
+    if (noMeaning.length && !list.length) { st.textContent = `选中的新词还没有意思：${noMeaning.slice(0, 8).join(', ')}${noMeaning.length > 8 ? ' 等' : ''}。先在表里填上中文或英文释义。`; return; }
+    if (!list.length) { st.textContent = '选中的都是已有的词，也没有新内容，不用保存。'; return; }
+    $('wb-save').disabled = true; st.textContent = `正在保存 ${list.length} 个词…`;
+    try { await upsertWords(list); }
+    catch (err) { st.textContent = '保存失败：' + (tableMissing(err) ? NO_TABLE : err.message); $('wb-save').disabled = false; return; }
+    st.textContent = `已保存：新增 ${added} 个，更新 ${updated} 个。` + (noMeaning.length ? `跳过 ${noMeaning.length} 个没有意思的新词（${noMeaning.slice(0, 5).join(', ')}${noMeaning.length > 5 ? ' 等' : ''}）。` : '');
+    await reloadWords();
+    // 保存过的和选中但没有新内容的从核对表里去掉，剩下没意思的词方便补完再存
+    const done = new Set([...list.map((e) => e.word), ...chosen.filter((p) => p.old).map((p) => p.word)]);
+    picks = picks.filter((p) => !done.has(p.word)).map((p) => ({ ...p, old: vwMap.get(p.word) }));
+    renderPicks();
+  });
 
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') boot(); });
   boot();
