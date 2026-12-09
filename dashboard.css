@@ -157,3 +157,6 @@
 .onboard[hidden] { display: none; }
 /* 每个技能右边的两个链接 */
 .sk-go { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+/* 题型占比和先练顺序 */
+.prio { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); }
+.onboard [hidden] { display: none !important; }

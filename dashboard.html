@@ -27,14 +27,13 @@
 <main class="wrap dash">
   <h1 class="page-title">学习看板</h1>
 
-  <!-- 第一次来：还没有任何数据时提示先做诊断测试 -->
+  <!-- 第一次来：还没有任何数据时提示先做诊断测试（两科分开做，各一个模块） -->
   <section class="dcard onboard" id="onboard" hidden>
-    <div>
-      <h2>第一次来？先做一次诊断测试</h2>
-      <p class="muted">24 道题，大约 35 分钟，覆盖全部 8 个题型。做完会估一个分数，并告诉你哪些技能最该先练。</p>
-    </div>
+    <h2 id="onboard-title">第一次来？先做诊断测试</h2>
+    <p class="muted" id="onboard-text">数学和阅读写作分开做，每科就像正式考试的第 1 模块（数学 22 题 35 分钟，阅读写作 27 题 32 分钟）。做完会估分，并告诉你哪些技能最该先练；两科都做完会合成一个预测总分。</p>
     <div class="row">
-      <a class="btn small primary" href="mock.html#diagnostic">开始诊断测试</a>
+      <a class="btn small primary" id="onboard-math" href="mock.html#diagnostic-math">数学诊断</a>
+      <a class="btn small primary" id="onboard-rw" href="mock.html#diagnostic-rw">阅读写作诊断</a>
       <button type="button" class="btn small" id="onboard-score">已经考过？添加成绩</button>
       <button type="button" class="linkish small" id="onboard-hide">不用了</button>
     </div>

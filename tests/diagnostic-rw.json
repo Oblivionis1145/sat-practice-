@@ -1,0 +1,210 @@
+{
+  "id": "diagnostic-rw",
+  "title": "Diagnostic Test: Reading and Writing",
+  "type": "diagnostic",
+  "_template_note": "分科诊断测试模板：题位数量和每个题型的比例照正式考试的一个模块（阅读和写作 27 题 32 分钟，数学 22 题 35 分钟）。question 留 null 时，网站会自动从题库挑符合 domain / skill / difficulty 的题；想固定用某道题，就把 question 改成题目 id（字符串），或者直接写完整的题目对象（格式见 question-bank/FORMAT.md）。只能用原创或已获授权的题，不能用真题，也不能改编真题。",
+  "break_seconds": 0,
+  "allow_early_submit": true,
+  "description": "One module of Reading and Writing, the same length as the real test. It covers all 4 question types, so we can estimate your score and find what to practice first.",
+  "sections": [
+    {
+      "section": "reading_writing",
+      "modules": {
+        "m1": {
+          "time": 1920,
+          "questions": [
+            {
+              "slot": "rw-01",
+              "domain": "craft_and_structure",
+              "skill": "words_in_context",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "rw-02",
+              "domain": "craft_and_structure",
+              "skill": "words_in_context",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-03",
+              "domain": "craft_and_structure",
+              "skill": "words_in_context",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-04",
+              "domain": "craft_and_structure",
+              "skill": "words_in_context",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-05",
+              "domain": "craft_and_structure",
+              "skill": "text_structure_purpose",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "rw-06",
+              "domain": "craft_and_structure",
+              "skill": "text_structure_purpose",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-07",
+              "domain": "craft_and_structure",
+              "skill": "cross_text_connections",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-08",
+              "domain": "craft_and_structure",
+              "skill": "cross_text_connections",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-09",
+              "domain": "information_and_ideas",
+              "skill": "central_ideas",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "rw-10",
+              "domain": "information_and_ideas",
+              "skill": "central_ideas",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-11",
+              "domain": "information_and_ideas",
+              "skill": "command_of_evidence_textual",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-12",
+              "domain": "information_and_ideas",
+              "skill": "command_of_evidence_quantitative",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "rw-13",
+              "domain": "information_and_ideas",
+              "skill": "command_of_evidence_quantitative",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-14",
+              "domain": "information_and_ideas",
+              "skill": "inferences",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-15",
+              "domain": "information_and_ideas",
+              "skill": "inferences",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-16",
+              "domain": "standard_english_conventions",
+              "skill": "boundaries",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "rw-17",
+              "domain": "standard_english_conventions",
+              "skill": "boundaries",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-18",
+              "domain": "standard_english_conventions",
+              "skill": "boundaries",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-19",
+              "domain": "standard_english_conventions",
+              "skill": "boundaries",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-20",
+              "domain": "standard_english_conventions",
+              "skill": "form_structure_sense",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "rw-21",
+              "domain": "standard_english_conventions",
+              "skill": "form_structure_sense",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-22",
+              "domain": "standard_english_conventions",
+              "skill": "form_structure_sense",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-23",
+              "domain": "expression_of_ideas",
+              "skill": "transitions",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "rw-24",
+              "domain": "expression_of_ideas",
+              "skill": "transitions",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-25",
+              "domain": "expression_of_ideas",
+              "skill": "transitions",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "rw-26",
+              "domain": "expression_of_ideas",
+              "skill": "rhetorical_synthesis",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "rw-27",
+              "domain": "expression_of_ideas",
+              "skill": "rhetorical_synthesis",
+              "difficulty": "hard",
+              "question": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

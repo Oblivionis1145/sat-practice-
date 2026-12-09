@@ -1,0 +1,175 @@
+{
+  "id": "diagnostic-math",
+  "title": "Diagnostic Test: Math",
+  "type": "diagnostic",
+  "_template_note": "分科诊断测试模板：题位数量和每个题型的比例照正式考试的一个模块（阅读和写作 27 题 32 分钟，数学 22 题 35 分钟）。question 留 null 时，网站会自动从题库挑符合 domain / skill / difficulty 的题；想固定用某道题，就把 question 改成题目 id（字符串），或者直接写完整的题目对象（格式见 question-bank/FORMAT.md）。只能用原创或已获授权的题，不能用真题，也不能改编真题。",
+  "break_seconds": 0,
+  "allow_early_submit": true,
+  "description": "One module of Math, the same length as the real test. It covers all 4 question types, so we can estimate your score and find what to practice first.",
+  "sections": [
+    {
+      "section": "math",
+      "modules": {
+        "m1": {
+          "time": 2100,
+          "questions": [
+            {
+              "slot": "m-01",
+              "domain": "algebra",
+              "skill": "linear_equations_one_variable",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-02",
+              "domain": "advanced_math",
+              "skill": "equivalent_expressions",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-03",
+              "domain": "algebra",
+              "skill": "linear_functions",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-04",
+              "domain": "problem_solving_data_analysis",
+              "skill": "percentages",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-05",
+              "domain": "advanced_math",
+              "skill": "nonlinear_functions",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-06",
+              "domain": "algebra",
+              "skill": "linear_equations_two_variables",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-07",
+              "domain": "geometry_trigonometry",
+              "skill": "area_volume",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-08",
+              "domain": "advanced_math",
+              "skill": "nonlinear_equations",
+              "difficulty": "easy",
+              "question": null
+            },
+            {
+              "slot": "m-09",
+              "domain": "algebra",
+              "skill": "systems_linear",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-10",
+              "domain": "advanced_math",
+              "skill": "equivalent_expressions",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-11",
+              "domain": "problem_solving_data_analysis",
+              "skill": "two_variable_data",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-12",
+              "domain": "algebra",
+              "skill": "linear_inequalities",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-13",
+              "domain": "advanced_math",
+              "skill": "nonlinear_functions",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-14",
+              "domain": "geometry_trigonometry",
+              "skill": "right_triangles_trig",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-15",
+              "domain": "algebra",
+              "skill": "linear_functions",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-16",
+              "domain": "advanced_math",
+              "skill": "nonlinear_equations",
+              "difficulty": "medium",
+              "question": null
+            },
+            {
+              "slot": "m-17",
+              "domain": "algebra",
+              "skill": "systems_linear",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "m-18",
+              "domain": "advanced_math",
+              "skill": "nonlinear_functions",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "m-19",
+              "domain": "problem_solving_data_analysis",
+              "skill": "probability",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "m-20",
+              "domain": "algebra",
+              "skill": "linear_equations_one_variable",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "m-21",
+              "domain": "advanced_math",
+              "skill": "nonlinear_equations",
+              "difficulty": "hard",
+              "question": null
+            },
+            {
+              "slot": "m-22",
+              "domain": "geometry_trigonometry",
+              "skill": "circles",
+              "difficulty": "hard",
+              "question": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

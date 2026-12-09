@@ -25,15 +25,16 @@
 
   // 考点：名称和在考试里的占比（College Board 公布的大约比例）
   const DOMAINS = [
-    { code: 'information_and_ideas', short: '信息与观点', sec: 'reading_writing', name: '信息与观点', w: 0.26 },
-    { code: 'craft_and_structure', short: '写作手法', sec: 'reading_writing', name: '写作手法与结构', w: 0.28 },
-    { code: 'expression_of_ideas', short: '观点表达', sec: 'reading_writing', name: '观点表达', w: 0.20 },
-    { code: 'standard_english_conventions', short: '英语规范', sec: 'reading_writing', name: '标准英语规范', w: 0.26 },
-    { code: 'algebra', short: '代数', sec: 'math', name: '代数', w: 0.35 },
-    { code: 'advanced_math', short: '高级数学', sec: 'math', name: '高级数学', w: 0.35 },
-    { code: 'problem_solving_data_analysis', short: '数据分析', sec: 'math', name: '问题解决与数据分析', w: 0.15 },
-    { code: 'geometry_trigonometry', short: '几何三角', sec: 'math', name: '几何与三角', w: 0.15 },
+    { code: 'information_and_ideas', short: '信息与观点', sec: 'reading_writing', name: '信息与观点', w: 0.26, qs: '12–14' },
+    { code: 'craft_and_structure', short: '写作手法', sec: 'reading_writing', name: '写作手法与结构', w: 0.28, qs: '13–15' },
+    { code: 'expression_of_ideas', short: '观点表达', sec: 'reading_writing', name: '观点表达', w: 0.20, qs: '8–12' },
+    { code: 'standard_english_conventions', short: '英语规范', sec: 'reading_writing', name: '标准英语规范', w: 0.26, qs: '11–15' },
+    { code: 'algebra', short: '代数', sec: 'math', name: '代数', w: 0.35, qs: '13–15' },
+    { code: 'advanced_math', short: '高级数学', sec: 'math', name: '高级数学', w: 0.35, qs: '13–15' },
+    { code: 'problem_solving_data_analysis', short: '数据分析', sec: 'math', name: '问题解决与数据分析', w: 0.15, qs: '5–7' },
+    { code: 'geometry_trigonometry', short: '几何三角', sec: 'math', name: '几何与三角', w: 0.15, qs: '5–7' },
   ];
+  // w：占这一科的比例，qs：每次考试大约几道题（College Board 公布的考试结构）
   const DOMAIN_LINK = (code) => 'practice.html#' + code.replace(/_/g, '-');
   const KIND_NAMES = { official: 'SAT 正式考试', bluebook: 'Bluebook 官方模考', psat: 'PSAT', other: '其他模考', site: '网站模考', diagnostic: '诊断测试' };
 
@@ -90,9 +91,16 @@
   function allScores() {
     const inc = $('inc-demo').checked;
     const mine = cfg.scores.map((s) => ({ ...s, total: s.rw + s.math, official: s.kind === 'official' || s.kind === 'psat' }));
-    const site = read('sat-mock-attempts-v1', []).filter((a) => a.scores && a.scores.reading_writing != null && a.scores.math != null)
-      .filter((a) => inc || a.file !== 'demo.json')
+    const attempts = read('sat-mock-attempts-v1', []).filter((a) => a.scores && (inc || a.file !== 'demo.json'));
+    const site = attempts.filter((a) => a.scores.reading_writing != null && a.scores.math != null)
       .map((a, i) => ({ id: 'site-' + a.at, date: ymd(new Date(a.at)), at: a.at, kind: a.diagnostic ? 'diagnostic' : 'site', note: a.title, rw: a.scores.reading_writing, math: a.scores.math, total: a.total, official: false, site: true, idx: i }));
+    // 分科诊断（只有一科分数）：两科都做过时，用各自最近一次合成一个预测总分
+    const lastDiag = (k) => attempts.filter((a) => a.diagnostic && a.total == null && a.scores[k] != null).pop();
+    const dr = lastDiag('reading_writing'), dm = lastDiag('math');
+    if (dr && dm) {
+      const at = Math.max(dr.at, dm.at);
+      site.push({ id: 'diag-' + at, date: ymd(new Date(at)), at, kind: 'diagnostic', note: t('两科诊断合计'), rw: dr.scores.reading_writing, math: dm.scores.math, total: dr.scores.reading_writing + dm.scores.math, official: false, site: true });
+    }
     return [...mine, ...site].sort((a, b) => a.date.localeCompare(b.date) || (a.at || 0) - (b.at || 0));
   }
 
@@ -121,6 +129,12 @@
     { k: 'sub', min: -20, name: '偏弱', icon: '!' },
     { k: 'poor', min: -Infinity, name: '很弱', icon: '!!' },
   ];
+  // 先练哪个：能力分离目标差多少 × 题型占比。比如代数和几何差得一样多，代数题多（35% 对 15%），先练代数
+  const priorityOf = (d, v) => (v && v.n >= 3 && v.ability != null ? Math.max(0, benchmark() - v.ability) * d.w : 0);
+  function priorityList(acc) {
+    return DOMAINS.filter((d) => priorityOf(d, acc[d.code]) > 0).sort((a, b) => priorityOf(b, acc[b.code]) - priorityOf(a, acc[a.code]));
+  }
+  const shareText = (d) => t('占{s} {p}%', { s: t(d.sec === 'math' ? '数学' : '阅读和写作'), p: Math.round(d.w * 100) });
   const levelOf = (v) => (!v || v.n < 3 || v.ability == null ? { k: 'none', name: '数据不够', icon: '?' } : LEVELS.find((l) => v.ability - benchmark() >= l.min));
   const chip = (lv) => `<span class="lvl lvl-${lv.k}"><i aria-hidden="true">${lv.icon}</i>${escH(t(lv.name))}</span>`;
   function statOf(rs) {
@@ -143,14 +157,16 @@
     const B = benchmark();
     $('bench-note').textContent = cfg.target ? t('目标 {t} 分：每个题型的能力分要到 {b} 左右', { t: cfg.target, b: B }) : t('还没填目标分，先按 1400 分算：能力分要到 {b} 左右', { b: B });
     $('lvl-legend').innerHTML = LEVELS.map((l) => chip(l)).join(' ') + ' ' + chip({ k: 'none', name: '数据不够', icon: '?' });
+    const prio = priorityList(accuracy(recs)).slice(0, 3);
     $('skills').innerHTML = ['reading_writing', 'math'].map((sec) => `<h3 class="h3">${escH(t(sec === 'math' ? '数学' : '阅读和写作'))}</h3>`
-      + DOMAINS.filter((d) => d.sec === sec).map((d) => {
+      + DOMAINS.filter((d) => d.sec === sec).sort((a, b) => b.w - a.w).map((d) => {
         const drs = recs.filter((r) => r.domain === d.code);
         const dv = statOf(drs), dl = levelOf(dv);
+        const pi = prio.indexOf(d);
         const skills = SKILLS.filter((k) => k.domain === d.code);
         const untagged = drs.filter((r) => !r.skill || !skills.some((k) => k.code === r.skill)).length;
         return `<details class="dom"${dl.k === 'sub' || dl.k === 'poor' ? ' open' : ''}>
-          <summary><span class="dname">${escH(t(d.name))}</span>${chip(dl)}<span class="muted small">${dv.n >= 3 ? escH(t('能力分 {a} / 需要 {b}', { a: dv.ability, b: B })) + ' · ' : ''}${escH(t('{n} 题', { n: dv.n }))}</span></summary>
+          <summary><span class="dname">${escH(t(d.name))}</span>${chip(dl)}${pi >= 0 ? `<span class="prio">${escH(t('先练第 {n}', { n: pi + 1 }))}</span>` : ''}<span class="muted small dshare">${escH(shareText(d) + ' · ' + t('每次考试 {q} 题', { q: d.qs }))}</span><span class="muted small">${dv.n >= 3 ? escH(t('能力分 {a} / 需要 {b}', { a: dv.ability, b: B })) + ' · ' : ''}${escH(t('{n} 题', { n: dv.n }))}</span></summary>
           <ul class="skill-list">${skills.map((k) => {
             const v = statOf(drs.filter((r) => r.skill === k.code)), lv = levelOf(v);
             return `<li>
@@ -541,6 +557,7 @@
     return read('sat-mock-attempts-v1', []).filter((a) => a.detail && (inc || a.file !== 'demo.json')).sort((a, b) => a.at - b.at);
   }
   const recsOfAttempt = (a) => (a.detail || []).map((d) => ({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, sec: d.time ?? null, section: d.sec, mod: d.mod, n: d.n, ans: d.ans }));
+  const secsOf = (a) => ['reading_writing', 'math'].filter((k) => a.scores?.[k] != null);
   function renderReport() {
     const list = attemptsList();
     const box = $('report');
@@ -551,15 +568,16 @@
     }
     $('rep-pick').hidden = false;
     if (!list.some((a) => a.at === repAt)) repAt = list[list.length - 1].at;
-    $('rep-pick').innerHTML = list.slice().reverse().map((a) => `<option value="${a.at}"${a.at === repAt ? ' selected' : ''}>${escH(a.title)} · ${escH(fmtDate(ymd(new Date(a.at))))} · ${a.total}</option>`).join('');
+    $('rep-pick').innerHTML = list.slice().reverse().map((a) => `<option value="${a.at}"${a.at === repAt ? ' selected' : ''}>${escH(a.title)} · ${escH(fmtDate(ymd(new Date(a.at))))} · ${a.total ?? secsOf(a).map((k) => a.scores[k]).join(' / ')}</option>`).join('');
     const i = list.findIndex((a) => a.at === repAt);
-    const A = list[i], P = i > 0 ? list[i - 1] : null;
+    const A = list[i];
+    const P = list.slice(0, i).reverse().find((x) => secsOf(x).join() === secsOf(A).join()) || null;
     const ra = recsOfAttempt(A), rp = P ? recsOfAttempt(P) : [];
     const secName = (k) => t(k === 'math' ? '数学' : '阅读和写作');
     const tile = (label, cur, prev, sub) => `<div class="rtile"><p class="dlabel">${escH(label)}</p><p class="stat-num">${cur ?? '–'} ${delta(cur, prev)}</p>${sub ? `<p class="muted small">${sub}</p>` : ''}</div>`;
     const route = (k) => (A['route_' + k] ? escH(A['route_' + k] === 'm2_harder' ? t('第 2 模块：难') : t('第 2 模块：简单')) : '');
-    let html = `<p class="muted small">${P ? escH(t('和上一次比：{n}（{d}）', { n: P.title, d: fmtDate(ymd(new Date(P.at))) })) : escH(t('这是第一次模考，下次就能和这次对比。'))}</p>`;
-    html += `<div class="rtiles">${tile(t('总分'), A.total, P?.total)}${['reading_writing', 'math'].map((k) => tile(secName(k), A.scores?.[k], P?.scores?.[k], route(k))).join('')}</div>`;
+    let html = `<p class="muted small">${P ? escH(t('和上一次比：{n}（{d}）', { n: P.title, d: fmtDate(ymd(new Date(P.at))) })) : escH(t(A.diagnostic ? '这是第一次做这个诊断测试，以后重做就能和这次对比。' : '这是第一次模考，下次就能和这次对比。'))}</p>`;
+    html += `<div class="rtiles">${A.total != null ? tile(t('总分'), A.total, P?.total) : ''}${secsOf(A).map((k) => tile(secName(k), A.scores?.[k], P?.scores?.[k], route(k))).join('')}</div>`;
 
     // 按题型
     const domRows = DOMAINS.map((d) => ({ d, a: statOf(ra.filter((r) => r.domain === d.code)), p: statOf(rp.filter((r) => r.domain === d.code)) })).filter((x) => x.a.n);
@@ -577,7 +595,8 @@
       html += `<h3 class="h3">${escH(t('用时'))}</h3><ul class="rep-list">` + ['reading_writing', 'math'].map((k) => {
         const rs = timed.filter((r) => r.section === k); if (!rs.length) return '';
         const sum = rs.reduce((a, r) => a + r.sec, 0), avg = Math.round(sum / rs.length);
-        return `<li><b>${escH(secName(k))}</b>：${escH(t('两个模块共用 {m} 分钟，平均每题 {a}（正式考试约 {p}）', { m: Math.round(sum / 60), a: fmtSec(avg), p: fmtSec(Math.round(PACE[k])) }))}</li>`;
+        const twoMods = rs.some((r) => r.mod !== 'm1');
+        return `<li><b>${escH(secName(k))}</b>：${escH(t(twoMods ? '两个模块共用 {m} 分钟，平均每题 {a}（正式考试约 {p}）' : '共用 {m} 分钟，平均每题 {a}（正式考试约 {p}）', { m: Math.round(sum / 60), a: fmtSec(avg), p: fmtSec(Math.round(PACE[k])) }))}</li>`;
       }).join('') + '</ul>';
       const slow = timed.slice().sort((a, b) => b.sec - a.sec).slice(0, 3);
       html += `<p class="muted small">${escH(t('用时最长的题：'))}${slow.map((r) => escH(t('{s} {m} 第 {n} 题 {t}（{r}）', { s: secName(r.section), m: r.mod === 'm1' ? t('第 1 模块') : t('第 2 模块'), n: r.n, t: fmtSec(r.sec), r: r.ok ? t('对') : t('错') }))).join(t('、'))}</p>`;
@@ -680,11 +699,11 @@
     // 3. 题型
     const known = DOMAINS.filter((d) => acc[d.code].n >= 3);
     // 用等级判断强弱（和目标分需要的能力分比）：「偏弱」「很弱」算弱项，「达标」「优秀」算稳
-    const weak = known.filter((d) => ['sub', 'poor'].includes(levelOf(acc[d.code]).k))
-      .sort((a, b) => (100 - acc[b.code].ability) * b.w - (100 - acc[a.code].ability) * a.w);
+    const prioAll = priorityList(acc);
+    const weak = prioAll.filter((d) => ['sub', 'poor'].includes(levelOf(acc[d.code]).k));
     const strong = known.filter((d) => ['good', 'great'].includes(levelOf(acc[d.code]).k)).sort((a, b) => acc[b.code].ability - acc[a.code].ability);
     const ab = (d) => t('（能力分 {a}）', { a: acc[d.code].ability });
-    if (weak.length) add(t('最需要加强：') + weak.slice(0, 3).map((d) => `<a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a>${ab(d)}`).join(t('、')) + t('。这些题型在考试里占比较高，能力分又偏低，优先练。'), 'warn');
+    if (weak.length) add(t('最需要加强（按离目标的差距和考试占比排）：') + weak.slice(0, 3).map((d) => `<a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a>${escH(t('（{s}，能力分 {a}）', { s: shareText(d), a: acc[d.code].ability }))}`).join(t('、')) + t('。排在前面的题型离目标差得多、考试里题也多，先练提分最快。'), 'warn');
     if (strong.length) add(t('比较稳的题型：') + strong.slice(0, 3).map((d) => `${escH(t(d.name))}${ab(d)}`).join(t('、')) + t('，保持每周练一点就行。'), 'ok');
     // 正确率高但几乎没做过难题：能力分会比正确率低，提醒多做难题
     const easyOnly = known.filter((d) => acc[d.code].pct >= 80 && acc[d.code].hard === 0 && acc[d.code].n >= 5);
@@ -719,7 +738,7 @@
     const perWeek = need / weeks;
     const daily = Math.max(10, Math.min(60, Math.round((15 + perWeek * 0.6) / 5) * 5));
     const reviews = Math.max(3, Math.round(daily / 3));
-    const focusList = (weak.length ? weak : DOMAINS.filter((d) => acc[d.code].n < 3).concat(known.slice().sort((a, b) => acc[a.code].ability - acc[b.code].ability))).slice(0, 4);
+    const focusList = (weak.length ? weak : prioAll.concat(DOMAINS.filter((d) => acc[d.code].n < 3).sort((a, b) => b.w - a.w))).slice(0, 4);
     const rows = [];
     const start = today();
     const examD = ex ? parse(ex.date) : addDays(start, weeks * 7);
@@ -762,11 +781,20 @@
   });
 
   // ---------- 第一次来的提示 ----------
-  // 没做过诊断测试、没填过成绩、做题少于 20 道时显示；点“不用了”以后不再显示
+  // 两科诊断都做过、填过成绩、或者已经做了很多题（还没做过诊断）时不显示；点“不用了”以后不再显示
   function renderOnboard() {
     const attempts = read('sat-mock-attempts-v1', []);
     const answered = read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
-    $('onboard').hidden = !!cfg.hideOnboard || attempts.some((a) => a.diagnostic) || cfg.scores.length > 0 || answered >= 20;
+    const diags = attempts.filter((a) => a.diagnostic);
+    const done = (k) => diags.some((a) => a.scores && a.scores[k] != null);
+    const dm = done('math'), dr = done('reading_writing');
+    $('onboard').hidden = !!cfg.hideOnboard || cfg.scores.length > 0 || (dm && dr) || (!diags.length && answered >= 20);
+    $('onboard-math').hidden = dm;
+    $('onboard-rw').hidden = dr;
+    if (dm || dr) {
+      $('onboard-title').textContent = t('还差一科诊断');
+      $('onboard-text').textContent = t(dm ? '数学诊断已经做完。再做阅读写作诊断（27 题，32 分钟），看板就能合成一个预测总分。' : '阅读写作诊断已经做完。再做数学诊断（22 题，35 分钟），看板就能合成一个预测总分。');
+    }
   }
   $('onboard-hide').addEventListener('click', () => { cfg.hideOnboard = true; save(); renderOnboard(); });
   $('onboard-score').addEventListener('click', () => {

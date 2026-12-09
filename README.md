@@ -39,19 +39,21 @@
 - `allow_early_submit`：默认允许时间没到就提前交卷（和 Bluebook 一样）；设成 false 就必须等时间用完
 - 分数是估算（200–800 每科，总分 400–1600），不是官方算法
 
-### 诊断测试（`tests/diagnostic.json`）
+### 诊断测试（`tests/diagnostic-math.json`、`tests/diagnostic-rw.json`）
 
-第一次来的同学先做这个，看板上也有入口（`mock.html#diagnostic` 直接打开）。
+第一次来的同学先做这个，看板上也有入口（`mock.html#diagnostic-math`、`mock.html#diagnostic-rw` 直接打开说明页）。数学和阅读写作分开做，可以先做一科。
 
-- `"type": "diagnostic"`，在 `tests/index.json` 里加 `"diagnostic": true`，列表会显示「Start here」
-- 每个部分只有 `modules.m1`，不分难易第 2 模块；两个部分连着做，`break_seconds` 为 0 时中间不休息
-- `questions` 里每一项是一个「题位」：`{ "slot": "rw-01", "domain": "...", "skill": "...", "difficulty": "easy", "question": null }`
+- `"type": "diagnostic"`，在 `tests/index.json` 里加 `"diagnostic": true`，列表会显示「Start here」和上次的分数
+- 每个文件只有一个部分、一个模块，长度和正式考试的第 1 模块一样：数学 22 题 35 分钟，阅读和写作 27 题 32 分钟
+- 各题型的题数按正式考试的比例：数学 代数 8、高级数学 8、数据分析 3、几何 3；阅读和写作 写作手法与结构 8、信息与观点 7、标准英语规范 7、观点表达 5。阅读和写作按正式考试的顺序排，数学从易到难
+- `questions` 里每一项是一个「题位」：`{ "slot": "m-01", "domain": "...", "skill": "...", "difficulty": "easy", "question": null }`
   - `question` 填题目 id（引用 questions.json）或完整题目对象，就固定用这道题
   - `question` 为 null 时，从题库（questions.json 加上其他模考里写的完整题目）自动挑一道：先找同技能同难度，再同技能，再同题型同难度，最后同题型
-  - 题库不够时会少几道，说明页会提示「X of 24 questions are available」
-- 现在的模板：每个部分 12 个题位、每个题型 3 道（易、中、难），阅读和写作 15 分钟、数学 20 分钟
-- 估分：每科能力分（Rasch 模型，和看板一样）换算成 200 + 6 × 能力分，取整到 10 分；题少，误差大约 ±60
+  - 题库不够时会少几道，说明页会提示「X of 22 questions are available」
+- 估分：这一科的能力分（Rasch 模型，和看板一样）换算成 200 + 6 × 能力分，取整到 10 分，误差大约 ±40。成绩里 `total` 是 null；两科都做过时，看板用各自最近一次合成一个预测总分
 - 题目要原创或有授权，不能用真题，也不能改编真题
+
+看板的题型占比（`dashboard.js` 里 `DOMAINS` 的 `w` 和 `qs`）来自 College Board 公布的考试结构。建议和每周计划按「离目标的差距 × 占比」排先练哪个题型，技能详情里会标出「先练第 1/2/3」。
 
 ## 管理员后台（Supabase）
 

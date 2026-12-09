@@ -113,6 +113,13 @@
   }
 
   // ---------- 1. 选择模考 ----------
+  // 诊断测试卡片上显示最近一次的分数
+  function lastDiag(attempts, e) {
+    const a = attempts.filter((x) => x.file === e.file).pop();
+    if (!a) return '';
+    const v = Object.entries(a.scores).filter(([, x]) => x != null).map(([k, x]) => `${SECTION_TITLES[k]} ${x}`).join(' · ');
+    return `<p class="small">Last result: <b>${esc(v)}</b> (${new Date(a.at).toLocaleDateString()}) · <a href="dashboard.html#report-${a.at}">Report</a></p>`;
+  }
   function showList() {
     stopTimer();
     chrome('screen');
@@ -127,10 +134,11 @@
         <article class="tcard">
           <h3>${esc(e.title)} ${e.demo ? '<span class="badge">Demo</span>' : ''}${e.diagnostic ? '<span class="badge diag">Start here</span>' : ''}</h3>
           <p class="muted">${esc(e.summary || '')}</p>
-          <button type="button" class="blue" data-start="${i}">Start</button>
+          ${e.diagnostic ? lastDiag(attempts, e) : ''}
+          <button type="button" class="blue" data-start="${i}">${e.diagnostic && attempts.some((a) => a.file === e.file) ? 'Retake' : 'Start'}</button>
         </article>`).join('') || '<p class="muted">No practice tests yet.</p>'}</div>
       ${attempts.length ? `<h3 class="sc-sub">Past attempts</h3><table class="att"><thead><tr><th>Test</th><th>Date</th><th>Total</th><th>R&amp;W</th><th>Math</th><th></th></tr></thead><tbody>
-        ${attempts.slice().reverse().map((a, i) => `<tr><td>${esc(a.title)}</td><td>${new Date(a.at).toLocaleDateString()}</td><td><b>${a.total}</b></td><td>${a.scores.reading_writing ?? '–'}</td><td>${a.scores.math ?? '–'}</td><td><button type="button" class="linkish" data-att="${attempts.length - 1 - i}">Review</button></td></tr>`).join('')}
+        ${attempts.slice().reverse().map((a, i) => `<tr><td>${esc(a.title)}</td><td>${new Date(a.at).toLocaleDateString()}</td><td><b>${a.total ?? '–'}</b></td><td>${a.scores.reading_writing ?? '–'}</td><td>${a.scores.math ?? '–'}</td><td><button type="button" class="linkish" data-att="${attempts.length - 1 - i}">Review</button></td></tr>`).join('')}
       </tbody></table>` : ''}
       <p class="sc-foot"><a href="index.html">← Back to home</a></p>
     </div>`;
@@ -486,13 +494,14 @@
     $('screen').innerHTML = `<div class="sc-wrap">
       <h2 class="sc-title">${esc(test.title)}</h2>
       <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so we can estimate your score and find what to practice first.')}</p>
+      ${test.sections.length === 1 ? '<p>It works like Module 1 of the real test: the same number of questions, the same time limit, and questions from easy to hard. Question types appear in about the same proportions as on the real test.</p>' : ''}
       ${info && info.filled < info.slots ? `<p class="note">The question bank is still growing: ${info.filled} of ${info.slots} questions are available right now, so the estimate will be rough.</p>` : ''}
       <table class="att"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
       <ul class="rules">
-        <li>${n} questions in total, from easy to hard, covering all 8 question types.</li>
+        <li>${n} questions in total, from easy to hard, covering all ${test.sections.length === 1 ? 4 : 8} question types${test.sections.length === 1 ? ' in this section' : ''}.</li>
         <li>Each section is timed. You can move between questions, mark them for review, and cross out choices.</li>
         <li>Answers are shown at the end, with an estimated score, your level in each skill, and a study plan on the dashboard.</li>
-        <li>Math: the Desmos calculator and the reference sheet are available.</li>
+        ${test.sections.some((s) => s.section === 'math') ? '<li>Math: the Desmos calculator and the reference sheet are available.</li>' : ''}
       </ul>
       <div class="row-actions"><button type="button" class="blue" id="begin"${n ? '' : ' disabled'}>Begin</button><button type="button" class="pill big" id="back-list">Back</button></div>
       ${n ? '' : '<p class="note">Not enough questions in the bank yet.</p>'}
@@ -514,6 +523,7 @@
       result.total += score || 0;
       result[`count_${s.section}`] = { c1: rs.filter((r) => r.ok).length, n1: rs.length, c2: 0, n2: 0 };
     });
+    if (test.sections.length < 2) result.total = null; // 分科诊断只有一科分数，总分在看板上把两科合起来算
     if (test.file !== 'preview') {
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
@@ -526,6 +536,13 @@
     st = null;
     showResults(result);
   }
+  // 只做了一科时，提示去做另一科，两科都做完看板上会合成一个预测总分
+  function otherDiag(r) {
+    if (r.total != null || !index) return '';
+    const done = new Set(read(ATTEMPTS_KEY, []).filter((a) => a.diagnostic).map((a) => a.file));
+    const e = index.tests.find((x) => x.diagnostic && x.file !== r.file && !done.has(x.file));
+    return e ? `<p>Take the other section too, and the dashboard will combine both into a predicted total score. <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
+  }
   function showDiagResults(r) {
     chrome('screen');
     $('x-title').textContent = 'Diagnostic Results';
@@ -533,10 +550,13 @@
     $('screen').innerHTML = `<div class="sc-wrap">
       <p class="muted">${esc(r.title)} · ${new Date(r.at).toLocaleString()}</p>
       <div class="score-hero">
-        <div><span class="lbl">Estimated total</span><span class="big">${r.total}</span><span class="muted">400–1600 · ±60</span></div>
-        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k] ?? '–'}</span><span class="muted">${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`).join('')}
+        ${r.total != null ? `<div><span class="lbl">Estimated total</span><span class="big">${r.total}</span><span class="muted">400–1600 · ±60</span></div>` : ''}
+        ${secs.map((k) => r.total != null
+          ? `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k] ?? '–'}</span><span class="muted">${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`
+          : `<div><span class="lbl">Estimated ${SECTION_TITLES[k]} score</span><span class="big">${r.scores[k] ?? '–'}</span><span class="muted">200–800 · about ±40 · ${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`).join('')}
       </div>
-      <p class="note">This is a rough estimate from a short test. It weighs harder questions more, but a full practice test gives a more reliable score.</p>
+      <p class="note">This is a rough estimate from one module. It weighs harder questions more, but a full practice test gives a more reliable score.</p>
+      ${otherDiag(r)}
       <div class="row-actions"><a class="blue" href="dashboard.html#report-${r.at}">See your skill levels and study plan</a><button type="button" class="pill big" id="to-list">Back to practice tests</button></div>
       <h3 class="sc-sub">Question review</h3>
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
@@ -663,19 +683,20 @@
     return d;
   }
   // #diagnostic：直接打开诊断测试的说明页（看板上的“开始诊断测试”用）
+  const hashEntry = () => index && index.tests.find((x) => x.diagnostic && '#' + x.id === location.hash);
   function openDiagnostic() {
-    const e = index && index.tests.find((x) => x.diagnostic);
+    const e = hashEntry();
     if (e) loadTest(e).then((d) => { test = d; showIntro(); }).catch(showList); else showList();
   }
   addEventListener('hashchange', () => {
     const saved = read(STATE_KEY, null);
-    if (index && location.hash === '#diagnostic' && !(saved && saved.phase)) openDiagnostic();
+    if (hashEntry() && !(saved && saved.phase)) openDiagnostic();
   });
   loadIndex().then((d) => {
     index = d;
     const saved = read(STATE_KEY, null);
     if (saved && saved.phase && location.hash === '#resume') resume();
-    else if (location.hash === '#diagnostic' && !(saved && saved.phase)) openDiagnostic();
+    else if (hashEntry() && !(saved && saved.phase)) openDiagnostic();
     else showList();
   }).catch(() => { chrome('screen'); $('screen').innerHTML = '<div class="sc-wrap"><p>Could not load practice tests.</p></div>'; });
 }

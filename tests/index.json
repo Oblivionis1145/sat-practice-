@@ -1,11 +1,18 @@
 {
   "tests": [
     {
-      "id": "diagnostic",
-      "file": "diagnostic.json",
-      "title": "Diagnostic Test",
+      "id": "diagnostic-math",
+      "file": "diagnostic-math.json",
+      "title": "Diagnostic Test: Math",
       "diagnostic": true,
-      "summary": "24 questions, about 35 minutes. Covers every question type and gives you a starting score, skill levels, and a study plan."
+      "summary": "22 questions, 35 minutes, like Module 1 of the real Math section. Gives you an estimated Math score and your level in each skill."
+    },
+    {
+      "id": "diagnostic-rw",
+      "file": "diagnostic-rw.json",
+      "title": "Diagnostic Test: Reading and Writing",
+      "diagnostic": true,
+      "summary": "27 questions, 32 minutes, like Module 1 of the real Reading and Writing section. Gives you an estimated score and your level in each skill."
     },
     {
       "id": "demo",
