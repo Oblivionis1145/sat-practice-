@@ -1,0 +1,104 @@
+/* 学习看板 */
+.dash {
+  --s1: light-dark(#257de0, #338ced);       /* 系列 1：阅读和写作 / 总分 / 对比 B */
+  --s2: light-dark(#f47230, #e76624);       /* 系列 2：数学 */
+  --sa: light-dark(#b9bec8, #59606d);       /* 对比 A：灰色，作为参照 */
+  --grid: light-dark(#e7e7e7, #2c3340);
+  --axis: light-dark(#c2c2c2, #4a5260);
+  --ink2: light-dark(#666666, #9ca3af);
+  --surface: var(--paper);
+  max-width: 1100px; margin: 0 auto; padding: 24px 16px 80px;
+}
+.dash .small { font-size: 13px; }
+.dash h2 { font-size: 19px; margin: 0; }
+.dash .h3 { font-size: 16px; margin: 18px 0 8px; }
+.dcard { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+.dgrid.top-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 0; }
+.dlabel { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.hero-num { margin: 0; font-size: 56px; font-weight: 700; line-height: 1.05; }
+.hero-num .unit { font-size: 20px; font-weight: 500; color: var(--muted); }
+.stat-num { margin: 4px 0; font-size: 34px; font-weight: 700; line-height: 1.15; }
+.stat-num input { font: inherit; width: 100%; max-width: 160px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; background: var(--bg); color: var(--ink); }
+.countdown p { margin-top: 2px; margin-bottom: 2px; }
+.inline-edit { margin-top: 8px; font-size: 14px; }
+.inline-edit summary { cursor: pointer; color: var(--accent); }
+.inline-edit[open] { display: grid; gap: 8px; }
+.dash .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dash select, .dash input[type=date], .dash input[type=number], .dash input[type=text] {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 38px;
+}
+.dash .btn.small { min-height: 36px; padding: 0 14px; font-size: 14px; cursor: pointer; font-family: inherit; }
+.dash .check { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+.dhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.score-form { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; background: var(--bg); }
+.sf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sf-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.sf-grid .wide { grid-column: 1 / -1; }
+.small-drop { padding: 14px; }
+.charts2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.chart-box { margin: 0; }
+.chart-box figcaption { margin-bottom: 4px; }
+.chart { position: relative; min-height: 120px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; }
+.chart .tick { fill: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .line.s1 { stroke: var(--s1); } .chart .line.s2 { stroke: var(--s2); }
+.chart .dot { stroke: var(--surface); stroke-width: 2; }
+.chart .dot.s1.filled { fill: var(--s1); } .chart .dot.s2.filled { fill: var(--s2); }
+/* 空心点：模考和练习。外圈是系列颜色，中间是背景色 */
+.chart .dot.hollow { fill: var(--surface); stroke-width: 2.5; }
+.chart .dot.s1.hollow { stroke: var(--s1); } .chart .dot.s2.hollow { stroke: var(--s2); }
+.chart .endlab { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.chart .cross { stroke: var(--axis); stroke-width: 1; }
+.chart rect[tabindex]:focus-visible { outline: none; stroke: var(--accent); stroke-width: 2; }
+.chart .empty { display: grid; place-items: center; min-height: 160px; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; border: 1px dashed var(--line); border-radius: 10px; }
+.bars .bar.ser-a { fill: var(--sa); } .bars .bar.ser-b { fill: var(--s1); }
+.bars .rowlab { fill: var(--ink); font-size: 13px; }
+.bars .rowlab:hover { fill: var(--accent); text-decoration: underline; }
+.bars .sechead { fill: var(--ink2); font-size: 12px; font-weight: 600; letter-spacing: .03em; }
+.bars .barval { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.bars .na { fill: var(--ink2); font-size: 11px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); margin: 2px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .lk { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+.legend .sw { width: 12px; height: 10px; border-radius: 2px; display: inline-block; }
+.lk.s1, .key.s1 { background: var(--s1); } .lk.s2, .key.s2 { background: var(--s2); }
+.sw.ser-a, .key.ser-a { background: var(--sa); } .sw.ser-b, .key.ser-b { background: var(--s1); }
+.marker-key { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
+.mk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink2); }
+.mk.filled { background: var(--ink2); } .mk.hollow { background: transparent; margin-left: 10px; }
+.ttip { position: fixed; z-index: 50; pointer-events: none; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.15); max-width: 280px; }
+.ttip .tt-date { color: var(--ink2); margin-bottom: 4px; }
+.ttip .tt-row { display: flex; align-items: center; gap: 6px; }
+.ttip .tt-row b { font-size: 15px; }
+.ttip .tt-row span:last-child { color: var(--ink2); }
+.ttip .key { width: 14px; height: 2px; display: inline-block; border-radius: 1px; }
+.ttip .key.box { height: 10px; width: 10px; border-radius: 2px; }
+.ttip .tt-sub { color: var(--ink2); margin-top: 2px; }
+.tableview { margin-top: 12px; font-size: 14px; }
+.tableview summary { cursor: pointer; color: var(--accent); }
+.dtable { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.dtable th, .dtable td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dtable th { color: var(--muted); font-weight: 500; font-size: 13px; }
+.dtable td { font-variant-numeric: tabular-nums; }
+.plan-wrap { overflow-x: auto; }
+.advice { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.advice li { padding: 10px 12px 10px 36px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); position: relative; line-height: 1.6; }
+.advice li::before { content: "•"; position: absolute; left: 14px; top: 9px; font-weight: 700; color: var(--muted); }
+.advice li.warn::before { content: "!"; color: var(--bad); }
+.advice li.ok::before { content: "✓"; color: var(--ok); }
+.compare-pick select { max-width: 260px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+@media (max-width: 860px) {
+  .dgrid.top-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dgrid.top-row .countdown { grid-column: 1 / -1; }
+  .charts2 { grid-template-columns: minmax(0, 1fr); }
+  .sf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .compare-pick select { max-width: 100%; width: 100%; }
+  .hero-num { font-size: 48px; }
+}
+@media (max-width: 640px) { .dtable.plan { min-width: 560px; } }

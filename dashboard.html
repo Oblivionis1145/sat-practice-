@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习看板 · SAT 练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dashboard.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">SAT 练习</a>
+  <nav class="topnav">
+    <a href="dashboard.html" aria-current="page">看板</a>
+    <a href="section.html">练习</a>
+    <a href="mock.html">模考</a>
+    <a href="mistakes.html">错题本</a>
+    <a href="goals.html">目标</a>
+    <a href="vocab.html">单词</a>
+  </nav>
+</header>
+
+<main class="wrap dash">
+  <h1 class="page-title">学习看板</h1>
+
+  <!-- 倒计时 + 目标分 -->
+  <section class="dgrid top-row">
+    <article class="dcard countdown">
+      <p class="dlabel" id="cd-label">距离下一次考试</p>
+      <p class="hero-num"><span id="cd-days">–</span> <span class="unit">天</span></p>
+      <p class="muted" id="cd-date"></p>
+      <p class="muted small" id="cd-deadline"></p>
+      <details class="inline-edit">
+        <summary>修改考试日期</summary>
+        <div class="row">
+          <select id="cd-official" aria-label="官方考试日期"></select>
+          <span class="muted small">或</span>
+          <input type="date" id="cd-custom" aria-label="自定义日期">
+        </div>
+        <div class="row">
+          <button type="button" class="btn small" id="cd-reset">用下一次官方考试</button>
+        </div>
+        <p class="muted small">官方日期来自 <a href="https://satsuite.collegeboard.org/sat/dates-deadlines" target="_blank" rel="noopener">College Board 考试日历</a>，2027 年秋季以后的是官方公布的预计日期。</p>
+      </details>
+    </article>
+
+    <article class="dcard stat">
+      <p class="dlabel">最近一次成绩</p>
+      <p class="stat-num" id="st-latest">–</p>
+      <p class="muted small" id="st-latest-sub"></p>
+    </article>
+
+    <article class="dcard stat">
+      <p class="dlabel">目标分数</p>
+      <p class="stat-num"><input type="number" id="target" min="400" max="1600" step="10" aria-label="目标分数"></p>
+      <p class="muted small" id="st-gap"></p>
+    </article>
+  </section>
+
+  <!-- 成绩 -->
+  <section class="dcard">
+    <div class="dhead">
+      <h2>成绩变化</h2>
+      <div class="row">
+        <label class="check small"><input type="checkbox" id="inc-demo"> 包含演示模考</label>
+        <button type="button" class="btn small primary" id="add-score-btn">添加成绩</button>
+      </div>
+    </div>
+
+    <form class="score-form" id="score-form" hidden>
+      <div class="sf-grid">
+        <label>日期<input type="date" id="sf-date" required></label>
+        <label>类型
+          <select id="sf-kind">
+            <option value="official">SAT 正式考试</option>
+            <option value="bluebook">Bluebook 官方模考</option>
+            <option value="psat">PSAT</option>
+            <option value="other">其他模考</option>
+          </select>
+        </label>
+        <label>阅读和写作<input type="number" id="sf-rw" min="160" max="800" step="10" required></label>
+        <label>数学<input type="number" id="sf-math" min="160" max="800" step="10" required></label>
+        <label class="wide">备注（可不填）<input type="text" id="sf-note" maxlength="60" placeholder="比如：Bluebook Practice Test 4"></label>
+      </div>
+      <label class="drop small-drop">
+        <strong>上传成绩单 PDF 自动填写</strong>
+        <span>支持从 College Board 下载的成绩报告。只在你的浏览器里读取，不会上传到网上。</span>
+        <input type="file" id="sf-pdf" accept="application/pdf,.pdf" hidden>
+      </label>
+      <p class="muted small" id="sf-status"></p>
+      <div class="row">
+        <button type="submit" class="btn small primary">保存成绩</button>
+        <button type="button" class="btn small" id="sf-cancel">取消</button>
+      </div>
+    </form>
+
+    <div class="charts2">
+      <figure class="chart-box">
+        <figcaption><b>总分</b> <span class="muted small">400–1600</span></figcaption>
+        <div class="chart" id="ch-total"></div>
+      </figure>
+      <figure class="chart-box">
+        <figcaption><b>阅读和写作、数学</b> <span class="muted small">每科 200–800</span></figcaption>
+        <div class="legend" id="lg-sections"></div>
+        <div class="chart" id="ch-sections"></div>
+      </figure>
+    </div>
+    <p class="muted small marker-key"><span class="mk filled"></span> 正式考试 <span class="mk hollow"></span> 模考和练习</p>
+
+    <details class="tableview">
+      <summary>查看和管理全部成绩</summary>
+      <table class="dtable" id="score-table"></table>
+    </details>
+  </section>
+
+  <!-- 题型 -->
+  <section class="dcard">
+    <div class="dhead">
+      <h2>各题型正确率</h2>
+      <div class="row compare-pick">
+        <select id="cmp-a" aria-label="对比项 A"></select>
+        <span class="muted small">对比</span>
+        <select id="cmp-b" aria-label="对比项 B"></select>
+      </div>
+    </div>
+    <div class="legend" id="lg-bars"></div>
+    <div class="chart bars" id="ch-bars"></div>
+    <p class="muted small">数据来自网站上的练习题和模考。做的题少于 3 道的题型不参与分析。</p>
+    <details class="tableview">
+      <summary>查看表格</summary>
+      <table class="dtable" id="bar-table"></table>
+    </details>
+  </section>
+
+  <!-- 分析和计划 -->
+  <section class="dcard">
+    <div class="dhead">
+      <h2>分析和建议</h2>
+      <button type="button" class="btn small primary" id="apply-goals">按建议设置每日目标</button>
+    </div>
+    <ul class="advice" id="advice"></ul>
+    <h3 class="h3">考前计划</h3>
+    <div class="plan-wrap"><table class="dtable plan" id="plan"></table></div>
+    <p class="muted small">建议是根据你的成绩、各题型正确率和剩下的时间按固定规则算出来的，只作参考。</p>
+    <p class="muted small" id="apply-status"></p>
+  </section>
+</main>
+
+<div class="ttip" id="ttip" role="tooltip" hidden></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="goals.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

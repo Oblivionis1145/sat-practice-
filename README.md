@@ -9,6 +9,7 @@
 - `supabase-config.js`：Supabase 网址和 publishable key（可以公开）。数据库设置脚本在 `supabase/setup.sql`
 - `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
 - `practice.html`：做题页，网址后加 `#math`、`#reading-writing`、`#wrong` 或考点名（如 `#algebra`）可以直接进入对应内容
+- `dashboard.html`、`dashboard.js`、`dashboard.css`：学习看板。考试倒计时（默认下一次官方考试，官方日期写在 `dashboard.js` 开头的 `OFFICIAL`，每年要按 College Board 日历更新一次）、成绩折线图、各题型正确率对比、分析建议和考前计划
 - `vocab.html`：查单词和单词本（中英切换、遮住一边自测）
 - `words.js`：查词和单词本的公共代码
 - `words.json`：SAT 常用词词库（单词、词性、英文释义、中文、例句）

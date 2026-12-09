@@ -245,6 +245,12 @@
     rec.lastCorrect = correct;
     progress[q.id] = rec;
     write('sat-progress-v1', progress);
+    // 每次作答都记下来，学习看板用它算各题型正确率的变化
+    try {
+      const log = JSON.parse(localStorage.getItem('sat-answers-v1') || '[]');
+      log.push({ id: q.id, domain: q.domain, ok: correct, t: Date.now() });
+      localStorage.setItem('sat-answers-v1', JSON.stringify(log.slice(-3000)));
+    } catch {}
     updateStats();
 
     $('submit').disabled = true;
