@@ -116,3 +116,35 @@
 .segbar .seg span { white-space: nowrap; }
 .sw.q1, .key.q1 { background: var(--q1); } .sw.q2, .key.q2 { background: var(--q2); }
 .sw.q3, .key.q3 { background: var(--q3); } .sw.q4, .key.q4 { background: var(--q4); }
+/* 等级（5 档，参考 Leetify）：颜色 + 图标 + 文字，不只靠颜色 */
+.dash { --lv-great: light-dark(#0aac23, #0aac23); --lv-good: light-dark(#0aac23, #0aac23); --lv-avg: light-dark(#9a9fa8, #6b7280); --lv-sub: #f18a59; --lv-poor: #dc3c3d; --lv-none: light-dark(#c9ccd2, #4a5260); }
+.lvl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 8px 4px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: nowrap; }
+.lvl i { font-style: normal; display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 999px; font-size: 10px; color: #fff; }
+.lvl-great i { background: var(--lv-great); } .lvl-good i { background: var(--lv-good); } .lvl-avg i { background: var(--lv-avg); }
+.lvl-sub i { background: var(--lv-sub); color: #0b0b0b; } .lvl-poor i { background: var(--lv-poor); } .lvl-none i { background: var(--lv-none); color: var(--ink); }
+.lvl-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.skills .h3 { margin-top: 12px; }
+.dom { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: var(--bg); }
+.dom summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; cursor: pointer; }
+.dom summary .dname { font-weight: 600; }
+.dom[open] summary { border-bottom: 1px solid var(--line); }
+.dom > p { margin: 8px 14px 12px; }
+.skill-list { list-style: none; margin: 0; padding: 4px 14px 8px; display: grid; }
+.skill-list li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.skill-list li:last-child { border-bottom: 0; }
+.sk-top { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.sk-go { margin-left: auto; font-size: 14px; white-space: nowrap; }
+.sk-tip { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+.sk-tip span { color: var(--ink); font-weight: 500; }
+.bars .bench { stroke: var(--ink); stroke-width: 1; }
+.bars .benchlab { fill: var(--ink); font-size: 11px; font-weight: 600; }
+.rtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 8px 0 4px; }
+.rtile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.rtile .stat-num { font-size: 28px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rtile p { margin: 0; }
+.delta { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.delta.up { color: light-dark(#006c10, #53c556); } .delta.down { color: var(--bad); } .delta.same { color: var(--muted); }
+.rep-list { margin: 0; padding-left: 1.2em; font-size: 14px; line-height: 1.7; }
+#report .empty { display: block; text-align: center; color: var(--muted); font-size: 14px; padding: 20px; border: 1px dashed var(--line); border-radius: 10px; }
+#report .advice { margin-top: 4px; }
+@media (max-width: 640px) { .rtiles { gap: 8px; } .rtile { padding: 10px; } .rtile .stat-num { font-size: 22px; gap: 4px; } .sk-go { margin-left: 0; } }

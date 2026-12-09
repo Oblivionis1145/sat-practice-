@@ -117,6 +117,15 @@
     </details>
   </section>
 
+  <!-- 模考报告 -->
+  <section class="dcard" id="report-card">
+    <div class="dhead">
+      <h2>模考报告</h2>
+      <select id="rep-pick" aria-label="选择模考"></select>
+    </div>
+    <div id="report"></div>
+  </section>
+
   <!-- 题型 -->
   <section class="dcard">
     <div class="dhead">
@@ -138,6 +147,16 @@
       <summary>查看表格</summary>
       <table class="dtable" id="bar-table"></table>
     </details>
+  </section>
+
+  <!-- 技能详情 -->
+  <section class="dcard">
+    <div class="dhead">
+      <h2>技能详情</h2>
+      <span class="muted small" id="bench-note"></span>
+    </div>
+    <p class="lvl-legend" id="lvl-legend"></p>
+    <div id="skills" class="skills"></div>
   </section>
 
   <!-- 答题节奏 -->
@@ -170,6 +189,7 @@
 
 <script src="vendor/pdf.min.js"></script>
 <script src="goals.js"></script>
+<script src="skills.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

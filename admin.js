@@ -217,6 +217,7 @@
         <b>第 ${i + 1} 题</b>
         <select data-f="type"><option value="multiple_choice"${mc ? ' selected' : ''}>选择题</option><option value="student_produced_response"${mc ? '' : ' selected'}>填空题</option></select>
         <select data-f="domain"><option value="">考点…</option>${doms}</select>
+        <select data-f="skill"><option value="">技能…</option>${(window.SAT_SKILLS || []).filter((k) => k.domain === q.domain).map((k) => `<option value="${k.code}"${q.skill === k.code ? ' selected' : ''}>${k.name}</option>`).join('')}</select>
         <select data-f="difficulty">${Object.entries(DIFFS).map(([k, v]) => `<option value="${k}"${q.difficulty === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
         <span class="spacer"></span>
         <button type="button" class="icon" data-act="up" title="上移" aria-label="上移">↑</button>
@@ -241,7 +242,8 @@
       Object.assign(q, fixQ({ ...q, type: el.value, choices: el.value === 'multiple_choice' ? q.choices : undefined, answer: '', acceptable_answers: [] }, sec().section));
       if (el.value !== 'multiple_choice') delete q.choices; else delete q.acceptable_answers;
       renderModule();
-    } else if (el.dataset.f) q[el.dataset.f] = el.value;
+    } else if (el.dataset.f === 'domain') { q.domain = el.value; q.skill = ''; renderModule(); }
+    else if (el.dataset.f) q[el.dataset.f] = el.value;
     touch();
   });
   $('qlist').addEventListener('click', (e) => {
@@ -295,6 +297,7 @@
           if (!q.answer) errors.push(`${at}：还没选正确答案。`);
         } else if (!(q.acceptable_answers || []).length) errors.push(`${at}：还没填正确答案。`);
         if (!q.domain) warns.push(`${at}：没选考点。`);
+        else if (!q.skill) warns.push(`${at}：没选技能（学习看板的技能分析要用）。`);
       });
     }));
     if (T.break_seconds !== 600) warns.push(`休息 ${Math.round(T.break_seconds / 60)} 分钟，正式考试是 10 分钟。`);

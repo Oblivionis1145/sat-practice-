@@ -1,0 +1,73 @@
+// SAT 的 30 个具体技能（College Board 公布的 Digital SAT 考试说明），按 8 个大类分组。
+// 学习看板、做题页（#skill-xxx 只练一个技能）和管理员后台共用。
+// 英文名称和提高建议在 i18n-en.js 里，按这里的中文查。
+window.SAT_SKILLS = [
+  // 阅读和写作 · 信息与观点
+  { code: 'central_ideas', domain: 'information_and_ideas', name: '中心思想与细节',
+    tip: '先用一句话概括文章在讲什么，再看选项；排除只对了一半或说得太绝对的选项。' },
+  { code: 'command_of_evidence_textual', domain: 'information_and_ideas', name: '文本证据',
+    tip: '先找出题目要支持的观点，选最直接支持它的那一句；和观点无关的内容，就算是事实也不能选。' },
+  { code: 'command_of_evidence_quantitative', domain: 'information_and_ideas', name: '图表证据',
+    tip: '先看图表的标题、坐标轴和单位，再逐个核对选项里的数字；答案要同时符合图表和文章的说法。' },
+  { code: 'inferences', domain: 'information_and_ideas', name: '推断',
+    tip: '答案必须能从文章直接推出来，不要加自己的知识；空格通常要接住前面几句的逻辑。' },
+  // 阅读和写作 · 写作手法与结构
+  { code: 'words_in_context', domain: 'craft_and_structure', name: '语境词义',
+    tip: '先用自己的话填空，再找意思最接近的词，注意褒贬和语气；用单词本背常考词。' },
+  { code: 'text_structure_purpose', domain: 'craft_and_structure', name: '文章结构与目的',
+    tip: '问「作者为什么写这句」时，看它和前后句的关系：举例、转折、提出问题还是给出结论。' },
+  { code: 'cross_text_connections', domain: 'craft_and_structure', name: '双篇对比',
+    tip: '先分别概括两篇的观点，再想第二篇的作者会怎么回应第一篇。' },
+  // 阅读和写作 · 观点表达
+  { code: 'rhetorical_synthesis', domain: 'expression_of_ideas', name: '笔记整合',
+    tip: '先看题目要求的写作目的（比较、强调、介绍），只选既符合目的、内容又来自笔记的选项。' },
+  { code: 'transitions', domain: 'expression_of_ideas', name: '过渡词',
+    tip: '先判断前后两句是转折、因果、递进还是举例，再选对应的词；整理一张常见过渡词分类表。' },
+  // 阅读和写作 · 标准英语规范
+  { code: 'boundaries', domain: 'standard_english_conventions', name: '句子边界与标点',
+    tip: '先判断空格前后是不是完整的句子：两个完整句之间用句号、分号或「逗号 + 连词」，不能只用逗号；冒号前面必须是完整句。' },
+  { code: 'form_structure_sense', domain: 'standard_english_conventions', name: '形式、结构与语义',
+    tip: '找到真正的主语再核对主谓一致，别被插入语干扰；时态跟着上下文走，代词和它指代的名词单复数要一致。' },
+  // 数学 · 代数
+  { code: 'linear_equations_one_variable', domain: 'algebra', name: '一元一次方程',
+    tip: '先整理再移项，算完把答案代回去检查；应用题先把文字翻译成方程。' },
+  { code: 'linear_functions', domain: 'algebra', name: '一次函数',
+    tip: '斜率是「每增加 1 的变化量」，截距是「起始值」；要会从表格、图像和文字里读出这两个数。' },
+  { code: 'linear_equations_two_variables', domain: 'algebra', name: '二元一次方程',
+    tip: '熟练在标准式和斜截式之间转换，并能说出每个系数在题目里代表什么。' },
+  { code: 'systems_linear', domain: 'algebra', name: '一次方程组',
+    tip: '在消元和代入里选更快的；无解是斜率相同、截距不同，无数解是两个方程成比例；也可以用 Desmos 画图找交点。' },
+  { code: 'linear_inequalities', domain: 'algebra', name: '一次不等式',
+    tip: '乘除负数要变号；应用题里「至少」对应 ≥，「最多」对应 ≤。' },
+  // 数学 · 高级数学
+  { code: 'equivalent_expressions', domain: 'advanced_math', name: '等价表达式',
+    tip: '熟练展开、因式分解、配方和指数运算；不确定时代入一个数字，检验两个式子是否相等。' },
+  { code: 'nonlinear_equations', domain: 'advanced_math', name: '非线性方程与方程组',
+    tip: '二次方程会用因式分解、配方和求根公式，用判别式判断根的个数；复杂的用 Desmos 画图找交点。' },
+  { code: 'nonlinear_functions', domain: 'advanced_math', name: '非线性函数',
+    tip: '认清二次函数的顶点、对称轴和零点，指数函数的初始值和增长率；看图像时对应到函数式里的参数。' },
+  // 数学 · 问题解决与数据分析
+  { code: 'rates_and_units', domain: 'problem_solving_data_analysis', name: '比例、速率与单位',
+    tip: '把单位写出来一起算，让单位能约掉；比例题先写好对应关系再交叉相乘。' },
+  { code: 'percentages', domain: 'problem_solving_data_analysis', name: '百分比',
+    tip: '增加 p% 就乘 (1 + p/100)，连续变化要连乘，不能把百分比直接相加。' },
+  { code: 'one_variable_data', domain: 'problem_solving_data_analysis', name: '单变量数据',
+    tip: '会判断平均数、中位数、极差和标准差怎么变；有极端值时中位数比平均数更稳定。' },
+  { code: 'two_variable_data', domain: 'problem_solving_data_analysis', name: '双变量数据与模型',
+    tip: '读懂散点图的趋势和拟合线，能解释斜率和截距的实际意义，分清线性和指数模型。' },
+  { code: 'probability', domain: 'problem_solving_data_analysis', name: '概率与条件概率',
+    tip: '条件概率先确定「在哪个范围里」，用表格里对应那一行或那一列的总数做分母。' },
+  { code: 'sample_inference', domain: 'problem_solving_data_analysis', name: '抽样推断与误差范围',
+    tip: '样本必须随机才能推广到总体；误差范围给的是一个区间，不是一个精确值。' },
+  { code: 'statistical_claims', domain: 'problem_solving_data_analysis', name: '评估统计结论',
+    tip: '只有随机分配的实验才能说明因果；观察性研究只能说明相关。' },
+  // 数学 · 几何与三角
+  { code: 'area_volume', domain: 'geometry_trigonometry', name: '面积与体积',
+    tip: '记住公式表里有哪些公式；边长放大 k 倍，面积变 k² 倍，体积变 k³ 倍。' },
+  { code: 'lines_angles_triangles', domain: 'geometry_trigonometry', name: '线、角与三角形',
+    tip: '平行线的同位角、内错角相等，三角形内角和 180°，相似三角形对应边成比例。' },
+  { code: 'right_triangles_trig', domain: 'geometry_trigonometry', name: '直角三角形与三角函数',
+    tip: '勾股定理、30-60-90 和 45-45-90 特殊三角形、SOH-CAH-TOA，以及 sin x = cos(90° − x)。' },
+  { code: 'circles', domain: 'geometry_trigonometry', name: '圆',
+    tip: '把圆的方程配方成标准式，读出圆心和半径；弧长和扇形面积按圆心角占 360° 的比例算，会换算弧度。' },
+];

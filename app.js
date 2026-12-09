@@ -122,7 +122,8 @@
       (!fDomain.value || q.domain === fDomain.value) &&
       (!fDiff.value || q.difficulty === fDiff.value) &&
       (!fWrong.checked || (progress[q.id] && !progress[q.id].lastCorrect)) &&
-      (!fFlag.checked || flags[q.id])
+      (!fFlag.checked || flags[q.id]) &&
+      (!skillFilter || q.skill === skillFilter)
     );
     index = 0;
     showQuestion();
@@ -156,7 +157,7 @@
     if (!list.length) {
       setLayout(null);
       $('passage').innerHTML = '';
-      card.innerHTML = `<p class="empty">${esc(t(fWrong.checked ? '没有错题，继续保持。' : '这个条件下还没有题目，换个筛选试试。'))}</p>
+      card.innerHTML = `<p class="empty">${esc(t(fWrong.checked ? '没有错题，继续保持。' : skillFilter ? '这个技能还没有题目，题库会慢慢补上。' : '这个条件下还没有题目，换个筛选试试。'))}</p>
         <button type="button" class="blue" data-open-filters>${esc(t('选题和筛选'))}</button>`;
       return;
     }
@@ -265,7 +266,7 @@
     // 每次作答都记下来，学习看板用它算各题型正确率的变化
     try {
       const log = JSON.parse(localStorage.getItem('sat-answers-v1') || '[]');
-      log.push({ id: q.id, domain: q.domain, diff: q.difficulty, ok: correct, t: Date.now(), sec: takeClock() });
+      log.push({ id: q.id, domain: q.domain, skill: q.skill, diff: q.difficulty, ok: correct, t: Date.now(), sec: takeClock() });
       localStorage.setItem('sat-answers-v1', JSON.stringify(log.slice(-3000)));
     } catch {}
     updateStats();
@@ -344,12 +345,30 @@
   card.addEventListener('click', (e) => { if (e.target.closest('[data-open-filters]')) togglePanel('filters', true); });
   fSection.addEventListener('change', () => { fillDomainOptions(); applyFilters(); });
   [fDomain, fDiff, fWrong, fFlag].forEach((el) => el.addEventListener('change', applyFilters));
+  $('f-skill-clear').addEventListener('click', () => { setSkill(''); applyFilters(); });
   $('prev').addEventListener('click', () => { if (index > 0) { index--; showQuestion(); } });
   $('next').addEventListener('click', () => { if (index < list.length - 1) { index++; showQuestion(); } });
 
   // 从别的页面进来时，网址后面带 #math、#reading-writing、#wrong 或考点名，比如 #algebra
+  // 只练一个具体技能：#skill-words-in-context（从学习看板跳过来）
+  let skillFilter = '';
+  function setSkill(code) {
+    const sk = (window.SAT_SKILLS || []).find((x) => x.code === code);
+    skillFilter = sk ? code : '';
+    $('f-skill-note').hidden = !skillFilter;
+    $('f-skill-name').textContent = sk ? t(sk.name) : '';
+  }
   function applyHash() {
     const h = location.hash.slice(1);
+    if (h.startsWith('skill-')) {
+      const sk = (window.SAT_SKILLS || []).find((x) => x.code === h.slice(6).replace(/-/g, '_'));
+      setSkill(sk ? sk.code : '');
+      const sec = sk && Object.keys(DOMAINS).find((g) => DOMAINS[g][sk.domain]);
+      fSection.value = sec || ''; fWrong.checked = false; fFlag.checked = false;
+      fillDomainOptions(); fDomain.value = sk ? sk.domain : '';
+      return;
+    }
+    setSkill('');
     const code = h.replace(/-/g, '_');
     const domainSection = Object.keys(DOMAINS).find((sec) => DOMAINS[sec][code]);
     fSection.value = h === 'math' ? 'math' : h === 'reading-writing' ? 'reading_writing' : domainSection || '';

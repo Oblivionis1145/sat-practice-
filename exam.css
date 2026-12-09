@@ -219,3 +219,5 @@ button.blue:disabled { opacity: .35; cursor: default; }
 .ref-grid figure:nth-child(n+6) { grid-column: span 12; }
 .ref-notes { font: 16px/1.6 var(--font-ui); margin: 18px 0 0; color: var(--ink); padding: 0; }
 @media (max-width: 760px) { .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ref-grid figure, .ref-grid figure:nth-child(n+6) { grid-column: span 1; } .ref-grid figure.wide { grid-column: span 2; } }
+body.exam .skill-note { margin: 4px 0 0; font-size: 14px; }
+body.exam .linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }

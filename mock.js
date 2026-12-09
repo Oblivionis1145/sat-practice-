@@ -432,7 +432,7 @@
           <div class="expl">${esc(d.q.explanation || '')}</div>
           ${d.q.choice_explanations ? `<dl class="expl">${Object.entries(d.q.choice_explanations).map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
         </details>`).join('')}</div>`).join('')}
-      <div class="row-actions"><button type="button" class="blue" id="to-list">Back to practice tests</button><a class="pill big" href="mistakes.html">Mistakes</a></div>
+      <div class="row-actions"><button type="button" class="blue" id="to-list">Back to practice tests</button>${r.file !== 'preview' && r.at ? `<a class="pill big" href="dashboard.html#report-${r.at}">Detailed report</a>` : ''}<a class="pill big" href="mistakes.html">Mistakes</a></div>
     </div>`;
     ExamTools.renderMath($('screen'));
     $('to-list').addEventListener('click', showList);
