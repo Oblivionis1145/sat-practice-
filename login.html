@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · KnowPath SAT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="pilot.js"></script>
+</head>
+<body class="login-page">
+<main class="login-wrap">
+  <h1 class="login-brand">KnowPath SAT</h1>
+  <p class="login-lead">Sign in to continue learning</p>
+  <form class="login-card" id="login-form" novalidate>
+    <label for="l-id">Username</label>
+    <input type="text" id="l-id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Enter your pilot ID" required>
+    <label for="l-pass">Password</label>
+    <input type="password" id="l-pass" autocomplete="current-password" placeholder="Enter your password" required>
+    <button type="submit" class="primary" id="l-go">Sign In</button>
+    <p class="login-status" id="l-status" role="status" aria-live="polite"></p>
+  </form>
+  <p class="login-foot">Private pilot access only</p>
+</main>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const cfg = window.SAT_SUPABASE || {};
+  const params = new URLSearchParams(location.search);
+  const MSG = {
+    inactive: 'This account has been deactivated. Please contact your teacher.',
+    noaccess: 'This account is not part of the pilot.',
+    signedout: 'You have signed out.',
+  };
+  const say = (s, bad) => { $('l-status').textContent = s || ''; $('l-status').classList.toggle('bad', !!bad); };
+  say(MSG[params.get('msg')], params.get('msg') && params.get('msg') !== 'signedout');
+
+  // 只跳回本站页面，不跳去别的网站
+  const next = () => {
+    const n = params.get('next') || '';
+    return /^[a-z0-9-]+\.html([?#].*)?$/i.test(n) && !/^login\.html/i.test(n) ? n : 'index.html';
+  };
+
+  if (!Pilot.enabled) {
+    say('Sign-in is not set up yet (supabase-config.js).', true);
+    $('l-go').disabled = true;
+  } else {
+    // 已经登录的直接进去
+    Pilot.client.auth.getSession().then(async ({ data }) => {
+      if (!data.session || params.get('msg')) return;
+      try { const r = await Pilot.completeLogin(data.session.user); if (r.role) location.replace(next()); } catch { /* 留在登录页 */ }
+    });
+  }
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const raw = $('l-id').value.trim();
+    const pass = $('l-pass').value;
+    if (!raw || !pass) return say('Enter your pilot ID and password.', true);
+    let email;
+    if (raw.includes('@')) email = raw; // 管理员用邮箱登录
+    else if (/^p\d{2,3}$/i.test(raw)) email = `${raw.toLowerCase()}@${cfg.pilotEmailDomain}`;
+    else return say('Your pilot ID looks like P01.', true);
+    $('l-go').disabled = true;
+    say('Signing in…');
+    try {
+      const { data, error } = await Pilot.client.auth.signInWithPassword({ email, password: pass });
+      if (error) {
+        const m = /banned/i.test(error.message) ? MSG.inactive
+          : /invalid login credentials/i.test(error.message) ? 'Pilot ID or password is incorrect.'
+          : /fetch|network/i.test(error.message) ? 'Cannot reach the server. Check your internet connection.'
+          : error.message;
+        say(m, true);
+        return;
+      }
+      const r = await Pilot.completeLogin(data.user);
+      if (!r.role) { say(MSG[r.reason] || MSG.noaccess, true); return; }
+      $('l-pass').value = '';
+      location.replace(next());
+    } catch (err) {
+      say('Cannot reach the server. Check your internet connection.', true);
+    } finally {
+      $('l-go').disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>
