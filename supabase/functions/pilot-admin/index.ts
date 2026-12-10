@@ -10,7 +10,7 @@
 // 可选：PILOT_EMAIL_DOMAIN（默认见下面）。
 import { withSupabase } from "npm:@supabase/server@1";
 
-const DOMAIN = (Deno.env.get("PILOT_EMAIL_DOMAIN") || "pilot.oblivionis1145.github.io").toLowerCase();
+const DOMAIN = (Deno.env.get("PILOT_EMAIL_DOMAIN") || "pilot.knowpathsat.com").toLowerCase();
 const BANNED = "876000h"; // 约 100 年，相当于停用
 
 const fail = (code: string, status = 400, message = code) => Response.json({ error: code, message }, { status });

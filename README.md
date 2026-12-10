@@ -129,7 +129,7 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 4. 打开 `admin.html` → 「试点学生」→ 新建 P01。把代号和密码交给学生。
 5. 用 P01 在 `login.html` 登录做两道题，回后台看「最近的作答」里有没有。
 
-学生代号对应的内部邮箱是 `p01@pilot.oblivionis1145.github.io`，只用来登录，不会发邮件。如果第 4 步提示邮箱无效（Supabase 会拒绝一些域名），把 `supabase-config.js` 的 `pilotEmailDomain` 和云函数 Secrets 里的 `PILOT_EMAIL_DOMAIN` 改成同一个别的域名，再新建。
+学生代号对应的内部邮箱是 `p01@pilot.knowpathsat.com`（项目自己的域名 knowpathsat.com 下的子域名），只用来登录，不会发邮件，也不需要给这个子域名设置邮箱。如果第 4 步提示邮箱无效，把 `supabase-config.js` 的 `pilotEmailDomain` 和云函数 Secrets 里的 `PILOT_EMAIL_DOMAIN` 改成同一个别的域名，再新建。**账号建好后不要再改这个域名**，否则已有的学生会登录不上。
 
 后台「试点学生」可以：新建账号、停用和恢复（停用后不能登录，也不能再上传；数据保留）、重置密码、查看每个学生的作答数和最近作答、导出全部作答为 CSV（只带代号，不带账号的内部编号）。
 
