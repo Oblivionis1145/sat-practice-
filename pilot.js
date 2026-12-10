@@ -1,7 +1,8 @@
 // 试点账号（Phase 0 验证）：登录检查、顶栏显示代号和退出、作答记录上传到 Supabase。
 // 放在每个学生页面的 <head> 里，顺序：vendor/supabase.js → supabase-config.js → pilot.js。
 //
-// - supabase-config.js 里 requireLogin 为 true 时，没登录的人会被带到 login.html。
+// - 没登录的人是访客：可以浏览和做题，记录只存在这台电脑的浏览器里，不上传；顶栏有「Sign in」入口。
+// - supabase-config.js 里 requireLogin 为 true 时，不允许访客，没登录的人会被带到 login.html。
 // - 学生只能用管理员建好的代号（P01）登录，网站不开放注册。
 // - 每次作答先存进浏览器里的上传队列（sat-sync-queue-v1），再分批上传；每条有唯一 id，重复上传会被数据库忽略。
 //   断网时留在队列里，联网、刷新或下次打开页面时自动补传。
@@ -32,9 +33,11 @@ window.Pilot = (() => {
   const pilotIdOf = (u) => (u?.user_metadata?.pilot_id ? String(u.user_metadata.pilot_id) : null);
 
   // ---------- 换人登录时收起 / 放回本地数据 ----------
+  // 访客也算一个「主人」（GUEST）：试点学生登录时把访客的本地数据收起来，退出时放回去。
   function adoptOwner(uid) {
     if (!uid) return;
-    const owner = localStorage.getItem(OWNER_KEY);
+    // 以前没人登录过的电脑：原有的本地记录归访客，不归第一个登录的学生，也不会上传，免得混进试点数据
+    const owner = localStorage.getItem(OWNER_KEY) || (uid === GUEST ? null : GUEST);
     if (owner === uid) return;
     if (owner) {
       const stash = {};
@@ -42,7 +45,6 @@ window.Pilot = (() => {
       try { localStorage.setItem(STASH_PREFIX + owner, JSON.stringify(stash)); } catch { return; } // 存不下就不换，免得丢数据
       PERSONAL_KEYS.forEach((k) => localStorage.removeItem(k));
     }
-    // owner 为空：这台电脑以前没人登录过，原有的本地记录归第一个登录的人（这些旧记录不会上传）
     const mine = readJSON(STASH_PREFIX + uid, null);
     if (mine) {
       for (const [k, v] of Object.entries(mine)) { try { localStorage.setItem(k, v); } catch { /* 忽略 */ } }
@@ -51,7 +53,8 @@ window.Pilot = (() => {
     localStorage.setItem(OWNER_KEY, uid);
   }
 
-  const state = { user: null, pilotId: null, role: null }; // role: 'pilot' | 'admin' | null
+  const GUEST = 'guest';
+  const state = { user: null, pilotId: null, role: null }; // role: 'pilot' | 'admin' | null（null = 访客）
   const gate = enabled && cfg.requireLogin && !onLoginPage;
   const goLogin = (msg) => {
     const next = location.pathname.split('/').pop() + location.search + location.hash;
@@ -60,7 +63,7 @@ window.Pilot = (() => {
 
   // 页面脚本读本地数据之前，先按存着的登录信息换好主人
   const early = enabled ? storedUser() : null;
-  if (early && !onLoginPage) adoptOwner(early.id);
+  if (!onLoginPage) adoptOwner(early ? early.id : GUEST);
   if (gate) {
     if (!early) goLogin();
     // 确认身份之前先不显示页面
@@ -92,11 +95,15 @@ window.Pilot = (() => {
       if (error) offline = true;
     } catch { offline = true; }
     if (!user && early && (offline || !navigator.onLine)) user = early; // 断网时用存着的登录信息
-    if (!user) { if (gate) return goLogin(); reveal(); return readyResolve(state); }
+    if (!user) {
+      if (gate) return goLogin();
+      if (early) { adoptOwner(GUEST); location.reload(); return; } // 存着的登录已经失效：换回访客数据重新打开
+      reveal(); addBadge(); return readyResolve(state);
+    }
     state.user = user;
     try {
       const r = await resolveRole(user);
-      if (!r.role) { await sb.auth.signOut().catch(() => {}); if (gate) return goLogin(r.reason); }
+      if (!r.role) { await sb.auth.signOut().catch(() => {}); adoptOwner(GUEST); return goLogin(r.reason); }
       state.role = r.role; state.pilotId = r.pilotId;
     } catch {
       // 连不上数据库：先按登录信息里的代号算，联网后再上传
@@ -111,15 +118,26 @@ window.Pilot = (() => {
 
   // ---------- 顶栏：代号、待上传条数、退出 ----------
   function addBadge() {
-    if (!state.user || document.getElementById('pilot-badge')) return;
-    const label = state.pilotId || (state.role === 'admin' ? 'Admin' : state.user.email);
+    // pilot.js 在 <head> 里加载，没登录时很快就走到这里：等页面主体出来再放
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', addBadge, { once: true }); return; }
+    if (document.getElementById('pilot-badge')) return;
     const box = document.createElement('span');
     box.id = 'pilot-badge';
     box.className = 'pilot-badge';
     box.setAttribute('data-no-i18n', '');
-    box.innerHTML = '<b class="pilot-id"></b> <span class="pilot-sync muted"></span> <button type="button" class="pilot-out">Sign out</button>';
-    box.querySelector('.pilot-id').textContent = label;
-    box.querySelector('.pilot-out').addEventListener('click', signOut);
+    if (state.user) {
+      const label = state.pilotId || (state.role === 'admin' ? 'Admin' : state.user.email);
+      box.innerHTML = '<b class="pilot-id"></b> <span class="pilot-sync muted"></span> <button type="button" class="pilot-out">Sign out</button>';
+      box.querySelector('.pilot-id').textContent = label;
+      box.querySelector('.pilot-out').addEventListener('click', signOut);
+    } else {
+      // 访客：做题记录只存在这台电脑上
+      const next = location.pathname.split('/').pop() + location.search + location.hash;
+      box.innerHTML = '<span class="pilot-guest muted" title="Your answers are saved on this device only.">Guest</span> <a class="pilot-in" href=""></a>';
+      const a = box.querySelector('.pilot-in');
+      a.href = `login.html?next=${encodeURIComponent(next || 'index.html')}`;
+      a.textContent = 'Pilot sign in';
+    }
     const top = document.querySelector('.top .topnav') || document.querySelector('.top');
     const menu = document.getElementById('more-menu');
     if (top) top.appendChild(box);
@@ -138,7 +156,8 @@ window.Pilot = (() => {
   async function signOut() {
     await flush().catch(() => {});
     await sb.auth.signOut().catch(() => {});
-    // 退出时不删除本地数据：下一个人登录时会自动收起，本人再登录时放回
+    // 退出时不删除本地数据：收起来，本人再登录时放回；换回访客自己的本地数据
+    adoptOwner(GUEST);
     location.replace('login.html?msg=signedout');
   }
 
@@ -312,5 +331,5 @@ window.Pilot = (() => {
   }
 
   boot();
-  return { completeLogin, ready, state, recordAttempt, recordReason, REASONS, flush, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
+  return { GUEST, completeLogin, ready, state, recordAttempt, recordReason, REASONS, flush, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
 })();
