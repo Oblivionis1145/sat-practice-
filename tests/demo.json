@@ -43,6 +43,7 @@
               ],
               "answer": "B",
               "explanation": "前一句说她练了很久，后一句说她仍然紧张，是让步转折关系，所以用 Nevertheless（尽管如此）。",
+              "explanation_en": "The first part says she practiced for a long time; the second says she was still nervous. This is a contrast, so use Nevertheless.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -81,6 +82,7 @@
               ],
               "answer": "B",
               "explanation": "后半句说最后面的人也能听清，说明声音很大，booming（洪亮的）符合。monotonous 是“单调的”，说的是语调不是音量。",
+              "explanation_en": "The second half says even people at the very back could hear clearly, so the voice was loud: booming fits. Monotonous means unchanging in tone; it describes pitch, not volume.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -114,6 +116,7 @@
               ],
               "answer": "C",
               "explanation": "主语是 collection（单数），of old maps 只是修饰，所以谓语用单数 is。",
+              "explanation_en": "The subject is collection (singular); \"of old maps\" only describes it, so the verb is singular: is.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -147,6 +150,7 @@
               ],
               "answer": "A",
               "explanation": "后一句用具体数据进一步强调前一句的观点，是递进关系，用 In fact（事实上）。",
+              "explanation_en": "The second sentence uses specific data to strengthen the first sentence's point, so use In fact.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -185,6 +189,7 @@
               ],
               "answer": "B",
               "explanation": "Although 引出对比：报告很长，但核心建议却非常简洁，succinct（简明的）符合；冒号后的建议也确实只有一句话。",
+              "explanation_en": "Although introduces a contrast: the report is long, but its main recommendation is very brief, so succinct fits. The recommendation after the colon really is just one sentence.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -218,6 +223,7 @@
               ],
               "answer": "B",
               "explanation": "who 引导的非限制性定语从句前面有逗号，后面也要用逗号关上，再接主句谓语 concluded。",
+              "explanation_en": "The nonrestrictive clause starting with \"who\" has a comma before it, so it needs a comma after it to close it, followed by the main verb \"concluded.\"",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -251,6 +257,7 @@
               ],
               "answer": "B",
               "explanation": "研究比较的是大小相同、植物种类不同的花园，结论是种类多样性更重要，所以应该少关注面积，多关注植物多样性。",
+              "explanation_en": "The study compared gardens of the same size with different kinds of plants and concluded that variety matters more. So we should focus less on area and more on plant diversity.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -297,6 +304,7 @@
               ],
               "answer": "B",
               "explanation": "斜率 = (7 − 3) ÷ (2 − 0) = 2。",
+              "explanation_en": "Slope = (7 − 3) ÷ (2 − 0) = 2.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -335,6 +343,7 @@
               ],
               "answer": "B",
               "explanation": "80 × 0.15 = 12。",
+              "explanation_en": "80 × 0.15 = 12.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -354,6 +363,7 @@
                 "9"
               ],
               "explanation": "两边同时除以 2，x = 9。",
+              "explanation_en": "Divide both sides by 2: x = 9.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -387,6 +397,7 @@
               ],
               "answer": "C",
               "explanation": "面积 = 长 × 宽 = 8 × 5 = 40。26 是周长。",
+              "explanation_en": "Area = length × width = 8 × 5 = 40. 26 is the perimeter.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -411,6 +422,7 @@
                 "1"
               ],
               "explanation": "x² − 4x + 3 = (x − 1)(x − 3) = 0，所以 x = 1 或 x = 3，最小的是 1。",
+              "explanation_en": "x² − 4x + 3 = (x − 1)(x − 3) = 0, so x = 1 or x = 3. The smallest is 1.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -444,6 +456,7 @@
               ],
               "answer": "A",
               "explanation": "两式相加得 2x = 14，x = 7；代入得 y = 3，所以 xy = 21。",
+              "explanation_en": "Adding the two equations gives 2x = 14, so x = 7; substituting gives y = 3, so xy = 21.",
               "source": "original",
               "author": "Gary",
               "status": "draft"
@@ -477,6 +490,7 @@
               ],
               "answer": "B",
               "explanation": "πr² = 36π，r = 6，周长 = 2πr = 12π。",
+              "explanation_en": "πr² = 36π, so r = 6, and the circumference is 2πr = 12π.",
               "source": "original",
               "author": "Gary",
               "status": "draft"

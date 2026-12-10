@@ -179,6 +179,7 @@
       ],
       "answer": "D",
       "explanation": "\"…sparking a citywide bus boycott\" 后面是对整件事的补充说明 \"an event that became a catalyst…\"，这是同位语，用逗号连接。A 是逗号连接两个完整句子（逗号粘连）；B 分号后不是完整句子；C 句号后是不完整的句子。",
+      "explanation_en": "\"An event that became a catalyst…\" adds information about everything described before it (\"…sparking a citywide bus boycott\"). It is an appositive, so it is joined with a comma. A joins two complete sentences with only a comma (a comma splice); B puts an incomplete sentence after a semicolon; C puts an incomplete sentence after a period.",
       "tags": [
         "错题本",
         "语法错题"
@@ -216,6 +217,7 @@
       ],
       "answer": "B",
       "explanation": "句子的主语是 scientists，谓语是后面的 \"adapted\"。空格处只能是修饰 scientists 的分词短语 \"searching for evidence…\"，所以用 searching。其他选项都是谓语动词，会让句子有两个谓语。",
+      "explanation_en": "The subject of the sentence is \"scientists,\" and its verb is \"adapted,\" which comes later. The blank can only be a participial phrase that describes the scientists (\"searching for evidence…\"), so the answer is searching. The other choices are main verbs and would give the sentence two verbs.",
       "tags": [
         "错题本",
         "语法错题"
@@ -253,6 +255,7 @@
       ],
       "answer": "D",
       "explanation": "\"With up to eighty millennia of climate data in its tree rings\" 是介词短语，修饰后面的 \"a single tree like this\"，两者之间只需逗号。A、B 用句号或分号把介词短语和主句断开，前半部分不成句；C 的 and 没有连接对象。",
+      "explanation_en": "\"With up to eighty millennia of climate data in its tree rings\" is a prepositional phrase that describes \"a single tree like this,\" which comes after it. Only a comma is needed between them. A and B use a period or semicolon to cut the phrase off from the main clause, leaving the first part as a fragment; C's \"and\" has nothing to connect.",
       "tags": [
         "错题本",
         "语法错题"
@@ -290,6 +293,7 @@
       ],
       "answer": "D",
       "explanation": "\"which is about a woman…creature\" 是非限制性定语从句，前后都要用逗号隔开（后面的逗号在 creature 后）。主句是 \"This short fantasy…was directed by…\"。",
+      "explanation_en": "\"Which is about a woman…creature\" is a nonrestrictive relative clause, so it needs a comma on each side (the second comma comes after \"creature\"). The main clause is \"This short fantasy…was directed by….\"",
       "tags": [
         "错题本",
         "语法错题"
@@ -327,6 +331,7 @@
       ],
       "answer": "C",
       "explanation": "前一句说岩层之间缺了上亿年的物质，后一句说\"时间当然没有停止\"，缺失的物质是被侵蚀掉了。这是对读者可能产生的误解做出理所当然的澄清，用 Of course。",
+      "explanation_en": "The first sentence says hundreds of millions of years of material are missing between the rock layers. The next says that time did not stop, of course: the missing material was eroded away. This clears up a misunderstanding the reader might have with an obvious point, so the answer is Of course.",
       "tags": [
         "错题本",
         "语法错题"
@@ -364,6 +369,7 @@
       ],
       "answer": "A",
       "explanation": "\"Spanish ______ spoken by most current residents\" 是独立主格结构，补充说明前面的 \"its language\"。独立主格里用分词 being，不能用谓语动词 is，否则就是两个句子用逗号硬连。",
+      "explanation_en": "\"Spanish ______ spoken by most current residents\" is an absolute phrase that adds information about \"its language.\" An absolute phrase uses the participle \"being,\" not the main verb \"is.\" Using \"is\" would join two sentences with only a comma.",
       "tags": [
         "错题本",
         "语法错题"
@@ -401,6 +407,7 @@
       ],
       "answer": "C",
       "explanation": "开头 \"Known as the Tunguska event…\" 是分词短语，它的逻辑主语必须是\"那次爆炸\"，所以逗号后要紧跟 the explosion。A、B、D 的主语分别是森林、纪念日、800 平方英里，都是悬垂修饰。",
+      "explanation_en": "The opening phrase \"Known as the Tunguska event…\" is a participial phrase, and the thing it describes must be the explosion. So \"the explosion\" must come right after the comma. In A, B and D the subjects are the forest, the anniversary and 800 square miles, which are all dangling modifiers.",
       "tags": [
         "错题本",
         "语法错题"
@@ -438,6 +445,7 @@
       ],
       "answer": "B",
       "explanation": "\"the former in a repository…and the latter in a repository…\" 是独立结构（省略了 preserved），不是完整句子，只能用逗号接在主句后面。A 用句号、C 用分号都要求后面是完整句子；D 的 and 后面也不是完整分句。",
+      "explanation_en": "\"The former in a repository…and the latter in a repository…\" is an absolute construction (the word \"preserved\" is left out), not a complete sentence, so it can only follow the main clause with a comma. A's period and C's semicolon both need a complete sentence after them; in D, what follows \"and\" is not a complete clause either.",
       "tags": [
         "错题本",
         "语法错题"
@@ -475,6 +483,7 @@
       ],
       "answer": "D",
       "explanation": "空格处修饰前面的 \"a new country dialing code\"，说明这个代码的作用（使国际来电能打进来），用现在分词 enabling。A、B、C 都是谓语动词，会和主句谓语 catalyzed 冲突。",
+      "explanation_en": "The blank describes \"a new country dialing code\" and tells what the code does (it lets international calls come in), so use the present participle enabling. A, B and C are main verbs, which would clash with the main verb \"catalyzed.\"",
       "tags": [
         "错题本",
         "语法错题"
@@ -512,6 +521,7 @@
       ],
       "answer": "B",
       "explanation": "\"the Hanseatic League\" 是前面 \"a powerful mercantile alliance\" 的同位语，放在句末用破折号引出；后面 \"a loose confederation…, it has been described…\" 是一个完整的新句子，用分号分开。",
+      "explanation_en": "\"The Hanseatic League\" renames \"a powerful mercantile alliance\" before it, so a dash introduces it at the end of the clause. What follows (\"a loose confederation…, it has been described…\") is a new complete sentence, so a semicolon separates them.",
       "tags": [
         "错题本",
         "语法错题"
@@ -549,6 +559,7 @@
       ],
       "answer": "A",
       "explanation": "前面举了两个州的例子（1983 年、1985 年），后一句是概括：很多情况下从选定到正式认定要过好几年。In many cases 表示\"在许多情况下\"，最贴切。",
+      "explanation_en": "The text gives two state examples (1983 and 1985). The next sentence generalizes: in many cases, several years pass between the choice and official recognition. \"In many cases\" fits best.",
       "tags": [
         "错题本",
         "语法错题"
@@ -586,6 +597,7 @@
       ],
       "answer": "A",
       "explanation": "主语是动名词短语 \"Having proportionally large populations\"，动名词短语作主语视为单数，用 is。populations 只是动名词的宾语，不是主语。",
+      "explanation_en": "The subject is the gerund phrase \"Having proportionally large populations.\" A gerund phrase used as a subject is singular, so use is. \"Populations\" is only the object of the gerund, not the subject.",
       "tags": [
         "错题本",
         "语法错题"
@@ -623,6 +635,7 @@
       ],
       "answer": "D",
       "explanation": "主语是 \"Paul Austerlitz\"（单数），\"along with researchers…\" 是插入成分，不影响主谓一致，所以用 serves。",
+      "explanation_en": "The subject is \"Paul Austerlitz\" (singular). \"Along with researchers…\" is an interrupting phrase and does not change subject–verb agreement, so use serves.",
       "tags": [
         "错题本",
         "语法错题"
@@ -660,6 +673,7 @@
       ],
       "answer": "A",
       "explanation": "冰上溜石是奥地利流行的运动，就在奥地利因斯布鲁克的奥运会上表演；法国棍术在巴黎表演。这种安排\"恰如其分\"，用 Fittingly。",
+      "explanation_en": "Ice stock sport is popular in Austria and was demonstrated at the Olympics in Innsbruck, Austria; French cane fencing was demonstrated in Paris. This match is appropriate, so the answer is Fittingly.",
       "tags": [
         "错题本",
         "语法错题"
@@ -697,6 +711,7 @@
       ],
       "answer": "B",
       "explanation": "前一句：Hodgkinson 认为玻璃不只是皇室才能用；后一句：Rehren 也认为玻璃不是皇室严格控制的商品，\"concurring\"（同意）。两人观点一致，用 Likewise。",
+      "explanation_en": "First sentence: Hodgkinson thinks glass was not only for royalty. Next sentence: Rehren also thinks glass was not a good tightly controlled by royalty (\"concurring\" means agreeing). The two views agree, so use Likewise.",
       "tags": [
         "错题本",
         "语法错题"
@@ -734,6 +749,7 @@
       ],
       "answer": "A",
       "explanation": "主句到 \"Rockin' Robin\" 结束；后面 \"a technique that…creates…and subverts…\" 是对整个做法的同位语，用逗号连接。中间 \"by inserting…framework\" 是插入成分，它前后的逗号已经有了，所以 technique that 后面不再加逗号。",
+      "explanation_en": "The main clause ends at \"Rockin' Robin.\" What follows, \"a technique that…creates…and subverts…,\" is an appositive describing the whole practice, joined with a comma. \"By inserting…framework\" is an interrupting phrase that already has commas around it, so no comma is added after \"technique that.\"",
       "tags": [
         "错题本",
         "语法错题"
@@ -771,6 +787,7 @@
       ],
       "answer": "B",
       "explanation": "开头 \"Originating during the Cretaceous period\" 的逻辑主语必须是起源于白垩纪的东西，也就是琥珀化石。A 的昆虫学家、C 的发掘工作都不可能起源于白垩纪。D 的节肢动物虽然时代对，但按原题答案选 B（琥珀标本）。",
+      "explanation_en": "The opening phrase \"Originating during the Cretaceous period\" must describe something that comes from the Cretaceous period, which is the amber fossil. An entomologist (A) or an excavation (C) could not originate in the Cretaceous. The arthropods in D fit the time period, but the original answer key gives B (the amber specimen).",
       "tags": [
         "错题本",
         "语法错题"
@@ -808,6 +825,7 @@
       ],
       "answer": "C",
       "explanation": "前一句：本初子午线最初用天文坐标确定；后一句：几十年间新的计算\"一次又一次\"得出更精确的坐标，但子午线一直没变。Again and again 强调反复发生。D（Granted）表示让步，这里不是让步关系。",
+      "explanation_en": "First sentence: the prime meridian was first set using astronomical coordinates. Next sentence: over decades, new calculations gave more precise coordinates again and again, but the meridian never moved. \"Again and again\" stresses that this kept happening. D (Granted) shows a concession, which is not the relationship here.",
       "tags": [
         "错题本",
         "语法错题"
@@ -845,6 +863,7 @@
       ],
       "answer": "C",
       "explanation": "\"famous for Pakistani truck art\" 中 for 和宾语之间不能断开；后面 \"a vibrant artistic practice dating back to the 1920s\" 是同位语，用破折号引出，后面的逗号接主句 \"truck art represents…\"。",
+      "explanation_en": "In \"famous for Pakistani truck art,\" nothing can separate \"for\" from its object. \"A vibrant artistic practice dating back to the 1920s\" is an appositive introduced by a dash, and the comma after it leads into the main clause \"truck art represents….\"",
       "tags": [
         "错题本",
         "语法错题"
@@ -882,6 +901,7 @@
       ],
       "answer": "C",
       "explanation": "前一句说激子不带电所以能减少能量损失；后一句承认一个问题：没有其他力的话，中性激子根本不会移动。这是先承认不足再说解决办法，用 Granted（诚然）。",
+      "explanation_en": "The first sentence says excitons have no charge, so they reduce energy loss. The next sentence admits a problem: without some other force, neutral excitons would not move at all. Admitting a weakness before giving a solution calls for Granted.",
       "tags": [
         "错题本",
         "语法错题"
@@ -919,6 +939,7 @@
       ],
       "answer": "C",
       "explanation": "前一句说 Gates 杂交抗白化珊瑚；后一句说她的做法\"体现了\"研究重点从观察转向干预的趋势。前一句是后一句趋势的例子，按原题答案选 C。",
+      "explanation_en": "The first sentence says Gates crossbreeds corals that resist bleaching. The next says her approach reflects a shift in research from observing to intervening. The first sentence is an example of the trend in the second; the original answer key gives C.",
       "tags": [
         "错题本",
         "语法错题"
@@ -956,6 +977,7 @@
       ],
       "answer": "A",
       "explanation": "\"not merely recount her achievements; rather…\" 说明这本传记不只讲成就，而是刻意\"突出\"她遇到的结构性障碍，让社会背景得到同样的关注。foreground = 突出、强调。",
+      "explanation_en": "\"Not merely recount her achievements; rather…\" shows the biography does more than list her achievements: it deliberately highlights the structural obstacles she faced, giving the social context equal attention. Foreground means to highlight or emphasize.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -993,6 +1015,7 @@
       ],
       "answer": "D",
       "explanation": "高潮依赖\"极不可能的巧合\"和\"突然的人物转变\"，而不是自然的结局，所以是\"做作的、牵强的\"，contrived。",
+      "explanation_en": "The climax depends on \"highly improbable coincidences\" and \"sudden character changes\" instead of a natural ending, so it feels forced and artificial: contrived.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1030,6 +1053,7 @@
       ],
       "answer": "A",
       "explanation": "\"In contrast to\" 后面是与\"慢慢积累、不易消退的满足感\"相对的东西：社交媒体靠多巴胺带来的短暂\"满足\"，gratification。equanimity（平静）与多巴胺刺激不符。",
+      "explanation_en": "After \"In contrast to\" comes the opposite of satisfaction that builds slowly and lasts: the brief dopamine-driven reward that social media gives, which is gratification. Equanimity (calm) does not fit a dopamine rush.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1067,6 +1091,7 @@
       ],
       "answer": "B",
       "explanation": "languid 意思是\"无力的、缓慢的\"。语境是人刚从濒死中恢复，呼吸间隔很长、脉搏微弱，心脏只有\"微弱迟缓的跳动\"，所以是 Sluggish。",
+      "explanation_en": "Languid means weak and slow. In context, the person is just recovering from near death, with long gaps between breaths and a weak pulse, so the heart gives only faint, slow beats: Sluggish.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1105,6 +1130,7 @@
       ],
       "answer": "D",
       "explanation": "后半句 \"but will almost certainly extend its time frame\" 说明延误只会推迟预测的实现，不太可能让预测完全\"失效\"。invalidate = 使无效。",
+      "explanation_en": "The second half, \"but will almost certainly extend its time frame,\" shows the delay will only postpone the prediction, not make it completely wrong. Invalidate means to make something no longer valid.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1142,6 +1168,7 @@
       ],
       "answer": "A",
       "explanation": "前文描写了苔藓、松树、柏树、柳树构成的绚丽景色，\"gorgeous display of nature\" 指自然的壮观景象，Spectacle。",
+      "explanation_en": "The text describes a stunning scene of moss, pines, cypresses and willows. \"Gorgeous display of nature\" refers to an impressive natural sight: Spectacle.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1179,6 +1206,7 @@
       ],
       "answer": "A",
       "explanation": "后文说这本书既探讨当代问题，又追溯到 16 世纪的背景，说明它涵盖面广，scope（范围广）。",
+      "explanation_en": "The text says the book explores modern issues and also traces their background back to the 16th century, so it covers a lot of ground. Scope means range.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1216,6 +1244,7 @@
       ],
       "answer": "C",
       "explanation": "\"approach college with appropriate consideration, to form a workable personality\" 指带着适当的\"思考、考虑\"去面对大学，Reflection。",
+      "explanation_en": "\"Approach college with appropriate consideration, to form a workable personality\" means going to college with careful thought: Reflection.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1253,6 +1282,7 @@
       ],
       "answer": "C",
       "explanation": "13 年和 17 年两个周期的蝉在同一年一起出现，是两者的\"汇合、同时发生\"，convergence。",
+      "explanation_en": "Cicadas on 13-year and 17-year cycles come out together in the same year, so the two cycles come together: convergence.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1290,6 +1320,7 @@
       ],
       "answer": "B",
       "explanation": "后文说技术员要逐个测试部件，直到找到出问题的那个，这是在\"隔离、找出\"故障源，Isolating。",
+      "explanation_en": "The text says technicians test parts one at a time until they find the faulty one. That means separating out the source of the problem: Isolating.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1327,6 +1358,7 @@
       ],
       "answer": "A",
       "explanation": "\"rejecting ornate embellishments in favor of clean lines and unadorned surfaces\" 说明设计朴素简洁，austere。ostentatious（炫耀的）意思相反。",
+      "explanation_en": "\"Rejecting ornate embellishments in favor of clean lines and unadorned surfaces\" shows a plain, simple design: austere. Ostentatious (showy) means the opposite.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1364,6 +1396,7 @@
       ],
       "answer": "C",
       "explanation": "芝加哥从喷泉到街头壁画有各种作品，能\"满足\"艺术爱好者的口味，satiate。mitigate（缓解）、venerate（崇敬）、supplant（取代）都不合适。",
+      "explanation_en": "Chicago has everything from fountains to street murals, enough to satisfy art lovers' appetites: satiate. Mitigate (lessen), venerate (honor) and supplant (replace) do not fit.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1401,6 +1434,7 @@
       ],
       "answer": "C",
       "explanation": "后文说科幻小说启发了航天工程、手机的设计，\"spurred many actual innovations\"，所以科幻是技术进步的\"催化剂\"，catalyst of。",
+      "explanation_en": "The text says science fiction inspired the design of spacecraft and cell phones and \"spurred many actual innovations,\" so science fiction is a catalyst of technological progress.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1438,6 +1472,7 @@
       ],
       "answer": "B",
       "explanation": "司机详细记录驾驶和休息时间，是为了确保自己\"遵守\"规定，compliant with。",
+      "explanation_en": "Drivers keep detailed records of their driving and rest hours to make sure they follow the rules: compliant with.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1475,6 +1510,7 @@
       ],
       "answer": "B",
       "explanation": "\"certain drawbacks made themselves very manifest\" 指某些缺点变得非常\"明显\"，Evident。",
+      "explanation_en": "\"Certain drawbacks made themselves very manifest\" means certain drawbacks became very obvious: Evident.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1512,6 +1548,7 @@
       ],
       "answer": "D",
       "explanation": "第一句说 kecak 舞融合了巴厘传统舞蹈和《罗摩衍那》故事，所以是各种艺术元素的\"融合\"，synthesis。",
+      "explanation_en": "The first sentence says kecak combines traditional Balinese dance with the story of the Ramayana, so it is a blending of artistic elements: synthesis.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1549,6 +1586,7 @@
       ],
       "answer": "B",
       "explanation": "叙述者说波莉姨妈自以为擅长\"深奥神秘的外交手段\"，其实她的花招一眼就能看穿（\"most transparent devices\"），还把这当作狡猾的杰作。这是温和地取笑她对自己\"高明\"的错误自信。",
+      "explanation_en": "The narrator says Aunt Polly thinks she is skilled at \"dark and mysterious diplomacy,\" but her tricks are easy to see through (\"most transparent devices\"), and she still treats them as clever masterpieces. The narrator is gently mocking her mistaken confidence in her own cleverness.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1586,6 +1624,7 @@
       ],
       "answer": "B",
       "explanation": "\"though hardly ______ brand success, made a much less pronounced contribution\" 是让步：定价\"并非与品牌成功无关\"，但贡献比分销广度小得多。hardly immaterial to = 并非无关紧要。",
+      "explanation_en": "\"Though hardly ______ brand success, made a much less pronounced contribution\" is a concession: pricing was not unimportant to the brand's success, but it contributed much less than distribution reach. \"Hardly immaterial to\" means far from unimportant to.",
       "tags": [
         "错题本",
         "词汇错题"
@@ -1624,6 +1663,7 @@
       ],
       "answer": "C",
       "explanation": "文章说这部戏的叙事碎片感\"取决于\"场地巨大复杂的布局造成的空间分割。既然效果依赖这个特定场地，换到别的剧场就很难原样重现。",
+      "explanation_en": "The text says the play's fragmented storytelling depends on how the huge, complex venue divides the space. Since the effect relies on this specific venue, it would be hard to recreate in another theater.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1661,6 +1701,7 @@
       ],
       "answer": "C",
       "explanation": "营养循环加快，可能是因为微生物更活跃，也可能是因为微生物种类变了。群落组成没变，就排除了\"种类变化\"这个解释，研究者才能把加速归因于温度。",
+      "explanation_en": "Faster nutrient cycling could come from microbes becoming more active or from a change in which microbes are present. Because the community's makeup did not change, the second explanation is ruled out, so the researchers can credit the speed-up to temperature.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1698,6 +1739,7 @@
       ],
       "answer": "C",
       "explanation": "研究者认为恒温让沧龙能生活在寒冷的极地海域。C 说极地附近发现了很多沧龙化石，而非恒温的海洋爬行动物很少，正好支持\"恒温帮助它们进入寒冷水域\"。D 说当时极地海水更暖，反而削弱了这个解释。",
+      "explanation_en": "The researchers think being warm-blooded let mosasaurs live in cold polar seas. C says many mosasaur fossils were found near the poles while cold-blooded marine reptiles were rare there, which supports the idea that warm-bloodedness helped them enter cold water. D says polar seas were warmer then, which would weaken the explanation.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1735,6 +1777,7 @@
       ],
       "answer": "A",
       "explanation": "划线句说：网络表现得像网格细胞，主要是因为程序里设定的规则，而不是因为网络和大脑相似。A 说这些规则在生物大脑里没有对应物，正好说明相似性来自人为规则，而不是来自对大脑的真实模拟。",
+      "explanation_en": "The underlined sentence says the network acted like grid cells mainly because of rules built into the program, not because the network resembles a brain. A says these rules have no counterpart in biological brains, which shows the similarity comes from the programmed rules, not from truly modeling the brain.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1772,6 +1815,7 @@
       ],
       "answer": "B",
       "explanation": "文章先说以前的研究发现木材密度和抗水分胁迫有关，但 Nguyen 的研究没有发现；然后解释原因：毛里求斯的样本都来自气候相似的雨林，性状取值范围窄。主要目的是解释这种关联为什么\"看起来\"不存在。A 说\"不能被观察到\"太绝对，C 说推翻了原有结论，都过度。",
+      "explanation_en": "The text first says earlier studies linked wood density to resistance to water stress, but Nguyen's study did not find this link. It then explains why: the Mauritius samples all came from rainforests with similar climates, so the trait values had a narrow range. The main purpose is to explain why the link seemed to be missing. A (\"cannot be observed\") is too absolute, and C (overturning the earlier finding) goes too far.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1809,6 +1853,7 @@
       ],
       "answer": "B",
       "explanation": "\"he carries more family secrets under his hat than any archbishop\"，而且他摘下帽子时秘密\"不会像鹦鹉一样飞出来\"，而是被好好地封存着。说明人们相信他能保守秘密，很少有人担心他泄密。",
+      "explanation_en": "\"He carries more family secrets under his hat than any archbishop,\" and when he takes off his hat the secrets don't fly out like parrots; they stay safely sealed. This shows people trust him to keep secrets, and few worry that he will reveal them.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1846,6 +1891,7 @@
       ],
       "answer": "A",
       "explanation": "文章先用《理想国》和《尼各马可伦理学》说明道德哲学关心怎样过道德的生活；再引用 Barnes 的观点：只给方法不给动机的作品只对本来想向善的人有用；最后说有些作品既描述又给理由，也就是更全面。",
+      "explanation_en": "The text first uses the Republic and the Nicomachean Ethics to show that moral philosophy is about how to live a moral life. It then cites Barnes's view that works giving only methods but no motivation help only people who already want to be good. Finally, it says some works both describe and give reasons, so they are more complete.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1883,6 +1929,7 @@
       ],
       "answer": "C",
       "explanation": "文中明确说 Prud'homme 等人研究的是趋同进化如何\"源于两个谱系共享的遗传机制\"。D 是 Moczek 等人的研究，B 是 Green 和 Extavour 想解决的问题。",
+      "explanation_en": "The text states directly that Prud'homme and colleagues studied how convergent evolution \"arises from genetic mechanisms shared by the two lineages.\" D describes Moczek and colleagues' research, and B is the problem Green and Extavour wanted to solve.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1920,6 +1967,7 @@
       ],
       "answer": "B",
       "explanation": "要说明 Marianne 能\"说服别人接受她的艺术判断\"。B 说即使两人有分歧，也只持续到她展示出有力的论证和明亮的眼神为止，说明她能让对方认同自己。A 只是她表示赞许，D 是两人本来就一致，C 只说她爱聊天。",
+      "explanation_en": "The claim is that Marianne can persuade others to accept her artistic judgments. B says that even when the two disagree, it lasts only until she shows a strong argument and bright eyes, which shows she wins the other person over. A only shows her approving, D shows the two already agreeing, and C only says she likes to talk.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1957,6 +2005,7 @@
       ],
       "answer": "A",
       "explanation": "40.2 亿年前的岩石像地幔柱环境形成的；37.5 亿年和 36 亿年前的岩石像俯冲环境形成的。所以可以推出：最迟在 37.5 亿年前，某些地方已经出现了类似俯冲的过程。B 时间说反了，C 的\"大多数\"无法得出。",
+      "explanation_en": "The 4.02-billion-year-old rocks look like they formed in a mantle-plume setting; the 3.75- and 3.6-billion-year-old rocks look like they formed in a subduction setting. So subduction-like processes had begun in some places by 3.75 billion years ago at the latest. B reverses the timing, and C's \"most\" cannot be concluded.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -1994,6 +2043,7 @@
       ],
       "answer": "D",
       "explanation": "第一句举了两个建筑（ARK、House in Goido）作为\"现代金属 + 传统天然材料\"这一设计趋势的例子；第二句说明这个趋势背后的原因（战后重视技术进步，传统材料延续美学）。",
+      "explanation_en": "The first sentence gives two buildings (ARK and House in Goido) as examples of a design trend that combines modern metal with traditional natural materials. The second sentence explains the reason behind the trend (a postwar focus on technical progress, with traditional materials carrying on an aesthetic).",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2031,6 +2081,7 @@
       ],
       "answer": "C",
       "explanation": "Text 1 说 Wang 用屏障隔开根系是\"必要的一步\"；Text 2 也说这是\"必要的预防措施\"，只是认为还不够。两人都同意：不排除根对根的传递，就无法判断是不是真菌网络在起作用。B 说\"足够\"，Text 2 不同意。",
+      "explanation_en": "Text 1 says Wang's use of barriers to separate the roots was \"a necessary step\"; Text 2 also calls it \"a necessary precaution\" but thinks it was not enough. Both agree that unless root-to-root transfer is ruled out, you cannot tell whether the fungal network is responsible. B says the step was sufficient, which Text 2 disagrees with.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2068,6 +2119,7 @@
       ],
       "answer": "C",
       "explanation": "文章重点是 Drelichman 和 Voth 的\"独特贡献\"：重建了现存最早的国家年度财政记录，并由此发现腓力二世违约是因为短期现金短缺。C 概括了\"新证据 + 推进领域\"。B 的\"统治两地的后勤问题\"文中没说。",
+      "explanation_en": "The text focuses on Drelichman and Voth's unique contribution: they rebuilt the earliest surviving annual fiscal records of a state and used them to find that Philip II defaulted because of short-term cash shortages. C sums this up as new evidence that advances the field. B's \"logistics of ruling two territories\" is not in the text.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2105,6 +2157,7 @@
       ],
       "answer": "C",
       "explanation": "研究发现消费者不注意自动扣费，在需要主动续费时更容易退订。所以强制手动付款会让不满意的人更容易退订、省钱；但自动付款的便利本来是吸引人订阅的原因之一，这个好处就没了。",
+      "explanation_en": "The study found that consumers don't pay attention to automatic charges and cancel more easily when they must actively renew. So requiring manual payment would make it easier for unhappy customers to cancel and save money, but the convenience of automatic payment, one reason people subscribe, would be lost.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2142,6 +2195,7 @@
       ],
       "answer": "A",
       "explanation": "前一句说社区科学\"有效且吸引人\"；划线句具体列出它的好处（数据更多、了解科学家日常、激发青少年兴趣），是对前一句观点的具体说明。",
+      "explanation_en": "The previous sentence says community science is \"effective and engaging\"; the underlined sentence lists specific benefits (more data, a look at scientists' daily work, sparking teenagers' interest). It gives concrete detail for the previous claim.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2179,6 +2233,7 @@
       ],
       "answer": "D",
       "explanation": "研究者指出\"入侵\"和\"本土\"只是暂时状态，气候变化会改变物种分布。所以纳米比亚以后可能需要重新评估把麻雀列为入侵物种的做法。A 只说麻雀在别处可能成为本土物种，没有回到纳米比亚的分类问题。",
+      "explanation_en": "The researchers point out that \"invasive\" and \"native\" are only temporary states, and climate change will shift where species live. So Namibia may need to rethink listing the sparrow as invasive. A only says the sparrow might become native elsewhere and does not return to Namibia's classification.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2216,6 +2271,7 @@
       ],
       "answer": "C",
       "explanation": "两条结论：（1）直接指导 + 助推的组合效果最好；（2）助推的具体类型没有显著差别。C 正好对应：互惠式和补偿式助推效果差不多；但\"直接指导 + 互惠式助推\"会比只有互惠式助推更好。",
+      "explanation_en": "There are two findings: (1) direct instruction plus nudges works best; (2) the specific type of nudge made no significant difference. C matches: reciprocal and compensatory nudges work about the same, but \"direct instruction + reciprocal nudge\" works better than a reciprocal nudge alone.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2253,6 +2309,7 @@
       ],
       "answer": "C",
       "explanation": "划线部分 \"thus capitalizing on the research potential offered by a vast but hitherto relatively underutilized source…\" 评价了 Campana 等人所用方法（利用博物馆标本里的历史 DNA）的意义：利用了一个巨大却很少被用到的资源。",
+      "explanation_en": "The underlined part, \"thus capitalizing on the research potential offered by a vast but hitherto relatively underutilized source…,\" evaluates the importance of Campana and colleagues' method (using historical DNA from museum specimens): it makes use of a huge resource that had rarely been used.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2290,6 +2347,7 @@
       ],
       "answer": "A",
       "explanation": "Text 1 认为续作的结构不如前作严谨；Text 2 认为续作目标不同，要用不同标准评价。两人都承认：《资本与意识形态》在结构上和 Piketty 之前的作品明显不同。B、C 只有一方同意。",
+      "explanation_en": "Text 1 thinks the sequel's structure is less tight than the earlier book's; Text 2 thinks the sequel has different goals and should be judged by different standards. Both accept that Capital and Ideology is clearly different in structure from Piketty's earlier work. In B and C, only one side agrees.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2327,6 +2385,7 @@
       ],
       "answer": "A",
       "explanation": "研究表明人行道和人行横道会影响人们愿不愿意走路去车站。如果过去十年社区的人行道和人行横道大幅增加，居民现在可能愿意走更远，十年前的调查就不准了。",
+      "explanation_en": "The research shows sidewalks and crosswalks affect whether people are willing to walk to a station. If the neighborhood's sidewalks and crosswalks increased a lot over the past ten years, residents may now be willing to walk farther, so the survey from ten years ago would no longer be accurate.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2364,6 +2423,7 @@
       ],
       "answer": "D",
       "explanation": "他不是因为骑得快而喘气，反而越骑越慢；他喘着粗气、微微出汗，脸上带着\"走近一枚哑弹时\"那种紧张盘算的表情。这些身体状态和神态都在表现他对这次会面的不安。",
+      "explanation_en": "He is not out of breath from riding fast; in fact he rides slower and slower. He is breathing hard, sweating a little, and has the tense, calculating look of someone \"approaching an unexploded bomb.\" These physical details show his anxiety about the meeting.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2401,6 +2461,7 @@
       ],
       "answer": "A",
       "explanation": "文中直接说 \"Olo can only be seen by activating the medium cones alone\"，研究者用激光只刺激中视锥细胞。",
+      "explanation_en": "The text says directly, \"Olo can only be seen by activating the medium cones alone\"; the researchers used a laser to stimulate only the medium cones.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2438,6 +2499,7 @@
       ],
       "answer": "D",
       "explanation": "划线观点：赛博朋克很大程度上是一种\"美学\"运动，而不是由思想驱动。D 说赛博朋克区别于其他科幻的关键是对 80 年代流行文化符号（如镜面墨镜）的喜爱，这是美学特征，直接支持该观点。C 只批评 Shurin 的定义太宽。",
+      "explanation_en": "The underlined claim: cyberpunk is largely an aesthetic movement, not one driven by ideas. D says what sets cyberpunk apart from other science fiction is its love of 1980s pop-culture symbols (such as mirrored sunglasses), which is an aesthetic feature and directly supports the claim. C only criticizes Shurin's definition as too broad.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2475,6 +2537,7 @@
       ],
       "answer": "C",
       "explanation": "要说明奥德修斯认为计划能成功是因为涅俄普托勒摩斯没参与抛弃菲罗克忒忒斯。C 中奥德修斯说：你接近他是安全的，而我不行，因为你当初没有随首批船队出航，那些指责只能由我承担。",
+      "explanation_en": "The claim is that Odysseus thinks the plan can work because Neoptolemus took no part in abandoning Philoctetes. In C, Odysseus says it is safe for you to approach him but not for me, because you did not sail with the first fleet, and only I must bear those accusations.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2512,6 +2575,7 @@
       ],
       "answer": "D",
       "explanation": "Text 1 划线句：James 后期小说要求读者付出更多，虽然是他最好的作品之一，但不适合所有人。Text 2 说这些作品\"对观众要求更高，但回报也更多\"，即同意它们很出色但有挑战性。",
+      "explanation_en": "The underlined sentence in Text 1 says James's later novels ask more of readers; though among his best work, they are not for everyone. Text 2 says these works are \"more demanding of the audience, but also more rewarding,\" agreeing that they are excellent but challenging.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2549,6 +2613,7 @@
       ],
       "answer": "B",
       "explanation": "\"studying philosophy\" 是熟悉经典文本和历史人物；\"doing philosophy\" 是用学到的知识创造性地思考，把过去的哲学家当作\"对话者\"来获得新见解。B 完整对应。A 的\"实际问题\"、C 的\"挑战\"、D 的\"偏离学术规范\"文中都没说。",
+      "explanation_en": "\"Studying philosophy\" means knowing classic texts and historical figures; \"doing philosophy\" means using that knowledge to think creatively, treating past philosophers as conversation partners to gain new insights. B matches fully. A's \"practical problems,\" C's \"challenges\" and D's \"departing from academic norms\" are not in the text.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2586,6 +2651,7 @@
       ],
       "answer": "B",
       "explanation": "Caron 等人断定中国和美国的化石是栉水母而不是水母。B 说这些化石保存太差，既不能确定是水母，也不能确定是栉水母，说明 Caron 等人的判断缺乏依据。A 只讲加拿大后来的化石，和中美化石无关。",
+      "explanation_en": "Caron and colleagues conclude that the fossils from China and the United States are comb jellies, not jellyfish. B says the fossils are too poorly preserved to identify as either jellyfish or comb jellies, which shows Caron and colleagues' conclusion lacks support. A is only about later fossils from Canada and has nothing to do with the Chinese and U.S. fossils.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2623,6 +2689,7 @@
       ],
       "answer": "D",
       "explanation": "结论：覆盖作物能显著增加土壤碳储存。D 说没有覆盖作物的土地土壤有机碳明显更低，直接支持。C 只说\"变化更大\"，变化大不等于储量多。",
+      "explanation_en": "The conclusion is that cover crops greatly increase carbon stored in soil. D says land without cover crops had clearly lower soil organic carbon, which directly supports it. C only says the change was larger, and a larger change does not mean more carbon stored.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2660,6 +2727,7 @@
       ],
       "answer": "C",
       "explanation": "关键是比较 CNO 组和生理盐水组。雌性：CNO（灰色星形）大多远高于生理盐水（黑色三角）；雄性：CNO（空心圆）和生理盐水（方块）差距小得多。所以 CNO 对雌性活动量的影响比对雄性大。D 只描述两条线的走势，没有和对照组比较，体现不了\"性别差异\"。",
+      "explanation_en": "The key is to compare the CNO group with the saline group. For females, CNO (gray stars) is mostly far above saline (black triangles); for males, CNO (open circles) and saline (squares) are much closer. So CNO affects female activity more than male activity. D only describes the trend of two lines without comparing them to the control group, so it does not show the sex difference.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2698,6 +2766,7 @@
       ],
       "answer": "B",
       "explanation": "要强调乌兹别克语和丹麦语名词的\"区别\"。B 直接对比：乌兹别克语在名词后加后缀表示位置，丹麦语名词不变、用介词。A、C、D 比较的都是语系，不是名词。",
+      "explanation_en": "The goal is to stress a difference between Uzbek and Danish nouns. B contrasts them directly: Uzbek adds a suffix to the noun to show location, while Danish keeps the noun the same and uses a preposition. A, C and D compare language families, not nouns.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2735,6 +2804,7 @@
       ],
       "answer": "B",
       "explanation": "假说：成对的叶子应该倾向于\"异侧\"朝向。图中三种葡萄的 Opposite side 柱子都比 Same side 高，虽然比例不同。A 说\"全部\"异侧，但图中 Same side 也有不少。",
+      "explanation_en": "The hypothesis: paired leaves should tend to face opposite sides. In the graph, the Opposite side bar is higher than the Same side bar for all three grape types, though by different amounts. A says \"all\" leaves face opposite sides, but the graph shows a fair number on the same side.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2773,6 +2843,7 @@
       ],
       "answer": "C",
       "explanation": "结论：地形差异会以粗糙模型捕捉不到的方式影响净 CO₂。C 说用 1 km² 细网格和 10 km² 粗网格算出的秋季异养呼吸率不同，说明分辨率会改变结果，细节被粗模型漏掉了。A 说两种模型净 CO₂ 相同，反而削弱结论。",
+      "explanation_en": "The conclusion: differences in terrain affect net CO₂ in ways that coarse models miss. C says autumn heterotrophic respiration calculated on a fine 1 km² grid differs from that on a coarse 10 km² grid, showing that resolution changes the result and the coarse model misses detail. A says both models give the same net CO₂, which would weaken the conclusion.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2810,6 +2881,7 @@
       ],
       "answer": "B",
       "explanation": "Carter 和 Kilikoglou 认为马利亚的黑曜石制作方法不变，说明当地文化延续、没有外来人口取代。如果其他地中海文化也用同样的方法（B），那外来人口带来的也可能是同样的方法，方法不变就不能证明文化延续。",
+      "explanation_en": "Carter and Kilikoglou argue that Malia's unchanged obsidian-making method shows local culture continued and the population was not replaced. If other Mediterranean cultures used the same method (B), newcomers could have brought that same method, so an unchanged method would not prove cultural continuity.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2848,6 +2920,7 @@
       ],
       "answer": "D",
       "explanation": "文中说陶器（earthenware）多孔易碎，炻器（stoneware）致密不透水；欧洲在 14 世纪之前只有陶器。所以 14 世纪之前欧洲的陶瓷器皿都是多孔的。C 错在 950°C 是陶器的温度，欧洲早就能达到。",
+      "explanation_en": "The text says earthenware is porous and fragile, while stoneware is dense and waterproof, and that Europe had only earthenware before the 14th century. So European ceramic vessels before the 14th century were all porous. C is wrong because 950°C is the temperature for earthenware, which Europe could reach long before.",
       "tags": [
         "错题本",
         "阅读错题"
@@ -2885,6 +2958,7 @@
       ],
       "answer": "A",
       "explanation": "其他学者担心生态批评会把现代价值观强加给中世纪文本。要消除这个顾虑，就要证明谜语里的环境伦理在同时期其他文献对自然的态度中也能找到印证（A），也就是说这种观点在当时本来就存在。",
+      "explanation_en": "Other scholars worry that ecocriticism projects modern values onto medieval texts. To answer this worry, you need to show that the environmental ethics in the riddles also appear in other writings about nature from the same period (A), meaning these views really existed at the time.",
       "tags": [
         "错题本",
         "阅读错题"
