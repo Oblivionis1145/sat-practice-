@@ -181,7 +181,32 @@ async function answer(page) {
   await page.goto(BASE + 'index.html');
   check('P01 仍可正常使用首页', !page.url().includes('login'));
 
-  // 12. 已登录的学生被停用：下次打开页面时退出并提示
+  // 12. 错因（错题本选错因时调用 Pilot.recordReason）：只追加，对上那次做错的作答；换设备能拉回
+  await login(page4, 'P04', 'pass-p04-xyz');
+  await page4.waitForURL(/8000\/practice\.html/);
+  await page4.waitForSelector('.choice:not([disabled])');
+  await page4.click('.choice >> nth=0'); await page4.click('#submit'); await page4.waitForSelector('.result');
+  const wrong = await page4.evaluate(() => JSON.parse(localStorage.getItem('sat-answers-v1')).filter((r) => !r.ok).pop());
+  check('做错一题（为错因测试准备）', !!wrong && !!wrong.uid);
+  await page4.evaluate((qid) => { Pilot.recordReason({ question_id: qid, reason: 'english_comprehension' }); Pilot.recordReason({ question_id: qid, reason: 'knowledge_gap' }); }, wrong.id);
+  const bad = await page4.evaluate((qid) => Pilot.recordReason({ question_id: qid, reason: 'lazy' }), wrong.id);
+  await page4.waitForTimeout(2000);
+  d = await db();
+  const reps = d.reports.filter((r) => r.user_id === p04);
+  check('错因上传：改选是新加一行，对上做错的那次作答', reps.length === 2 && reps.every((r) => r.attempt_id === wrong.uid) && reps[1].reason === 'knowledge_gap', JSON.stringify(reps.map((r) => r.reason)));
+  check('不认识的错因值不会进队列', bad === null);
+  const ctx5 = await newCtx(browser); const page5 = await ctx5.newPage();
+  await login(page5, 'P04', 'pass-p04-xyz', 'mistakes.html'); await page5.waitForURL(/8000\/mistakes\.html/);
+  const pulledReasons = await page5.evaluate(() => JSON.parse(localStorage.getItem('sat-reasons-v1') || '{}'));
+  check('换设备后拉回最新错因', pulledReasons[wrong.id]?.reason === 'knowledge_gap', JSON.stringify(pulledReasons));
+  const [dl2] = await Promise.all([page3.waitForEvent('download'), page3.click('#p-export-reasons')]);
+  const rcsv = require('fs').readFileSync(await dl2.path(), 'utf8').trim().split(/\r\n/);
+  check('后台导出错因 CSV（表头 + 2 行，带代号）', rcsv.length === 3 && rcsv[0].startsWith('id,pilot_id,question_id,attempt_id,reason') && rcsv[2].includes('P04'));
+  const [dl3] = await Promise.all([page3.waitForEvent('download'), page3.click('#p-export')]);
+  const acsv = require('fs').readFileSync(await dl3.path(), 'utf8');
+  check('作答 CSV 的 reported_error_reason 按错因补上', acsv.includes(wrong.uid) && acsv.split(/\r\n/).find((l) => l.startsWith(wrong.uid)).includes('knowledge_gap'));
+
+  // 13. 已登录的学生被停用：下次打开页面时退出并提示
   await page3.click('[data-pact="deactivate"][data-pid="P01"]');
   await page3.waitForFunction(() => /P01 已停用/.test(document.getElementById('p-status').textContent));
   await page2.goto(BASE + 'dashboard.html');

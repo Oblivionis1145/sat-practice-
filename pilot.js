@@ -16,7 +16,8 @@ window.Pilot = (() => {
   const STASH_PREFIX = 'sat-stash-v1:';
   // 属于某个学生的本地数据。换人登录时整体收起、放回
   const PERSONAL_KEYS = ['sat-answers-v1', 'sat-progress-v1', 'sat-flags-v1', 'sat-notes-v1', 'sat-mock-attempts-v1', 'sat-mock-state-v1',
-    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1'];
+    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-word-sources-v1'];
+  const REASONS = ['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure'];
 
   const sb = enabled ? window.supabase.createClient(cfg.url, cfg.key) : null;
   const storageKey = enabled ? `sb-${new URL(cfg.url).hostname.split('.')[0]}-auth-token` : '';
@@ -142,18 +143,36 @@ window.Pilot = (() => {
   }
 
   // ---------- 上传队列 ----------
-  const queue = () => readJSON(QUEUE_KEY, []);
-  const mine = () => { const u = state.user?.id || early?.id; return queue().filter((r) => r._u === u); };
+  // 两个队列：作答（pilot_attempts）和错因（pilot_error_reports）。都只追加，靠唯一 id 防重复
+  const REPORT_KEY = 'sat-sync-reports-v1';
+  const queue = (key = QUEUE_KEY) => readJSON(key, []);
+  const mineIn = (key) => { const u = state.user?.id || early?.id; return queue(key).filter((r) => r._u === u); };
+  const mine = () => mineIn(QUEUE_KEY).concat(mineIn(REPORT_KEY));
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
     : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 
   const FIELDS = ['id', 'question_id', 'source', 'section', 'domain', 'skill', 'difficulty', 'selected_answer', 'is_correct', 'time_spent_seconds',
-    'vocabulary_lookup_count', 'translation_support_used', 'reported_error_reason', 'simplified_question_result', 'attempt_kind', 'parallel_of', 'set_id', 'created_at'];
+    'vocabulary_lookup_count', 'translation_support_used', 'simplified_question_result', 'attempt_kind', 'parallel_of', 'set_id', 'created_at'];
+  const REPORT_FIELDS = ['id', 'question_id', 'attempt_id', 'reason', 'source', 'created_at'];
+  const TABLES = [
+    { key: QUEUE_KEY, table: 'pilot_attempts', fields: FIELDS },
+    { key: REPORT_KEY, table: 'pilot_error_reports', fields: REPORT_FIELDS },
+  ];
+  const canRecord = (u) => enabled && u && (state.role === 'pilot' || (!state.role && pilotIdOf(u)));
+  function enqueue(key, row) {
+    const q = queue(key);
+    q.push(row);
+    if (!writeJSON(key, q.slice(-5000))) return false;
+    showPending();
+    clearTimeout(enqueue.h);
+    enqueue.h = setTimeout(flush, 800);
+    return true;
+  }
 
   // 记一次作答。返回这条记录的 id（没登录试点账号时返回 null，只存本地）
   function recordAttempt(a) {
     const u = state.user || early;
-    if (!enabled || !u || !(state.role === 'pilot' || (!state.role && pilotIdOf(u)))) return null;
+    if (!canRecord(u)) return null;
     const row = { id: a.id || uuid(), _u: u.id };
     for (const k of FIELDS) if (k !== 'id' && a[k] !== undefined) row[k] = a[k];
     // 和数据库的检查条件保持一致，免得一条不合格的记录卡住整个队列
@@ -167,13 +186,32 @@ window.Pilot = (() => {
     row.time_spent_seconds = Number.isFinite(row.time_spent_seconds) ? Math.max(0, Math.min(86400, Math.round(row.time_spent_seconds))) : null;
     row.vocabulary_lookup_count = Math.max(0, Math.min(1000, Number(row.vocabulary_lookup_count) || 0));
     row.created_at = row.created_at || new Date().toISOString();
-    const q = queue();
-    q.push(row);
-    if (!writeJSON(QUEUE_KEY, q.slice(-5000))) return null;
-    showPending();
-    clearTimeout(recordAttempt.h);
-    recordAttempt.h = setTimeout(flush, 800);
-    return row.id;
+    return enqueue(QUEUE_KEY, row) ? row.id : null;
+  }
+
+  // 记一次学生自报的错因（错题本里选、改选或取消都调用一次；reason 为 null 表示取消）。
+  // 不改已上传的作答，而是在 pilot_error_reports 里加一行；同一道题以最新一行为准。
+  // attempt_id 不传时，自动找这道题最近一次做错、并且已经记进上传队列的作答。
+  function recordReason({ question_id, reason = null, attempt_id, source = 'mistakes', at } = {}) {
+    const u = state.user || early;
+    if (!canRecord(u) || !question_id) return null;
+    if (reason != null && !REASONS.includes(reason)) { console.warn('[pilot] unknown reason:', reason); return null; }
+    const row = {
+      id: uuid(), _u: u.id, question_id: String(question_id).slice(0, 80),
+      attempt_id: attempt_id || lastWrongAttempt(question_id), reason, source: String(source).slice(0, 30),
+      created_at: new Date(at || Date.now()).toISOString(),
+    };
+    return enqueue(REPORT_KEY, row) ? row.id : null;
+  }
+  function lastWrongAttempt(qid) {
+    const log = readJSON('sat-answers-v1', []);
+    for (let i = log.length - 1; i >= 0; i--) if (log[i].id === qid && !log[i].ok && log[i].uid) return log[i].uid;
+    const mocks = readJSON('sat-mock-attempts-v1', []);
+    for (let i = mocks.length - 1; i >= 0; i--) {
+      const d = (mocks[i].detail || []).find((x) => x.q?.id === qid && !x.ok && x.uid);
+      if (d) return d.uid;
+    }
+    return null;
   }
 
   let flushing = null;
@@ -181,25 +219,25 @@ window.Pilot = (() => {
     if (flushing) return flushing;
     flushing = (async () => {
       if (!enabled || state.role !== 'pilot' || !navigator.onLine) return;
-      for (let round = 0; round < 20; round++) {
-        const batch = mine().slice(0, 200);
+      for (const T of TABLES) for (let round = 0; round < 20; round++) {
+        const batch = mineIn(T.key).slice(0, 200);
         if (!batch.length) break;
-        const rows = batch.map((r) => { const o = {}; for (const k of FIELDS) if (r[k] !== undefined) o[k] = r[k]; return o; });
-        const { error } = await sb.from('pilot_attempts').upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+        const rows = batch.map((r) => { const o = {}; for (const k of T.fields) if (r[k] !== undefined) o[k] = r[k]; return o; });
+        const { error } = await sb.from(T.table).upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
         let sent = new Set(batch.map((r) => r.id));
         if (error) {
           // 22xxx / 23xxx：数据本身不合格。逐条重传，把不合格的挪到 sat-sync-rejected-v1，别让它卡住后面的记录
           if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', error.message); break; }
           const bad = [];
           for (const r of rows) {
-            const { error: e1 } = await sb.from('pilot_attempts').upsert([r], { onConflict: 'id', ignoreDuplicates: true });
+            const { error: e1 } = await sb.from(T.table).upsert([r], { onConflict: 'id', ignoreDuplicates: true });
             if (e1 && /^2[23]/.test(e1.code || '')) bad.push({ ...r, error: e1.message });
             else if (e1) { sent = new Set(); break; }
           }
           if (bad.length) { console.warn('[pilot] rejected rows:', bad); writeJSON('sat-sync-rejected-v1', readJSON('sat-sync-rejected-v1', []).concat(bad).slice(-200)); }
           if (!sent.size) break;
         }
-        writeJSON(QUEUE_KEY, queue().filter((r) => !sent.has(r.id)));
+        writeJSON(T.key, queue(T.key).filter((r) => !sent.has(r.id)));
         showPending();
       }
     })().finally(() => { flushing = null; });
@@ -222,6 +260,7 @@ window.Pilot = (() => {
       if (data.length < 1000) break;
     }
     sessionStorage.setItem('sat-pulled-v1', String(Date.now()));
+    await pullReasons().catch(() => {});
     const log = readJSON('sat-answers-v1', []);
     const have = new Set(log.map((r) => r.uid).filter(Boolean));
     const add = got.filter((r) => !have.has(r.id)).map((r) => ({
@@ -241,6 +280,27 @@ window.Pilot = (() => {
     writeJSON('sat-progress-v1', progress);
   }
 
+  // 错因：每道题取云端最新的一行，比本地新就覆盖本地的 sat-reasons-v1（{ 题目id: { reason, at } }）
+  async function pullReasons() {
+    const latest = {};
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data, error } = await sb.from('pilot_error_reports').select('question_id,reason,created_at')
+        .eq('user_id', state.user.id).order('created_at').range(from, from + 999);
+      if (error) return;
+      for (const r of data) latest[r.question_id] = r;
+      if (data.length < 1000) break;
+    }
+    const local = readJSON('sat-reasons-v1', {});
+    let changed = false;
+    for (const [qid, r] of Object.entries(latest)) {
+      const at = Date.parse(r.created_at);
+      if (local[qid] && (local[qid].at || 0) >= at) continue;
+      if (r.reason) local[qid] = { reason: r.reason, at }; else delete local[qid];
+      changed = true;
+    }
+    if (changed) writeJSON('sat-reasons-v1', local);
+  }
+
   // 登录页登录成功后调用：确认身份、换好本地数据主人、拉回云端记录，再跳转
   async function completeLogin(user) {
     const r = await resolveRole(user);
@@ -252,5 +312,5 @@ window.Pilot = (() => {
   }
 
   boot();
-  return { completeLogin, ready, state, recordAttempt, flush, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
+  return { completeLogin, ready, state, recordAttempt, recordReason, REASONS, flush, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
 })();

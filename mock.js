@@ -459,11 +459,11 @@
     if (!window.Pilot) return;
     const setId = 'mock-' + at.toString(36);
     for (const d of detail) {
-      window.Pilot.recordAttempt({
+      d.uid = window.Pilot.recordAttempt({
         question_id: d.q.id, source: 'mock', section: d.sec, domain: d.q.domain, skill: d.q.skill, difficulty: d.q.difficulty,
         selected_answer: d.ans == null ? null : String(d.ans), is_correct: d.ok, time_spent_seconds: d.time,
         attempt_kind: 'original', set_id: setId, created_at: new Date(at).toISOString(),
-      });
+      }) || undefined; // 本地成绩里也记下这条作答的 id，错题本选错因时用它对上
     }
   }
   function finish() {
@@ -487,8 +487,8 @@
     if (test.file !== 'preview') { // 管理员试做不算成绩
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
+      recordPilot(result.detail, result.at); // 先记上传，detail 里才有 uid
       write(ATTEMPTS_KEY, attempts.slice(-20));
-      recordPilot(result.detail, result.at);
       if (window.Goals) Goals.log('mocks');
       // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
       const progress = read('sat-progress-v1', {});
@@ -551,8 +551,8 @@
     if (test.file !== 'preview') {
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
+      recordPilot(result.detail, result.at); // 先记上传，detail 里才有 uid
       write(ATTEMPTS_KEY, attempts.slice(-20));
-      recordPilot(result.detail, result.at);
       const progress = read('sat-progress-v1', {});
       for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
       write('sat-progress-v1', progress);

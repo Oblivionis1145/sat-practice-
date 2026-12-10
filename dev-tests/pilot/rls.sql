@@ -64,3 +64,22 @@ update public.pilot_students set active=false where pilot_id='P02';
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 \echo '== P02 now blocked (expect RLS error)'
 insert into public.pilot_attempts (id,question_id,is_correct) values (gen_random_uuid(),'m-2b',true);
+\echo '== 错因：P01 记自己的（expect INSERT 0 1 twice）'
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.pilot_error_reports (id,question_id,attempt_id,reason) values ('33333333-0000-0000-0000-000000000001','m-1','11111111-0000-0000-0000-000000000001','english_comprehension');
+insert into public.pilot_error_reports (id,question_id,reason) values ('33333333-0000-0000-0000-000000000002','m-1',null);
+\echo '== 错因：未知值（expect check error）'
+insert into public.pilot_error_reports (id,question_id,reason) values (gen_random_uuid(),'m-1','lazy');
+\echo '== 错因：冒充别人（expect RLS error）'
+insert into public.pilot_error_reports (id,user_id,question_id,reason) values (gen_random_uuid(),'00000000-0000-0000-0000-000000000003','m-1','knowledge_gap');
+\echo '== 错因：改或删（expect permission denied, or 0 rows with Supabase default grants）'
+update public.pilot_error_reports set reason='knowledge_gap';
+delete from public.pilot_error_reports;
+\echo '== 错因：P03（已停用）写入（expect RLS error）'
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into public.pilot_error_reports (id,question_id,reason) values (gen_random_uuid(),'m-3','knowledge_gap');
+\echo '== 错因：P03 看不到 P01 的（expect 0）'
+select count(*) from public.pilot_error_reports;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+\echo '== 错因：管理员看到 2 行'
+select question_id, reason from public.pilot_error_reports order by created_at, id;

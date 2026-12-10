@@ -880,10 +880,10 @@
     throw new Error(msg);
   }
   // 读全部作答（每次最多 1000 行，分页读）
-  async function allAttempts(cols) {
+  async function allAttempts(cols, table = 'pilot_attempts') {
     const out = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from('pilot_attempts').select(cols).order('created_at', { ascending: true }).range(from, from + 999);
+      const { data, error } = await sb.from(table).select(cols).order('created_at', { ascending: true }).range(from, from + 999);
       if (error) throw error;
       out.push(...data);
       if (data.length < 1000) return out;
@@ -989,18 +989,38 @@
     } catch (err) { $('p-status').textContent = '操作失败：' + err.message; }
     finally { b.disabled = false; }
   });
+  const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  function downloadCsv(name, cols, rows) {
+    const lines = [cols.join(',')].concat(rows.map((r) => cols.map((c) => csvCell(r[c])).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }); // 带 BOM，Excel 打开中文不乱码
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${name}-${new Date().toISOString().slice(0, 10)}.csv` });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  async function ensurePilots() { if (!pilots.length) { const { data } = await sb.from('pilot_students').select('user_id,pilot_id'); pilots = data || []; } }
+  const REPORT_COLS = ['id', 'pilot_id', 'question_id', 'attempt_id', 'reason', 'source', 'created_at', 'received_at'];
+  // 作答表：reported_error_reason 一列按错因记录补上（对上 attempt_id 的最新一条；学生自报，不是诊断）
   $('p-export').addEventListener('click', async () => {
     $('p-status').textContent = '正在导出…';
     try {
-      if (!pilots.length) { const { data } = await sb.from('pilot_students').select('user_id,pilot_id'); pilots = data || []; }
-      const rows = await allAttempts(PILOT_COLS.filter((c) => c !== 'pilot_id').concat('user_id').join(','));
-      const cell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-      const lines = [PILOT_COLS.join(',')].concat(rows.map((r) => PILOT_COLS.map((c) => cell(c === 'pilot_id' ? pilotName(r.user_id) : r[c])).join(',')));
-      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }); // 带 BOM，Excel 打开中文不乱码
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `pilot-attempts-${new Date().toISOString().slice(0, 10)}.csv` });
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      await ensurePilots();
+      const rows = await allAttempts(PILOT_COLS.filter((c) => !['pilot_id', 'reported_error_reason'].includes(c)).concat('user_id').join(','));
+      let reports = [];
+      try { reports = await allAttempts('attempt_id,reason,created_at', 'pilot_error_reports'); } catch { /* 还没有错因表时照样导出作答 */ }
+      const byAttempt = {};
+      for (const r of reports) if (r.attempt_id) byAttempt[r.attempt_id] = r.reason; // 按时间顺序，后面的覆盖前面的
+      downloadCsv('pilot-attempts', PILOT_COLS, rows.map((r) => ({ ...r, pilot_id: pilotName(r.user_id), reported_error_reason: byAttempt[r.id] ?? null })));
       $('p-status').textContent = `已导出 ${rows.length} 条作答（不含学生账号的内部编号）`;
     } catch (err) { $('p-status').textContent = '导出失败：' + err.message; }
+  });
+  // 错因记录：每次选、改选、取消都是一行，可以看学生改过几次
+  $('p-export-reasons').addEventListener('click', async () => {
+    $('p-status').textContent = '正在导出…';
+    try {
+      await ensurePilots();
+      const rows = await allAttempts(REPORT_COLS.filter((c) => c !== 'pilot_id').concat('user_id').join(','), 'pilot_error_reports');
+      downloadCsv('pilot-error-reports', REPORT_COLS, rows.map((r) => ({ ...r, pilot_id: pilotName(r.user_id) })));
+      $('p-status').textContent = `已导出 ${rows.length} 条错因记录`;
+    } catch (err) { $('p-status').textContent = '导出失败：' + (/relation|does not exist|schema cache/i.test(err.message) ? NO_PILOT_TABLE : err.message); }
   });
 
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') boot(); });

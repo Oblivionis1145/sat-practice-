@@ -114,10 +114,12 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 - 作答记录：做题页和模考的每次作答，除了照旧存在浏览器里，还会放进上传队列（`sat-sync-queue-v1`），分批写进 Supabase 的 `pilot_attempts` 表。每条有唯一 id，重复上传会被数据库忽略；断网时留在队列里，联网后自动补传。
 - 换设备：登录后把云端自己的练习记录拉回本地，看板和错题本是完整的（模考记录只上传，不拉回）。
 - 同一台电脑换人登录：上一个人的本地学习数据（看板、错题、笔记、单词本等）先收起来，等他再登录时放回去，两个学生看不到彼此的记录。登录前就存在这台电脑上的旧记录归第一个登录的人，但**不会上传**，免得混进试点数据。
-- 权限（`supabase/setup.sql` 第 6、7 部分）：学生只能写入和读取自己的作答，不能修改或删除；被停用的学生不能再写入；管理员能看全部。
+- 权限（`supabase/setup.sql` 第 6–8 部分）：学生只能写入和读取自己的作答和错因，不能修改或删除；被停用的学生不能再写入；管理员能看全部。
 - `supabase-config.js` 里 `requireLogin: false` 可以恢复成不用登录的公开网站。
 
-`pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`reported_error_reason`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`、`parallel_of`、`set_id`、`received_at`。自我报告的错因和平行题结果是两种不同的证据，分两列存。中文题意、错因标签和平行题的界面还没做，这几列现在是空的。
+`pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`、`parallel_of`、`set_id`、`received_at`。上传后不能修改。中文题意和平行题的界面还没做，对应的列现在是空的。
+
+学生自报的错因（`reported_error_reason`）单独存在 `pilot_error_reports`：错题本里每次选、改选或取消错因，都调用 `Pilot.recordReason({ question_id, reason })`，加一行（`reason` 是 `english_comprehension` / `knowledge_gap` / `reasoning_mistake` / `other_unsure`，取消时为 null），`attempt_id` 自动对上这道题最近一次做错的作答。同一个人同一道题以最新一行为准，以前的选择保留。换设备登录时最新的错因会拉回 `sat-reasons-v1`。后台导出作答 CSV 时，`reported_error_reason` 一列按 `attempt_id` 补上；也可以单独导出全部错因记录。错因是学生自己的判断，不是诊断；和平行题结果是两种证据，分开分析。
 
 ### 第一次设置
 

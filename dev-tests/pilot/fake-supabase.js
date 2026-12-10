@@ -15,6 +15,7 @@ const db = {
     { user_id: 'a0000000-0000-4000-8000-000000000003', pilot_id: 'P03', active: false, note: '', created_at: new Date().toISOString() },
   ],
   attempts: [],
+  reports: [],
   log: [],
 };
 const userOf = (req) => { const m = /Bearer tok-(.+)/.exec(req.headers.authorization || ''); return m ? db.users.find((u) => u.id === m[1]) : null; };
@@ -62,19 +63,21 @@ http.createServer(async (req, res) => {
     let rows = db.pilots.filter((r) => r.user_id === u?.id || isAdmin(u));
     rows = filt(rows, url.searchParams); return out(pick(rows, url.searchParams.get('select')));
   }
-  if (p === '/rest/v1/pilot_attempts' && req.method === 'POST') {
+  const T = { '/rest/v1/pilot_attempts': 'attempts', '/rest/v1/pilot_error_reports': 'reports' }[p];
+  if (T && req.method === 'POST') {
     const rows = Array.isArray(json) ? json : [json];
     for (const r of rows) { r.user_id ??= u?.id; if (!u || r.user_id !== u.id || !activePilot(u)) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "pilot_attempts"' }); }
     for (const r of rows) if (r.difficulty && !['easy', 'medium', 'hard'].includes(r.difficulty)) return send(res, 400, { code: '23514', message: 'check constraint' });
     const ignore = /ignore-duplicates/.test(req.headers.prefer || '');
     for (const r of rows) {
-      if (db.attempts.some((a) => a.id === r.id)) { if (ignore) continue; return send(res, 409, { code: '23505', message: 'duplicate' }); }
-      db.attempts.push({ ...r, received_at: new Date().toISOString() });
+      if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
+      if (db[T].some((a) => a.id === r.id)) { if (ignore) continue; return send(res, 409, { code: '23505', message: 'duplicate' }); }
+      db[T].push({ ...r, received_at: new Date().toISOString() });
     }
     return send(res, 201);
   }
-  if (p === '/rest/v1/pilot_attempts' && req.method === 'GET') {
-    let rows = db.attempts.filter((r) => r.user_id === u?.id || isAdmin(u));
+  if (T && req.method === 'GET') {
+    let rows = db[T].filter((r) => r.user_id === u?.id || isAdmin(u));
     rows = filt(rows, url.searchParams);
     const ord = url.searchParams.get('order') || '';
     rows = rows.slice().sort((a, b) => (a.created_at < b.created_at ? -1 : 1)); if (/desc/.test(ord)) rows.reverse();

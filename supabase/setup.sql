@@ -142,7 +142,7 @@ grant execute on function public.is_active_pilot() to authenticated;
 -- 7. 试点作答记录：每次作答一行
 -- id 由浏览器生成（crypto.randomUUID），重复上传同一条会被忽略（on conflict do nothing）。
 -- 能力分不存在这里，由多次作答汇总计算。
--- reported_error_reason（学生自我报告）和 simplified_question_result（平行题结果）是两种不同的证据，分开存，不互相推算。
+-- 学生自我报告的错因不存在这里，存在下面的 pilot_error_reports（第 8 部分），和 simplified_question_result（平行题结果）分开，不互相推算。
 create table if not exists public.pilot_attempts (
   id uuid primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -157,7 +157,6 @@ create table if not exists public.pilot_attempts (
   time_spent_seconds integer check (time_spent_seconds between 0 and 86400),
   vocabulary_lookup_count integer not null default 0 check (vocabulary_lookup_count between 0 and 1000),
   translation_support_used boolean,
-  reported_error_reason text check (reported_error_reason in ('english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure')),
   simplified_question_result boolean,
   attempt_kind text not null default 'original' check (attempt_kind in ('original', 'simplified', 'retry')),
   parallel_of text check (length(parallel_of) <= 80),
@@ -173,7 +172,7 @@ create policy "pilot inserts own attempts" on public.pilot_attempts
 drop policy if exists "pilot reads own attempts, admin reads all" on public.pilot_attempts;
 create policy "pilot reads own attempts, admin reads all" on public.pilot_attempts
   for select to authenticated using (user_id = auth.uid() or public.is_admin());
--- 学生不能修改或删除已经上传的作答；以后加错因标签时再单独开放那两列
+-- 学生不能修改或删除已经上传的作答（错因另存一张表，见第 8 部分）
 grant select, insert on public.pilot_attempts to authenticated;
 -- received_at 一律用服务器时间，不信任浏览器传来的值
 create or replace function public.stamp_pilot_attempt()
@@ -186,4 +185,31 @@ end;
 $$;
 drop trigger if exists pilot_attempts_stamp on public.pilot_attempts;
 create trigger pilot_attempts_stamp before insert on public.pilot_attempts
+  for each row execute function public.stamp_pilot_attempt();
+
+-- 8. 试点错因（学生自我报告）：只追加，不修改
+-- 学生在错题本里给一道错题选错因，或者改选，都是新加一行；同一个人同一道题以最新一行为准，以前的选择保留下来备查。
+-- reason 为 null 表示学生取消了选择。attempt_id 指向被标记的那次作答（pilot_attempts.id），找不到时为 null。
+-- 这是学生自己的判断，不是诊断结论；和平行题结果是两种证据，分析时分开看。
+create table if not exists public.pilot_error_reports (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  question_id text not null check (length(question_id) between 1 and 80),
+  attempt_id uuid,
+  reason text check (reason in ('english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure')),
+  source text not null default 'mistakes' check (length(source) <= 30),
+  created_at timestamptz not null default now(),   -- 学生选错因的时间（浏览器时间）
+  received_at timestamptz not null default now()
+);
+create index if not exists pilot_error_reports_user_q on public.pilot_error_reports (user_id, question_id, created_at);
+alter table public.pilot_error_reports enable row level security;
+drop policy if exists "pilot inserts own reports" on public.pilot_error_reports;
+create policy "pilot inserts own reports" on public.pilot_error_reports
+  for insert to authenticated with check (user_id = auth.uid() and public.is_active_pilot());
+drop policy if exists "pilot reads own reports, admin reads all" on public.pilot_error_reports;
+create policy "pilot reads own reports, admin reads all" on public.pilot_error_reports
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+grant select, insert on public.pilot_error_reports to authenticated;
+drop trigger if exists pilot_error_reports_stamp on public.pilot_error_reports;
+create trigger pilot_error_reports_stamp before insert on public.pilot_error_reports
   for each row execute function public.stamp_pilot_attempt();
