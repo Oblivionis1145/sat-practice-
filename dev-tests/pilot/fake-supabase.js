@@ -16,6 +16,8 @@ const db = {
   ],
   attempts: [],
   reports: [],
+  langEvents: [],
+  prefs: [],
   log: [],
 };
 const userOf = (req) => { const m = /Bearer tok-(.+)/.exec(req.headers.authorization || ''); return m ? db.users.find((u) => u.id === m[1]) : null; };
@@ -63,13 +65,34 @@ http.createServer(async (req, res) => {
     let rows = db.pilots.filter((r) => r.user_id === u?.id || isAdmin(u));
     rows = filt(rows, url.searchParams); return out(pick(rows, url.searchParams.get('select')));
   }
-  const T = { '/rest/v1/pilot_attempts': 'attempts', '/rest/v1/pilot_error_reports': 'reports' }[p];
+  // 学习偏好：每人一行，只能读写自己的（管理员能读全部），upsert 按 user_id 合并
+  if (p === '/rest/v1/user_preferences') {
+    const OK = { ui_language: ['en', 'zh'], explanation_language: ['en', 'zh', 'both'], vocabulary_language: ['en', 'both', 'zh'] };
+    if (req.method === 'GET') {
+      let rows = db.prefs.filter((r) => r.user_id === u?.id || isAdmin(u));
+      rows = filt(rows, url.searchParams); return out(pick(rows, url.searchParams.get('select')));
+    }
+    if (req.method === 'POST') {
+      const rows = Array.isArray(json) ? json : [json];
+      for (const r of rows) {
+        r.user_id ??= u?.id;
+        if (!u || r.user_id !== u.id) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "user_preferences"' });
+        for (const [k, v] of Object.entries(OK)) if (r[k] !== undefined && !v.includes(r[k])) return send(res, 400, { code: '23514', message: 'check constraint' });
+        if (!r.updated_at || Date.parse(r.updated_at) > Date.now()) r.updated_at = new Date().toISOString();
+        const old = db.prefs.find((x) => x.user_id === r.user_id);
+        if (old) Object.assign(old, r); else db.prefs.push({ ui_language: 'en', explanation_language: 'en', vocabulary_language: 'en', onboarding_completed: false, ...r });
+      }
+      return send(res, 201);
+    }
+  }
+  const T = { '/rest/v1/pilot_attempts': 'attempts', '/rest/v1/pilot_error_reports': 'reports', '/rest/v1/pilot_language_events': 'langEvents' }[p];
   if (T && req.method === 'POST') {
     const rows = Array.isArray(json) ? json : [json];
     for (const r of rows) { r.user_id ??= u?.id; if (!u || r.user_id !== u.id || !activePilot(u)) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "pilot_attempts"' }); }
     for (const r of rows) if (r.difficulty && !['easy', 'medium', 'hard'].includes(r.difficulty)) return send(res, 400, { code: '23514', message: 'check constraint' });
     const ignore = /ignore-duplicates/.test(req.headers.prefer || '');
     for (const r of rows) {
+      if (T === 'langEvents' && (!['explanation_view', 'vocab_view', 'preferences_set'].includes(r.event) || !['en', 'zh', 'both'].includes(r.language))) return send(res, 400, { code: '23514', message: 'check constraint' });
       if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
       if (db[T].some((a) => a.id === r.id)) { if (ignore) continue; return send(res, 409, { code: '23505', message: 'duplicate' }); }
       db[T].push({ ...r, received_at: new Date().toISOString() });

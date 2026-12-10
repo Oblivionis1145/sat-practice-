@@ -83,3 +83,35 @@ select count(*) from public.pilot_error_reports;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 \echo '== 错因：管理员看到 2 行'
 select question_id, reason from public.pilot_error_reports order by created_at, id;
+\echo '== 偏好：P01 写自己的一行（expect INSERT 0 1），再改（expect UPDATE 1）'
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.user_preferences (ui_language,explanation_language,vocabulary_language,onboarding_completed) values ('zh','both','both',true);
+update public.user_preferences set explanation_language='zh';
+\echo '== 偏好：将来的 updated_at 被改成服务器时间（expect f）'
+update public.user_preferences set updated_at = now() + interval '3 days';
+select updated_at > now() + interval '1 hour' as in_future from public.user_preferences;
+\echo '== 偏好：非法值（expect check error）'
+update public.user_preferences set ui_language='fr';
+\echo '== 偏好：替别人写（expect RLS error）'
+insert into public.user_preferences (user_id,ui_language) values ('00000000-0000-0000-0000-000000000002','zh');
+\echo '== 偏好：P02 看不到、改不了 P01 的（expect 0 rows / UPDATE 0），删不了自己的（expect DELETE 0）'
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select count(*) from public.user_preferences;
+update public.user_preferences set ui_language='en';
+insert into public.user_preferences (ui_language) values ('en');
+delete from public.user_preferences;
+\echo '== 偏好：管理员看到 2 行，P01 是 zh/zh/both'
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select ui_language,explanation_language,vocabulary_language,onboarding_completed from public.user_preferences order by ui_language desc;
+\echo '== 语言记录：P01 写自己的（expect INSERT 0 1），非法 event（expect check error），P03 停用（expect RLS error）'
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.pilot_language_events (id,event,language,trigger,question_id,source) values (gen_random_uuid(),'explanation_view','zh','toggle','m-1','practice');
+insert into public.pilot_language_events (id,event,language) values (gen_random_uuid(),'level_guess','zh');
+update public.pilot_language_events set language='en';
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into public.pilot_language_events (id,event,language) values (gen_random_uuid(),'vocab_view','zh');
+\echo '== 语言记录：P02 看不到 P01 的（expect 0），管理员看到 1 行 zh'
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select count(*) from public.pilot_language_events;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select event, language from public.pilot_language_events;

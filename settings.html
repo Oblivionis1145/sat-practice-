@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置 · KnowPath SAT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="pilot.js"></script>
+<script src="prefs.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">KnowPath SAT</a>
+  <nav class="topnav">
+    <a href="dashboard.html">看板</a>
+    <a href="section.html">练习</a>
+    <a href="mock.html">模考</a>
+    <a href="mistakes.html">错题本</a>
+    <a href="goals.html">目标</a>
+    <a href="vocab.html">单词</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <h1 class="page-title">学习语言</h1>
+  <p class="tip">三项分开设置：比如英文界面、中文解析、双语单词。随时可以改。</p>
+  <form id="settings-form" class="pf-settings">
+    <div id="settings-fields"></div>
+    <p class="pf-rule">SAT 题目、选项和限时模考始终是英文，和真实考试一样。这里的设置只影响界面、解析和单词释义。</p>
+    <p class="tip">做题时每道题的解析都可以单独切换中英文，不会改这里的设置。</p>
+    <div class="row-actions">
+      <button type="submit" class="primary" id="settings-save">保存</button>
+      <span class="tip" id="settings-status" aria-live="polite"></span>
+    </div>
+  </form>
+</main>
+
+<script>
+{
+  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
+  const $ = (id) => document.getElementById(id);
+  const draw = () => { $('settings-fields').innerHTML = Prefs.formHtml(Prefs.get(), 'zh'); };
+  draw();
+  // 登录的人：云端的设置同步完再显示一次
+  Prefs.ready.then(draw);
+  $('settings-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const before = I18N.lang();
+    const { prefs, saved } = Prefs.set({ ...Prefs.readForm($('settings-form')), onboarding_completed: true });
+    const signedIn = !!window.Pilot?.state?.user;
+    $('settings-status').textContent = t('正在保存…');
+    const ok = await saved;
+    if (prefs.ui_language !== before) { location.reload(); return; }
+    $('settings-status').textContent = !signedIn ? t('已保存在这台设备上。')
+      : ok ? t('已保存到你的账号，换设备登录也会用这些设置。') : t('已保存在这台设备上，联网后会同步到你的账号。');
+  });
+}
+</script>
+</body>
+</html>

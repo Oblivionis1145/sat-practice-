@@ -572,6 +572,10 @@
     const e = index.tests.find((x) => x.diagnostic && x.file !== r.file && !done.has(x.file));
     return e ? `<p>Take the other section too, and the dashboard will combine both into a predicted total score. <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
   }
+  // 交卷后的逐题解析：按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。考试本身始终是英文
+  const expl = (q) => (window.Prefs ? Prefs.explain(q, { source: 'mock' })
+    : `<div class="expl">${esc(q.explanation || '')}</div>${q.choice_explanations ? `<dl class="expl">${Object.entries(q.choice_explanations).map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}`);
+
   function showDiagResults(r) {
     chrome('screen');
     $('x-title').textContent = 'Diagnostic Results';
@@ -594,7 +598,7 @@
           ${fig(d.q)}${d.q.passage ? `<p class="passage">${rich(d.q.passage)}</p>` : ''}
           <p class="question">${rich(d.q.question)}</p>
           ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
-          <div class="expl">${esc(d.q.explanation || '')}</div>
+          ${expl(d.q)}
         </details>`).join('')}</div>`).join('')}
     </div>`;
     ExamTools.renderMath($('screen'));
@@ -622,8 +626,7 @@
           ${fig(d.q)}${d.q.passage ? `<p class="passage">${rich(d.q.passage)}</p>` : ''}
           <p class="question">${rich(d.q.question)}</p>
           ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
-          <div class="expl">${esc(d.q.explanation || '')}</div>
-          ${d.q.choice_explanations ? `<dl class="expl">${Object.entries(d.q.choice_explanations).map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+          ${expl(d.q)}
         </details>`).join('')}</div>`).join('')}
       <div class="row-actions"><button type="button" class="blue" id="to-list">Back to practice tests</button>${r.file !== 'preview' && r.at ? `<a class="pill big" href="dashboard.html#report-${r.at}">Detailed report</a>` : ''}<a class="pill big" href="mistakes.html">Mistakes</a></div>
     </div>`;
