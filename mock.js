@@ -51,7 +51,8 @@
     // 题目可以直接写在模考文件里，也可以只写 id，从 questions.json 里找。
     // 诊断测试用「题位」：{ slot, domain, skill, difficulty, question }。question 空着时，自动从题库挑一道符合条件的题
     const items = data.sections.flatMap((s) => Object.values(s.modules).flatMap((m) => m.questions));
-    const needIds = items.some((q) => typeof q === 'string' || (q && q.slot && typeof q.question !== 'object'));
+    // 空题位（question: null）也要读题库：typeof null 是 'object'，所以要单独判断
+    const needIds = items.some((q) => typeof q === 'string' || (q && q.slot && (q.question == null || typeof q.question === 'string')));
     let bank = {};
     if (needIds) {
       const qb = await fetch('questions.json').then((r) => r.json());
@@ -478,7 +479,10 @@
       const m2 = st.routes[i] || 'm2_easier';
       const c1 = correctCount(i, 'm1'), n1 = s.modules.m1.questions.length;
       const c2 = correctCount(i, m2), n2 = s.modules[m2].questions.length;
-      const score = scaled(c1, n1, c2, n2, m2 === 'm2_harder');
+      // 两个第二模块是同一套题时（比如 Practice Test 1），路线不改变题目难度，不按路线封顶，免得第 1 模块差一题就差 100 多分
+      const ids = (k) => (s.modules[k]?.questions || []).map((q) => q.id).join();
+      const sameM2 = !!s.modules.m2_easier && !!s.modules.m2_harder && ids('m2_easier') === ids('m2_harder');
+      const score = sameM2 ? Math.round((200 + 600 * (c1 + c2) / Math.max(1, n1 + n2)) / 10) * 10 : scaled(c1, n1, c2, n2, m2 === 'm2_harder');
       result.scores[s.section] = score;
       result.total += score;
       for (const mk of ['m1', m2]) {
