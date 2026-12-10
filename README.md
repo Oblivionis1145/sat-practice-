@@ -1,4 +1,4 @@
-# SAT 练习网站（第一版）
+# KnowPath SAT 网站（第一版）
 
 纯前端网站，没有服务器，也没有数据库。
 
@@ -120,6 +120,7 @@ python3 -m http.server 8000
 1. 在 GitHub 建一个仓库，把 web 文件夹里的文件放到仓库根目录。
 2. 仓库 Settings → Pages → Source 选 "Deploy from a branch"，分支选 main，目录选 / (root)。
 3. 等一两分钟，网址是 `https://你的用户名.github.io/仓库名/`。
+4. 自己的域名：仓库根目录的 `CNAME` 文件写着 `knowpathsat.com`。在域名商那里加 DNS 记录（4 条 A 记录指向 185.199.108.153、185.199.109.153、185.199.110.153、185.199.111.153，www 加一条 CNAME 指向 `你的用户名.github.io`），再到 Settings → Pages 的 Custom domain 填 `knowpathsat.com`，等证书好了勾选 Enforce HTTPS。
 
 ## 上线前
 
