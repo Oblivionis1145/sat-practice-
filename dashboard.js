@@ -1,4 +1,5 @@
-// 学习看板：考试倒计时、成绩折线图、题型正确率柱状图、分析建议和考前计划
+// 学习看板（dashboard.html：估分、今天的任务、最需要提高、学习观察）
+// 和学习表现页（performance.html：考试倒计时、成绩折线图、题型正确率柱状图、技能详情、答题节奏、分析建议和考前计划）
 // 数据都在浏览器 localStorage：
 //   sat-dashboard-v1      { examDate, target, scores: [{ id, date, kind, rw, math, note }] }
 //   sat-mock-attempts-v1  网站模考成绩（mock.js 写入）
@@ -11,6 +12,10 @@
   const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const SVGNS = 'http://www.w3.org/2000/svg';
+  // 两个页面共用这个文件：dashboard.html（#home，每天看的决策页）和 performance.html（#perf，详细数据）
+  const on = (id, ev, fn) => $(id)?.addEventListener(ev, fn);
+  const PERF = !!$('perf');
+  const incDemo = () => !!$('inc-demo')?.checked;
 
   // ---------- 官方考试日期（College Board，2026-12 查询；2027 秋季以后为预计日期） ----------
   const OFFICIAL = [
@@ -83,13 +88,13 @@
     } else if (ex.o?.est) dl = t('报名时间还没公布');
     $('cd-deadline').textContent = dl;
   }
-  $('cd-official').addEventListener('change', (e) => { if (e.target.value) { cfg.examDate = e.target.value; save(); renderAll(); } });
-  $('cd-custom').addEventListener('change', (e) => { if (e.target.value) { cfg.examDate = e.target.value; save(); renderAll(); } });
-  $('cd-reset').addEventListener('click', () => { delete cfg.examDate; save(); renderAll(); });
+  on('cd-official', 'change', (e) => { if (e.target.value) { cfg.examDate = e.target.value; save(); renderAll(); } });
+  on('cd-custom', 'change', (e) => { if (e.target.value) { cfg.examDate = e.target.value; save(); renderAll(); } });
+  on('cd-reset', 'click', () => { delete cfg.examDate; save(); renderAll(); });
 
   // ---------- 成绩数据 ----------
   function allScores() {
-    const inc = $('inc-demo').checked;
+    const inc = incDemo();
     const mine = cfg.scores.map((s) => ({ ...s, total: s.rw + s.math, official: s.kind === 'official' || s.kind === 'psat' }));
     const attempts = read('sat-mock-attempts-v1', []).filter((a) => a.scores && (inc || a.file !== 'demo.json'));
     const site = attempts.filter((a) => a.scores.reading_writing != null && a.scores.math != null)
@@ -106,7 +111,7 @@
 
   // 题目作答记录：网站练习 + 网站模考
   function answerRecords() {
-    const inc = $('inc-demo').checked;
+    const inc = incDemo();
     // 以前的练习记录没有存技能和难度，用题库补上
     const recs = read('sat-answers-v1', []).map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
     read('sat-mock-attempts-v1', []).forEach((a) => {
@@ -152,6 +157,7 @@
   const KHAN = 'https://www.khanacademy.org/digital-sat';
   const khanLink = (k) => 'https://www.khanacademy.org/search?page_search_query=' + encodeURIComponent('SAT ' + ((window.I18N_EN && I18N_EN[k.name]) || k.name));
 
+  let openDom = (location.hash.match(/^#dom-([a-z_]+)$/) || [])[1] || null;
   function renderSkills() {
     const recs = answerRecords();
     const B = benchmark();
@@ -165,7 +171,8 @@
         const pi = prio.indexOf(d);
         const skills = SKILLS.filter((k) => k.domain === d.code);
         const untagged = drs.filter((r) => !r.skill || !skills.some((k) => k.code === r.skill)).length;
-        return `<details class="dom"${dl.k === 'sub' || dl.k === 'poor' ? ' open' : ''}>
+        // 默认都收起（手机上页面太长）；从看板「最需要提高」点进来的题型会展开
+        return `<details class="dom" id="dom-${d.code}"${openDom === d.code ? ' open' : ''}>
           <summary><span class="dname">${escH(t(d.name))}</span>${chip(dl)}${pi >= 0 ? `<span class="prio">${escH(t('先练第 {n}', { n: pi + 1 }))}</span>` : ''}<span class="muted small dshare">${escH(shareText(d) + ' · ' + t('每次考试 {q} 题', { q: d.qs }))}</span><span class="muted small">${dv.n >= 3 ? escH(t('能力分 {a} / 需要 {b}', { a: dv.ability, b: B })) + ' · ' : ''}${escH(t('{n} 题', { n: dv.n }))}</span></summary>
           <ul class="skill-list">${skills.map((k) => {
             const v = statOf(drs.filter((r) => r.skill === k.code)), lv = levelOf(v);
@@ -277,12 +284,12 @@
 
   // ---------- 添加成绩 ----------
   const form = $('score-form');
-  $('add-score-btn').addEventListener('click', () => {
+  on('add-score-btn', 'click', () => {
     form.hidden = !form.hidden;
     if (!form.hidden) { $('sf-date').value = ymd(today()); $('sf-status').textContent = ''; $('sf-rw').focus(); }
   });
-  $('sf-cancel').addEventListener('click', () => { form.hidden = true; form.reset(); });
-  form.addEventListener('submit', (e) => {
+  on('sf-cancel', 'click', () => { form.hidden = true; form.reset(); });
+  form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const kind = $('sf-kind').value;
     const lo = kind === 'psat' ? 160 : 200, hi = kind === 'psat' ? 760 : 800;
@@ -296,7 +303,7 @@
 
   // 上传成绩单 PDF：读出文字，找总分和两科分数，填进表格让学生核对
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
-  $('sf-pdf').addEventListener('change', async (e) => {
+  on('sf-pdf', 'change', async (e) => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     const st = $('sf-status');
@@ -334,12 +341,12 @@
     if (out.total && out.math && !out.rw && out.total - out.math >= 160) out.rw = out.total - out.math;
     return out;
   }
-  $('target').addEventListener('change', (e) => {
+  on('target', 'change', (e) => {
     const v = Number(e.target.value);
     if (v >= 400 && v <= 1600) cfg.target = Math.round(v / 10) * 10; else delete cfg.target;
     save(); renderAll();
   });
-  $('inc-demo').addEventListener('change', renderAll);
+  on('inc-demo', 'change', renderAll);
 
   // ---------- 提示框 ----------
   const tip = $('ttip');
@@ -511,7 +518,7 @@
     opts.push({ id: 'p-all', name: t('全部练习题'), recs: pr });
     opts.push({ id: 'p-14', name: t('最近 14 天的练习'), recs: pr.filter((r) => r.t >= cut) });
     opts.push({ id: 'p-old', name: t('14 天以前的练习'), recs: pr.filter((r) => r.t < cut) });
-    const inc = $('inc-demo').checked;
+    const inc = incDemo();
     read('sat-mock-attempts-v1', []).filter((a) => inc || a.file !== 'demo.json').slice().reverse().forEach((a) => {
       opts.push({ id: 'm-' + a.at, name: t('模考：{n}', { n: `${a.title} · ${fmtDate(ymd(new Date(a.at)), { month: 'short', day: 'numeric' })}` }), recs: recs.filter((r) => r.src === 'mock' && r.at === a.at) });
     });
@@ -541,9 +548,9 @@
     $('bar-table').innerHTML = `<thead><tr><th>${escH(t('题型'))}</th><th>${escH(A.name)}</th><th>${escH(B.name)}</th></tr></thead><tbody>`
       + DOMAINS.map((d) => `<tr><td><a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a></td><td>${cell(accA[d.code])}</td><td>${cell(accB[d.code])}</td></tr>`).join('') + '</tbody>';
   }
-  $('metric').addEventListener('change', (e) => { metric = e.target.value; renderBars(); });
-  $('cmp-a').addEventListener('change', (e) => { pair[0] = e.target.value; renderBars(); });
-  $('cmp-b').addEventListener('change', (e) => { pair[1] = e.target.value; renderBars(); });
+  on('metric', 'change', (e) => { metric = e.target.value; renderBars(); });
+  on('cmp-a', 'change', (e) => { pair[0] = e.target.value; renderBars(); });
+  on('cmp-b', 'change', (e) => { pair[1] = e.target.value; renderBars(); });
 
   // ---------- 模考报告 ----------
   let repAt = null;
@@ -553,7 +560,7 @@
     return d > 0 ? `<span class="delta up">▲ +${d}${unit}</span>` : d < 0 ? `<span class="delta down">▼ ${d}${unit}</span>` : `<span class="delta same">± 0${unit}</span>`;
   };
   function attemptsList() {
-    const inc = $('inc-demo').checked;
+    const inc = incDemo();
     return read('sat-mock-attempts-v1', []).filter((a) => a.detail && (inc || a.file !== 'demo.json')).sort((a, b) => a.at - b.at);
   }
   const recsOfAttempt = (a) => (a.detail || []).map((d) => ({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, sec: d.time ?? null, section: d.sec, mod: d.mod, n: d.n, ans: d.ans }));
@@ -618,18 +625,12 @@
     if (notes.length) html += `<h3 class="h3">${escH(t('小结'))}</h3><ul class="advice">${notes.map(([k, x]) => `<li class="${k}">${x}</li>`).join('')}</ul>`;
     box.innerHTML = html;
   }
-  $('rep-pick').addEventListener('change', (e) => { repAt = Number(e.target.value); renderReport(); });
+  on('rep-pick', 'change', (e) => { repAt = Number(e.target.value); renderReport(); });
 
   // ---------- 成绩图和表 ----------
   function renderScores() {
     const pts = allScores();
     const latest = pts[pts.length - 1];
-    $('st-latest').textContent = latest ? latest.total : '–';
-    $('st-latest-sub').textContent = latest ? `${t('阅读和写作')} ${latest.rw} · ${t('数学')} ${latest.math} · ${fmtDate(latest.date)}` : t('还没有成绩');
-    $('target').value = cfg.target || '';
-    $('st-gap').textContent = !cfg.target ? t('填一个目标分数，建议会更准确') : latest
-      ? (cfg.target - latest.total > 0 ? t('还差 {n} 分', { n: cfg.target - latest.total }) : t('已经达到目标，可以再定高一点'))
-      : '';
     lineChart($('ch-total'), pts, [{ name: t('总分'), short: t('总分'), cls: 's1', values: pts.map((p) => p.total) }], { min: 400, max: 1600, step: 200 });
     const lo = Math.min(200, ...pts.flatMap((p) => [p.rw, p.math]));
     lineChart($('ch-sections'), pts, [
@@ -642,7 +643,7 @@
         + pts.slice().reverse().map((p) => `<tr><td>${escH(fmtDate(p.date))}</td><td>${escH(t(KIND_NAMES[p.kind] || p.kind))}</td><td><b>${p.total}</b></td><td>${p.rw}</td><td>${p.math}</td><td>${escH(p.note || '')}</td><td>${p.site ? `<a href="mock.html">${t('查看')}</a>` : `<button type="button" class="linkish" data-del="${p.id}">${t('删除')}</button>`}</td></tr>`).join('') + '</tbody>'
       : `<tbody><tr><td class="muted">${t('还没有成绩')}</td></tr></tbody>`;
   }
-  $('score-table').addEventListener('click', (e) => {
+  on('score-table', 'click', (e) => {
     const b = e.target.closest('[data-del]'); if (!b) return;
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = t('再点一次删除'); return; }
     cfg.scores = cfg.scores.filter((s) => s.id !== b.dataset.del); save(); renderAll();
@@ -668,7 +669,7 @@
         const r = daysBetween(today(), parse(ex.o.reg));
         if (r >= 0 && r <= 21) add(t('报名截止还有 {n} 天，还没报名的话尽快在 College Board 报名。', { n: r }), 'warn');
       }
-    } else add(t('还没有考试日期，可以在上面选一个，计划会按剩下的时间来安排。'));
+    } else add(t('还没有考试日期，可以在本页最下面的「考试日期」里选一个，计划会按剩下的时间来安排。'));
 
     // 2. 成绩
     if (!latest) add(t('还没有成绩记录。建议先做一次完整模考（网站模考或 Bluebook），拿到起点分数。') + ` <a href="mock.html">${t('去模考')}</a>`, 'warn');
@@ -763,13 +764,17 @@
   function renderAdvice() {
     const a = analyze();
     $('advice').innerHTML = a.advice.map((x) => `<li class="${x.kind}">${x.html}</li>`).join('');
-    $('plan').innerHTML = a.rows.length
+    // 还没有成绩也没有足够的做题记录时不排计划，免得看起来像诊断结论
+    const hasData = allScores().length || DOMAINS.some((d) => accuracy(answerRecords())[d.code].n >= 3);
+    $('plan').innerHTML = !hasData
+      ? `<tbody><tr><td class="muted">${t('做完诊断测试或一些练习后，这里会按你的弱项排每周计划。')}</td></tr></tbody>`
+      : a.rows.length
       ? `<thead><tr><th>${t('周')}</th><th>${t('重点')}</th><th>${t('每天做题')}</th><th>${t('模考')}</th></tr></thead><tbody>`
         + a.rows.map((r) => `<tr><td>${r.range}</td><td>${r.focus}</td><td>${t('{n} 题', { n: r.daily })}</td><td>${r.mock}</td></tr>`).join('') + '</tbody>'
       : `<tbody><tr><td class="muted">${t('选好考试日期后会生成每周计划。')}</td></tr></tbody>`;
     $('apply-goals').textContent = t('按建议设置每日目标（每天 {n} 题、复习 {r} 道错题）', { n: a.daily, r: a.reviews });
   }
-  $('apply-goals').addEventListener('click', () => {
+  on('apply-goals', 'click', () => {
     if (!window.Goals || !plan) return;
     const c = Goals.config();
     const setTarget = (list, id, v) => { const g = list.find((x) => x.id === id); if (g) g.target = v; else list.push({ id, target: v }); };
@@ -780,40 +785,249 @@
     $('apply-status').innerHTML = `${escH(t('已更新：每天做题 {n} 题，复习错题 {r} 道，每周模考 1 次。', { n: plan.daily, r: plan.reviews }))} <a href="goals.html">${escH(t('查看目标'))}</a>`;
   });
 
-  // ---------- 第一次来的提示 ----------
-  // 两科诊断都做过、填过成绩、或者已经做了很多题（还没做过诊断）时不显示；点“不用了”以后不再显示
-  function renderOnboard() {
+  // ==================================================================
+  // 学习看板首页（dashboard.html）：只回答三件事
+  //   1. 我现在的水平怎么样？（估分 + 目标）
+  //   2. 我最需要改善什么？（最弱的 2–3 个题型）
+  //   3. 我今天应该做什么？（最多 3 个任务，从错题、弱项、错题生词里自动生成）
+  // 不加新的指标：用的都是原来就有的估分、能力分、等级、优先顺序和答题节奏规则。
+  // 错因是学生自己选的，只用来推荐下一步，不据此下能力结论。
+  // ==================================================================
+  const REASONS = [
+    { key: 'english_comprehension', label: '英文没读懂', next: '生词和长句是主要障碍：复盘时把题里的生词存进单词本，今天的单词复习会用到它们。' },
+    { key: 'knowledge_gap', label: '知识点不会', next: '先补知识点：看错题的解析，再练同一个技能的题。' },
+    { key: 'reasoning_mistake', label: '推理或计算出错', next: '做完一题后回头核对：题目问的到底是什么，每一步有没有算错。' },
+    { key: 'other_unsure', label: '说不清', next: '说不清的错题，对照解析再看一遍，看懂以后再选错因。' },
+  ];
+  const secName = (k) => t(k === 'math' ? '数学' : '阅读和写作');
+  const skillLink = (code) => 'practice.html#skill-' + code.replace(/_/g, '-');
+  const roundTo = (x, n) => Math.round(x / n) * n;
+
+  // 还没重做对的错题（做题页和模考都会写 sat-progress-v1）
+  function openMistakes() {
+    const progress = read('sat-progress-v1', {});
+    const fromMock = {};
+    read('sat-mock-attempts-v1', []).forEach((a) => (a.detail || []).forEach((d) => { if (d.q?.id) fromMock[d.q.id] = d.q; }));
+    return Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false)
+      .map((id) => { const q = BANK[id] || fromMock[id] || {}; return { id, domain: q.domain, skill: q.skill }; });
+  }
+  // 从错题里存进单词本、现在还在单词本里的词
+  function mistakeWords() {
+    const book = new Set(read('sat-wordbook-v1', []).map((w) => w.word));
+    return [...new Set(read('sat-word-sources-v1', []).map((l) => l.word))].filter((w) => book.has(w));
+  }
+  function diagState() {
     const attempts = read('sat-mock-attempts-v1', []);
     const answered = read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
     const diags = attempts.filter((a) => a.diagnostic);
     const done = (k) => diags.some((a) => a.scores && a.scores[k] != null);
     const dm = done('math'), dr = done('reading_writing');
-    $('onboard').hidden = !!cfg.hideOnboard || cfg.scores.length > 0 || (dm && dr) || (!diags.length && answered >= 20);
-    $('onboard-math').hidden = dm;
-    $('onboard-rw').hidden = dr;
-    if (dm || dr) {
-      $('onboard-title').textContent = t('还差一科诊断');
-      $('onboard-text').textContent = t(dm ? '数学诊断已经做完。再做阅读写作诊断（27 题，32 分钟），看板就能合成一个预测总分。' : '阅读写作诊断已经做完。再做数学诊断（22 题，35 分钟），看板就能合成一个预测总分。');
-    }
+    // 和原来的「第一次来」提示一样：两科都做过、填过成绩、或者已经做了很多题（没做过诊断）就不再推荐
+    const show = !cfg.hideOnboard && !cfg.scores.length && !(dm && dr) && !(!diags.length && answered >= 20);
+    return { show, dm, dr };
   }
-  $('onboard-hide').addEventListener('click', () => { cfg.hideOnboard = true; save(); renderOnboard(); });
-  $('onboard-score').addEventListener('click', () => {
-    if (form.hidden) $('add-score-btn').click();
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
 
-  function renderAll() { renderOnboard(); renderCountdown(); renderScores(); renderReport(); renderBars(); renderSkills(); renderPace(); renderAdvice(); }
+  // ---------- 顶部小字：倒计时 ----------
+  function renderTopline() {
+    const ex = examInfo();
+    const box = $('topline');
+    if (!ex) { box.innerHTML = `${escH(t('还没有考试日期'))} · <a href="performance.html#exam">${escH(t('设置日期'))}</a>`; return; }
+    const n = daysBetween(today(), parse(ex.date));
+    let html = escH(n === 0 ? t('今天考试，加油！') : t('距离考试 {n} 天 · {d}', { n, d: fmtDate(ex.date) }));
+    if (ex.o?.reg) {
+      const r = daysBetween(today(), parse(ex.o.reg));
+      if (r >= 0 && r <= 21) html += ` · <span class="warn-text">${escH(t('报名截止还有 {n} 天', { n: r }))}</span>`;
+    }
+    box.innerHTML = html + ` · <a href="performance.html#exam">${escH(t('修改'))}</a>`;
+  }
+
+  // ---------- A. 估分 + 目标 ----------
+  // 正式考试和自己填的成绩显示原分数；网站模考和诊断是估算，按每科 ±40（诊断说明里的误差）显示成一个范围
+  const ERR = 40;
+  function estimate() {
+    const pts = allScores();
+    const latest = pts[pts.length - 1];
+    const attempts = read('sat-mock-attempts-v1', []);
+    // 只做了一科诊断，而且比最近的总分记录新
+    const one = attempts.filter((a) => a.diagnostic && a.total == null && a.scores).pop();
+    if (one && (!latest || one.at > (latest.at || parse(latest.date).getTime() + 86399999))) {
+      const k = one.scores.math != null ? 'math' : 'reading_writing';
+      const v = one.scores[k];
+      return { section: k, lo: Math.max(200, v - ERR), hi: Math.min(800, v + ERR), mid: v, at: one.at };
+    }
+    if (!latest) return null;
+    if (!latest.site) return { exact: latest.total, mid: latest.total, kind: latest.kind, date: latest.date };
+    return { lo: Math.max(400, roundTo(latest.total - 2 * ERR, 10)), hi: Math.min(1600, roundTo(latest.total + 2 * ERR, 10)), mid: latest.total, kind: latest.kind, date: latest.date };
+  }
+  function renderOverview() {
+    const e = estimate();
+    const num = $('ov-score'), sub = $('ov-score-sub');
+    num.classList.toggle('none', !e);
+    if (!e) {
+      num.textContent = t('还不能估分');
+      sub.innerHTML = `${escH(t('做完诊断测试或一次模考后显示。'))} <a href="performance.html#add-score">${escH(t('已经考过？添加成绩'))}</a>`;
+    } else if (e.section) {
+      num.textContent = `${e.lo}–${e.hi}`;
+      sub.textContent = t('只有{s}的诊断估分（每科 200–800）。再做另一科诊断就能估总分。', { s: secName(e.section) });
+    } else if (e.exact != null) {
+      num.textContent = e.exact;
+      sub.textContent = t(KIND_NAMES[e.kind] || e.kind) + ' · ' + fmtDate(e.date);
+    } else {
+      num.textContent = `${e.lo}–${e.hi}`;
+      sub.textContent = t('{k}估算 · {d}', { k: t(KIND_NAMES[e.kind] || e.kind), d: fmtDate(e.date) });
+    }
+    $('target').value = cfg.target || '';
+    const gap = $('ov-gap');
+    if (!cfg.target) gap.textContent = t('填一个目标分数，任务会按离目标的差距排。');
+    else if (!e || e.section) gap.textContent = t('估出总分后会显示还差多少。');
+    else gap.textContent = cfg.target - e.mid > 0 ? t('还差约 {n} 分', { n: cfg.target - e.mid }) : t('已经达到目标，可以再定高一点');
+  }
+
+  // ---------- B. 今天的任务 ----------
+  function weakestSkillIn(dcode, recs) {
+    const list = SKILLS.filter((k) => k.domain === dcode).map((k) => ({ k, v: statOf(recs.filter((r) => r.skill === k.code)) })).filter((x) => x.v.n >= 2);
+    list.sort((a, b) => a.v.ability - b.v.ability);
+    return list[0]?.k || null;
+  }
+  function practiceTask(d, recs, title) {
+    const sk = weakestSkillIn(d.code, recs);
+    return {
+      title, focus: sk ? `${t(d.name)} · ${t(sk.name)}` : t(d.name),
+      min: Math.max(10, Math.ceil((5 * PACE[d.sec] * 1.5) / 60 / 5) * 5),
+      href: sk ? skillLink(sk.code) : DOMAIN_LINK(d.code), metric: 'questions', n: 5,
+    };
+  }
+  function buildTasks() {
+    const recs = answerRecords();
+    const acc = accuracy(recs);
+    const prio = priorityList(acc);
+    const tasks = [];
+    const dg = diagState();
+    if (dg.show) {
+      if (!dg.dm) tasks.push({ title: t('做数学诊断'), focus: t('22 题 · 估分并找出最该先练的技能'), min: 35, href: 'mock.html#diagnostic-math' });
+      if (!dg.dr) tasks.push({ title: t('做阅读写作诊断'), focus: t('27 题 · 估分并找出最该先练的技能'), min: 32, href: 'mock.html#diagnostic-rw' });
+    }
+    // 1. 错题：先重做几道。重点写错题最多的题型
+    const mis = openMistakes();
+    if (mis.length) {
+      const n = Math.min(3, mis.length);
+      const cnt = {}; mis.forEach((m) => { if (m.domain) cnt[m.domain] = (cnt[m.domain] || 0) + 1; });
+      const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      const d = DOMAINS.find((x) => x.code === top);
+      tasks.push({ title: t('复习 {n} 道错题', { n }), focus: d ? t('重点：{d}', { d: t(d.name) }) : t('还没重做对的题'), min: Math.max(5, Math.ceil((n * 3) / 5) * 5), href: 'mistakes.html#review', metric: 'reviews', n });
+    }
+    // 2. 弱项：离目标差距 × 考试占比最大的题型（和原来的「先练第 1」一样）
+    if (prio[0]) tasks.push(practiceTask(prio[0], recs, t('练 5 道题')));
+    else if (!dg.show) {
+      // 还看不出弱项：先在占比最大、还没做够 3 题的题型上做几道
+      const d = DOMAINS.filter((x) => acc[x.code].n < 3).sort((a, b) => b.w - a.w)[0];
+      if (d) tasks.push({ ...practiceTask(d, recs, t('练 5 道题')), focus: t('{d}（还没做够，先看看水平）', { d: t(d.name) }) });
+    }
+    // 3. 错题里的生词
+    const words = mistakeWords();
+    if (words.length) tasks.push({ title: t('复习 {n} 个单词', { n: Math.min(8, words.length) }), focus: t('从你的错题里存的生词'), min: 5, href: 'vocab.html#mine' });
+    // 不够 3 个时：第二个弱项
+    if (prio[1]) tasks.push(practiceTask(prio[1], recs, t('练 5 道题')));
+    return tasks.slice(0, 3).map((x) => ({ ...x, done: !!(x.metric && window.Goals && Goals.today(x.metric) >= x.n) }));
+  }
+  function renderPriorities() {
+    const tasks = buildTasks();
+    const list = $('tasks');
+    if (!tasks.length) {
+      list.innerHTML = `<li class="task empty">${escH(t('今天没有待办：没有错题，也还看不出弱项。随便练几道题，系统就会开始给你排任务。'))}</li>`;
+    } else {
+      list.innerHTML = tasks.map((x, i) => `<li class="task${x.done ? ' done' : ''}">
+        <span class="tnum" aria-hidden="true">${x.done ? '✓' : i + 1}</span>
+        <a class="tbody" href="${x.href}"><b>${escH(x.title)}</b><span class="muted small">${escH(x.focus)}</span></a>
+        <span class="tmeta">${x.done ? `<span class="level-tag ok">${escH(t('今天已完成'))}</span>` : `<span class="muted small">${escH(t('{n} 分钟', { n: x.min }))}</span>`}</span>
+      </li>`).join('');
+    }
+    const left = tasks.filter((x) => !x.done);
+    const total = left.reduce((a, x) => a + x.min, 0);
+    $('td-total').textContent = left.length ? t('约 {n} 分钟', { n: total }) : '';
+    const start = $('td-start');
+    start.href = left[0]?.href || 'section.html';
+    start.textContent = left.length ? t('开始今天的学习') : t('再练几道题');
+    const dg = diagState();
+    $('td-extra').innerHTML = dg.show ? `<button type="button" class="linkish small" id="skip-diag">${escH(t('不做诊断，直接练习'))}</button>` : '';
+  }
+  on('td-extra', 'click', (e) => { if (e.target.id === 'skip-diag') { cfg.hideOnboard = true; save(); renderAll(); } });
+
+  // ---------- C. 最需要提高的 2–3 项 ----------
+  function renderFocus() {
+    const recs = answerRecords();
+    const acc = accuracy(recs);
+    const B = benchmark();
+    const prio = priorityList(acc).slice(0, 3);
+    const box = $('focus');
+    if (!prio.length) {
+      const known = DOMAINS.filter((d) => acc[d.code].n >= 3);
+      box.innerHTML = `<li class="fempty muted">${escH(known.length === DOMAINS.length
+        ? t('每个题型都达到了目标需要的水平。可以把目标分定高一点。')
+        : t('每个题型至少做 3 道题后，这里会列出最需要提高的 2–3 项（还有 {n} 个题型没做够）。', { n: DOMAINS.length - known.length }))}</li>`;
+      return;
+    }
+    box.innerHTML = prio.map((d, i) => {
+      const v = acc[d.code];
+      const sk = weakestSkillIn(d.code, recs);
+      return `<li class="fitem${i === 0 ? ' first' : ''}">
+        <div class="ftop">${i === 0 ? `<span class="prio">${escH(t('最大提分机会'))}</span>` : ''}<b>${escH(t(d.name))}</b>${chip(levelOf(v))}</div>
+        <p class="muted small">${escH(t('能力分 {a} / 目标需要 {b}', { a: v.ability, b: B }))} · ${escH(shareText(d))}${sk ? ' · ' + escH(t('先练：{s}', { s: t(sk.name) })) : ''}</p>
+        <div class="fgo"><a href="${sk ? skillLink(sk.code) : DOMAIN_LINK(d.code)}">${escH(t('去练习'))} →</a><a href="performance.html#dom-${d.code}">${escH(t('详细分析'))}</a></div>
+      </li>`;
+    }).join('');
+  }
+
+  // ---------- D. 学习观察 ----------
+  function renderInsights() {
+    const out = [];
+    const cut = Date.now() - 30 * 86400000;
+    const rs = Object.values(read('sat-reasons-v1', {})).filter((r) => r && r.reason && (r.at || 0) >= cut);
+    const mis = openMistakes();
+    const tagged = new Set(Object.entries(read('sat-reasons-v1', {})).filter(([, r]) => r && r.reason).map(([id]) => id));
+    const untagged = mis.filter((m) => !tagged.has(m.id)).length;
+    if (rs.length) {
+      const counts = REASONS.map((x) => ({ x, n: rs.filter((r) => r.reason === x.key).length })).filter((c) => c.n).sort((a, b) => b.n - a.n);
+      const top = counts[0].x;
+      out.push(`<div class="ins">
+        <p class="ins-h"><b>${escH(t('最近 30 天你标记的错因'))}</b>${rs.length < 5 ? ` <span class="level-tag none">${escH(t('初步观察，标记还少'))}</span>` : ''}</p>
+        <p>${counts.map((c) => `${escH(t(c.x.label))} <b>${c.n}</b>`).join(' · ')}</p>
+        <p class="muted small">${escH(t(top.next))}</p>
+        ${top.key === 'english_comprehension' && mistakeWords().length ? `<p class="muted small">${escH(t('你已经从错题里存了 {n} 个生词。', { n: mistakeWords().length }))} <a href="vocab.html#mine">${escH(t('去单词本'))}</a></p>` : ''}
+      </div>`);
+    }
+    if (untagged) out.push(`<div class="ins"><p>${escH(t('还有 {n} 道错题没有标错因。', { n: untagged }))} <a href="mistakes.html#review">${escH(t('去标一下'))}</a></p></div>`);
+    // 时间管理：沿用原来的节奏规则（每科至少 10 道有用时记录的题，平均比正式考试慢 10% 以上）
+    const ps = paceStats(answerRecords());
+    ['reading_writing', 'math'].forEach((sec) => {
+      const v = ps[sec];
+      if (v.n >= 10 && v.avg > v.pace * 1.1) out.push(`<div class="ins"><p><b>${escH(t('时间管理'))}</b>：${escH(t('{s}平均每题 {a}，比正式考试的节奏（约 {p}）慢。', { s: secName(sec), a: fmtSec(v.avg), p: fmtSec(v.pace) }))} <a href="performance.html#pacing">${escH(t('看答题节奏'))}</a></p></div>`);
+    });
+    $('insights').innerHTML = out.length
+      ? out.join('') + `<p class="muted small ins-note">${escH(t('错因是你自己选的，只用来推荐下一步，不代表能力结论。'))}</p>`
+      : `<p class="muted">${escH(t('做错题后，在错题本里选一下错因（英文没读懂、知识点不会……），这里会总结你最常见的问题。'))}</p>`;
+  }
+
+  function renderAll() {
+    if (PERF) { renderCountdown(); renderScores(); renderReport(); renderBars(); renderSkills(); renderPace(); renderAdvice(); }
+    else { renderTopline(); renderOverview(); renderPriorities(); renderFocus(); renderInsights(); }
+  }
   let rt;
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderScores(); renderBars(); renderPace(); }, 150); });
-  // 从模考成绩页跳过来：#report-时间戳
+  addEventListener('resize', () => { if (!PERF) return; clearTimeout(rt); rt = setTimeout(() => { renderScores(); renderBars(); renderPace(); }, 150); });
+  // 从模考成绩页跳过来：#report-时间戳（模考报告现在在学习表现页）
   const hm = location.hash.match(/^#report-(\d+)$/);
+  if (hm && !PERF) { location.replace('performance.html' + location.hash); return; }
   if (hm) {
     repAt = Number(hm[1]);
     const a = read('sat-mock-attempts-v1', []).find((x) => x.at === repAt);
     if (a && a.file === 'demo.json') $('inc-demo').checked = true;
   }
+  // #add-score：直接打开添加成绩表格；#exam：展开修改考试日期
+  if (PERF && location.hash === '#add-score') { $('score-form').hidden = false; $('sf-date').value = ymd(today()); requestAnimationFrame(() => $('score-form').scrollIntoView({ block: 'center' })); }
+  if (PERF && location.hash === '#exam') $('exam-edit').open = true;
   renderAll();
   if (hm) requestAnimationFrame(() => $('report-card').scrollIntoView({ block: 'start' }));
+  if (openDom) requestAnimationFrame(() => $('dom-' + openDom)?.scrollIntoView({ block: 'start' }));
   // 题库加载后再算一次（补上以前练习记录的技能和难度）
-  fetch('questions.json').then((r) => r.json()).then((d) => { (d.questions || []).forEach((q) => (BANK[q.id] = q)); renderBars(); renderSkills(); renderAdvice(); }).catch(() => {});
+  fetch('questions.json').then((r) => r.json()).then((d) => { (d.questions || []).forEach((q) => (BANK[q.id] = q)); renderAll(); }).catch(() => {});
 })();
