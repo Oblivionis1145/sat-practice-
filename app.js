@@ -55,6 +55,9 @@
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+  // 文章里写 __文字__ 会显示成下划线；figure 是题目配图（图片路径）
+  const rich = (s) => esc(s).replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>');
+  const fig = (q) => (q && q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '');
   // 高亮和笔记：按题目 id 存在这台电脑的浏览器里
   const NOTES_KEY = 'sat-notes-v1';
   const NOTES = {
@@ -184,7 +187,7 @@
     const domainName = DOMAINS[q.section]?.[q.domain] || q.domain;
 
     // 阅读和写作：文章放左边；数学：题干和问题都在一栏
-    $('passage').innerHTML = !isMath && q.passage ? `<p class="passage">${esc(q.passage)}</p>` : '';
+    $('passage').innerHTML = !isMath && (q.passage || q.figure) ? fig(q) + (q.passage ? `<p class="passage">${rich(q.passage)}</p>` : '') : '';
 
     const s = struck[q.id] || (struck[q.id] = new Set());
     let html = `<div class="qbar">
@@ -194,8 +197,9 @@
         <span class="qmeta">${esc(t(domainName))} · ${esc(t(DIFF_NAMES[q.difficulty] || q.difficulty))}${q.status !== 'reviewed' ? ` · <span class="draft">${esc(t('草稿'))}</span>` : ''}</span>
         ${q.type === 'multiple_choice' ? `<button type="button" class="abc${strikeMode ? ' on' : ''}" id="abc" aria-pressed="${strikeMode}" title="${esc(t('排除选项'))}">ABC</button>` : ''}
       </div>`;
-    if (isMath && q.passage) html += `<p class="stem">${esc(q.passage)}</p>`;
-    html += `<p class="question">${esc(q.question)}</p>`;
+    if (isMath) html += fig(q);
+    if (isMath && q.passage) html += `<p class="stem">${rich(q.passage)}</p>`;
+    html += `<p class="question">${rich(q.question)}</p>`;
 
     if (q.type === 'multiple_choice') {
       html += '<ul class="choices">' + q.choices.map((c) => `
@@ -262,7 +266,7 @@
     const sec = q ? q.section : fSection.value;
     $('x-title').textContent = t(sec === 'math' ? '第 2 部分：数学' : sec === 'reading_writing' ? '第 1 部分：阅读和写作' : '练习');
     document.body.classList.toggle('math', isMath);
-    document.body.classList.toggle('single', !q || isMath || !q.passage);
+    document.body.classList.toggle('single', !q || isMath || !(q.passage || q.figure));
     $('calc-btn').hidden = !isMath;
     $('ref-btn').hidden = !isMath;
     if (!isMath) closeCalc();
