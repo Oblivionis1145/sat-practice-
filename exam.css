@@ -272,3 +272,9 @@ mark.ann:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; 
 .ann-list .n { display: block; color: var(--muted); font-size: 14px; white-space: pre-wrap; margin-top: 2px; }
 .ann-empty { margin: 0; color: var(--muted); font-size: 15px; }
 @media (max-width: 700px) { .ann-panel { bottom: 76px; } }
+
+/* 题目里的换行、下划线和配图 */
+.passage, .stem, .question { white-space: pre-line; }
+.passage u, .stem u, .question u { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.qfig { margin: 0 0 16px; }
+.qfig img { display: block; max-width: 100%; height: auto; margin: 0 auto; }

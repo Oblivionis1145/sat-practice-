@@ -6,6 +6,9 @@
   const $ = (id) => document.getElementById(id);
   const t = (s, v) => I18N.t(s, v);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 文章里写 __文字__ 会显示成下划线；figure 是题目配图（图片路径）
+  const rich = (s) => esc(s).replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>');
+  const fig = (q) => (q && q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '');
   const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
   const STATE_KEY = 'sat-mock-state-v1';
   const ATTEMPTS_KEY = 'sat-mock-attempts-v1';
@@ -242,14 +245,14 @@
     clk = { key: `${st.sec}.${st.mod}`, id: q.id, since: Date.now() };
     const isMath = section().section === 'math';
     document.body.classList.toggle('math', isMath);
-    document.body.classList.toggle('single', isMath || !q.passage);
+    document.body.classList.toggle('single', isMath || !(q.passage || q.figure));
     $('pos').textContent = `Question ${st.q + 1} of ${list.length}`;
     $('prev').hidden = st.q === 0;
     $('next').hidden = false;
     $('next').textContent = 'Next';
     $('who').textContent = test.title;
 
-    $('passage').innerHTML = !isMath && q.passage ? `<p class="passage">${esc(q.passage)}</p>` : '';
+    $('passage').innerHTML = !isMath && (q.passage || q.figure) ? fig(q) + (q.passage ? `<p class="passage">${rich(q.passage)}</p>` : '') : '';
     const s = struck[q.id] || (struck[q.id] = new Set());
     const a = answers()[q.id];
     const f = flags()[q.id];
@@ -258,8 +261,9 @@
         <button type="button" class="flag${f ? ' on' : ''}" id="flag" aria-pressed="${!!f}"><span class="bm" aria-hidden="true"></span>Mark for Review</button>
         ${q.type === 'multiple_choice' ? `<button type="button" class="abc${strikeMode ? ' on' : ''}" id="abc" aria-pressed="${strikeMode}" title="Cross out answer choices">ABC</button>` : ''}
       </div>`;
-    if (isMath && q.passage) html += `<p class="stem">${esc(q.passage)}</p>`;
-    html += `<p class="question">${esc(q.question)}</p>`;
+    if (isMath) html += fig(q);
+    if (isMath && q.passage) html += `<p class="stem">${rich(q.passage)}</p>`;
+    html += `<p class="question">${rich(q.question)}</p>`;
     if (q.type === 'multiple_choice') {
       html += '<ul class="choices">' + q.choices.map((c) => `
         <li class="crow${s.has(c.label) ? ' struck' : ''}">
@@ -573,8 +577,8 @@
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
           <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>
-          ${d.q.passage ? `<p class="passage">${esc(d.q.passage)}</p>` : ''}
-          <p class="question">${esc(d.q.question)}</p>
+          ${fig(d.q)}${d.q.passage ? `<p class="passage">${rich(d.q.passage)}</p>` : ''}
+          <p class="question">${rich(d.q.question)}</p>
           ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
           <div class="expl">${esc(d.q.explanation || '')}</div>
         </details>`).join('')}</div>`).join('')}
@@ -601,8 +605,8 @@
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
           <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> ${MODULE_NAMES[d.mod]} · Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>
-          ${d.q.passage ? `<p class="passage">${esc(d.q.passage)}</p>` : ''}
-          <p class="question">${esc(d.q.question)}</p>
+          ${fig(d.q)}${d.q.passage ? `<p class="passage">${rich(d.q.passage)}</p>` : ''}
+          <p class="question">${rich(d.q.question)}</p>
           ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
           <div class="expl">${esc(d.q.explanation || '')}</div>
           ${d.q.choice_explanations ? `<dl class="expl">${Object.entries(d.q.choice_explanations).map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}

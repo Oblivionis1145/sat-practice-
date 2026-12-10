@@ -149,6 +149,2749 @@
       "source": "original",
       "author": "Gary",
       "status": "draft"
+    },
+    {
+      "id": "rw-sec-0002",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "In 1955, civil rights activist Rosa Parks refused to give up her seat on a segregated bus in Montgomery, Alabama, sparking a citywide bus ______ catalyst for the broader Civil Rights Movement and inspiring millions across the nation.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "boycott, this event became a"
+        },
+        {
+          "label": "B",
+          "text": "boycott; an event that became a"
+        },
+        {
+          "label": "C",
+          "text": "boycott. An event that became a"
+        },
+        {
+          "label": "D",
+          "text": "boycott, an event that became a"
+        }
+      ],
+      "answer": "D",
+      "explanation": "\"…sparking a citywide bus boycott\" 后面是对整件事的补充说明 \"an event that became a catalyst…\"，这是同位语，用逗号连接。A 是逗号连接两个完整句子（逗号粘连）；B 分号后不是完整句子；C 句号后是不完整的句子。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0003",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "If an animal can recognize itself in a reflective surface (“the mirror test”), it is considered to have self-awareness. In a recent study, scientists ______ for evidence of self-awareness in snakes, species that rely primarily on olfactory rather than visual processing, adapted the test to foreground smell, modifying the scent trails of North American eastern garter snakes and African ball pythons.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "searched"
+        },
+        {
+          "label": "B",
+          "text": "searching"
+        },
+        {
+          "label": "C",
+          "text": "were searching"
+        },
+        {
+          "label": "D",
+          "text": "have searched"
+        }
+      ],
+      "answer": "B",
+      "explanation": "句子的主语是 scientists，谓语是后面的 \"adapted\"。空格处只能是修饰 scientists 的分词短语 \"searching for evidence…\"，所以用 searching。其他选项都是谓语动词，会让句子有两个谓语。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0004",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The quaking aspen (Populus tremuloides) known as Pando, located in the United States, is one of the oldest known trees in the world, at 14,000 to 80,000 years old. With up to eighty millennia of climate data in its tree ____ single tree like this, claims dendrochronologist Valerie Trouet, can tell the history of the world.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "rings. A"
+        },
+        {
+          "label": "B",
+          "text": "rings; a"
+        },
+        {
+          "label": "C",
+          "text": "rings and a"
+        },
+        {
+          "label": "D",
+          "text": "rings, a"
+        }
+      ],
+      "answer": "D",
+      "explanation": "\"With up to eighty millennia of climate data in its tree rings\" 是介词短语，修饰后面的 \"a single tree like this\"，两者之间只需逗号。A、B 用句号或分号把介词短语和主句断开，前半部分不成句；C 的 and 没有连接对象。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0005",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Wakening was first released in 2013. This short ______ is about a woman attempting to solicit help from an ancient creature, was directed by Cree-Métis filmmaker Danis Goulet.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "fantasy,"
+        },
+        {
+          "label": "B",
+          "text": "fantasy"
+        },
+        {
+          "label": "C",
+          "text": "fantasy which"
+        },
+        {
+          "label": "D",
+          "text": "fantasy, which"
+        }
+      ],
+      "answer": "D",
+      "explanation": "\"which is about a woman…creature\" 是非限制性定语从句，前后都要用逗号隔开（后面的逗号在 creature 后）。主句是 \"This short fantasy…was directed by…\"。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0001",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "In a given rock formation, Albian rock from 113 million years ago might directly abut Viséan rock from 346.7 million years ago, with millions of years of material missing in between. ______ time did not stand still during these intervening years; the unaccounted-for sedimentary material was likely removed from the stratigraphic record via erosion and weathering.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "On the contrary,"
+        },
+        {
+          "label": "B",
+          "text": "In particular,"
+        },
+        {
+          "label": "C",
+          "text": "Of course,"
+        },
+        {
+          "label": "D",
+          "text": "As a result,"
+        }
+      ],
+      "answer": "C",
+      "explanation": "前一句说岩层之间缺了上亿年的物质，后一句说\"时间当然没有停止\"，缺失的物质是被侵蚀掉了。这是对读者可能产生的误解做出理所当然的澄清，用 Of course。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0006",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Some places that were once part of the Spanish Empire, such as Sardinia, reveal few traces of a past connection to Spain, linguistic or otherwise. In contrast, Argentina broke free from the Spanish Empire in the nineteenth century yet still bears its imperial history in its language, Spanish ______ spoken by most current residents of Argentina.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "being"
+        },
+        {
+          "label": "B",
+          "text": "is"
+        },
+        {
+          "label": "C",
+          "text": "is being"
+        },
+        {
+          "label": "D",
+          "text": "will be"
+        }
+      ],
+      "answer": "A",
+      "explanation": "\"Spanish ______ spoken by most current residents\" 是独立主格结构，补充说明前面的 \"its language\"。独立主格里用分词 being，不能用谓语动词 is，否则就是两个句子用逗号硬连。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0007",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "On June 30, 1908, a 160-foot-wide space rock hurtling toward Earth exploded in a remote forested area of Siberia. Known as the Tunguska event, after a river that ran through the region, ______ June 30 has been officially denoted International Asteroid Day.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "the forest that inspired an annual day of asteroid awareness had approximately 800 square miles obliterated by the explosion"
+        },
+        {
+          "label": "B",
+          "text": "an annual day of asteroid awareness was inspired by the explosion, which obliterated approximately 800 square miles of forest"
+        },
+        {
+          "label": "C",
+          "text": "the explosion obliterated approximately 800 square miles of forest and inspired an annual day of asteroid awareness"
+        },
+        {
+          "label": "D",
+          "text": "approximately 800 square miles of forest were obliterated by the explosion, which inspired an annual day of asteroid awareness"
+        }
+      ],
+      "answer": "C",
+      "explanation": "开头 \"Known as the Tunguska event…\" 是分词短语，它的逻辑主语必须是\"那次爆炸\"，所以逗号后要紧跟 the explosion。A、B、D 的主语分别是森林、纪念日、800 平方英里，都是悬垂修饰。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0008",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "A single specimen of N. vivans, collected at a depth of 129 fathoms (236 meters) in the Indian Ocean, and a single specimen of P. obliquiculata, collected at a depth of 260 fathoms (475 meters) in the South Atlantic, have been preserved as exemplars of their respective ______ former in a repository at Washington, DC’s Museum of Natural History and the latter in a repository at London’s Natural History Museum.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "species. The"
+        },
+        {
+          "label": "B",
+          "text": "species, the"
+        },
+        {
+          "label": "C",
+          "text": "species; the"
+        },
+        {
+          "label": "D",
+          "text": "species, and the"
+        }
+      ],
+      "answer": "B",
+      "explanation": "\"the former in a repository…and the latter in a repository…\" 是独立结构（省略了 preserved），不是完整句子，只能用逗号接在主句后面。A 用句号、C 用分号都要求后面是完整句子；D 的 and 后面也不是完整分句。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0009",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Breaking ties with the Soviet Union in 1991 catalyzed a host of infrastructural changes for the newly independent Latvia, among them a new country dialing code from the International Telegraph and Telephone Consultative Committee ______ incoming international telephone calls to reach the country.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "had enabled"
+        },
+        {
+          "label": "B",
+          "text": "would enable"
+        },
+        {
+          "label": "C",
+          "text": "enabled"
+        },
+        {
+          "label": "D",
+          "text": "enabling"
+        }
+      ],
+      "answer": "D",
+      "explanation": "空格处修饰前面的 \"a new country dialing code\"，说明这个代码的作用（使国际来电能打进来），用现在分词 enabling。A、B、C 都是谓语动词，会和主句谓语 catalyzed 冲突。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0010",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Located on the Emscher River in Germany, the city of Dortmund was a member of a powerful mercantile alliance that dominated northern European trade between the 13th and 17th ______ a loose confederation of cities from eleven modern-day countries, it has been described as a precursor to today’s European Union.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "centuries: the Hanseatic League,"
+        },
+        {
+          "label": "B",
+          "text": "centuries—the Hanseatic League;"
+        },
+        {
+          "label": "C",
+          "text": "centuries; the Hanseatic League,"
+        },
+        {
+          "label": "D",
+          "text": "centuries, the Hanseatic League,"
+        }
+      ],
+      "answer": "B",
+      "explanation": "\"the Hanseatic League\" 是前面 \"a powerful mercantile alliance\" 的同位语，放在句末用破折号引出；后面 \"a loose confederation…, it has been described…\" 是一个完整的新句子，用分号分开。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0002",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Every US state has an associated state soil, which is typically selected by a group of experts, then passed through the state legislature to receive its official designation. For example, Wisconsin’s Antigo soil was formally designated in 1983, and Vermont’s Tunbridge soil in 1985. ______ years pass between a soil’s selection and official designation, as the legislative process can be notoriously slow.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "In many cases,"
+        },
+        {
+          "label": "B",
+          "text": "Therefore,"
+        },
+        {
+          "label": "C",
+          "text": "Indeed,"
+        },
+        {
+          "label": "D",
+          "text": "Similarly,"
+        }
+      ],
+      "answer": "A",
+      "explanation": "前面举了两个州的例子（1983 年、1985 年），后一句是概括：很多情况下从选定到正式认定要过好几年。In many cases 表示\"在许多情况下\"，最贴切。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0011",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Doha, the capital of Qatar, has a population of 1,450,000, which accounts for 92 percent of the country’s total population. Having proportionally large populations ______ common for national capitals.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "is"
+        },
+        {
+          "label": "B",
+          "text": "were"
+        },
+        {
+          "label": "C",
+          "text": "are"
+        },
+        {
+          "label": "D",
+          "text": "have been"
+        }
+      ],
+      "answer": "A",
+      "explanation": "主语是动名词短语 \"Having proportionally large populations\"，动名词短语作主语视为单数，用 is。populations 只是动名词的宾语，不是主语。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0012",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Paul Austerlitz of Gettysburg College, along with researchers Maureen Mahon of New York University and Michael Veal of Yale University, ______ on the advisory team for the Timeline of African American Music, an interactive digital resource that explores African American musical history from the 1600s to the present day.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "are serving"
+        },
+        {
+          "label": "B",
+          "text": "have served"
+        },
+        {
+          "label": "C",
+          "text": "serve"
+        },
+        {
+          "label": "D",
+          "text": "serves"
+        }
+      ],
+      "answer": "D",
+      "explanation": "主语是 \"Paul Austerlitz\"（单数），\"along with researchers…\" 是插入成分，不影响主谓一致，所以用 serves。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0003",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Many past Olympic Games featured demonstration sports—nonmedal events—to showcase sports related to the host country. These events included icestocksport, a throwing sport popular in Austria, and canne de combat, a French combat sport. ______ they were chosen as demonstration sports at the Olympic Games in Innsbruck, Austria, and Paris, France, respectively.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Fittingly,"
+        },
+        {
+          "label": "B",
+          "text": "Nevertheless,"
+        },
+        {
+          "label": "C",
+          "text": "Additionally,"
+        },
+        {
+          "label": "D",
+          "text": "By contrast,"
+        }
+      ],
+      "answer": "A",
+      "explanation": "冰上溜石是奥地利流行的运动，就在奥地利因斯布鲁克的奥运会上表演；法国棍术在巴黎表演。这种安排\"恰如其分\"，用 Fittingly。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0004",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "In Amarna, Egypt, archaeologist Anna Hodgkinson unearthed bits of glass near lower-status dwellings, which she believes may refute the long-held notion that the material was enjoyed exclusively by Ancient Egyptian royalty. ______ archaeologist Thilo Rehren states flatly that glass doesn’t appear to have been “a closely controlled royal commodity,” concurring, based on his own research, that the material was more common than once surmised.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "As such,"
+        },
+        {
+          "label": "B",
+          "text": "Likewise,"
+        },
+        {
+          "label": "C",
+          "text": "Nonetheless,"
+        },
+        {
+          "label": "D",
+          "text": "Consequently,"
+        }
+      ],
+      "answer": "B",
+      "explanation": "前一句：Hodgkinson 认为玻璃不只是皇室才能用；后一句：Rehren 也认为玻璃不是皇室严格控制的商品，\"concurring\"（同意）。两人观点一致，用 Likewise。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0013",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "For his mash-up \"Smells Like Rockin' Robin,\" DJ Mark Vidler layered Kurt Cobain's minor-key vocals from \"Smells Like Teen Spirit\" over the Jackson 5's major-key blues progression from \"Rockin' ______ by inserting the grunge singer's vocal melody as pitch-shifted \"blue notes\" within the pop-soul group's harmonic framework, creates an intensified \"bluesy\" mood and subverts the expectations of listeners familiar with either musical source.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Robin,\" a technique that"
+        },
+        {
+          "label": "B",
+          "text": "Robin.\" A technique that"
+        },
+        {
+          "label": "C",
+          "text": "Robin\"; a technique that,"
+        },
+        {
+          "label": "D",
+          "text": "Robin\"—a technique that,"
+        }
+      ],
+      "answer": "A",
+      "explanation": "主句到 \"Rockin' Robin\" 结束；后面 \"a technique that…creates…and subverts…\" 是对整个做法的同位语，用逗号连接。中间 \"by inserting…framework\" 是插入成分，它前后的逗号已经有了，所以 technique that 后面不再加逗号。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0014",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Originating during the Cretaceous period, ______",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "entomologists have extensively examined fossilized resin deposits excavated in northern Myanmar."
+        },
+        {
+          "label": "B",
+          "text": "the fossilized amber specimens excavated in northern Myanmar preserve unprecedented anatomical details of early arthropods."
+        },
+        {
+          "label": "C",
+          "text": "paleontological excavation in northern Myanmar has uncovered numerous ancient arthropods."
+        },
+        {
+          "label": "D",
+          "text": "arthropods were trapped and entombed within sticky conifer secretions."
+        }
+      ],
+      "answer": "B",
+      "explanation": "开头 \"Originating during the Cretaceous period\" 的逻辑主语必须是起源于白垩纪的东西，也就是琥珀化石。A 的昆虫学家、C 的发掘工作都不可能起源于白垩纪。D 的节肢动物虽然时代对，但按原题答案选 B（琥珀标本）。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0005",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The prime meridian, the global indicator of zero degrees longitude established in 1884, was originally determined using astronomically derived coordinates. ______ as decades passed, new calculations would reveal increasingly precise coordinates, yet the prime meridian remained unchanged; it wasn’t until the 1980s that, spurred by improved geodetic data, the prime meridian was officially moved—roughly one hundred meters east.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Specifically,"
+        },
+        {
+          "label": "B",
+          "text": "To that end,"
+        },
+        {
+          "label": "C",
+          "text": "Again and again,"
+        },
+        {
+          "label": "D",
+          "text": "Granted,"
+        }
+      ],
+      "answer": "C",
+      "explanation": "前一句：本初子午线最初用天文坐标确定；后一句：几十年间新的计算\"一次又一次\"得出更精确的坐标，但子午线一直没变。Again and again 强调反复发生。D（Granted）表示让步，这里不是让步关系。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0015",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "In Pakistan, skilled craftspeople, including painters, welders, metalworkers, and horn installers, collaborate to create the elaborately decorated cargo trucks the country is famous ______ vibrant artistic practice dating back to the 1920s, truck art represents the blending of multiple folk art traditions.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "for—Pakistani truck art. A"
+        },
+        {
+          "label": "B",
+          "text": "for. Pakistani truck art, a"
+        },
+        {
+          "label": "C",
+          "text": "for Pakistani truck art—a"
+        },
+        {
+          "label": "D",
+          "text": "for, Pakistani truck art, a"
+        }
+      ],
+      "answer": "C",
+      "explanation": "\"famous for Pakistani truck art\" 中 for 和宾语之间不能断开；后面 \"a vibrant artistic practice dating back to the 1920s\" 是同位语，用破折号引出，后面的逗号接主句 \"truck art represents…\"。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0006",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Photonics expert Mo Li claims that because quasiparticles called excitons are charge neutral, they would resist energy loss if used to transport data in circuits, greatly improving circuit efficiency. ______ in the absence of any other force, neutral excitons wouldn’t move at all (because they’d resist the current’s pull); knowing this, Li plans to use sound waves to move the excitons.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "That is,"
+        },
+        {
+          "label": "B",
+          "text": "In addition,"
+        },
+        {
+          "label": "C",
+          "text": "Granted,"
+        },
+        {
+          "label": "D",
+          "text": "For example,"
+        }
+      ],
+      "answer": "C",
+      "explanation": "前一句说激子不带电所以能减少能量损失；后一句承认一个问题：没有其他力的话，中性激子根本不会移动。这是先承认不足再说解决办法，用 Granted（诚然）。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0007",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Marine biologist Ruth Gates’s hybridization of bleaching-resistant coral polyps was an effort to encourage the evolution of “super-coral” strains. ______ Gates’s intervention exemplified a recent shift in priority for some researchers, from simply observing and analyzing the effects of coral bleaching to implementing strategies with the potential to improve survival rates within colonies.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "As such,"
+        },
+        {
+          "label": "B",
+          "text": "However,"
+        },
+        {
+          "label": "C",
+          "text": "For instance,"
+        },
+        {
+          "label": "D",
+          "text": "In response,"
+        }
+      ],
+      "answer": "C",
+      "explanation": "前一句说 Gates 杂交抗白化珊瑚；后一句说她的做法\"体现了\"研究重点从观察转向干预的趋势。前一句是后一句趋势的例子，按原题答案选 C。",
+      "tags": [
+        "错题本",
+        "语法错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0002",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The newly published biography of the pioneering astrophysicist does not merely recount her empirical achievements; rather, it makes a deliberate effort to ______ the structural barriers she encountered, ensuring that the socio-political context of her discoveries receives as much critical scrutiny as her scientific equations.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "foreground"
+        },
+        {
+          "label": "B",
+          "text": "amend"
+        },
+        {
+          "label": "C",
+          "text": "substantiate"
+        },
+        {
+          "label": "D",
+          "text": "supersede"
+        }
+      ],
+      "answer": "A",
+      "explanation": "\"not merely recount her achievements; rather…\" 说明这本传记不只讲成就，而是刻意\"突出\"她遇到的结构性障碍，让社会背景得到同样的关注。foreground = 突出、强调。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0003",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Critics argued that the film's climax felt utterly ______, relying on an extraordinarily improbable string of coincidences and sudden character shifts rather than a natural, organic resolution derived from the preceding narrative tension.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "archetypal"
+        },
+        {
+          "label": "B",
+          "text": "gratifying"
+        },
+        {
+          "label": "C",
+          "text": "replica"
+        },
+        {
+          "label": "D",
+          "text": "contrived"
+        }
+      ],
+      "answer": "D",
+      "explanation": "高潮依赖\"极不可能的巧合\"和\"突然的人物转变\"，而不是自然的结局，所以是\"做作的、牵强的\"，contrived。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0004",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "In contrast to the transient ______ yielded by algorithmic social media feeds—which rely on unpredictable micro-doses of dopamine—the contentment derived from mastering a complex craft accumulates slowly and resists rapid decay.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "gratification"
+        },
+        {
+          "label": "B",
+          "text": "exasperation"
+        },
+        {
+          "label": "C",
+          "text": "austerity"
+        },
+        {
+          "label": "D",
+          "text": "equanimity"
+        }
+      ],
+      "answer": "A",
+      "explanation": "\"In contrast to\" 后面是与\"慢慢积累、不易消退的满足感\"相对的东西：社交媒体靠多巴胺带来的短暂\"满足\"，gratification。equanimity（平静）与多巴胺刺激不符。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0005",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "The following text is from Tobias Smollett's 1753 novel The Adventures of Ferdinand Count Fathom.\nBy these prescriptions, which for some time produced no sensible effect, the embers were, in all probability, kept glowing, and the vital power revived, for, after a considerable pause, respiration was gradually renewed at long intervals, a languid motion was perceived at the heart, a few feeble and irregular pulsations were felt at the wrist, the clay-coloured livery of death began to vanish from his face, the circulation acquired new force, and he opened his eyes with a sigh, which proclaimed his return from the shades of death.",
+      "question": "As used in the text, what does the phrase “a languid motion was perceived at the heart” most nearly mean?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Robust"
+        },
+        {
+          "label": "B",
+          "text": "Sluggish"
+        },
+        {
+          "label": "C",
+          "text": "Intermittent"
+        },
+        {
+          "label": "D",
+          "text": "Rhythmic"
+        }
+      ],
+      "answer": "B",
+      "explanation": "languid 意思是\"无力的、缓慢的\"。语境是人刚从濒死中恢复，呼吸间隔很长、脉搏微弱，心脏只有\"微弱迟缓的跳动\"，所以是 Sluggish。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "note": "原文档记录的答案是 C，按语境改成 B（languid = 迟缓无力），请再确认。"
+    },
+    {
+      "id": "rw-cs-0006",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Interruptions in the supply chain for microchips used in personal electronics have challenged an economist’s assertion that retailers can expect robust growth in sales of those devices in the coming months. The delays are unlikely to ______ her projection entirely but will almost certainly extend its time frame.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "dispute"
+        },
+        {
+          "label": "B",
+          "text": "withdraw"
+        },
+        {
+          "label": "C",
+          "text": "underscore"
+        },
+        {
+          "label": "D",
+          "text": "invalidate"
+        }
+      ],
+      "answer": "D",
+      "explanation": "后半句 \"but will almost certainly extend its time frame\" 说明延误只会推迟预测的实现，不太可能让预测完全\"失效\"。invalidate = 使无效。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0007",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "The following text is adapted from John Matheus’s 1926 short story, “Mr. Bradford Teaches Sunday School.” Mr. Bradford is driving through the countryside in Florida.\nThe moss in the towering water oaks had become enlivened with a verdant sheen of silver and hung like festoons of carnival or like funeral decorations for the mourning of the dead. The pine green was resplendent. The bald cypresses spread themselves along the water courses while the willows wept as they always did. Mr. Bradford was conscious of this gorgeous display of nature.",
+      "question": "As used in the text, what does the word “display” most nearly mean?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Spectacle"
+        },
+        {
+          "label": "B",
+          "text": "Pretentiousness"
+        },
+        {
+          "label": "C",
+          "text": "Resemblance"
+        },
+        {
+          "label": "D",
+          "text": "Deception"
+        }
+      ],
+      "answer": "A",
+      "explanation": "前文描写了苔藓、松树、柏树、柳树构成的绚丽景色，\"gorgeous display of nature\" 指自然的壮观景象，Spectacle。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0008",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "As a work of scholarship, Advancing U.S. Latino Entrepreneurship (2020) is notable for its ______. Featuring contributions from Zulema Valdez, Bea Stotzer, and others, it explores contemporary issues while also providing context dating all the way back to the sixteenth century on Latino populations and their experiences with business and commerce.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "scope"
+        },
+        {
+          "label": "B",
+          "text": "impartiality"
+        },
+        {
+          "label": "C",
+          "text": "terseness"
+        },
+        {
+          "label": "D",
+          "text": "reputation"
+        }
+      ],
+      "answer": "A",
+      "explanation": "后文说这本书既探讨当代问题，又追溯到 16 世纪的背景，说明它涵盖面广，scope（范围广）。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0009",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "The following text is from Shirley Jackson’s 1951 novel Hangsaman.\nNatalie was leaving for her first year in college a week after her brother went back to high school; sometimes twenty-one days resolved itself into three weeks, and seemed endless; sometimes it seemed a matter of minutes slipping by so swiftly that there would never be time to approach college with appropriate consideration, to form a workable personality to take along.",
+      "question": "As used in the text, what does the word “consideration” most nearly mean?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Admiration"
+        },
+        {
+          "label": "B",
+          "text": "Indecision"
+        },
+        {
+          "label": "C",
+          "text": "Reflection"
+        },
+        {
+          "label": "D",
+          "text": "Kindness"
+        }
+      ],
+      "answer": "C",
+      "explanation": "\"approach college with appropriate consideration, to form a workable personality\" 指带着适当的\"思考、考虑\"去面对大学，Reflection。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0010",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Broods of periodical cicadas (inch-long winged insects) emerge for six weeks in late spring on a cycle of either 13 or 17 years. In 2024, the emergences of the Great Southern Brood (on a 13-year cycle) and the Northern Illinois Brood (on a 17-year cycle) coincided in the Midwest and Southeast United States, ______ that happens only once every 221 years. Sixteen states were covered with a trillion cicadas.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "a succession"
+        },
+        {
+          "label": "B",
+          "text": "a division"
+        },
+        {
+          "label": "C",
+          "text": "a convergence"
+        },
+        {
+          "label": "D",
+          "text": "an expiration"
+        }
+      ],
+      "answer": "C",
+      "explanation": "13 年和 17 年两个周期的蝉在同一年一起出现，是两者的\"汇合、同时发生\"，convergence。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0011",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "______ the source of a malfunction in a complex electrical system can be a painstaking time-consuming process: a repair technician may need to test each individual component one by one until the specific part causing the problematic behavior is identified.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Adapting"
+        },
+        {
+          "label": "B",
+          "text": "Isolating"
+        },
+        {
+          "label": "C",
+          "text": "Incorporating"
+        },
+        {
+          "label": "D",
+          "text": "Fabricating"
+        }
+      ],
+      "answer": "B",
+      "explanation": "后文说技术员要逐个测试部件，直到找到出问题的那个，这是在\"隔离、找出\"故障源，Isolating。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0012",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "The architectural firm's design for the new municipal library was deliberately ______: by rejecting ornate embellishments in favor of clean lines and unadorned surfaces, the architects prioritized utility and simplicity over grandeur.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "austere"
+        },
+        {
+          "label": "B",
+          "text": "capricious"
+        },
+        {
+          "label": "C",
+          "text": "ostentatious"
+        },
+        {
+          "label": "D",
+          "text": "convoluted"
+        }
+      ],
+      "answer": "A",
+      "explanation": "\"rejecting ornate embellishments in favor of clean lines and unadorned surfaces\" 说明设计朴素简洁，austere。ostentatious（炫耀的）意思相反。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0013",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "From fountains like Crown Fountain by Jaume Plensa, found at Millennium Park, to street art like Don't Fret's mural Gift To The Class of 2016 on South Wabash Avenue, Chicago offers an array of works to ______ the tastes of art lovers.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "mitigate"
+        },
+        {
+          "label": "B",
+          "text": "venerate"
+        },
+        {
+          "label": "C",
+          "text": "satiate"
+        },
+        {
+          "label": "D",
+          "text": "supplant"
+        }
+      ],
+      "answer": "C",
+      "explanation": "芝加哥从喷泉到街头壁画有各种作品，能\"满足\"艺术爱好者的口味，satiate。mitigate（缓解）、venerate（崇敬）、supplant（取代）都不合适。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0014",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Science fiction has long served as a ______ real-world technological advancements. Indeed, from Jules Verne’s 1865 novel From the Earth to the Moon inspiring developments in aerospace engineering to the television show Star Trek sparking the design of the ancestor of today’s smartphones, these narratives have spurred many actual innovations.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "constraint to"
+        },
+        {
+          "label": "B",
+          "text": "sponsor of"
+        },
+        {
+          "label": "C",
+          "text": "catalyst of"
+        },
+        {
+          "label": "D",
+          "text": "diversion from"
+        }
+      ],
+      "answer": "C",
+      "explanation": "后文说科幻小说启发了航天工程、手机的设计，\"spurred many actual innovations\"，所以科幻是技术进步的\"催化剂\"，catalyst of。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0015",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "In the United States, federal regulations strictly limit the number of consecutive hours commercial drivers can operate their vehicles. To help ensure that they are ______ these regulations, many commercial drivers maintain detailed records of their driving time, rest periods, and on-duty activities in electronic logging devices.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "released from"
+        },
+        {
+          "label": "B",
+          "text": "compliant with"
+        },
+        {
+          "label": "C",
+          "text": "inhibited by"
+        },
+        {
+          "label": "D",
+          "text": "knowledgeable about"
+        }
+      ],
+      "answer": "B",
+      "explanation": "司机详细记录驾驶和休息时间，是为了确保自己\"遵守\"规定，compliant with。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0016",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "The following text is adapted from Virginia Woolf's 1919 novel Night and Day. Katharine is the granddaughter of a celebrated poet.\n[Katharine's] descent from [a celebrated poet] was no surprise to her, but matter for satisfaction, until, as the years wore on, certain drawbacks made themselves very manifest. Perhaps it is a little depressing to inherit not lands but an example of intellectual virtue; perhaps the conclusiveness of a great ancestor is a little discouraging to those who run the risk of comparison with him.",
+      "question": "As used in the text, what does the word \"manifest\" most nearly mean?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Complex"
+        },
+        {
+          "label": "B",
+          "text": "Evident"
+        },
+        {
+          "label": "C",
+          "text": "Anticipated"
+        },
+        {
+          "label": "D",
+          "text": "Particular"
+        }
+      ],
+      "answer": "B",
+      "explanation": "\"certain drawbacks made themselves very manifest\" 指某些缺点变得非常\"明显\"，Evident。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0017",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Merging traditional Balinese dance and the retelling of the ancient epic poem Ramayana, the Balinese kecak dance (fire dance) was first performed in the 1930s. The ______ of the dance's distinct artistic elements produces performances that have captivated audiences worldwide.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "resurgence"
+        },
+        {
+          "label": "B",
+          "text": "pretense"
+        },
+        {
+          "label": "C",
+          "text": "disruption"
+        },
+        {
+          "label": "D",
+          "text": "synthesis"
+        }
+      ],
+      "answer": "D",
+      "explanation": "第一句说 kecak 舞融合了巴厘传统舞蹈和《罗摩衍那》故事，所以是各种艺术元素的\"融合\"，synthesis。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0001",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "central_ideas",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The following text is adapted from Mark Twain’s 1876 novel The Adventures of Tom Sawyer. Aunt Polly is having dinner with Tom, her mischievous young nephew.\nAunt Polly asked [Tom] questions that were full of guile, and very deep—for she wanted to trap him into damaging revealments. Like many other simple-hearted souls, it was her pet vanity to believe she was endowed with a talent for dark and mysterious diplomacy, and she loved to contemplate her most transparent devices as marvels of low cunning.",
+      "question": "Which choice best describes how Aunt Polly is presented in the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The narrator characterizes Aunt Polly as being excessively nosy about other people's private lives."
+        },
+        {
+          "label": "B",
+          "text": "The narrator gently makes fun of Aunt Polly's mistaken confidence in her subtlety."
+        },
+        {
+          "label": "C",
+          "text": "The narrator humorously exaggerates Aunt Polly's view of herself as an intellectual."
+        },
+        {
+          "label": "D",
+          "text": "The narrator emphasizes that Aunt Polly's intentions are good even when her behavior is rude."
+        }
+      ],
+      "answer": "B",
+      "explanation": "叙述者说波莉姨妈自以为擅长\"深奥神秘的外交手段\"，其实她的花招一眼就能看穿（\"most transparent devices\"），还把这当作狡猾的杰作。这是温和地取笑她对自己\"高明\"的错误自信。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0018",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Studying sales and price data for 325 brands of cooking sauces, cat food, bath additives, and other consumer packaged goods, Koushyar Rajavi and colleagues found that pricing, though hardly ______ brand success, made a much less pronounced contribution to brand success than retail distribution breadth did.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "uncharacteristic of"
+        },
+        {
+          "label": "B",
+          "text": "immaterial to"
+        },
+        {
+          "label": "C",
+          "text": "determinative of"
+        },
+        {
+          "label": "D",
+          "text": "contingent on"
+        }
+      ],
+      "answer": "B",
+      "explanation": "\"though hardly ______ brand success, made a much less pronounced contribution\" 是让步：定价\"并非与品牌成功无关\"，但贡献比分销广度小得多。hardly immaterial to = 并非无关紧要。",
+      "tags": [
+        "错题本",
+        "词汇错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "note": "原文档记录的答案是 C，按 though 的让步逻辑改成 B（immaterial to），请再确认。"
+    },
+    {
+      "id": "rw-ii-0002",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The most recent iteration of the immersive theater experience Sleep No More, which premiered in New York City in 2011, transforms its performance space—a five-story warehouse—into a 1930s-era hotel. Audience members, who wander through the labyrinthine venue at their own pace and follow the actors as they play out simultaneous, interweaving narrative loops, confront the impossibility of experiencing the production in its entirety. The play’s refusal of narrative coherence thus hinges on the sense of spatial fragmentation that the venue’s immense and intricate layout generates.",
+      "question": "What does the text most strongly suggest about Sleep No More’s use of its performance space?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The choice of a New York City venue likely enabled the play’s creators to experiment with the use of theatrical space in a way that venues from earlier productions could not."
+        },
+        {
+          "label": "B",
+          "text": "Audience members likely find the experience of the play disappointing because they generally cannot make their way through the entire venue."
+        },
+        {
+          "label": "C",
+          "text": "The production’s dependence on a particular performance environment would likely make it difficult to reproduce exactly in a different theatrical space."
+        },
+        {
+          "label": "D",
+          "text": "Audience members who navigate the space according to a recommended itinerary will likely have a better grasp of the play’s narrative than audience members who depart from that itinerary."
+        }
+      ],
+      "answer": "C",
+      "explanation": "文章说这部戏的叙事碎片感\"取决于\"场地巨大复杂的布局造成的空间分割。既然效果依赖这个特定场地，换到别的剧场就很难原样重现。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0003",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "To understand how temperature change affects microorganism-mediated cycling of soil nutrients in alpine ecosystems, Eva Kaštovská et al. collected plant-soil cores in the Tatra Mountains at elevations around 2,100 meters and transplanted them to elevations of 1,700–1,800 meters, where the mean air temperature was warmer by 2°C. Microorganism-mediated nutrient cycling was accelerated in the transplanted cores; crucially, microorganism community composition was unchanged, allowing Kaštovská et al. to attribute the acceleration to temperature-induced increases in microorganism activity.",
+      "question": "It can most reasonably be inferred from the text that the finding about the microorganism community composition was important for which reason?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "It provided preliminary evidence that microorganism-mediated nutrient cycling was accelerated in the transplanted cores."
+        },
+        {
+          "label": "B",
+          "text": "It suggested that temperature-induced changes in microorganism activity may be occurring at increasingly high elevations."
+        },
+        {
+          "label": "C",
+          "text": "It ruled out a potential alternative explanation for the acceleration in microorganism-mediated nutrient cycling."
+        },
+        {
+          "label": "D",
+          "text": "It clarified that microorganism activity levels in the plant-soil cores varied depending on which microorganisms comprised the community."
+        }
+      ],
+      "answer": "C",
+      "explanation": "营养循环加快，可能是因为微生物更活跃，也可能是因为微生物种类变了。群落组成没变，就排除了\"种类变化\"这个解释，研究者才能把加速归因于温度。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0004",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Mosasaurs were large marine reptiles that lived in the Late Cretaceous period, approximately 100 million to 66 million years ago. Celina Suarez, Alberto Pérez-Huerta, and T. Lynn Harrell Jr. examined oxygen-18 isotopes in mosasaur tooth enamel in order to calculate likely mosasaur body temperatures and determined that mosasaurs were endothermic—that is, they used internal metabolic processes to maintain a stable body temperature in a variety of ambient temperatures. Suarez, Pérez-Huerta, and Harrell claim that endothermy would have enabled mosasaurs to include relatively cold polar waters in their range.",
+      "question": "Which finding, if true, would most directly support Suarez, Pérez-Huerta, and Harrell’s claim?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Mosasaurs’ likely body temperatures are easier to determine from tooth enamel oxygen-18 isotope data than the body temperatures of nonendothermic Late Cretaceous marine reptiles are."
+        },
+        {
+          "label": "B",
+          "text": "Fossils of both mosasaurs and nonendothermic marine reptiles have been found in roughly equal numbers in regions known to be near the poles during the Late Cretaceous, though in lower concentrations than elsewhere."
+        },
+        {
+          "label": "C",
+          "text": "Several mosasaur fossils have been found in regions known to be near the poles during the Late Cretaceous, while relatively few fossils of nonendothermic marine reptiles have been found in those locations."
+        },
+        {
+          "label": "D",
+          "text": "During the Late Cretaceous, seawater temperatures were likely higher throughout mosasaurs’ range, including near the poles, than seawater temperatures at those same latitudes are today."
+        }
+      ],
+      "answer": "C",
+      "explanation": "研究者认为恒温让沧龙能生活在寒冷的极地海域。C 说极地附近发现了很多沧龙化石，而非恒温的海洋爬行动物很少，正好支持\"恒温帮助它们进入寒冷水域\"。D 说当时极地海水更暖，反而削弱了这个解释。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0005",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Neural networks are computer models intended to reflect the organization of human brains and are often used in studies of brain function. According to an analysis of 11,000 such networks, Rylan Schaeffer and colleagues advise caution when drawing conclusions about brains from observations of neural networks. They found that when attempting to mimic grid cells (brain cells used in navigation), while 90% of the networks could accomplish navigation-related tasks, only about 10% of those exhibited any behaviors similar to those of grid cells. __But even this approximation of grid-cell activity has less to do with similarity between the neural networks and biological brains than it does with the rules programmed into the networks.__",
+      "question": "Which finding, if true, would most directly support the claim in the underlined sentence?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The rules that allow for networks to exhibit behaviors like those of grid cells have no equivalent in the function of biological brains."
+        },
+        {
+          "label": "B",
+          "text": "The networks that do not exhibit behaviors like those of grid cells were nonetheless programmed with rules that had proven useful in earlier neural-network studies."
+        },
+        {
+          "label": "C",
+          "text": "Neural networks can often accomplish tasks that biological brains do, but they are typically programmed with rules to model multiple types of brain cells simultaneously."
+        },
+        {
+          "label": "D",
+          "text": "Once a neural network is programmed, it is trained on certain tasks to see if it can independently arrive at processes that are similar to those performed by biological brains."
+        }
+      ],
+      "answer": "A",
+      "explanation": "划线句说：网络表现得像网格细胞，主要是因为程序里设定的规则，而不是因为网络和大脑相似。A 说这些规则在生物大脑里没有对应物，正好说明相似性来自人为规则，而不是来自对大脑的真实模拟。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0019",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Though previous studies, including work by Varela et al. (2012), have documented that wood density correlates negatively with resistance to water stress in angiosperm taxa, Nguyen et al. (2018) observed no such associations among Mauritian woody angiosperms. Nguyen et al. noted that while several earlier studies included a variety of habitats—wet and dry forests, savannas—and thus comprised plants with a wide range of functional trait values, the Mauritian investigation was restricted to rainforest taxa occupying climatically similar habitats, resulting in constrained ranges of such values.",
+      "question": "Which choice best states the main purpose of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "To describe a study whose results demonstrate that a known relationship between two functional traits in angiosperms cannot be observed when sampling is restricted to homogeneous habitats"
+        },
+        {
+          "label": "B",
+          "text": "To explain the apparent absence of a previously observed association between two functional traits in angiosperm species sampled from an ecologically homogeneous set of habitats"
+        },
+        {
+          "label": "C",
+          "text": "To clarify why a geographically restricted study invalidated the finding that angiosperm species exhibit a trade-off between wood density and water-stress resistance"
+        },
+        {
+          "label": "D",
+          "text": "To indicate that wood density and water-stress resistance correlations in angiosperms vary significantly depending on the geographic region and climate conditions studied"
+        }
+      ],
+      "answer": "B",
+      "explanation": "文章先说以前的研究发现木材密度和抗水分胁迫有关，但 Nguyen 的研究没有发现；然后解释原因：毛里求斯的样本都来自气候相似的雨林，性状取值范围窄。主要目的是解释这种关联为什么\"看起来\"不存在。A 说\"不能被观察到\"太绝对，C 说推翻了原有结论，都过度。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0006",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "The following text is adapted from María Cristina Mena's 1914 short story \"The Vine-Leaf.\"\n\nIt is a saying in the capital of Mexico that Dr. Malsufrido carries more family secrets under his hat than any archbishop.\n\nThe doctor's hat is, appropriately enough, uncommonly capacious, rising very high, and sinking so low that it seems to be supported by his ears and eyebrows, and it has a furry look, as if it had been brushed the wrong way, which is perhaps what happens to it if it is ever brushed at all. When the doctor takes it off, the family secrets do not fly out like a flock of parrots, but remain nicely bottled up beneath a dome of old and highly polished ivory.",
+      "question": "Based on the text, how do people in the capital of Mexico most likely regard Dr. Malsufrido?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Many have come to tolerate him despite his disheveled appearance."
+        },
+        {
+          "label": "B",
+          "text": "Few feel concerned that he will divulge their confidences."
+        },
+        {
+          "label": "C",
+          "text": "Some dislike how freely he discusses his own family."
+        },
+        {
+          "label": "D",
+          "text": "Most would be unimpressed by him were it not for his professional expertise."
+        }
+      ],
+      "answer": "B",
+      "explanation": "\"he carries more family secrets under his hat than any archbishop\"，而且他摘下帽子时秘密\"不会像鹦鹉一样飞出来\"，而是被好好地封存着。说明人们相信他能保守秘密，很少有人担心他泄密。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0020",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Works of moral philosophy, such as Plato’s Republic or Aristotle’s Nicomachean Ethics, are partly concerned with how to live a morally good life. But philosopher Jonathan Barnes argues that works that present a method of living such a life without also supplying a motive are inherently useful only to those already wishing to be morally good—those with no desire for moral goodness will not choose to follow their rules. However, some works of moral philosophy attempt to describe what constitutes a morally good life while also proposing reasons for living one.",
+      "question": "Which choice best describes the overall structure of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "It provides a characterization about a field of thought by noting two works in it and then details a way in which some works in that field are more comprehensive than others."
+        },
+        {
+          "label": "B",
+          "text": "It mentions two renowned works and then claims that despite their popularity it is impossible for these works to serve the purpose their authors intended."
+        },
+        {
+          "label": "C",
+          "text": "It summarizes the history of a field of thought by discussing two works and then proposes a topic of further research for specialists in that field."
+        },
+        {
+          "label": "D",
+          "text": "It describes two influential works and then explains why one is more widely read than the other."
+        }
+      ],
+      "answer": "A",
+      "explanation": "文章先用《理想国》和《尼各马可伦理学》说明道德哲学关心怎样过道德的生活；再引用 Barnes 的观点：只给方法不给动机的作品只对本来想向善的人有用；最后说有些作品既描述又给理由，也就是更全面。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0007",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "central_ideas",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Benjamin Prud’homme and colleagues have explored how convergent evolution—a phenomenon that occurs when the same trait evolves independently in two reproductively separate lineages—can result from a genetic mechanism shared by both lineages. Meanwhile, Armin P. Moczek and colleagues have investigated how convergence occurs through different genetic mechanisms, but the relative prevalence of convergence through shared and different genetic processes is still poorly understood. This motivated biologists Delbert A. Green II and Cassandra G. Extavour to evaluate both types of convergence in a single study for their 2012 paper.",
+      "question": "According to the text, what did Prud’homme and colleagues focus on in their study?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The convergence of traits in lineages that are not reproductively separate"
+        },
+        {
+          "label": "B",
+          "text": "The relative prevalence of convergent traits emerging through shared and different genetic mechanisms"
+        },
+        {
+          "label": "C",
+          "text": "Convergent traits arising from a shared genetic mechanism"
+        },
+        {
+          "label": "D",
+          "text": "Convergent traits arising from different genetic mechanisms"
+        }
+      ],
+      "answer": "C",
+      "explanation": "文中明确说 Prud'homme 等人研究的是趋同进化如何\"源于两个谱系共享的遗传机制\"。D 是 Moczek 等人的研究，B 是 Green 和 Extavour 想解决的问题。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0008",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Sense and Sensibility is an 1811 novel by Jane Austen. In the novel, Austen describes Marianne Dashwood’s ability to persuade others of the rightness of her artistic judgments, as is evident when Marianne visits with John Willoughby, a potential suitor: ______",
+      "question": "Which quotation from Sense and Sensibility most effectively illustrates the claim?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "“Above all, when she heard him declare, that of music and dancing he was passionately fond, she gave him such a look of approbation as secured the largest share of his discourse to herself for the rest of his stay.”"
+        },
+        {
+          "label": "B",
+          "text": "“Their taste was strikingly alike. The same books, the same passages were idolized by each—or if any difference appeared, any objection arose, it lasted no longer than till the force of her arguments and the brightness of her eyes could be displayed.”"
+        },
+        {
+          "label": "C",
+          "text": "“It was only necessary to mention any favorite amusement to engage her to talk. She could not be silent when such points were introduced, and she had neither shyness nor reserve in their discussion.”"
+        },
+        {
+          "label": "D",
+          "text": "“They speedily discovered that their enjoyment of dancing and music was mutual, and that it arose from a general conformity of judgment in all that related to either. Encouraged by this to a further examination of his opinions, she proceeded to question him on the subject of books.”"
+        }
+      ],
+      "answer": "B",
+      "explanation": "要说明 Marianne 能\"说服别人接受她的艺术判断\"。B 说即使两人有分歧，也只持续到她展示出有力的论证和明亮的眼神为止，说明她能让对方认同自己。A 只是她表示赞许，D 是两人本来就一致，C 只说她爱聊天。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0009",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "To investigate the history of plate subduction—when one of Earth’s tectonic plates slides beneath another—Sarah M. Aarons and colleagues compared ancient rocks from the Acasta Gneiss Complex in Canada to modern rocks. Using isotope analysis, the researchers found that Acasta rocks dating to about 4.02 billion years ago (bya) most strongly resemble modern rocks formed in a plume setting (an area in which hot rocks from Earth’s mantle flow upward into the crust). By contrast, they found that Acasta rocks dating to about 3.75 bya and 3.6 bya have an isotope composition that is similar to that of modern rocks formed in a subduction setting. Aarons’s team therefore concluded that ______",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "subduction-like processes began occurring in some locations no later than 3.75 bya."
+        },
+        {
+          "label": "B",
+          "text": "subduction replaced mantle plume formation as the most common geological process by about 4.02 bya."
+        },
+        {
+          "label": "C",
+          "text": "the majority of the rocks in the Acasta Gneiss Complex formed through subduction."
+        },
+        {
+          "label": "D",
+          "text": "the rocks in the Acasta Gneiss Complex are of a more recent origin than scientists previously thought."
+        }
+      ],
+      "answer": "A",
+      "explanation": "40.2 亿年前的岩石像地幔柱环境形成的；37.5 亿年和 36 亿年前的岩石像俯冲环境形成的。所以可以推出：最迟在 37.5 亿年前，某些地方已经出现了类似俯冲的过程。B 时间说反了，C 的\"大多数\"无法得出。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0021",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The metal featured in both the structure of the ARK by APOLLO Architects Associates and the hardware in the House in Goido by FujiwaraMuro Architects is representative of a trend in contemporary Japanese interior design to juxtapose sleek, modern accents with traditional organic materials such as cypress. The prominent featuring of metal stems from the post–World War II emphasis on technological progress, while more traditional natural materials help preserve longstanding architectural and aesthetic approaches.",
+      "question": "Which choice best describes the overall structure of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The text distinguishes between two aesthetic approaches to architecture and then submits that one approach has had more of a long-term impact than the other has had."
+        },
+        {
+          "label": "B",
+          "text": "The text names projects that are noteworthy for their inclusion of certain materials and then explains past important uses of the materials."
+        },
+        {
+          "label": "C",
+          "text": "The text introduces the salient characteristics of two buildings and then details the historical events that occasioned the buildings’ designs."
+        },
+        {
+          "label": "D",
+          "text": "The text cites examples of a design trend and then briefly establishes the principles underlying the trend."
+        }
+      ],
+      "answer": "D",
+      "explanation": "第一句举了两个建筑（ARK、House in Goido）作为\"现代金属 + 传统天然材料\"这一设计趋势的例子；第二句说明这个趋势背后的原因（战后重视技术进步，传统材料延续美学）。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0022",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "cross_text_connections",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Text 1\nIn separate studies, Guihua Wang and colleagues and Xinhua He and colleagues examined whether plants transfer nutrients to one another using a common mycorrhizal network (CMN)—a lattice of fungal strands in the soil. Wang and colleagues excluded all pathways other than the CMN by using barriers to keep the plants’ root systems separate while allowing mycorrhizal strands through—an essential step He and colleagues’ study did not take.\nText 2\nWang and colleagues took the necessary precaution of separating the plants’ root systems (thereby excluding root-to-root transmission). However, any barrier used must allow the thread-like hyphae of a CMN to pass through, and this permeability would also allow liquids through. Thus, the researchers’ experimental design cannot ensure that any nutrient transfer observed can be attributed to a CMN and not to some other pathway.",
+      "question": "Based on the texts, the author of Text 1 and the author of Text 2 would most likely agree with which statement?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "He and colleagues’ study did not find convincing evidence of nutrient transfer between individual plants."
+        },
+        {
+          "label": "B",
+          "text": "Excluding root-to-root transfer of nutrients between plants is sufficient to evaluate whether any observed nutrient transfer involved a CMN."
+        },
+        {
+          "label": "C",
+          "text": "It is impossible to determine whether a CMN is the mechanism for any observed nutrient transfer unless root-to-root transfer is precluded."
+        },
+        {
+          "label": "D",
+          "text": "A barrier that is impervious to both roots and fungal strands is necessary to examine nutrient transfer via a CMN."
+        }
+      ],
+      "answer": "C",
+      "explanation": "Text 1 说 Wang 用屏障隔开根系是\"必要的一步\"；Text 2 也说这是\"必要的预防措施\"，只是认为还不够。两人都同意：不排除根对根的传递，就无法判断是不是真菌网络在起作用。B 说\"足够\"，Text 2 不同意。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0010",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "central_ideas",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Mauricio Drelichman and Hans-Joachim Voth’s research into the debt defaults of Philip II (who ruled an empire including Spain and Northern Catalonia from 1556 to 1598) relates to other work on European early modern state finance, including John Brewer’s research on taxation and warfare. But Drelichman and Voth’s unique contribution to the field is their reconstruction of the earliest extant set of annual fiscal records for any sovereign state, demonstrating in turn that Philip’s defaults were caused by short-term cash shortages, not long-term unsustainable debts.",
+      "question": "Which choice best states the main idea of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Analysis of the earliest available records of a sovereign state’s finances can be found not in the work of Brewer but in that of Drelichman and Voth."
+        },
+        {
+          "label": "B",
+          "text": "The research by Drelichman and Voth suggests that the logistics of ruling both Spain and Northern Catalonia led to short-term problems with cash that forced Philip II to default on his debts."
+        },
+        {
+          "label": "C",
+          "text": "Drelichman and Voth advanced the field of research on European early modern state finance by assembling a novel collection of evidence that gave them insight into Philip II’s debt defaults."
+        },
+        {
+          "label": "D",
+          "text": "Drelichman and Voth’s research on Philip II’s debt defaults builds on earlier work by Brewer, adding nuance to the earlier work’s findings."
+        }
+      ],
+      "answer": "C",
+      "explanation": "文章重点是 Drelichman 和 Voth 的\"独特贡献\"：重建了现存最早的国家年度财政记录，并由此发现腓力二世违约是因为短期现金短缺。C 概括了\"新证据 + 推进领域\"。B 的\"统治两地的后勤问题\"文中没说。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0011",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The subscription economy has rapidly expanded to include a wide range of products—from books to cloud storage—in part because consumers appreciate the convenience of automatic payments. But as a study by Ben Klopack and team shows, consumers are typically inattentive to automatic payments and remain subscribed to services long after their value has worn off. The study also found that subscribers were much more likely to discontinue a service when they had to make an active renewal decision (for example, when they need to update payment information to remain subscribed) than at other times. The researchers therefore concluded that a regulation requiring all subscribers to complete payments manually would likely ______.",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "deter attentive consumers from subscribing in the first place but would have little effect on whether inattentive consumers decide to subscribe."
+        },
+        {
+          "label": "B",
+          "text": "decrease subscribers’ valuation of the subscription services at a faster rate than if no such regulation were implemented."
+        },
+        {
+          "label": "C",
+          "text": "enable dissatisfied subscribers to save more money than they would without such a regulation in place but at the expense of a feature that may have induced them to subscribe initially."
+        },
+        {
+          "label": "D",
+          "text": "result in reduced average subscription durations, but the overall experience of the longest-subscribing consumers would improve"
+        }
+      ],
+      "answer": "C",
+      "explanation": "研究发现消费者不注意自动扣费，在需要主动续费时更容易退订。所以强制手动付款会让不满意的人更容易退订、省钱；但自动付款的便利本来是吸引人订阅的原因之一，这个好处就没了。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0023",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Community science, which involves professional scientists collaborating with members of the public to study a topic, is often an effective and engaging way to conduct research. __It can increase the amount of data researchers can collect, offer insight into the daily life of a scientist, and spark youth interest in science.__ This approach was essential to the success of biologist Abbigail Merrill and colleagues’ study of how weather relates to a butterfly’s flower choice, which included findings from hundreds of students and community members in northwestern Arkansas.",
+      "question": "Which choice best states the function of the underlined sentence in the text as a whole?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "It offers details to clarify the claim made in the previous sentence."
+        },
+        {
+          "label": "B",
+          "text": "It establishes the limits of the conclusion presented in the sentence that follows."
+        },
+        {
+          "label": "C",
+          "text": "It provides a contrast with an idea presented in the previous sentence."
+        },
+        {
+          "label": "D",
+          "text": "It identifies the purpose of the study described in the sentence that follows."
+        }
+      ],
+      "answer": "A",
+      "explanation": "前一句说社区科学\"有效且吸引人\"；划线句具体列出它的好处（数据更多、了解科学家日常、激发青少年兴趣），是对前一句观点的具体说明。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0012",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Namibia has classified the house sparrow as an invasive species that could harm some of the country’s native species. But researchers Alejandro Camacho and Jason McLachlan have pointed out that “invasive” and “native” are labels that describe temporary circumstances. Changes in Earth’s climate may force animals from their current ranges. Climate changes may also create good habitats in areas where a species couldn’t live previously. These observations suggest that ______",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "changes in Earth’s climate are likely to result in the house sparrow establishing itself as a native species in locations other than Namibia."
+        },
+        {
+          "label": "B",
+          "text": "Namibia was previously home to some house sparrows but they were outcompeted by invading species."
+        },
+        {
+          "label": "C",
+          "text": "it’s appropriate for Namibia to designate certain species as invasive but the country should designate the house sparrow as native."
+        },
+        {
+          "label": "D",
+          "text": "Namibia may eventually need to reexamine its designation of the house sparrow as invasive."
+        }
+      ],
+      "answer": "D",
+      "explanation": "研究者指出\"入侵\"和\"本土\"只是暂时状态，气候变化会改变物种分布。所以纳米比亚以后可能需要重新评估把麻雀列为入侵物种的做法。A 只说麻雀在别处可能成为本土物种，没有回到纳米比亚的分类问题。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0013",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Password strength meters (PSMs) provide real-time feedback to users during the password-creation process about how secure a potential password is. PSMs often include “nudges”—design elements meant to encourage the creation of robust passwords. Other PSMs provide direct guidance on how to create strong passwords. A research team found that the strongest passwords resulted from a combination of these approaches. The team also found that the specific type of nudge (reciprocity, compensation, etc.) did not significantly affect user behavior. It therefore follows that when creating passwords, users receiving ______",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "both compensation and reciprocity nudges would not be expected to create stronger passwords than users receiving reciprocity nudges only, although users receiving direct guidance would be expected to create stronger passwords than users receiving either type of nudge."
+        },
+        {
+          "label": "B",
+          "text": "direct guidance would not be expected to create stronger passwords than users receiving compensation nudges, although users receiving compensation nudges would be expected to create stronger passwords than users receiving reciprocity nudges."
+        },
+        {
+          "label": "C",
+          "text": "reciprocity nudges would not be expected to create stronger passwords than users receiving compensation nudges, although users receiving both direct guidance and reciprocity nudges would be expected to create stronger passwords than users receiving only reciprocity nudges."
+        },
+        {
+          "label": "D",
+          "text": "both direct guidance and reciprocity nudges would not be expected to create stronger passwords than users receiving reciprocity nudges only, although users receiving this combination would be expected to create stronger passwords than users receiving both direct guidance and compensation nudges."
+        }
+      ],
+      "answer": "C",
+      "explanation": "两条结论：（1）直接指导 + 助推的组合效果最好；（2）助推的具体类型没有显著差别。C 正好对应：互惠式和补偿式助推效果差不多；但\"直接指导 + 互惠式助推\"会比只有互惠式助推更好。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0024",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Beth Shapiro and other researchers studying the history of organisms have long utilized ancient DNA—DNA recovered from ancient organic material that has been preserved under natural conditions. However, Michael G. Campana and colleagues' 2017 study of the evolutionary origins of a fungal pathogen affecting bats instead relied on historical DNA—genomic data incidentally preserved in specimens that are housed in natural history collections—__thus capitalizing on the research potential offered by a vast but hitherto relatively underutilized source of insight into the biological past__.",
+      "question": "Which choice best describes the function of the underlined portion in the text as a whole?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "It specifies potential applications of the approach that Campana and colleagues used in their study."
+        },
+        {
+          "label": "B",
+          "text": "It emphasizes the importance of Campana and colleagues’ findings about the DNA of pathogens."
+        },
+        {
+          "label": "C",
+          "text": "It offers commentary on the significance of the approach that Campana and colleagues used for their study."
+        },
+        {
+          "label": "D",
+          "text": "It explains why the research methodology selected by Campana and colleagues is not widely used."
+        }
+      ],
+      "answer": "C",
+      "explanation": "划线部分 \"thus capitalizing on the research potential offered by a vast but hitherto relatively underutilized source…\" 评价了 Campana 等人所用方法（利用博物馆标本里的历史 DNA）的意义：利用了一个巨大却很少被用到的资源。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0025",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "cross_text_connections",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Text 1\nThomas Piketty’s book Capital in the Twenty-First Century has a more rigorous structure than its sequel, Capital and Ideology. While the first book’s chapters all contribute to bolstering a clear, coherent argument about income inequality, the second book’s digressions on subjects such as the history of vegetarian diets in India do not just make the book tedious but also muddy its reasoning.\nText 2\nCapital and Ideology has different aims than Piketty’s earlier books. It should be judged not just in the context of Piketty’s previous work but placed next to books like Robert Burton’s Anatomy of Melancholy, in which the stated theme of the varieties of melancholy is mainly an excuse for a polymath to map his own mind. Even when sections do not explicitly support the central thesis, they link to each other in intriguing ways. None of them should be considered extraneous.",
+      "question": "Based on the texts, the author of Text 1 would most likely agree with the author of Text 2 on which point?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Capital and Ideology is notably different in structure from some of Piketty’s earlier work."
+        },
+        {
+          "label": "B",
+          "text": "The material in Capital and Ideology on vegetarian diets in India is essential to the book."
+        },
+        {
+          "label": "C",
+          "text": "Capital in the Twenty-First Century is a superior book to Capital and Ideology."
+        },
+        {
+          "label": "D",
+          "text": "Capital and Ideology was influenced by the writing of Robert Burton."
+        }
+      ],
+      "answer": "A",
+      "explanation": "Text 1 认为续作的结构不如前作严谨；Text 2 认为续作目标不同，要用不同标准评价。两人都承认：《资本与意识形态》在结构上和 Piketty 之前的作品明显不同。B、C 只有一方同意。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0014",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "A team of public transportation experts in Detroit is creating a new streetcar stop for the Woodward Avenue Streetcar system that will service a neighborhood in which a stop does not currently exist. To decide where to place the stop, the team is using a survey from ten years ago that asked how far neighborhood residents would be willing to walk to a streetcar stop. The team also looked at studies showing that people’s willingness to walk to public transit is influenced by factors like weather and the presence of paved sidewalks and available crosswalks. A researcher has argued that the survey does not accurately reflect the feelings of today’s residents of this neighborhood.",
+      "question": "Which finding, if true, would most directly support the researcher’s claim?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The number of sidewalks and crosswalks in the neighborhood that the streetcar stop will service has increased substantially in the last ten years."
+        },
+        {
+          "label": "B",
+          "text": "Residents of Detroit are much less likely to use public transit on rainy days than on clear days."
+        },
+        {
+          "label": "C",
+          "text": "There has been a sharp increase in the last ten years in cyclists who use the roads in the neighborhood that the streetcar stop will service."
+        },
+        {
+          "label": "D",
+          "text": "Current users of the Woodward Avenue Streetcar are satisfied with the number of stops along the line."
+        }
+      ],
+      "answer": "A",
+      "explanation": "研究表明人行道和人行横道会影响人们愿不愿意走路去车站。如果过去十年社区的人行道和人行横道大幅增加，居民现在可能愿意走更远，十年前的调查就不准了。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0026",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The following text is adapted from the 1940 novel The Hamlet by William Faulkner. In Mississippi, a man is riding a horse toward the residence of a man he intends to meet with about a business matter.\nHe was breathing hard but not because he had been galloping. On the contrary, since he had approached near enough to his destination to believe he could have seen smoke if there had been smoke, he had ridden slower and slower. Nevertheless he now sat the horse before the gap in the fence, breathing hard enough through his nose and even sweating a little, looking at the sagging broken-backed cabin set in its inevitable treeless and grassless plot and weathered to the color of an old bee-hive, with that expression of tense and rapid speculation of a man approaching a dud howitzer [artillery] shell.",
+      "question": "Which choice best states the main purpose of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "To contrast the man’s desire to attend the meeting with his awareness of the risk involved in attending it"
+        },
+        {
+          "label": "B",
+          "text": "To compare the upcoming meeting to a far more serious experience from earlier in the man’s life"
+        },
+        {
+          "label": "C",
+          "text": "To depict the man’s insistence on meeting despite the inconvenience of traveling on horseback"
+        },
+        {
+          "label": "D",
+          "text": "To portray the man’s anxiety about the meeting as reflected by his physical state and demeanor"
+        }
+      ],
+      "answer": "D",
+      "explanation": "他不是因为骑得快而喘气，反而越骑越慢；他喘着粗气、微微出汗，脸上带着\"走近一枚哑弹时\"那种紧张盘算的表情。这些身体状态和神态都在表现他对这次会面的不安。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0015",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "central_ideas",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "James Fong and his team claim to have discovered a new color, which they named olo. Olo is a very saturated blue-green color that can't be seen with the human eye under natural conditions. In the human eye, long, medium, and short cones in the retina help sense bright light and color. Olo can only be seen by activating the medium cones alone. Fong and team activated these cones by using a targeted laser technology to stimulate just the medium cone cells.",
+      "question": "According to the text, how can the color olo be seen?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "By activating only the medium cones in the retina"
+        },
+        {
+          "label": "B",
+          "text": "By activating the long, medium, and short cones in the retina"
+        },
+        {
+          "label": "C",
+          "text": "By activating both the long and short cones in the retina"
+        },
+        {
+          "label": "D",
+          "text": "By activating only the long cones in the retina"
+        }
+      ],
+      "answer": "A",
+      "explanation": "文中直接说 \"Olo can only be seen by activating the medium cones alone\"，研究者用激光只刺激中视锥细胞。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0016",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Editor Jared Shurin's enormous 2023 anthology The Big Book of Cyberpunk comprises 108 stories. Shurin's volume is chronologically expansive, featuring such stories as James Tiptree Jr.'s \"The Girl Who Was Plugged In\" (1973) and Erica Satifka's \"Act of Providence\" (2021). In his introduction, Shurin defines cyberpunk as a subgenre of speculative fiction concerning \"the influence of technology on the scale, the pace, or the pattern of human affairs\"; however, some critics assert that __cyberpunk is a literary movement that is in large part aesthetic rather than idea driven__.",
+      "question": "Which quotation from a literary critic would be the most effective evidence in support of the underlined claim?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\"Not all the stories anthologized in The Big Book of Cyberpunk were first published as stand-alone short stories in magazines or journals: for example, qntm's 2021 story 'Lena' was originally self-published on the author's site qntm.org.\""
+        },
+        {
+          "label": "B",
+          "text": "\"The stories in The Big Book of Cyberpunk share a number of common themes indicative of cyberpunk as a whole: body modification; resistance to authority; the ways in which technological advancements alter human behavior.\""
+        },
+        {
+          "label": "C",
+          "text": "\"Shurin's characterization of cyberpunk is remarkably generous: it is a categorization that might well serve for the entire field of science fiction in general, rather than cyberpunk in particular.\""
+        },
+        {
+          "label": "D",
+          "text": "\"A key component of cyberpunk that differentiates it from other subgenres of science fiction is an affection for the totems of 1980s pop culture, such as the mirrored sunglasses that were then popular.\""
+        }
+      ],
+      "answer": "D",
+      "explanation": "划线观点：赛博朋克很大程度上是一种\"美学\"运动，而不是由思想驱动。D 说赛博朋克区别于其他科幻的关键是对 80 年代流行文化符号（如镜面墨镜）的喜爱，这是美学特征，直接支持该观点。C 只批评 Shurin 的定义太宽。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0017",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Philoctetes is a play by Sophocles that was first performed in 409 BCE. In the play, Odysseus and Neoptolemus must retrieve Philoctetes—a master archer who is believed necessary for the Greeks to win the Trojan War—from a cave on a deserted island where Odysseus and others had abandoned him with a debilitating injury earlier in the war. Odysseus suggests that the plan for returning with Philoctetes rests on Neoptolemus not having been part of the group that abandoned him: ______",
+      "question": "Which quotation from Philoctetes most effectively illustrates the claim?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\"Since the prize of victory is so dear, / Endure it [acting deceitfully]—We'll be just another day / But now, for one brief hour, devote thyself / To me serve me without shame.\""
+        },
+        {
+          "label": "B",
+          "text": "\"Go near now silently, and make me know / If still he persevere, and hold this spot, / Or have roamed elsewhere, that informed of this / I may proceed with what remains to say, / And we may act in concert.\""
+        },
+        {
+          "label": "C",
+          "text": "\"Now let me show, why thine approach to him / Is safe and trustful as mine cannot be / Thou didst sail forth, not to redeem thine oath, / Nor by constraint, nor with the foremost band. / All which reproaches I must bear:\""
+        },
+        {
+          "label": "D",
+          "text": "\"No moment for this talk, / Lest he discern my coming, and I lose / The scheme, wherewith I think to catch him soon.\""
+        }
+      ],
+      "answer": "C",
+      "explanation": "要说明奥德修斯认为计划能成功是因为涅俄普托勒摩斯没参与抛弃菲罗克忒忒斯。C 中奥德修斯说：你接近他是安全的，而我不行，因为你当初没有随首批船队出航，那些指责只能由我承担。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0027",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "cross_text_connections",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Text 1\nThe novels of Henry James changed stylistically starting in 1902, becoming more demanding and featuring a much more measured pace than his earlier works. __This places a burden on readers that they may not be prepared for: James's late novels are some of the best he wrote, but they are not for everyone.__\nText 2\nThe films of Martin Scorsese released starting in 2016 have the same place in his filmography that the late novels of Henry James have in his bibliography. Both are works by proven masters—James had published The American (1877); Scorsese had directed Mean Streets (1973)—who began to make demanding works, such as James's The Wings of the Dove (1902) and Scorsese's Silence (2016), that ask more of their audiences than their earlier works do but give more in return.",
+      "question": "Based on the texts, how would the author of Text 2 most likely respond to the underlined claim in Text 1?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "By arguing that James's novels cannot be fully understood without also considering Scorsese's films"
+        },
+        {
+          "label": "B",
+          "text": "By conceding that James's The American is a superior novel to The Wings of the Dove"
+        },
+        {
+          "label": "C",
+          "text": "By asserting that both James and Scorsese ought to be considered masters of their chosen art forms"
+        },
+        {
+          "label": "D",
+          "text": "By agreeing that James's late novels are excellent but can be challenging for their readers"
+        }
+      ],
+      "answer": "D",
+      "explanation": "Text 1 划线句：James 后期小说要求读者付出更多，虽然是他最好的作品之一，但不适合所有人。Text 2 说这些作品\"对观众要求更高，但回报也更多\"，即同意它们很出色但有挑战性。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0018",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Within higher education, studying philosophy requires that students be conversant with the field’s foundational texts and historical figures. By contrast, doing philosophy within or beyond the academy demands the creative, self-directed application of acquired expertise to enduring questions about the nature of existence and knowledge. While both approaches engage with influential figures, those who do philosophy treat such figures as vital interlocutors who facilitate new insights rather than as ossified authorities who, though relevant to the present, primarily represent the discipline’s past.",
+      "question": "Based on the text, which choice best describes the relationship between doing philosophy and studying philosophy?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Doing philosophy helps students formulate concrete solutions to practical issues, whereas studying philosophy prioritizes engagement with historical arguments in the field."
+        },
+        {
+          "label": "B",
+          "text": "Doing philosophy involves developing novel ideas through imagined dialogue with past philosophers based on knowledge of those philosophers’ views acquired by studying philosophy."
+        },
+        {
+          "label": "C",
+          "text": "Doing philosophy requires students to challenge the ideas articulated by past philosophers, especially when these ideas are broadly accepted by other people studying philosophy."
+        },
+        {
+          "label": "D",
+          "text": "Doing philosophy represents a departure from the norms that govern scholarly inquiry, whereas studying philosophy requires conforming to these norms."
+        }
+      ],
+      "answer": "B",
+      "explanation": "\"studying philosophy\" 是熟悉经典文本和历史人物；\"doing philosophy\" 是用学到的知识创造性地思考，把过去的哲学家当作\"对话者\"来获得新见解。B 完整对应。A 的\"实际问题\"、C 的\"挑战\"、D 的\"偏离学术规范\"文中都没说。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0019",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Jean-Bernard Caron and colleagues recently discovered a cache of jellyfish fossils in the Burgess Shale, a site in the Canadian Rockies that is rich in fossils from the Cambrian period (over 500 million years ago). Caron and colleagues claim that these are the oldest jellyfish fossils ever discovered. In the past twenty years, two sites in China and the United States have yielded fossils of a similar age that some experts believe are most likely jellyfish due to their shapes and the appearance of projecting tentacles. But Caron and colleagues argue that the apparent tentacles are in fact the comb rows of ctenophores, gelatinous animals that are only distantly related to jellyfish.",
+      "question": "Which statement, if true, would most directly weaken the claim by Caron and colleagues about the fossils found in China and the United States?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Sites in the Canadian Rockies from later periods than the Cambrian period have yielded fossils that have been conclusively identified as ctenophore fossils."
+        },
+        {
+          "label": "B",
+          "text": "The fossils found in China and the United States are so poorly preserved that though they cannot be conclusively identified as jellyfish, they cannot be conclusively identified as ctenophores either."
+        },
+        {
+          "label": "C",
+          "text": "While ctenophore fossils have been discovered in China and the United States, they have never been discovered in the Burgess Shale."
+        },
+        {
+          "label": "D",
+          "text": "The fossils discovered by Caron and colleagues in the Burgess Shale were better preserved than the fossils discovered by other researchers in China and the United States."
+        }
+      ],
+      "answer": "B",
+      "explanation": "Caron 等人断定中国和美国的化石是栉水母而不是水母。B 说这些化石保存太差，既不能确定是水母，也不能确定是栉水母，说明 Caron 等人的判断缺乏依据。A 只讲加拿大后来的化石，和中美化石无关。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0020",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Cover crops, such as teff, are planted by many farmers between main growing seasons. While these crops are known for increasing biodiversity, Axel Don and his coauthor argued in a 2015 study that cover crops' role in supporting soil carbon sequestration deserves more attention. Cover crops remove carbon dioxide (CO₂) from the air and convert it to organic compounds; some of these compounds are stored in the soil as soil organic carbon (SOC), which contributes to the buildup of SOC stocks over time. Based on data from numerous farm fields, Don and his coauthor concluded that cover crops contribute meaningfully to soil carbon sequestration and, if widely adopted, could help offset agricultural emissions of atmospheric CO₂ and other greenhouse gases.",
+      "question": "Which finding, if true, would be most consistent with Don and his coauthor's conclusion?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Teff captures considerably more CO₂ in fields where it is the sole cover crop compared with fields where it is grown alongside other species of cover crops."
+        },
+        {
+          "label": "B",
+          "text": "Cover crops generally exhibit reduced carbon sequestration rates in fields exposed to high levels of greenhouse gas emissions compared with fields exposed to low levels of those emissions."
+        },
+        {
+          "label": "C",
+          "text": "SOC stocks vary more in fields where cover crops have been grown for decades compared with fields where cover crops have only recently been introduced."
+        },
+        {
+          "label": "D",
+          "text": "SOC stocks tend to be significantly lower in fields without cover crops compared with fields where cover crops have been grown for several years."
+        }
+      ],
+      "answer": "D",
+      "explanation": "结论：覆盖作物能显著增加土壤碳储存。D 说没有覆盖作物的土地土壤有机碳明显更低，直接支持。C 只说\"变化更大\"，变化大不等于储量多。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0021",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_quantitative",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "To investigate the influence of certain estrogen-responsive neurons on energy expenditure, biologist Stephanie Correa et al. treated female and male mice with either saline solution or clozapine-N4-oxide (CNO), which activates the neurons. Monitoring the activity levels of the mice by measuring how frequently the animals broke infrared beams crossing their enclosures, Correa et al. found that the mice in their study showed sex-specific differences in response to neuron activation: ______",
+      "question": "Which choice most effectively uses data from the graph to complete the assertion?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "the four groups of mice differed greatly in their activity levels before treatment but showed identical activity levels at the end of the monitoring period."
+        },
+        {
+          "label": "B",
+          "text": "saline-treated females showed substantially more activity at certain points in the monitoring period than saline-treated males did."
+        },
+        {
+          "label": "C",
+          "text": "CNO-treated females showed more activity relative to saline-treated females than CNO-treated males showed relative to saline-treated males."
+        },
+        {
+          "label": "D",
+          "text": "CNO-treated females showed a substantial increase and then decline in activity over the monitoring period, whereas CNO-treated males showed a substantial decline in activity followed by a steep increase."
+        }
+      ],
+      "answer": "C",
+      "explanation": "关键是比较 CNO 组和生理盐水组。雌性：CNO（灰色星形）大多远高于生理盐水（黑色三角）；雄性：CNO（空心圆）和生理盐水（方块）差距小得多。所以 CNO 对雌性活动量的影响比对雄性大。D 只描述两条线的走势，没有和对照组比较，体现不了\"性别差异\"。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/prac-mice.png"
+    },
+    {
+      "id": "rw-ei-0008",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "rhetorical_synthesis",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "While researching a topic, a student has taken the following notes:\n• Uzbek is a language in the Turkic language family.\n• In Uzbek, a noun takes a different form when that noun functions as a location in a sentence.\n• The Uzbek noun xona (room) is combined with the locative suffix -da to become the locative noun xonada (in the room).\n• Danish is a language in the Germanic language family.\n• In Danish, nouns do not change form to indicate location.\n• In Danish, nouns used as a location must be indicated by prepositions such as i (in) or pa (on).",
+      "question": "The student wants to emphasize a difference between Uzbek and Danish nouns. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Though nouns in Uzbek change form to indicate location, this Turkic language belongs to a different language family than Danish does."
+        },
+        {
+          "label": "B",
+          "text": "To indicate location in Uzbek, a suffix is appended to a noun, but in Danish, the noun is unchanged and a preposition is used."
+        },
+        {
+          "label": "C",
+          "text": "In Uzbek, nouns take a different form when they function as a location, as the language belongs to the Turkic family; Danish, however, belongs to the Germanic family."
+        },
+        {
+          "label": "D",
+          "text": "Uzbek and Danish belong to two distinct language families; the former is in the Turkic family, while the latter is a Germanic language."
+        }
+      ],
+      "answer": "B",
+      "explanation": "要强调乌兹别克语和丹麦语名词的\"区别\"。B 直接对比：乌兹别克语在名词后加后缀表示位置，丹麦语名词不变、用介词。A、C、D 比较的都是语系，不是名词。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0022",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_quantitative",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Auxins are a class of hormones that influence plant growth, including leaf orientation (the tendency of leaves to be larger on one side of their long central axis than the other). University of California, Berkeley biologist Ciera Martinez and colleagues noted that in certain plants in which leaves grow in pairs, auxins will typically be concentrated in opposite sides of each leaf in the pair (e.g., on the left side of one leaf in the pair and the right side of the other). Accordingly, they hypothesized that paired leaves should tend to show opposite-side orientation, and they tested their hypothesis by examining paired leaves from several species of grapevines.",
+      "question": "Which choice best describes data from the graph that support Martinez and colleagues’ hypothesis?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "In the summer grape, Amur grape, and July grape, all the leaf pairs show opposite-side orientation."
+        },
+        {
+          "label": "B",
+          "text": "Although the exact ratio varies by species, the summer grape, Amur grape, and July grape all show more leaf pairs with opposite-side orientations than with same-side orientations."
+        },
+        {
+          "label": "C",
+          "text": "The number of leaf pairs showing opposite-side orientation is fairly high in the Amur grape, but not as high as it is in the July grape."
+        },
+        {
+          "label": "D",
+          "text": "Although the number of leaf pairs showing same- side orientation is fairly high in the July grape, it is much lower in both the summer grape and Amur grape."
+        }
+      ],
+      "answer": "B",
+      "explanation": "假说：成对的叶子应该倾向于\"异侧\"朝向。图中三种葡萄的 Opposite side 柱子都比 Same side 高，虽然比例不同。A 说\"全部\"异侧，但图中 Same side 也有不少。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/prac-grape.png"
+    },
+    {
+      "id": "rw-ii-0023",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Soil thawing in Alaska has been accelerating, potentially enabling increased carbon dioxide (CO₂) absorption through greater productivity of Port Clarence Indian paintbrush (Castilleja caudata) plants and other vegetation, but also potentially enabling increased CO₂ output through greater heterotrophic respiration (CO₂ generated by the activity of soil microorganisms). Hydrologist Yonghong Yi and her colleagues modeled seasonal changes in net CO₂ in a landscape grid of 1 square kilometer (km²) cells and again in a grid of 10 km² cells, which are finer resolutions than most models of net CO₂ have achieved.\nThe researchers concluded that variations in the landscape may affect net CO₂ in ways that most models are too coarse to capture.",
+      "question": "Which finding from the researchers' study, if true, would most directly support the researchers' conclusion?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "When seasonal fluxes in average CO₂ absorption and heterotrophic respiration were modeled using a grid of 1 km² cells, much more data were generated than when seasonal fluxes were modeled using a grid of 10 km² cells, though the two models reported identical net CO₂."
+        },
+        {
+          "label": "B",
+          "text": "Higher average heterotrophic respiration rates were found for summer months than for winter months when modeled using either a grid of 1 km² cells or a grid of 10 km² cells."
+        },
+        {
+          "label": "C",
+          "text": "Lower average heterotrophic respiration rates were found for autumn months when modeled using a grid of 1 km² cells than when modeled using a grid of 10 km² cells."
+        },
+        {
+          "label": "D",
+          "text": "No correlations between seasonal variations in average heterotrophic respiration and CO₂ absorption by C. caudata and other plant species were found when modeled using either a grid of 1 km² cells or a grid of 10 km² cells."
+        }
+      ],
+      "answer": "C",
+      "explanation": "结论：地形差异会以粗糙模型捕捉不到的方式影响净 CO₂。C 说用 1 km² 细网格和 10 km² 粗网格算出的秋季异养呼吸率不同，说明分辨率会改变结果，细节被粗模型漏掉了。A 说两种模型净 CO₂ 相同，反而削弱结论。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0024",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "[Excavations at Malia, an] archaeological site on the Mediterranean island of Crete have shown that significant changes to building styles—changes consistent with an influx of people from another culture elsewhere in the Mediterranean—occurred from the Middle Bronze Age to the Late Bronze Age. In a 2022 study, however, Tristan Carter and Vassilis Kilikoglou found that obsidian-object production methods at Malia stayed remarkably consistent during this architectural transition, which they interpret as indicative of local cultural continuity in the Middle and Late Bronze Ages.",
+      "question": "Which finding, if true, would most directly weaken Carter and Kilikoglou’s argument?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Changes to buildings like those that occurred at Malia have not been linked to changes in obsidian-object production methods in other Mediterranean cultures during the Middle and Late Bronze Ages."
+        },
+        {
+          "label": "B",
+          "text": "The methods used to produce obsidian objects at Malia during the Middle and Late Bronze Ages were also used by some other Mediterranean cultures in the period."
+        },
+        {
+          "label": "C",
+          "text": "The obsidian-object production method that was most common among other Mediterranean cultures during the Middle and Late Bronze Ages was more efficient than the method used at Malia."
+        },
+        {
+          "label": "D",
+          "text": "The obsidian used to produce objects at Malia was transported to Crete from the same source elsewhere in the Mediterranean throughout the Middle and Late Bronze Ages."
+        }
+      ],
+      "answer": "B",
+      "explanation": "Carter 和 Kilikoglou 认为马利亚的黑曜石制作方法不变，说明当地文化延续、没有外来人口取代。如果其他地中海文化也用同样的方法（B），那外来人口带来的也可能是同样的方法，方法不变就不能证明文化延续。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "note": "原文档开头缺了几个词，方括号里是补上的。"
+    },
+    {
+      "id": "rw-ii-0025",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The manufacture of vessels using stoneware clays presents notable technical challenges compared with the making of earthenware vessels. While earthenware (which is relatively porous and fragile) is fired at temperatures between 950°C and 1,100°C, stoneware (which is dense and impervious to liquid) must be heated to around 1,300°C. The right kind of clay must be found for stoneware, and a kiln must be made that can heat the clay to the requisite temperature. While there is archaeological evidence of stoneware in China during periods that predate the historical record, European clay vessels were exclusively earthenware until the fourteenth century, when stoneware (and, subsequently, porcelain, another clay material) first appeared there. This suggests that ______",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "historical records regarding Europe are not sufficient to determine when stoneware first appeared there."
+        },
+        {
+          "label": "B",
+          "text": "earthenware first appeared in China sometime around the fourteenth century."
+        },
+        {
+          "label": "C",
+          "text": "kilns that could heat clay to 950°C did not appear in Europe until the fourteenth century."
+        },
+        {
+          "label": "D",
+          "text": "any clay vessels made in Europe before the fourteenth century were porous."
+        }
+      ],
+      "answer": "D",
+      "explanation": "文中说陶器（earthenware）多孔易碎，炻器（stoneware）致密不透水；欧洲在 14 世纪之前只有陶器。所以 14 世纪之前欧洲的陶瓷器皿都是多孔的。C 错在 950°C 是陶器的温度，欧洲早就能达到。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0026",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Corinne Dale is among several scholars of medieval literature who have embraced ecocriticism, a methodology that examines the relationship between literature and the environment, often in the service of environmental advocacy. Dale argues, for instance, that early English riddles, whose speakers are nonhuman entities (e.g., animals, natural phenomena, etc.) recounting their interactions with humans, are especially ripe for ecocritical interpretations. Noting the vast cultural gulf that separates us from medieval people, however, other scholars caution that this methodology risks imposing on these texts modern values that would likely have been unthinkable to their creators. Ecocriticism of early English riddles seeking to effectively assuage this concern would thus need to ______",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "ensure that interpretations attributing an environmental ethic to the riddles can be corroborated by attitudes toward the natural world as they are reflected in other documents from the period."
+        },
+        {
+          "label": "B",
+          "text": "demonstrate that the riddles' presentation of the natural world from the perspective of nonhuman entities fundamentally differs from most depictions of nature found in other literary genres from the period."
+        },
+        {
+          "label": "C",
+          "text": "illustrate through close attention to the riddles' textual details that medieval attitudes toward the natural world were more heterogeneous than is commonly supposed."
+        },
+        {
+          "label": "D",
+          "text": "avoid prioritizing arguments positioning that historical views of the natural world as they are conveyed in the riddles may be of particular relevance to the aims of modern environmental advocates."
+        }
+      ],
+      "answer": "A",
+      "explanation": "其他学者担心生态批评会把现代价值观强加给中世纪文本。要消除这个顾虑，就要证明谜语里的环境伦理在同时期其他文献对自然的态度中也能找到印证（A），也就是说这种观点在当时本来就存在。",
+      "tags": [
+        "错题本",
+        "阅读错题"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
     }
   ]
 }
