@@ -213,3 +213,68 @@ grant select, insert on public.pilot_error_reports to authenticated;
 drop trigger if exists pilot_error_reports_stamp on public.pilot_error_reports;
 create trigger pilot_error_reports_stamp before insert on public.pilot_error_reports
   for each row execute function public.stamp_pilot_attempt();
+
+-- 9. 学习语言偏好：每个登录的人一行（网站界面、解析、单词三项分开设置）
+-- 访客的偏好只存在浏览器里；试点学生登录后存在这里，换设备登录时以这里为准。
+-- 设置只影响界面、解析和单词释义：SAT 题目、选项和限时模考永远是英文。
+-- 没有这一行 = 还没完成首次设置，网站会弹出设置引导（已经建好的账号也一样）。
+create table if not exists public.user_preferences (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  ui_language text not null default 'en' check (ui_language in ('en', 'zh')),
+  explanation_language text not null default 'en' check (explanation_language in ('en', 'zh', 'both')),
+  vocabulary_language text not null default 'en' check (vocabulary_language in ('en', 'both', 'zh')),
+  onboarding_completed boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.user_preferences enable row level security;
+drop policy if exists "read own prefs, admin reads all" on public.user_preferences;
+create policy "read own prefs, admin reads all" on public.user_preferences
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "insert own prefs" on public.user_preferences;
+create policy "insert own prefs" on public.user_preferences
+  for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "update own prefs" on public.user_preferences;
+create policy "update own prefs" on public.user_preferences
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- 不能删除，只能改
+revoke delete on public.user_preferences from anon, authenticated;
+grant select, insert, update on public.user_preferences to authenticated;
+-- updated_at 用浏览器传来的修改时间（离线改的设置联网后才上传，靠它判断哪边更新），但不能超过服务器时间
+create or replace function public.stamp_user_preferences()
+returns trigger language plpgsql as $$
+begin
+  if new.updated_at is null or new.updated_at > now() then new.updated_at := now(); end if;
+  return new;
+end;
+$$;
+drop trigger if exists user_preferences_stamp on public.user_preferences;
+create trigger user_preferences_stamp before insert or update on public.user_preferences
+  for each row execute function public.stamp_user_preferences();
+
+-- 10. 试点语言使用记录：只追加，不修改
+-- 看解析时用的语言（按偏好自动显示 default / 学生自己切换 toggle）、查词时显示了哪种释义、首次设置是保存还是跳过。
+-- 只是辅助证据：选中文、点开中文解析不代表英语不好，不进入能力判断。
+create table if not exists public.pilot_language_events (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  event text not null check (event in ('explanation_view', 'vocab_view', 'preferences_set')),
+  language text not null check (language in ('en', 'zh', 'both')),
+  trigger text not null default 'default' check (trigger in ('default', 'toggle', 'save', 'skip')),
+  question_id text check (length(question_id) <= 80),
+  word text check (length(word) <= 60),
+  source text not null default 'practice' check (length(source) <= 30),
+  created_at timestamptz not null default now(),
+  received_at timestamptz not null default now()
+);
+create index if not exists pilot_language_events_user_created on public.pilot_language_events (user_id, created_at);
+alter table public.pilot_language_events enable row level security;
+drop policy if exists "pilot inserts own language events" on public.pilot_language_events;
+create policy "pilot inserts own language events" on public.pilot_language_events
+  for insert to authenticated with check (user_id = auth.uid() and public.is_active_pilot());
+drop policy if exists "pilot reads own language events, admin reads all" on public.pilot_language_events;
+create policy "pilot reads own language events, admin reads all" on public.pilot_language_events
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+grant select, insert on public.pilot_language_events to authenticated;
+drop trigger if exists pilot_language_events_stamp on public.pilot_language_events;
+create trigger pilot_language_events_stamp before insert on public.pilot_language_events
+  for each row execute function public.stamp_pilot_attempt();

@@ -111,8 +111,7 @@
     const b = e.target.closest('[data-go]'); if (!b) return;
     if (b.dataset.go === 'filters') togglePanel('filters', true);
     if (b.dataset.go === 'lang') {
-      try { localStorage.setItem('sat-lang', I18N.lang() === 'en' ? 'zh' : 'en'); } catch {}
-      location.reload();
+      I18N.setLang(I18N.lang() === 'en' ? 'zh' : 'en');
     }
   });
   $('qnav-btn').addEventListener('click', () => { renderGrid(); togglePanel('qgrid-panel'); });
@@ -316,14 +315,13 @@
     if (input) input.disabled = true;
 
     let html = `<div class="result ${correct ? 'ok' : 'bad'}">
-      <h3>${correct ? esc(t('答对了')) : t('答错了，正确答案是 {x}', { x: esc(q.answer) })}</h3>
-      <p>${esc(q.explanation)}</p>`;
-    if (q.choice_explanations) {
-      html += '<dl>' + Object.entries(q.choice_explanations).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
-    }
+      <h3>${correct ? esc(t('答对了')) : t('答错了，正确答案是 {x}', { x: esc(q.answer) })}</h3>`;
+    // 解析按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。题目本身始终是英文
+    html += window.Prefs ? Prefs.explain(q, { source: 'practice' }) : `<p>${esc(q.explanation)}</p>`;
     if (!correct) html += `<button type="button" class="pill similar" data-similar="${esc(q.id)}">${esc(t('再来一道同类题'))}</button>`;
     $('result').innerHTML = html + '</div>';
     renderMath($('result'));
+    window.Prefs?.markShown($('result'));
   }
 
   // 做错以后再来一道同技能的题（没有同技能的就找同题型的），优先选还没做对过的
@@ -390,8 +388,7 @@
       const saved = WordKit.has(w.word);
       pop.innerHTML = `<button type="button" class="x" aria-label="${esc(t('关闭'))}">×</button>
         <span class="wword">${esc(w.word)}</span> <span class="pos">${esc(w.pos)}</span>
-        ${w.zh ? `<p class="zh">${esc(w.zh)}</p>` : ''}
-        <p class="en">${esc(w.en)}</p>
+        ${window.Prefs ? Prefs.wordHtml(w, { source: 'practice', question_id: cur?.id }) : `${w.zh ? `<p class="zh">${esc(w.zh)}</p>` : ''}<p class="en">${esc(w.en)}</p>`}
         <button type="button" class="primary" ${saved ? 'disabled' : ''}>${esc(t(saved ? '已在单词本' : '加入单词本'))}</button>`;
       const addBtn = pop.querySelector('.primary');
       addBtn.addEventListener('click', () => { WordKit.add(w); addBtn.disabled = true; addBtn.textContent = t('已在单词本'); });

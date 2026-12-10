@@ -30,10 +30,16 @@
       ],
       "answer": "B",
       "explanation": "“Although … modest in size” 表示转折：虽然图书馆不大，但阅览室给人的感觉相反。“as if the walls opened onto the park” 说明空间显得开阔，所以选 expansive（宽敞的）。",
+      "explanation_en": "“Although … modest in size” signals a contrast: the library is small, but the reading room feels the opposite. “As if the walls opened onto the surrounding park” shows the space feels open, so the answer is expansive.",
       "choice_explanations": {
         "A": "cramped（狭窄的）和后文“墙仿佛通向公园”的开阔感相反。",
         "C": "ordinary（普通的）体现不出转折，也和高窗带来的效果无关。",
         "D": "fragile（易碎的）和空间感无关。"
+      },
+      "choice_explanations_en": {
+        "A": "cramped is the opposite of the open feeling described by “the walls opened onto the park.”",
+        "C": "ordinary does not create the contrast, and it has nothing to do with the effect of the tall windows.",
+        "D": "fragile has nothing to do with how spacious the room feels."
       },
       "tags": [
         "转折词",
@@ -72,10 +78,16 @@
       ],
       "answer": "B",
       "explanation": "空格前后都是完整的独立分句（The volunteers planted… / the first saplings had already grown…），连接两个独立分句可以用分号。",
+      "explanation_en": "The text before and after the blank are both complete independent clauses (The volunteers planted… / the first saplings had already grown…). A semicolon can join two independent clauses.",
       "choice_explanations": {
         "A": "只用逗号连接两个独立分句，是逗号粘连（comma splice）。",
         "C": "什么都不加，两个句子直接连在一起，是融合句（run-on）。",
         "D": "which 引导的从句后面又跟了完整的句子，结构不通。"
+      },
+      "choice_explanations_en": {
+        "A": "A comma alone between two independent clauses is a comma splice.",
+        "C": "With no punctuation, the two sentences run together into a run-on sentence.",
+        "D": "“which” starts a clause that is followed by another complete sentence, so the structure does not work."
       },
       "tags": [
         "标点",
@@ -114,10 +126,16 @@
       ],
       "answer": "B",
       "explanation": "3x = 22 − 7 = 15，所以 x = 5，6x − 4 = 30 − 4 = 26。更快的方法：6x = 2 × 3x = 30。",
+      "explanation_en": "3x = 22 − 7 = 15, so x = 5 and 6x − 4 = 30 − 4 = 26. Faster: 6x = 2 × 3x = 30.",
       "choice_explanations": {
         "A": "把 3x = 15 直接代进去算成了 15 − 4，忘了是 6x。",
         "C": "只算出 6x，忘了减 4。",
         "D": "把 −4 当成了 +4。"
+      },
+      "choice_explanations_en": {
+        "A": "Used 3x = 15 directly as 15 − 4, forgetting the expression has 6x.",
+        "C": "Found 6x but forgot to subtract 4.",
+        "D": "Treated −4 as +4."
       },
       "tags": [
         "整体代入"
@@ -141,6 +159,7 @@
         "6"
       ],
       "explanation": "剩下 20.00 − 3.50 = 16.50 元，16.50 ÷ 2.50 = 6.6。本子只能买整数本，所以最多 6 本。",
+      "explanation_en": "She has 20.00 − 3.50 = 16.50 dollars left, and 16.50 ÷ 2.50 = 6.6. She can only buy whole notebooks, so the greatest number is 6.",
       "choice_explanations": null,
       "tags": [
         "向下取整",

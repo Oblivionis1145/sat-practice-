@@ -12,6 +12,7 @@
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script src="pilot.js"></script>
+<script src="prefs.js"></script>
 </head>
 <body>
 <header class="top">
@@ -124,9 +125,7 @@
     const saved = WordKit.has(current.word);
     $('result').innerHTML = `<div class="wcard">
       <div class="whead"><span class="wword">${esc(current.word)}</span><span class="pos">${esc(current.pos)}</span></div>
-      ${current.zh ? `<p class="zh">${esc(current.zh)}</p>` : ''}
-      <p class="en">${esc(current.en)}</p>
-      ${current.example ? `<p class="ex">${esc(current.example)}</p>` : ''}
+      ${window.Prefs ? Prefs.wordHtml(current, { source: 'vocab' }) : `${current.zh ? `<p class="zh">${esc(current.zh)}</p>` : ''}<p class="en">${esc(current.en)}</p>${current.example ? `<p class="ex">${esc(current.example)}</p>` : ''}`}
       ${current.online && !current.zh ? `<label class="own">中文释义（自己填）<input type="text" id="own-zh" placeholder="例如：无处不在的"></label>` : ''}
       <button type="button" class="primary" id="add" ${saved ? 'disabled' : ''}>${saved ? '已在单词本' : '加入单词本'}</button>
     </div>`;
