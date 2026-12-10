@@ -1,8 +1,8 @@
 // 英文词典：左边是页面上的中文原文，右边是英文。{n} 这类是变量，要原样保留。
 window.I18N_EN = {
   // ---------- 通用 ----------
-  'SAT 练习': 'SAT Practice',
-  '← SAT 练习': '← SAT Practice',
+  'KnowPath SAT': 'KnowPath SAT',
+  '← KnowPath SAT': '← KnowPath SAT',
   '首页': 'Home',
   '阅读和写作': 'Reading and Writing',
   '数学': 'Math',
@@ -14,9 +14,9 @@ window.I18N_EN = {
   '关闭': 'Close',
   '开始练习': 'Start practicing',
   '复习错题': 'Review mistakes',
-  '做题 · SAT 练习': 'Practice · SAT Practice',
-  '单词 · SAT 练习': 'Words · SAT Practice',
-  '学习目标 · SAT 练习': 'Goals · SAT Practice',
+  '做题 · KnowPath SAT': 'Practice · KnowPath SAT',
+  '单词 · KnowPath SAT': 'Words · KnowPath SAT',
+  '学习目标 · KnowPath SAT': 'Goals · KnowPath SAT',
   '切换到中文': 'Switch to Chinese',
 
   // ---------- 首页 ----------
@@ -265,7 +265,7 @@ window.I18N_EN = {
     'Progress is saved in your browser. Questions, reviews, and new words are counted automatically; practice tests and custom goals need a tap on +1.',
 
   // ---------- 错题本 ----------
-  '错题本 · SAT 练习': 'Mistakes · SAT Practice',
+  '错题本 · KnowPath SAT': 'Mistakes · KnowPath SAT',
   '网站练习的错题': 'Mistakes from practice',
   '正在统计…': 'Counting…',
   '{n} 道题待重做': '{n} questions to redo',
@@ -360,14 +360,14 @@ window.I18N_EN = {
   '一个圆的弧的弧度数是 2π。': 'The number of radians of arc in a circle is 2π.',
   '三角形各角度数之和是 180。': 'The sum of the measures in degrees of the angles of a triangle is 180.',
   '练习模式': 'THIS IS A PRACTICE SESSION',
-  '练习 · SAT 练习': 'Practice · SAT Practice',
+  '练习 · KnowPath SAT': 'Practice · KnowPath SAT',
   '模考': 'Practice tests',
   '只练阅读和写作': 'Reading and Writing only',
   '只练数学': 'Math only',
   '退出模考': 'Exit test',
   '前往检查页': 'Go to Review Page',
   '确定': 'OK',
-  '模考 · SAT 练习': 'Practice Tests · SAT Practice',
+  '模考 · KnowPath SAT': 'Practice Tests · KnowPath SAT',
   '全真模考': 'Full practice tests',
   '按正式 SAT 规则计时：两个部分、各两个模块、第二模块自适应，中间休息 10 分钟。': 'Timed like the real SAT: two sections, two modules each, adaptive module 2, and a 10-minute break.',
   '开始模考': 'Start a practice test',
@@ -377,7 +377,7 @@ window.I18N_EN = {
   '预估分数和逐题解析': 'Estimated score and per-question review',
   "看板": "Dashboard",
   "学习看板": "Dashboard",
-  "学习看板 · SAT 练习": "Dashboard · SAT Practice",
+  "学习看板 · KnowPath SAT": "Dashboard · KnowPath SAT",
   "距离下一次考试": "Days until the next test",
   "距离考试": "Days until your test",
   "今天考试，加油！": "Test day. Good luck!",

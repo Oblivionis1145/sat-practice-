@@ -1,4 +1,4 @@
--- SAT 练习网站：管理员和模考题库
+-- KnowPath SAT 网站：管理员和模考题库
 -- 用法：Supabase 控制台 → SQL Editor → New query，把整个文件粘进去，点 Run。重复运行也没关系。
 
 -- 1. 管理员名单
