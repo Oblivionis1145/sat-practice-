@@ -39,6 +39,10 @@
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 忽略 */ } };
   let progress = read('sat-progress-v1', {});   // { id: { tries, lastCorrect } }
   let flags = read('sat-flags-v1', {});         // { id: true } 标记复查
+  // 试点数据：这次打开做题页算「一组练习」；答题前双击查词的次数按题目记
+  const SET_ID = 's-' + Date.now().toString(36);
+  const lookups = {};           // { 题目id: 答题前查词次数 }
+  let submittedId = null;       // 当前这道题已经提交过（之后的查词不算答题前）
 
   function updateStats() {
     const ids = Object.keys(progress);
@@ -158,6 +162,7 @@
   // ---------- 显示题目 ----------
   function showQuestion() {
     picked = null;
+    if (list[index]?.id !== submittedId) submittedId = null;
     if (list[index]) startClock(list[index].id);
     closePop();
     $('prev').disabled = index <= 0;
@@ -272,6 +277,9 @@
 
     const wasWrong = progress[q.id] && !progress[q.id].lastCorrect;
     const sec = takeClock();
+    const vl = lookups[q.id] || 0;
+    delete lookups[q.id];
+    submittedId = q.id;
     if (window.Goals) { Goals.log('questions'); if (wasWrong) Goals.log('reviews'); if (sec) Goals.log('minutes', sec / 60); }
 
     const rec = progress[q.id] || { tries: 0 };
@@ -279,10 +287,17 @@
     rec.lastCorrect = correct;
     progress[q.id] = rec;
     write('sat-progress-v1', progress);
+    // 试点账号登录时，同一条作答也放进上传队列（uid 是这条记录的唯一编号，防止重复上传）
+    const now = Date.now();
+    const uid = window.Pilot?.recordAttempt({
+      question_id: q.id, source: 'practice', section: q.section, domain: q.domain, skill: q.skill, difficulty: q.difficulty,
+      selected_answer: picked == null ? null : String(picked).slice(0, 40), is_correct: correct, time_spent_seconds: sec,
+      vocabulary_lookup_count: vl, attempt_kind: 'original', set_id: SET_ID, created_at: new Date(now).toISOString(),
+    }) || undefined;
     // 每次作答都记下来，学习看板用它算各题型正确率的变化
     try {
       const log = JSON.parse(localStorage.getItem('sat-answers-v1') || '[]');
-      log.push({ id: q.id, domain: q.domain, skill: q.skill, diff: q.difficulty, ok: correct, t: Date.now(), sec });
+      log.push({ uid, id: q.id, domain: q.domain, skill: q.skill, diff: q.difficulty, ans: picked, ok: correct, t: now, sec, vl });
       localStorage.setItem('sat-answers-v1', JSON.stringify(log.slice(-3000)));
     } catch {}
     updateStats();
@@ -351,6 +366,8 @@
     if (!e.target.closest('.passage, .question, .stem')) return;
     const word = String(window.getSelection() || '').trim();
     if (!/^[A-Za-z-]{2,}$/.test(word)) return;
+    const cur = list[index];
+    if (cur && submittedId !== cur.id) lookups[cur.id] = (lookups[cur.id] || 0) + 1;
     closePop();
     pop = document.createElement('div');
     pop.className = 'pop';

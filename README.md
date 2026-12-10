@@ -1,4 +1,4 @@
-# SAT 练习网站（第一版）
+# KnowPath SAT 网站（第一版）
 
 纯前端网站，没有服务器，也没有数据库。
 
@@ -8,6 +8,7 @@
 - `admin.html`、`admin.js`、`admin.css`：管理员后台（登录、新建和编辑整套模考、从 PDF 导入题目、自动识别考点和难度、Claude 校对、试做、发布）
 - `classify.js`：后台用的免费自动分类（按题干说法和关键词）
 - `supabase/functions/classify-questions/index.ts`：Claude 校对用的 Supabase 云函数（见下面「Claude 校对和分类」）
+- `login.html`、`pilot.js`：试点账号登录、退出，作答记录上传到 Supabase（见下面「试点账号」）
 - `supabase-config.js`：Supabase 网址和 publishable key（可以公开）。数据库设置脚本在 `supabase/setup.sql`
 - `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
 - `annotate.js`：做题页和模考共用的「高亮和笔记」（类似 Bluebook 的 Annotate）。选中文章或题目里的文字后可以选三种颜色高亮、加下划线、写笔记；点高亮可以修改或删除；顶栏按钮列出本题全部标注。做题页的笔记按题目存在浏览器里（`sat-notes-v1`），模考的只在这次模考里有效，交卷后清掉
@@ -104,6 +105,43 @@
 
 API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要提交到 GitHub，也不要发到聊天里。云函数会先检查登录的账号是不是管理员（`is_admin()`），别人拿不到也用不了。
 
+## 试点账号（Phase 0 验证）
+
+试点期间学生要登录才能用网站，每个学生一个独立账号，用代号（P01–P99）登录。网站**不开放注册**，账号只能由管理员在后台新建。
+
+- `login.html`：学生登录页。输入代号和密码；管理员也可以在这里用邮箱登录。
+- `pilot.js`：每个学生页面都会加载。没登录的人被带到登录页；顶栏显示代号、待上传条数和「Sign out」（做题页和模考页在「更多」菜单里）。
+- 作答记录：做题页和模考的每次作答，除了照旧存在浏览器里，还会放进上传队列（`sat-sync-queue-v1`），分批写进 Supabase 的 `pilot_attempts` 表。每条有唯一 id，重复上传会被数据库忽略；断网时留在队列里，联网后自动补传。
+- 换设备：登录后把云端自己的练习记录拉回本地，看板和错题本是完整的（模考记录只上传，不拉回）。
+- 同一台电脑换人登录：上一个人的本地学习数据（看板、错题、笔记、单词本等）先收起来，等他再登录时放回去，两个学生看不到彼此的记录。登录前就存在这台电脑上的旧记录归第一个登录的人，但**不会上传**，免得混进试点数据。
+- 权限（`supabase/setup.sql` 第 6–8 部分）：学生只能写入和读取自己的作答和错因，不能修改或删除；被停用的学生不能再写入；管理员能看全部。
+- `supabase-config.js` 里 `requireLogin: false` 可以恢复成不用登录的公开网站。
+
+`pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`、`parallel_of`、`set_id`、`received_at`。上传后不能修改。中文题意和平行题的界面还没做，对应的列现在是空的。
+
+学生自报的错因（`reported_error_reason`）单独存在 `pilot_error_reports`：错题本里每次选、改选或取消错因，都调用 `Pilot.recordReason({ question_id, reason })`，加一行（`reason` 是 `english_comprehension` / `knowledge_gap` / `reasoning_mistake` / `other_unsure`，取消时为 null），`attempt_id` 自动对上这道题最近一次做错的作答。同一个人同一道题以最新一行为准，以前的选择保留。换设备登录时最新的错因会拉回 `sat-reasons-v1`。后台导出作答 CSV 时，`reported_error_reason` 一列按 `attempt_id` 补上；也可以单独导出全部错因记录。错因是学生自己的判断，不是诊断；和平行题结果是两种证据，分开分析。
+
+### 第一次设置
+
+1. Supabase → SQL Editor：把 `supabase/setup.sql` 整个再运行一次（不会删掉已有数据）。
+2. Edge Functions → Deploy a new function → Via Editor，函数名填 `pilot-admin`，把 `supabase/functions/pilot-admin/index.ts` 整个粘贴进去，Deploy。保留默认的 JWT 验证。不需要另外加 Secrets。
+3. Authentication → Sign In / Providers：确认 **Allow new users to sign up** 是关着的。
+4. 打开 `admin.html` → 「试点学生」→ 新建 P01。把代号和密码交给学生。
+5. 用 P01 在 `login.html` 登录做两道题，回后台看「最近的作答」里有没有。
+
+学生代号对应的内部邮箱是 `p01@pilot.knowpathsat.com`（项目自己的域名 knowpathsat.com 下的子域名），只用来登录，不会发邮件，也不需要给这个子域名设置邮箱。如果第 4 步提示邮箱无效，把 `supabase-config.js` 的 `pilotEmailDomain` 和云函数 Secrets 里的 `PILOT_EMAIL_DOMAIN` 改成同一个别的域名，再新建。**账号建好后不要再改这个域名**，否则已有的学生会登录不上。
+
+后台「试点学生」可以：新建账号、停用和恢复（停用后不能登录，也不能再上传；数据保留）、重置密码、查看每个学生的作答数和最近作答、导出全部作答为 CSV（只带代号，不带账号的内部编号）。
+
+**不要**在后台备注里写学生的真实姓名、学校或联系方式；代号和真人的对应表自己线下保管。邀请学生前先完成未成年人隐私审查和家长同意。
+
+### 测试
+
+`dev-tests/pilot/` 里有两套测试：
+
+- `rls.sql`：在本地 PostgreSQL 上检查权限（学生只能写读自己的、不能改删、停用后不能写、重复上传被忽略、匿名用户读不到）。用法见文件开头。
+- `e2e.js` + `fake-supabase.js`：用 Playwright 在浏览器里走一遍登录、作答上传、断网补传、刷新、换人、换设备、后台建号和停用、导出 CSV。假的 Supabase 跑在本机，不连真实数据库。
+
 ## 本地预览
 
 直接双击 index.html 打不开题库（浏览器不允许本地页面读文件），要起一个小服务器：
@@ -120,6 +158,7 @@ python3 -m http.server 8000
 1. 在 GitHub 建一个仓库，把 web 文件夹里的文件放到仓库根目录。
 2. 仓库 Settings → Pages → Source 选 "Deploy from a branch"，分支选 main，目录选 / (root)。
 3. 等一两分钟，网址是 `https://你的用户名.github.io/仓库名/`。
+4. 自己的域名：仓库根目录的 `CNAME` 文件写着 `knowpathsat.com`。在域名商那里加 DNS 记录（4 条 A 记录指向 185.199.108.153、185.199.109.153、185.199.110.153、185.199.111.153，www 加一条 CNAME 指向 `你的用户名.github.io`），再到 Settings → Pages 的 Custom domain 填 `knowpathsat.com`，等证书好了勾选 Enforce HTTPS。
 
 ## 上线前
 

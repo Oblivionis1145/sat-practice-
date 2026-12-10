@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>错题本 · SAT 练习</title>
+<title>错题本 · KnowPath SAT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="pilot.js"></script>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html">SAT 练习</a>
+  <a class="brand" href="index.html">KnowPath SAT</a>
   <nav class="topnav">
     <a href="dashboard.html">看板</a>
     <a href="section.html">练习</a>
@@ -96,7 +99,6 @@
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/docx.iife.js"></script>
 <script src="goals.js"></script>
-<script src="supabase-config.js"></script>
 <script src="skills.js"></script>
 <script src="classify.js"></script>
 <script src="words.js"></script>
@@ -297,7 +299,7 @@
         children.push(...paragraphsOf(m.note));
       }
     });
-    const doc = new docx.Document({ creator: 'SAT 练习', title: name, sections: [{ children }] });
+    const doc = new docx.Document({ creator: 'KnowPath SAT', title: name, sections: [{ children }] });
     const blob = await docx.Packer.toBlob(doc);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

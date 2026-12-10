@@ -454,6 +454,18 @@
     const raw = harder ? 200 + 600 * p : 200 + 450 * p; // 简单路线最高约 650
     return Math.round(raw / 10) * 10;
   }
+  // 试点账号登录时，把每道题的作答也放进上传队列（source: mock）
+  function recordPilot(detail, at) {
+    if (!window.Pilot) return;
+    const setId = 'mock-' + at.toString(36);
+    for (const d of detail) {
+      d.uid = window.Pilot.recordAttempt({
+        question_id: d.q.id, source: 'mock', section: d.sec, domain: d.q.domain, skill: d.q.skill, difficulty: d.q.difficulty,
+        selected_answer: d.ans == null ? null : String(d.ans), is_correct: d.ok, time_spent_seconds: d.time,
+        attempt_kind: 'original', set_id: setId, created_at: new Date(at).toISOString(),
+      }) || undefined; // 本地成绩里也记下这条作答的 id，错题本选错因时用它对上
+    }
+  }
   function finish() {
     stopTimer();
     const result = { title: test.title, file: test.file, at: Date.now(), scores: {}, detail: [], total: 0 };
@@ -475,6 +487,7 @@
     if (test.file !== 'preview') { // 管理员试做不算成绩
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
+      recordPilot(result.detail, result.at); // 先记上传，detail 里才有 uid
       write(ATTEMPTS_KEY, attempts.slice(-20));
       if (window.Goals) Goals.log('mocks');
       // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
@@ -538,6 +551,7 @@
     if (test.file !== 'preview') {
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
+      recordPilot(result.detail, result.at); // 先记上传，detail 里才有 uid
       write(ATTEMPTS_KEY, attempts.slice(-20));
       const progress = read('sat-progress-v1', {});
       for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
