@@ -186,7 +186,10 @@ button.blue:disabled { opacity: .35; cursor: default; }
 @media (max-width: 760px) {
   body.exam { height: auto; overflow: visible; }
   .xtop { grid-template-columns: minmax(0, 1fr) auto; }
-  .xcenter { display: none; }
+  /* 计时器放到顶栏第二行（手机上模考也要看得到剩余时间） */
+  .xcenter { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .xcenter[hidden] { display: none; }
+  .timer { font-size: 20px; }
   .xmain, body.single .xmain, body.calc-open .xmain { display: block; }
   .divider { display: none; }
   .pane { overflow: visible; padding: 20px 16px; }

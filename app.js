@@ -131,9 +131,24 @@
     }
     fDomain.innerHTML = html;
   }
+  // 模考里做错、题库里没有的题（比如 Practice Test 1 的题）：只在「只看错题」时加进来，可以在这里重做；
+  // 平时练习不显示，免得还没做模考的同学提前看到模考题
+  function mockWrongQuestions() {
+    const have = new Set(allQuestions.map((q) => q.id));
+    const out = new Map();
+    for (const a of read('sat-mock-attempts-v1', [])) {
+      for (const d of a.detail || []) {
+        const q = d.q;
+        if (!q?.id || have.has(q.id) || /^(demo-|q-)/.test(q.id) || !q.section) continue;
+        if (progress[q.id] && !progress[q.id].lastCorrect) out.set(q.id, { ...q, fromMock: true });
+      }
+    }
+    return [...out.values()];
+  }
   function applyFilters() {
-    list = allQuestions.filter((q) =>
-      (SHOW_DRAFTS || q.status === 'reviewed') &&
+    const pool = fWrong.checked ? allQuestions.concat(mockWrongQuestions()) : allQuestions;
+    list = pool.filter((q) =>
+      (SHOW_DRAFTS || q.status === 'reviewed' || q.fromMock) &&
       (!fSection.value || q.section === fSection.value) &&
       (!fDomain.value || q.domain === fDomain.value) &&
       (!fDiff.value || q.difficulty === fDiff.value) &&
@@ -193,7 +208,7 @@
         <span class="qnum">${index + 1}</span>
         <button type="button" class="flag${flags[q.id] ? ' on' : ''}" id="flag" aria-pressed="${!!flags[q.id]}">
           <span class="bm" aria-hidden="true"></span>${esc(t('标记复查'))}</button>
-        <span class="qmeta">${esc(t(domainName))} · ${esc(t(DIFF_NAMES[q.difficulty] || q.difficulty))}${q.status !== 'reviewed' ? ` · <span class="draft">${esc(t('草稿'))}</span>` : ''}</span>
+        <span class="qmeta">${esc(t(domainName))} · ${esc(t(DIFF_NAMES[q.difficulty] || q.difficulty))}${q.status !== 'reviewed' && !q.fromMock ? ` · <span class="draft">${esc(t('草稿'))}</span>` : ''}</span>
         ${q.type === 'multiple_choice' ? `<button type="button" class="abc${strikeMode ? ' on' : ''}" id="abc" aria-pressed="${strikeMode}" title="${esc(t('排除选项'))}">ABC</button>` : ''}
       </div>`;
     if (isMath) html += fig(q);
@@ -295,7 +310,7 @@
     const uid = window.Pilot?.recordAttempt({
       question_id: q.id, source: 'practice', section: q.section, domain: q.domain, skill: q.skill, difficulty: q.difficulty,
       selected_answer: picked == null ? null : String(picked).slice(0, 40), is_correct: correct, time_spent_seconds: sec,
-      vocabulary_lookup_count: vl, attempt_kind: 'original', set_id: SET_ID, created_at: new Date(now).toISOString(),
+      vocabulary_lookup_count: vl, attempt_kind: rec.tries > 1 ? 'retry' : 'original', set_id: SET_ID, created_at: new Date(now).toISOString(),
     }) || undefined;
     // 每次作答都记下来，学习看板用它算各题型正确率的变化
     try {

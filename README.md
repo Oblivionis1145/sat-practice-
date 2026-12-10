@@ -54,7 +54,7 @@
 - 各题型的题数按正式考试的比例：数学 代数 8、高级数学 8、数据分析 3、几何 3；阅读和写作 写作手法与结构 8、信息与观点 7、标准英语规范 7、观点表达 5。阅读和写作按正式考试的顺序排，数学从易到难
 - `questions` 里每一项是一个「题位」：`{ "slot": "m-01", "domain": "...", "skill": "...", "difficulty": "easy", "question": null }`
   - `question` 填题目 id（引用 questions.json）或完整题目对象，就固定用这道题
-  - `question` 为 null 时，从题库（questions.json 加上其他模考里写的完整题目）自动挑一道：先找同技能同难度，再同技能，再同题型同难度，最后同题型
+  - `question` 为 null 时，从题库（questions.json 加上演示模考 `tests/demo.json` 里写的完整题目；不用 Practice Test 1 等正式模考的题，免得学生先在诊断里见过）自动挑一道：先找同技能同难度，再同技能，再同题型同难度，最后同题型
   - 题库不够时会少几道，说明页会提示「X of 22 questions are available」
 - 估分：这一科的能力分（Rasch 模型，和看板一样）换算成 200 + 6 × 能力分，取整到 10 分，误差大约 ±40。成绩里 `total` 是 null；两科都做过时，看板用各自最近一次合成一个预测总分
 - 题目要原创或有授权，不能用真题，也不能改编真题
@@ -119,7 +119,7 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 - 同一台电脑上，访客和每个试点学生的本地数据（看板、错题、笔记、单词本等）分开：学生登录时访客的数据收起来，退出时放回。以前没人登录过的电脑上原有的记录算访客的，不会上传。
 - `supabase-config.js` 里 `requireLogin: true` 可以关掉访客，所有学生页面都要先登录。
 
-`pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`、`parallel_of`、`set_id`、`received_at`。上传后不能修改。中文题意和平行题的界面还没做，对应的列现在是空的。
+`pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`（做题页里第一次做这道题是 `original`，以前做过、包括模考里做过的是 `retry`）、`parallel_of`、`set_id`、`received_at`。上传后不能修改。中文题意和平行题的界面还没做，对应的列现在是空的。
 
 学生自报的错因（`reported_error_reason`）单独存在 `pilot_error_reports`：错题本里每次选、改选或取消错因，都调用 `Pilot.recordReason({ question_id, reason })`，加一行（`reason` 是 `english_comprehension` / `knowledge_gap` / `reasoning_mistake` / `other_unsure`，取消时为 null），`attempt_id` 自动对上这道题最近一次做错的作答。同一个人同一道题以最新一行为准，以前的选择保留。换设备登录时最新的错因会拉回 `sat-reasons-v1`。后台导出作答 CSV 时，`reported_error_reason` 一列按 `attempt_id` 补上；也可以单独导出全部错因记录。错因是学生自己的判断，不是诊断；和平行题结果是两种证据，分开分析。
 
