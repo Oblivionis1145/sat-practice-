@@ -108,3 +108,82 @@ grant select, insert, update, delete on public.user_words to authenticated;
 -- 先在 Authentication → Users → Add user → Create new user 建好账号（勾选 Auto Confirm User），
 -- 再把下面的邮箱换成你的，去掉开头的 -- 后单独运行这一行：
 -- insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
+
+-- 6. 试点学生账号（Phase 0 验证用）
+-- 不开放注册：账号只能由管理员在后台「试点学生」里创建（走云函数 pilot-admin，它用服务端密钥调 Supabase Auth）。
+-- 每个学生一个独立账号，代号 P01–P99，不存姓名、学校、真实邮箱。代号和真人的对应表由管理员线下保管。
+create table if not exists public.pilot_students (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  pilot_id text not null unique check (pilot_id ~ '^P[0-9]{2,3}$'),
+  active boolean not null default true,
+  note text not null default '' check (length(note) <= 200),
+  created_at timestamptz not null default now()
+);
+alter table public.pilot_students enable row level security;
+drop policy if exists "pilot sees self" on public.pilot_students;
+create policy "pilot sees self" on public.pilot_students
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "admin updates pilots" on public.pilot_students;
+create policy "admin updates pilots" on public.pilot_students
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+-- 新建和删除只走云函数（服务端密钥，不受 RLS 限制），所以这里不给 insert / delete 权限
+grant select, update on public.pilot_students to authenticated;
+
+-- 当前登录的人是不是在用的试点学生
+create or replace function public.is_active_pilot()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.pilot_students where user_id = auth.uid() and active);
+$$;
+grant execute on function public.is_active_pilot() to authenticated;
+
+-- 7. 试点作答记录：每次作答一行
+-- id 由浏览器生成（crypto.randomUUID），重复上传同一条会被忽略（on conflict do nothing）。
+-- 能力分不存在这里，由多次作答汇总计算。
+-- reported_error_reason（学生自我报告）和 simplified_question_result（平行题结果）是两种不同的证据，分开存，不互相推算。
+create table if not exists public.pilot_attempts (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  question_id text not null check (length(question_id) between 1 and 80),
+  source text not null default 'practice' check (source in ('practice', 'mock')),
+  section text check (section in ('reading_writing', 'math')),
+  domain text check (length(domain) <= 60),
+  skill text check (length(skill) <= 60),
+  difficulty text check (difficulty in ('easy', 'medium', 'hard')),
+  selected_answer text check (length(selected_answer) <= 40),
+  is_correct boolean not null,
+  time_spent_seconds integer check (time_spent_seconds between 0 and 86400),
+  vocabulary_lookup_count integer not null default 0 check (vocabulary_lookup_count between 0 and 1000),
+  translation_support_used boolean,
+  reported_error_reason text check (reported_error_reason in ('english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure')),
+  simplified_question_result boolean,
+  attempt_kind text not null default 'original' check (attempt_kind in ('original', 'simplified', 'retry')),
+  parallel_of text check (length(parallel_of) <= 80),
+  set_id text check (length(set_id) <= 60),
+  created_at timestamptz not null default now(),   -- 学生作答的时间（浏览器时间，断网补传时也保留原时间）
+  received_at timestamptz not null default now()   -- 服务器收到的时间
+);
+create index if not exists pilot_attempts_user_created on public.pilot_attempts (user_id, created_at);
+alter table public.pilot_attempts enable row level security;
+drop policy if exists "pilot inserts own attempts" on public.pilot_attempts;
+create policy "pilot inserts own attempts" on public.pilot_attempts
+  for insert to authenticated with check (user_id = auth.uid() and public.is_active_pilot());
+drop policy if exists "pilot reads own attempts, admin reads all" on public.pilot_attempts;
+create policy "pilot reads own attempts, admin reads all" on public.pilot_attempts
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+-- 学生不能修改或删除已经上传的作答；以后加错因标签时再单独开放那两列
+grant select, insert on public.pilot_attempts to authenticated;
+-- received_at 一律用服务器时间，不信任浏览器传来的值
+create or replace function public.stamp_pilot_attempt()
+returns trigger language plpgsql as $$
+begin
+  new.received_at := now();
+  if new.created_at > now() + interval '1 day' then new.created_at := now(); end if;
+  return new;
+end;
+$$;
+drop trigger if exists pilot_attempts_stamp on public.pilot_attempts;
+create trigger pilot_attempts_stamp before insert on public.pilot_attempts
+  for each row execute function public.stamp_pilot_attempt();

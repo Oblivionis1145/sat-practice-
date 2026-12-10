@@ -1,0 +1,256 @@
+// 试点账号（Phase 0 验证）：登录检查、顶栏显示代号和退出、作答记录上传到 Supabase。
+// 放在每个学生页面的 <head> 里，顺序：vendor/supabase.js → supabase-config.js → pilot.js。
+//
+// - supabase-config.js 里 requireLogin 为 true 时，没登录的人会被带到 login.html。
+// - 学生只能用管理员建好的代号（P01）登录，网站不开放注册。
+// - 每次作答先存进浏览器里的上传队列（sat-sync-queue-v1），再分批上传；每条有唯一 id，重复上传会被数据库忽略。
+//   断网时留在队列里，联网、刷新或下次打开页面时自动补传。
+// - 同一台电脑换人登录时，上一个人的本地学习数据（看板、错题、笔记等）先收起来，等他再登录时放回去，
+//   这样两个学生不会看到彼此的记录。
+window.Pilot = (() => {
+  const cfg = window.SAT_SUPABASE || {};
+  const enabled = !!(cfg.url && cfg.key && window.supabase);
+  const onLoginPage = /(^|\/)login\.html$/.test(location.pathname);
+  const QUEUE_KEY = 'sat-sync-queue-v1';
+  const OWNER_KEY = 'sat-owner-v1';
+  const STASH_PREFIX = 'sat-stash-v1:';
+  // 属于某个学生的本地数据。换人登录时整体收起、放回
+  const PERSONAL_KEYS = ['sat-answers-v1', 'sat-progress-v1', 'sat-flags-v1', 'sat-notes-v1', 'sat-mock-attempts-v1', 'sat-mock-state-v1',
+    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1'];
+
+  const sb = enabled ? window.supabase.createClient(cfg.url, cfg.key) : null;
+  const storageKey = enabled ? `sb-${new URL(cfg.url).hostname.split('.')[0]}-auth-token` : '';
+  const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+  // 浏览器里存着的登录信息（不用联网就能读到，页面脚本运行前就要知道是谁）
+  function storedUser() {
+    const s = readJSON(storageKey, null);
+    return s?.user || s?.currentSession?.user || null;
+  }
+  const pilotIdOf = (u) => (u?.user_metadata?.pilot_id ? String(u.user_metadata.pilot_id) : null);
+
+  // ---------- 换人登录时收起 / 放回本地数据 ----------
+  function adoptOwner(uid) {
+    if (!uid) return;
+    const owner = localStorage.getItem(OWNER_KEY);
+    if (owner === uid) return;
+    if (owner) {
+      const stash = {};
+      for (const k of PERSONAL_KEYS) { const v = localStorage.getItem(k); if (v != null) stash[k] = v; }
+      try { localStorage.setItem(STASH_PREFIX + owner, JSON.stringify(stash)); } catch { return; } // 存不下就不换，免得丢数据
+      PERSONAL_KEYS.forEach((k) => localStorage.removeItem(k));
+    }
+    // owner 为空：这台电脑以前没人登录过，原有的本地记录归第一个登录的人（这些旧记录不会上传）
+    const mine = readJSON(STASH_PREFIX + uid, null);
+    if (mine) {
+      for (const [k, v] of Object.entries(mine)) { try { localStorage.setItem(k, v); } catch { /* 忽略 */ } }
+      localStorage.removeItem(STASH_PREFIX + uid);
+    }
+    localStorage.setItem(OWNER_KEY, uid);
+  }
+
+  const state = { user: null, pilotId: null, role: null }; // role: 'pilot' | 'admin' | null
+  const gate = enabled && cfg.requireLogin && !onLoginPage;
+  const goLogin = (msg) => {
+    const next = location.pathname.split('/').pop() + location.search + location.hash;
+    location.replace(`login.html?next=${encodeURIComponent(next || 'index.html')}${msg ? `&msg=${msg}` : ''}`);
+  };
+
+  // 页面脚本读本地数据之前，先按存着的登录信息换好主人
+  const early = enabled ? storedUser() : null;
+  if (early && !onLoginPage) adoptOwner(early.id);
+  if (gate) {
+    if (!early) goLogin();
+    // 确认身份之前先不显示页面
+    const st = document.createElement('style');
+    st.id = 'pilot-wait';
+    st.textContent = 'body{visibility:hidden}';
+    document.head.appendChild(st);
+  }
+  const reveal = () => document.getElementById('pilot-wait')?.remove();
+
+  // 判断这个账号是试点学生、管理员，还是不能用（停用、没有代号）
+  async function resolveRole(user) {
+    const { data: row, error } = await sb.from('pilot_students').select('pilot_id,active').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    if (row) return row.active ? { role: 'pilot', pilotId: row.pilot_id } : { role: null, reason: 'inactive' };
+    const { data: isAdmin, error: e2 } = await sb.rpc('is_admin');
+    if (e2) throw e2;
+    return isAdmin ? { role: 'admin', pilotId: null } : { role: null, reason: 'noaccess' };
+  }
+
+  let readyResolve;
+  const ready = new Promise((r) => (readyResolve = r));
+  async function boot() {
+    if (!enabled || onLoginPage) { reveal(); return readyResolve(state); }
+    let user = null, offline = false;
+    try {
+      const { data, error } = await sb.auth.getSession();
+      user = data.session?.user || null;
+      if (error) offline = true;
+    } catch { offline = true; }
+    if (!user && early && (offline || !navigator.onLine)) user = early; // 断网时用存着的登录信息
+    if (!user) { if (gate) return goLogin(); reveal(); return readyResolve(state); }
+    state.user = user;
+    try {
+      const r = await resolveRole(user);
+      if (!r.role) { await sb.auth.signOut().catch(() => {}); if (gate) return goLogin(r.reason); }
+      state.role = r.role; state.pilotId = r.pilotId;
+    } catch {
+      // 连不上数据库：先按登录信息里的代号算，联网后再上传
+      state.pilotId = pilotIdOf(user); state.role = state.pilotId ? 'pilot' : null;
+    }
+    adoptOwner(user.id);
+    reveal();
+    addBadge();
+    readyResolve(state);
+    if (state.role === 'pilot') { flush(); pull(); }
+  }
+
+  // ---------- 顶栏：代号、待上传条数、退出 ----------
+  function addBadge() {
+    if (!state.user || document.getElementById('pilot-badge')) return;
+    const label = state.pilotId || (state.role === 'admin' ? 'Admin' : state.user.email);
+    const box = document.createElement('span');
+    box.id = 'pilot-badge';
+    box.className = 'pilot-badge';
+    box.setAttribute('data-no-i18n', '');
+    box.innerHTML = '<b class="pilot-id"></b> <span class="pilot-sync muted"></span> <button type="button" class="pilot-out">Sign out</button>';
+    box.querySelector('.pilot-id').textContent = label;
+    box.querySelector('.pilot-out').addEventListener('click', signOut);
+    const top = document.querySelector('.top .topnav') || document.querySelector('.top');
+    const menu = document.getElementById('more-menu');
+    if (top) top.appendChild(box);
+    else if (menu) menu.appendChild(box);
+    else { box.classList.add('floating'); document.body.appendChild(box); }
+    showPending();
+  }
+  function showPending() {
+    const el = document.querySelector('#pilot-badge .pilot-sync');
+    if (!el) return;
+    const n = mine().length;
+    el.textContent = n ? `· ${n} to upload` : '';
+    el.title = n ? 'These answers are saved on this device and will upload when you are online.' : '';
+  }
+
+  async function signOut() {
+    await flush().catch(() => {});
+    await sb.auth.signOut().catch(() => {});
+    // 退出时不删除本地数据：下一个人登录时会自动收起，本人再登录时放回
+    location.replace('login.html?msg=signedout');
+  }
+
+  // ---------- 上传队列 ----------
+  const queue = () => readJSON(QUEUE_KEY, []);
+  const mine = () => { const u = state.user?.id || early?.id; return queue().filter((r) => r._u === u); };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
+    : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+
+  const FIELDS = ['id', 'question_id', 'source', 'section', 'domain', 'skill', 'difficulty', 'selected_answer', 'is_correct', 'time_spent_seconds',
+    'vocabulary_lookup_count', 'translation_support_used', 'reported_error_reason', 'simplified_question_result', 'attempt_kind', 'parallel_of', 'set_id', 'created_at'];
+
+  // 记一次作答。返回这条记录的 id（没登录试点账号时返回 null，只存本地）
+  function recordAttempt(a) {
+    const u = state.user || early;
+    if (!enabled || !u || !(state.role === 'pilot' || (!state.role && pilotIdOf(u)))) return null;
+    const row = { id: a.id || uuid(), _u: u.id };
+    for (const k of FIELDS) if (k !== 'id' && a[k] !== undefined) row[k] = a[k];
+    // 和数据库的检查条件保持一致，免得一条不合格的记录卡住整个队列
+    const clip = (v, n) => (v == null ? null : String(v).slice(0, n));
+    if (!['reading_writing', 'math'].includes(row.section)) row.section = null;
+    if (!['easy', 'medium', 'hard'].includes(row.difficulty)) row.difficulty = null;
+    row.question_id = clip(row.question_id, 80) || 'unknown';
+    row.domain = clip(row.domain, 60); row.skill = clip(row.skill, 60);
+    row.selected_answer = clip(row.selected_answer, 40);
+    row.is_correct = !!row.is_correct;
+    row.time_spent_seconds = Number.isFinite(row.time_spent_seconds) ? Math.max(0, Math.min(86400, Math.round(row.time_spent_seconds))) : null;
+    row.vocabulary_lookup_count = Math.max(0, Math.min(1000, Number(row.vocabulary_lookup_count) || 0));
+    row.created_at = row.created_at || new Date().toISOString();
+    const q = queue();
+    q.push(row);
+    if (!writeJSON(QUEUE_KEY, q.slice(-5000))) return null;
+    showPending();
+    clearTimeout(recordAttempt.h);
+    recordAttempt.h = setTimeout(flush, 800);
+    return row.id;
+  }
+
+  let flushing = null;
+  function flush() {
+    if (flushing) return flushing;
+    flushing = (async () => {
+      if (!enabled || state.role !== 'pilot' || !navigator.onLine) return;
+      for (let round = 0; round < 20; round++) {
+        const batch = mine().slice(0, 200);
+        if (!batch.length) break;
+        const rows = batch.map((r) => { const o = {}; for (const k of FIELDS) if (r[k] !== undefined) o[k] = r[k]; return o; });
+        const { error } = await sb.from('pilot_attempts').upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+        let sent = new Set(batch.map((r) => r.id));
+        if (error) {
+          // 22xxx / 23xxx：数据本身不合格。逐条重传，把不合格的挪到 sat-sync-rejected-v1，别让它卡住后面的记录
+          if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', error.message); break; }
+          const bad = [];
+          for (const r of rows) {
+            const { error: e1 } = await sb.from('pilot_attempts').upsert([r], { onConflict: 'id', ignoreDuplicates: true });
+            if (e1 && /^2[23]/.test(e1.code || '')) bad.push({ ...r, error: e1.message });
+            else if (e1) { sent = new Set(); break; }
+          }
+          if (bad.length) { console.warn('[pilot] rejected rows:', bad); writeJSON('sat-sync-rejected-v1', readJSON('sat-sync-rejected-v1', []).concat(bad).slice(-200)); }
+          if (!sent.size) break;
+        }
+        writeJSON(QUEUE_KEY, queue().filter((r) => !sent.has(r.id)));
+        showPending();
+      }
+    })().finally(() => { flushing = null; });
+    return flushing;
+  }
+  addEventListener('online', () => flush());
+  setInterval(() => { if (mine().length) flush(); }, 60000);
+
+  // ---------- 换设备：把云端自己的练习记录合并回本地，看板和错题本才完整 ----------
+  async function pull(force) {
+    const last = Number(sessionStorage.getItem('sat-pulled-v1') || 0);
+    if (!force && Date.now() - last < 10 * 60 * 1000) return;
+    const got = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data, error } = await sb.from('pilot_attempts')
+        .select('id,question_id,domain,skill,difficulty,selected_answer,is_correct,time_spent_seconds,created_at')
+        .eq('user_id', state.user.id).eq('source', 'practice').order('created_at').range(from, from + 999);
+      if (error) return;
+      got.push(...data);
+      if (data.length < 1000) break;
+    }
+    sessionStorage.setItem('sat-pulled-v1', String(Date.now()));
+    const log = readJSON('sat-answers-v1', []);
+    const have = new Set(log.map((r) => r.uid).filter(Boolean));
+    const add = got.filter((r) => !have.has(r.id)).map((r) => ({
+      uid: r.id, id: r.question_id, domain: r.domain, skill: r.skill, diff: r.difficulty, ans: r.selected_answer,
+      ok: r.is_correct, t: Date.parse(r.created_at), sec: r.time_spent_seconds,
+    }));
+    if (!add.length) return;
+    const merged = log.concat(add).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-3000);
+    writeJSON('sat-answers-v1', merged);
+    // 错题本和做题页用的「每道题做过几次、最后一次对不对」也按合并后的记录更新
+    const progress = readJSON('sat-progress-v1', {});
+    for (const id of new Set(add.map((r) => r.id))) {
+      const recs = merged.filter((r) => r.id === id);
+      const last = recs[recs.length - 1];
+      progress[id] = { tries: Math.max(progress[id]?.tries || 0, recs.length), lastCorrect: !!last.ok };
+    }
+    writeJSON('sat-progress-v1', progress);
+  }
+
+  // 登录页登录成功后调用：确认身份、换好本地数据主人、拉回云端记录，再跳转
+  async function completeLogin(user) {
+    const r = await resolveRole(user);
+    if (!r.role) { await sb.auth.signOut().catch(() => {}); return r; }
+    Object.assign(state, { user, role: r.role, pilotId: r.pilotId });
+    adoptOwner(user.id);
+    if (r.role === 'pilot') { await flush().catch(() => {}); await pull(true).catch(() => {}); }
+    return r;
+  }
+
+  boot();
+  return { completeLogin, ready, state, recordAttempt, flush, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
+})();

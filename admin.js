@@ -17,7 +17,7 @@
   };
   const DIFFS = { easy: '简单', medium: '中等', hard: '难' };
 
-  const views = ['v-login', 'v-noadmin', 'v-list', 'v-edit', 'v-words'];
+  const views = ['v-login', 'v-noadmin', 'v-list', 'v-edit', 'v-words', 'v-pilots'];
   const show = (v) => views.forEach((x) => ($(x).hidden = x !== v));
 
   const cfg = window.SAT_SUPABASE || {};
@@ -45,7 +45,7 @@
       $('na-sql').textContent = `insert into public.admins (user_id) values ('${user.id}') on conflict do nothing;`;
       return;
     }
-    if (location.hash === '#words') showWords(); else showList();
+    if (location.hash === '#words') showWords(); else if (location.hash === '#pilots') showPilots(); else showList();
   }
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -861,6 +861,146 @@
     const done = new Set([...list.map((e) => e.word), ...chosen.filter((p) => p.old).map((p) => p.word)]);
     picks = picks.filter((p) => !done.has(p.word)).map((p) => ({ ...p, old: vwMap.get(p.word) }));
     renderPicks();
+  });
+
+  // ---------- 试点学生 ----------
+  // 新建、停用、恢复、重置密码走云函数 pilot-admin（要用服务端密钥，不能放在网页里）；读数据直接查表（RLS 只让管理员看全部）
+  const PILOT_COLS = ['id', 'pilot_id', 'question_id', 'source', 'section', 'domain', 'skill', 'difficulty', 'selected_answer', 'is_correct',
+    'time_spent_seconds', 'vocabulary_lookup_count', 'translation_support_used', 'reported_error_reason', 'simplified_question_result',
+    'attempt_kind', 'parallel_of', 'set_id', 'created_at', 'received_at'];
+  const NO_PILOT_TABLE = '数据库里还没有试点账号的表：请在 Supabase → SQL Editor 把 supabase/setup.sql 整个再运行一次（重复运行没关系），再刷新本页。';
+  let pilots = [];
+  const pilotName = (uid) => pilots.find((p) => p.user_id === uid)?.pilot_id || '?';
+  async function pilotCall(body) {
+    const { data, error } = await sb.functions.invoke('pilot-admin', { body });
+    if (!error) return data;
+    let msg = error.message;
+    try { const j = await error.context.json(); msg = j.message || j.error || msg; } catch {}
+    if (error.context?.status === 404 || /Failed to send|not found/i.test(error.message)) msg = '云函数 pilot-admin 还没部署（见 README「试点账号」）。' + (msg ? `（${msg}）` : '');
+    throw new Error(msg);
+  }
+  // 读全部作答（每次最多 1000 行，分页读）
+  async function allAttempts(cols) {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from('pilot_attempts').select(cols).order('created_at', { ascending: true }).range(from, from + 999);
+      if (error) throw error;
+      out.push(...data);
+      if (data.length < 1000) return out;
+    }
+  }
+  const genPass = () => {
+    const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => abc[b % abc.length]).join('');
+  };
+  const fmtTime = (s) => (s ? new Date(s).toLocaleString() : '—');
+  async function showPilots() {
+    show('v-pilots');
+    if (location.hash !== '#pilots') history.replaceState(null, '', '#pilots');
+    $('p-status').textContent = '正在读取…';
+    const { data, error } = await sb.from('pilot_students').select('user_id,pilot_id,active,note,created_at').order('pilot_id');
+    if (error) {
+      const missing = /relation|does not exist|schema cache/i.test(error.message);
+      $('p-body').innerHTML = `<tr><td colspan="7" class="bad">${esc(missing ? NO_PILOT_TABLE : '读取失败：' + error.message)}</td></tr>`;
+      $('p-recent').innerHTML = '';
+      $('p-status').textContent = '';
+      return;
+    }
+    pilots = data;
+    if (!$('pf-id').value) {
+      const used = new Set(pilots.map((p) => p.pilot_id));
+      let n = 1; while (used.has('P' + String(n).padStart(2, '0'))) n++;
+      $('pf-id').value = 'P' + String(n).padStart(2, '0');
+    }
+    if (!$('pf-pass').value) $('pf-pass').value = genPass();
+    let atts = [];
+    try { atts = await allAttempts('user_id,is_correct,created_at'); }
+    catch (err) { $('p-status').textContent = '读取作答失败：' + err.message; }
+    const stat = {};
+    for (const a of atts) {
+      const s = (stat[a.user_id] ||= { n: 0, ok: 0, last: null });
+      s.n++; if (a.is_correct) s.ok++; s.last = a.created_at;
+    }
+    $('p-body').innerHTML = pilots.length ? pilots.map((p) => {
+      const s = stat[p.user_id];
+      return `<tr>
+        <td><b>${esc(p.pilot_id)}</b></td>
+        <td>${p.active ? '<span class="tag ok">在用</span>' : '<span class="tag">已停用</span>'}</td>
+        <td>${s ? s.n : 0}</td>
+        <td>${s?.n ? Math.round((100 * s.ok) / s.n) + '%' : '—'}</td>
+        <td class="muted small">${fmtTime(s?.last)}</td>
+        <td class="muted small">${esc(p.note)}</td>
+        <td class="row-actions">
+          <button type="button" class="btn small" data-pact="${p.active ? 'deactivate' : 'reactivate'}" data-pid="${esc(p.pilot_id)}">${p.active ? '停用' : '恢复'}</button>
+          <button type="button" class="btn small" data-pact="reset_password" data-pid="${esc(p.pilot_id)}">重置密码</button>
+        </td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="muted">还没有试点学生。在上面新建第一个账号。</td></tr>';
+    const keep = $('p-filter').value;
+    $('p-filter').innerHTML = '<option value="">全部学生</option>' + pilots.map((p) => `<option value="${esc(p.user_id)}">${esc(p.pilot_id)}</option>`).join('');
+    $('p-filter').value = keep;
+    $('p-status').textContent = `共 ${pilots.length} 个账号，${atts.length} 条作答`;
+    showRecent();
+  }
+  async function showRecent() {
+    let q = sb.from('pilot_attempts').select('user_id,question_id,source,selected_answer,is_correct,time_spent_seconds,vocabulary_lookup_count,created_at')
+      .order('created_at', { ascending: false }).limit(50);
+    if ($('p-filter').value) q = q.eq('user_id', $('p-filter').value);
+    const { data, error } = await q;
+    if (error) { $('p-recent').innerHTML = `<tr><td colspan="8" class="bad">读取失败：${esc(error.message)}</td></tr>`; return; }
+    $('p-recent').innerHTML = data.length ? data.map((a) => `<tr>
+      <td class="muted small">${fmtTime(a.created_at)}</td><td>${esc(pilotName(a.user_id))}</td><td>${esc(a.question_id)}</td>
+      <td>${a.source === 'mock' ? '模考' : '练习'}</td><td>${esc(a.selected_answer ?? '—')}</td>
+      <td>${a.is_correct ? '<span class="tag ok">对</span>' : '<span class="tag">错</span>'}</td>
+      <td>${a.time_spent_seconds != null ? a.time_spent_seconds + ' 秒' : '—'}</td><td>${a.vocabulary_lookup_count}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="muted">还没有作答记录。</td></tr>';
+  }
+  $('go-pilots').addEventListener('click', showPilots);
+  $('p-back').addEventListener('click', showList);
+  $('p-refresh').addEventListener('click', showPilots);
+  $('p-filter').addEventListener('change', showRecent);
+  $('pf-gen').addEventListener('click', () => { $('pf-pass').value = genPass(); });
+  $('p-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = $('pf-id').value.trim().toUpperCase(), pass = $('pf-pass').value, note = $('pf-note').value.trim();
+    if (!/^P[0-9]{2,3}$/.test(id)) { $('pf-msg').textContent = '代号要像 P01 这样：P 加两到三位数字。'; return; }
+    if (pass.length < 8) { $('pf-msg').textContent = '密码至少 8 位。'; return; }
+    $('pf-msg').textContent = `正在新建 ${id}…`;
+    try {
+      await pilotCall({ action: 'create', pilot_id: id, password: pass, note });
+      $('pf-msg').textContent = `已新建。请把登录信息交给学生（只显示这一次）：代号 ${id}，密码 ${pass}`;
+      $('pf-id').value = ''; $('pf-pass').value = ''; $('pf-note').value = '';
+      showPilots();
+    } catch (err) { $('pf-msg').textContent = '新建失败：' + err.message; }
+  });
+  $('p-body').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-pact]'); if (!b) return;
+    const action = b.dataset.pact, id = b.dataset.pid;
+    let password;
+    if (action === 'reset_password') {
+      password = prompt(`给 ${id} 设一个新密码（至少 8 位）：`, genPass());
+      if (password == null) return;
+      if (password.length < 8) { $('p-status').textContent = '密码至少 8 位。'; return; }
+    } else if (action === 'deactivate' && !confirm(`停用 ${id}？停用后不能登录，也不能再上传作答。已有的数据会保留，以后可以恢复。`)) return;
+    b.disabled = true;
+    try {
+      await pilotCall({ action, pilot_id: id, password });
+      if (action !== 'reset_password') await showPilots(); // 先刷新列表，再显示结果，免得被「共 N 个账号」盖掉
+      $('p-status').textContent = action === 'reset_password' ? `${id} 的新密码：${password}` : `${id} 已${action === 'deactivate' ? '停用' : '恢复'}`;
+    } catch (err) { $('p-status').textContent = '操作失败：' + err.message; }
+    finally { b.disabled = false; }
+  });
+  $('p-export').addEventListener('click', async () => {
+    $('p-status').textContent = '正在导出…';
+    try {
+      if (!pilots.length) { const { data } = await sb.from('pilot_students').select('user_id,pilot_id'); pilots = data || []; }
+      const rows = await allAttempts(PILOT_COLS.filter((c) => c !== 'pilot_id').concat('user_id').join(','));
+      const cell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+      const lines = [PILOT_COLS.join(',')].concat(rows.map((r) => PILOT_COLS.map((c) => cell(c === 'pilot_id' ? pilotName(r.user_id) : r[c])).join(',')));
+      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }); // 带 BOM，Excel 打开中文不乱码
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `pilot-attempts-${new Date().toISOString().slice(0, 10)}.csv` });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      $('p-status').textContent = `已导出 ${rows.length} 条作答（不含学生账号的内部编号）`;
+    } catch (err) { $('p-status').textContent = '导出失败：' + err.message; }
   });
 
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') boot(); });
