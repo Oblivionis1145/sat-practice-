@@ -1,7 +1,7 @@
 {
   "id": "mock-1",
   "title": "Practice Test 1",
-  "description": "一整套模考，从截图整理而来。只有学生当时做到的那一套第二模块，所以第二模块不论第一模块对错都是同一套题。数学第一模块缺第 6、20 题。",
+  "description": "一整套模考，从截图整理而来。只有学生当时做到的那一套第二模块，所以第二模块不论第一模块对错都是同一套题。",
   "break_seconds": 600,
   "sections": [
     {
@@ -3285,6 +3285,46 @@
               "status": "draft"
             },
             {
+              "id": "mock1-m1-06",
+              "section": "math",
+              "domain": "problem_solving_data_analysis",
+              "skill": "two_variable_data",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": "",
+              "question": "In the scatterplot, a line of best fit for the data is shown. Which of the following is closest to the slope of the line of best fit shown?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "0"
+                },
+                {
+                  "label": "B",
+                  "text": "\\(\\dfrac{1}{2}\\)"
+                },
+                {
+                  "label": "C",
+                  "text": "1"
+                },
+                {
+                  "label": "D",
+                  "text": "2"
+                }
+              ],
+              "answer": "D",
+              "explanation": "在最佳拟合线上找两个好读的点：大约过 \\((0, 1.5)\\) 和 \\((3, 7.5)\\)。斜率 \\(\\approx \\dfrac{7.5 - 1.5}{3 - 0} = 2\\)。x 每增加 1，y 大约增加 2。",
+              "tags": [
+                "模考 1",
+                "lightentest",
+                "Math Module 1 Q6"
+              ],
+              "source": "third_party",
+              "author": "Gary",
+              "status": "draft",
+              "figure": "img/mock1/m1-06.png",
+              "note": "题干文字取自之前的截图，图和选项取自补充截图（图的上半部分没截全）。"
+            },
+            {
               "id": "mock1-m1-07",
               "section": "math",
               "domain": "algebra",
@@ -3716,6 +3756,44 @@
                 "模考 1",
                 "lightentest",
                 "Math Module 1 Q19"
+              ],
+              "source": "third_party",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "mock1-m1-20",
+              "section": "math",
+              "domain": "geometry_trigonometry",
+              "skill": "area_volume",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": "",
+              "question": "A triangle has a base length of \\(b\\) units and a corresponding height of 2.2 units. Which expression represents the area, in square units, of the triangle?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "\\(2.2b\\)"
+                },
+                {
+                  "label": "B",
+                  "text": "\\(1.1b\\)"
+                },
+                {
+                  "label": "C",
+                  "text": "\\(\\dfrac{2.2}{b}\\)"
+                },
+                {
+                  "label": "D",
+                  "text": "\\(\\dfrac{1.1}{b}\\)"
+                }
+              ],
+              "answer": "B",
+              "explanation": "三角形面积 \\(= \\dfrac{1}{2} \\times \\text{底} \\times \\text{高} = \\dfrac{1}{2} \\times b \\times 2.2 = 1.1b\\)。A 忘了乘 \\(\\dfrac{1}{2}\\)。",
+              "tags": [
+                "模考 1",
+                "lightentest",
+                "Math Module 1 Q20"
               ],
               "source": "third_party",
               "author": "Gary",
