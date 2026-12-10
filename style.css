@@ -522,3 +522,169 @@ button.more { margin-top: 12px; }
 .xl-tag { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .xl-lang + .xl-lang { border-top: 1px dashed var(--line); margin-top: 8px; }
 .xl-note { font-size: 13px; color: var(--warn); margin: 4px 0; }
+
+/* ==========================================================
+   视觉精修（参考 Apple Human Interface Guidelines 的三条原则）
+   1. 简洁的信息层级：灰底 + 白卡片分组，少用粗线和边框，主次靠字号和字重区分
+   2. 精细的字体和间距：系统字体、统一字号阶梯、4/8 间距、数字等宽
+   3. 清楚的交互反馈：悬停、按下、选中、聚焦、禁用都有明确状态
+   只作用于普通页面（body:not(.exam)）。做题页和模考保持 Bluebook 考试界面，不受影响。
+   ========================================================== */
+body:not(.exam) {
+  /* 界面字体用系统字体（苹果设备是 SF + 苹方），文章仍用衬线体 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --bg: light-dark(#f5f5f7, #0b0d12);          /* 分组背景 */
+  --paper: light-dark(#ffffff, #171b23);       /* 卡片 */
+  --hairline: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .09));
+  --fill: light-dark(rgba(120, 120, 128, .12), rgba(120, 120, 128, .24)); /* 次要按钮悬停底色 */
+  --on-accent: light-dark(#ffffff, #0b1030);   /* 蓝色按钮上的文字：深色模式用深字，对比度更够 */
+  --accent-hover: light-dark(#2a43b8, #94a9ff);
+  --accent-press: light-dark(#22389c, #a9baff);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-lift: 0 10px 28px -12px rgba(0, 0, 0, .22);
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  /* 字号阶梯（与 iOS 默认 Dynamic Type 对应） */
+  --fs-large: 34px; --fs-title1: 28px; --fs-title2: 22px; --fs-title3: 20px;
+  --fs-headline: 17px; --fs-sub: 15px; --fs-foot: 13px;
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body:not(.exam) .gnum, body:not(.exam) .hero-num, body:not(.exam) .stat-num,
+body:not(.exam) .tile .count, body:not(.exam) .pill-group .n, body:not(.exam) .dstat { font-variant-numeric: tabular-nums; }
+
+/* ---- 顶栏：半透明白底、细分隔线、当前页用胶囊标出 ---- */
+body:not(.exam) .top {
+  margin-bottom: 0; padding: 10px max(5vw, 16px); min-height: 56px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--hairline);
+  position: sticky; top: 0; z-index: 20;
+}
+body:not(.exam) .top::after { display: none; }
+body:not(.exam) .brand { font-size: 20px; letter-spacing: -.01em; }
+body:not(.exam) .topnav { gap: 2px; font-size: var(--fs-sub); }
+body:not(.exam) .topnav a {
+  padding: 6px 12px; border-radius: 999px; color: var(--ink); min-height: 36px; display: inline-flex; align-items: center;
+  transition: background-color .15s, color .15s;
+}
+body:not(.exam) .topnav a:hover { background: var(--fill); color: var(--ink); }
+body:not(.exam) .topnav a:active { background: var(--accent-bg); }
+body:not(.exam) .topnav a[aria-current] { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+@media (max-width: 700px) {
+  body:not(.exam) .top { position: relative; }
+  body:not(.exam) .top .topnav { margin-left: -12px; }
+}
+
+/* ---- 标题层级：页面标题 > 区块标题 > 卡片标题 > 正文 > 说明 ---- */
+body:not(.exam) .page-title,
+body:not(.exam) .wrap.wide h2,
+body:not(.exam) h2.sub,
+body:not(.exam) .gsec h2 {
+  font-family: var(--font-ui); font-weight: 700; letter-spacing: -.02em;
+}
+body:not(.exam) .page-title { font-size: var(--fs-large); line-height: 1.2; margin: 8px 0 20px; }
+body:not(.exam) .page-title.big { font-size: clamp(34px, 5vw, 44px); }
+body:not(.exam) .wrap.wide h2, body:not(.exam) h2.sub { font-size: var(--fs-title2); margin-bottom: 16px; }
+body:not(.exam) .gsec h2 { font-size: var(--fs-title3); }
+body:not(.exam) .hero h1 { letter-spacing: -.01em; }
+body:not(.exam) .hero p, body:not(.exam) .lead { line-height: 1.6; }
+body:not(.exam) .tile h3, body:not(.exam) .dtop h3 { font-size: var(--fs-title3); font-weight: 650; letter-spacing: -.01em; }
+body:not(.exam) .mcard h2, body:not(.exam) .dash h2 { font-weight: 650; letter-spacing: -.01em; }
+body:not(.exam) .crumb, body:not(.exam) .tip, body:not(.exam) .foot, body:not(.exam) .dlabel { letter-spacing: .01em; }
+body:not(.exam) .wrap { padding-top: 32px; }
+
+/* ---- 卡片：白卡片放在灰底上，用细线和很浅的阴影分组 ---- */
+body:not(.exam) :is(.card, .tile, .dcard, .wcard, .goal, .mitem, .mcard, .editor, .wimport, .witem, .facts, .login-card, .score-form) {
+  border-color: var(--hairline); box-shadow: var(--shadow-card);
+}
+body:not(.exam) .facts { background: var(--hairline); }
+body:not(.exam) .score-form, body:not(.exam) .rv-next { background: var(--bg); }
+body:not(.exam) .rv-head:hover { background: var(--fill); }
+body:not(.exam) .drop { background: var(--paper); border-color: var(--line); }
+
+/* 首页卡片：去掉圆点列表，改成安静的说明文字 */
+body:not(.exam) .tile { padding: 22px 22px 20px; }
+body:not(.exam) .tile .count { font-size: var(--fs-sub); margin: 2px 0 14px; }
+body:not(.exam) .tile ul { list-style: none; padding: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; }
+body:not(.exam) .sheet { border-color: var(--hairline); }
+
+/* 进度条：底槽更浅，圆角统一 */
+body:not(.exam) .bar { background: var(--track); height: 6px; }
+
+/* ---- 交互反馈 ---- */
+/* 1) 所有按钮：颜色过渡 + 按下时轻微缩小 */
+body:not(.exam) :is(button, .btn, .go, .ghost-btn) {
+  transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .12s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+body:not(.exam) :is(button, .btn, .go, .ghost-btn):active:not(:disabled) { transform: scale(.97); }
+body:not(.exam) :is(button, .btn):disabled { cursor: not-allowed; }
+
+/* 2) 主要按钮：悬停加深，按下再加深 */
+body:not(.exam) :is(button.primary, .btn.primary, .go, .ghost-btn) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+body:not(.exam) :is(button.primary, .btn.primary, .go, .ghost-btn):hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+body:not(.exam) :is(button.primary, .btn.primary, .go, .ghost-btn):active:not(:disabled) { background: var(--accent-press); border-color: var(--accent-press); }
+body:not(.exam) .goal.done .go { background: transparent; color: var(--accent); border-color: var(--line); }
+body:not(.exam) .wcard button.primary:disabled, body:not(.exam) .pop button.primary:disabled { background: var(--ok); border-color: var(--ok); }
+
+/* 3) 次要按钮：悬停出现浅灰底 */
+body:not(.exam) :is(.btn:not(.primary), button.ghost, .pager button, .search button:not(.primary), .steps button, .lang, .suggest button, .pilot-badge .pilot-out):hover:not(:disabled) {
+  background: var(--fill); border-color: var(--line); color: var(--ink);
+}
+body:not(.exam) .del:hover:not(:disabled) { background: var(--bad-bg); }
+body:not(.exam) .del.add-btn:hover:not(:disabled) { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+
+/* 4) 选择类控件：悬停有底色，选中更明确 */
+body:not(.exam) .pill-group button { transition: background-color .15s, border-color .15s, color .15s, transform .12s var(--ease); }
+body:not(.exam) .pill-group button:hover:not([aria-pressed=true]) { background: var(--fill); border-color: var(--line); }
+body:not(.exam) .pill-group button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--accent); }
+body:not(.exam) .seg { border-color: var(--line); padding: 2px; gap: 2px; background: var(--fill); border: 0; border-radius: 10px; }
+body:not(.exam) .seg button { border-radius: 8px; min-height: 40px; }
+body:not(.exam) .seg button + button { border-left: 0; }
+body:not(.exam) .seg button:hover:not([aria-pressed=true]) { background: color-mix(in srgb, var(--paper) 60%, transparent); }
+body:not(.exam) .seg button[aria-pressed=true] { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+body:not(.exam) .wtabs [role=tab] { transition: color .15s, border-color .15s; }
+body:not(.exam) .wtabs [role=tab]:hover:not([aria-selected=true]) { color: var(--ink); }
+body:not(.exam) .choice { transition: background-color .15s, border-color .15s; }
+body:not(.exam) .choice:hover:not(:disabled) { background: var(--accent-bg); }
+
+/* 5) 可点的卡片：悬停浮起，按下回落 */
+body:not(.exam) .tile { transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s; }
+body:not(.exam) .tile:hover { border-color: var(--hairline); box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+body:not(.exam) .tile:active { transform: translateY(0) scale(.99); box-shadow: var(--shadow-card); }
+body:not(.exam) .witem { transition: background-color .15s; }
+body:not(.exam) .witem:hover { background: color-mix(in srgb, var(--paper) 94%, var(--ink)); }
+
+/* 6) 输入框：悬停边框加深，聚焦出现蓝色光圈 */
+body:not(.exam) :is(select, input[type=text], input[type=number], input[type=date], input[type=password], input:not([type]), textarea, .wfilter) {
+  transition: border-color .15s, box-shadow .15s;
+}
+body:not(.exam) :is(select, input[type=text], input[type=number], input[type=date], input[type=password], input:not([type]), textarea, .wfilter):hover { border-color: var(--muted); }
+body:not(.exam) :is(select, input[type=text], input[type=number], input[type=date], input[type=password], input:not([type]), textarea, .wfilter):focus-visible {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* 7) 键盘聚焦：所有可操作元素统一的蓝色聚焦环 */
+body:not(.exam) :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+
+/* 8) 状态提示出现时轻轻淡入（结果、提示文字） */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.exam) :is(.login-status, .hint):not(:empty) { animation: fadein .2s ease-out; }
+  @keyframes fadein { from { opacity: 0; } }
+}
+/* 减少动态效果：去掉缩放和浮起 */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.exam) * { transition-duration: 0s !important; }
+  body:not(.exam) :is(button, .btn, .go, .ghost-btn, .tile):is(:active, :hover) { transform: none !important; }
+}
+body:not(.exam) :is(.drop:hover, .drop.over) { border-color: var(--accent); background: var(--accent-bg); }
+/* 后台有自己的吸顶编辑栏，顶栏不吸顶 */
+body:not(.exam):has(.edit-bar) .top { position: relative; }
+body:not(.exam) .bar { background: var(--fill); }
+/* 单词列表：合成一张分组列表卡片，行与行之间用细线分开（类似 iOS 的分组列表） */
+body:not(.exam) .wordlist { gap: 0; background: var(--paper); border: 1px solid var(--hairline); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-card); }
+body:not(.exam) .wordlist:not(:has(.witem)) { background: none; border: 0; box-shadow: none; }
+body:not(.exam) .wordlist .witem { border: 0; border-radius: 0; box-shadow: none; }
+body:not(.exam) .wordlist .witem + .witem { box-shadow: inset 0 1px 0 var(--hairline); }
+body:not(.exam) .pf-actions .primary .pf-zh { color: inherit; opacity: .85; }
