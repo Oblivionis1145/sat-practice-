@@ -19,6 +19,8 @@
 | `acceptable_answers` | 填空题必填 | 所有算对的写法，如 `["0.5", "1/2"]` |
 | `explanation` | 是 | 正确答案的解析（中文） |
 | `choice_explanations` | 否 | 每个错误选项为什么错，学生最需要这部分 |
+| `explanation_en` | 否 | 英文解析。学生可以在设置里选英文 / 中文 / 双语解析，每道题也能单独切换；没有英文解析时显示中文并提示 |
+| `choice_explanations_en` | 否 | 每个错误选项为什么错（英文），格式同 `choice_explanations` |
 | `tags` | 否 | 自由标签，方便以后做错题分类 |
 | `source` | 是 | `original`（原创）或 `licensed`（有授权）。网站只收这两种 |
 | `author` | 是 | 出题人 |
@@ -30,3 +32,7 @@
 
 - 阅读和写作：`information_and_ideas`、`craft_and_structure`、`expression_of_ideas`、`standard_english_conventions`
 - 数学：`algebra`、`advanced_math`、`problem_solving_data_analysis`、`geometry_trigonometry`
+
+## 语言规则
+
+题目（`passage`、`question`、`choices`）永远只写英文，和真实考试一样，网站不会翻译题目。只有解析分中英文：`explanation` / `choice_explanations` 是中文，`explanation_en` / `choice_explanations_en` 是英文。

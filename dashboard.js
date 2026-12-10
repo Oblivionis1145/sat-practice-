@@ -831,7 +831,7 @@
   function renderTopline() {
     const ex = examInfo();
     const box = $('topline');
-    if (!ex) { box.innerHTML = `${escH(t('还没有考试日期'))} · <a href="performance.html#exam">${escH(t('设置'))}</a>`; return; }
+    if (!ex) { box.innerHTML = `${escH(t('还没有考试日期'))} · <a href="performance.html#exam">${escH(t('设置日期'))}</a>`; return; }
     const n = daysBetween(today(), parse(ex.date));
     let html = escH(n === 0 ? t('今天考试，加油！') : t('距离考试 {n} 天 · {d}', { n, d: fmtDate(ex.date) }));
     if (ex.o?.reg) {

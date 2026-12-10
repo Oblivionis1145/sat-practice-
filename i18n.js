@@ -5,8 +5,12 @@
 // 新增界面文字时，记得在 i18n-en.js 里加对应的英文。
 window.I18N = (() => {
   const KEY = 'sat-lang';
-  let lang = 'zh';
-  try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'zh'; } catch {}
+  // 界面语言来自学习偏好（prefs.js 的 sat-prefs-v1 里的 ui_language），没有时看旧的 sat-lang，都没有就用英文
+  let lang = 'en';
+  try {
+    const p = JSON.parse(localStorage.getItem('sat-prefs-v1') || 'null');
+    lang = (p?.ui_language || localStorage.getItem(KEY)) === 'zh' ? 'zh' : 'en';
+  } catch {}
   // 页面可以固定语言：<html data-lang="en">。做题页固定英文，模拟真实考试
   const forced = document.documentElement.dataset.lang;
   if (forced === 'en' || forced === 'zh') lang = forced;
@@ -53,6 +57,13 @@ window.I18N = (() => {
     while ((n = it.nextNode())) (n.nodeType === 3 ? fixText(n) : fixEl(n));
   }
 
+  // 改界面语言：同时改学习偏好里的 ui_language（登录的人会同步到云端），然后重新打开页面
+  function setLang(l) {
+    if (window.Prefs) window.Prefs.set({ ui_language: l });
+    else try { localStorage.setItem(KEY, l); } catch {}
+    location.reload();
+  }
+
   // 切换按钮：放进每个页面的顶栏
   function addSwitch() {
     const top = document.querySelector('.top');
@@ -63,10 +74,7 @@ window.I18N = (() => {
     b.setAttribute('data-no-i18n', '');
     b.textContent = lang === 'en' ? '中文' : 'EN';
     b.setAttribute('aria-label', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
-    b.addEventListener('click', () => {
-      try { localStorage.setItem(KEY, lang === 'en' ? 'zh' : 'en'); } catch {}
-      location.reload();
-    });
+    b.addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'en'));
     top.appendChild(b);
   }
 
@@ -81,5 +89,5 @@ window.I18N = (() => {
     addSwitch();
   });
 
-  return { t, lang: () => lang, missing };
+  return { t, lang: () => lang, setLang, missing };
 })();
