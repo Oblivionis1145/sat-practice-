@@ -29,16 +29,19 @@
 <main class="wrap">
   <h1 class="page-title">错题本</h1>
 
-  <!-- 网站上做错的题 -->
-  <section class="mcard site-wrong">
-    <div>
-      <h2>网站练习的错题</h2>
-      <p class="muted" id="site-count">正在统计…</p>
+  <!-- 复盘网站练习的错题：先标错因（学生自报），再给出对应的下一步 -->
+  <section class="gsec review" id="review">
+    <div class="book-head">
+      <h2 class="sub">复盘网站练习的错题 <span class="muted" id="site-count">正在统计…</span></h2>
+      <div class="row-actions">
+        <a class="btn primary small" href="practice.html#wrong">去重做</a>
+        <button type="button" class="btn small" id="export-site">导出为 Word</button>
+      </div>
     </div>
-    <div class="row-actions">
-      <a class="btn primary small" href="practice.html#wrong">去重做</a>
-      <button type="button" class="btn small" id="export-site">导出为 Word</button>
-    </div>
+    <p class="hint">点开一道错题，选一下你觉得自己错在哪里。这是你自己的判断，只用来推荐下一步做什么，不会当成能力评价。</p>
+    <div class="cat-filter" id="rv-filter"></div>
+    <p class="hint" id="rv-dist"></p>
+    <ul class="mlist" id="rv-list"></ul>
   </section>
 
   <!-- 上传 PDF -->
@@ -86,6 +89,7 @@
       </div>
     </div>
     <p class="hint" id="export-msg"></p>
+    <div class="cat-filter" id="mine-filter"></div>
     <ul class="mlist" id="mine"></ul>
   </section>
 </main>
@@ -95,6 +99,10 @@
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/docx.iife.js"></script>
 <script src="goals.js"></script>
+<script src="skills.js"></script>
+<script src="classify.js"></script>
+<script src="words.js"></script>
+<script src="review.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -227,11 +235,13 @@
     e.preventDefault();
     const list = load();
     const v = editorValue();
+    // 自动分类：一级科目、二级考点（按题干猜，见 review.js 的 MistakeCats）
+    const cat = window.MistakeCats ? MistakeCats.catOf({ passage: v.text, question: v.text, section: v.section }) : null;
     if (editing.id) {
       const i = list.findIndex((x) => x.id === editing.id);
-      if (i >= 0) list[i] = { ...list[i], ...v };
+      if (i >= 0) list[i] = { ...list[i], ...v, cat };
     } else {
-      list.unshift({ id: 'm-' + Date.now(), created: Date.now(), fileName: editing.fileName || '', ...v });
+      list.unshift({ id: 'm-' + Date.now(), created: Date.now(), fileName: editing.fileName || '', ...v, cat });
     }
     if (save(list)) {
       $('status').textContent = t('已保存到错题本。');
@@ -243,14 +253,17 @@
   $('e-word').addEventListener('click', () => exportWord([{ ...editorValue(), created: Date.now() }], editorValue().title));
 
   // ---------- 列表 ----------
+  const mineState = { sec: 'all', dom: '' };
   function render() {
-    const list = load();
-    $('mine-count').textContent = list.length ? t('{n} 条', { n: list.length }) : '';
+    const all = load().map((m) => ({ ...m, cat: m.cat || (window.MistakeCats ? MistakeCats.catOf({ passage: m.text, question: m.text, section: m.section }) : { section: m.section }) }));
+    $('mine-count').textContent = all.length ? t('{n} 条', { n: all.length }) : '';
+    const list = all.length && window.MistakeCats ? MistakeCats.catFilter($('mine-filter'), all, mineState, { onChange: render }) : all;
+    if (!all.length) $('mine-filter').innerHTML = '';
     $('mine').innerHTML = list.length ? list.map((m) => `
       <li class="mitem">
         <div class="mtop">
           <strong>${esc(m.title)}</strong>
-          <span class="muted">${esc(t(SECTION_NAMES[m.section] ?? '其他'))} · ${new Date(m.created).toLocaleDateString()}</span>
+          <span class="muted">${esc((window.MistakeCats && MistakeCats.catLabel(m.cat)) || t('未分类'))}${m.cat?.auto ? ` <span class="level-tag none">${esc(t('自动分类'))}</span>` : ''} · ${new Date(m.created).toLocaleDateString()}</span>
         </div>
         <p class="snippet">${esc(m.text.slice(0, 180))}${m.text.length > 180 ? '…' : ''}</p>
         ${m.note ? `<p class="mnote">${esc(m.note)}</p>` : ''}
@@ -259,7 +272,7 @@
           <button type="button" class="btn small" data-act="word" data-id="${esc(m.id)}">导出为 Word</button>
           <button type="button" class="del" data-act="del" data-id="${esc(m.id)}">删除</button>
         </div>
-      </li>`).join('') : `<li class="empty">${t('还没有上传过错题。')}</li>`;
+      </li>`).join('') : `<li class="empty">${all.length ? t('这个筛选下没有错题。') : t('还没有上传过错题。')}</li>`;
   }
   $('mine').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -295,6 +308,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     $('export-msg').textContent = t('已生成 Word 文件。如果没有开始下载，可以用“复制全部文字”。');
   }
+  window.MistakeExport = exportWord; // 复盘区（review.js）导出网站错题时用
   $('export-all').addEventListener('click', () => {
     const list = load();
     if (!list.length) { $('export-msg').textContent = t('还没有上传过错题。'); return; }
@@ -304,25 +318,6 @@
     const text = load().map((m) => `${m.title}\n\n${m.text}${m.note ? `\n\n${t('备注')}：${m.note}` : ''}`).join('\n\n----------\n\n');
     try { await navigator.clipboard.writeText(text); $('export-msg').textContent = t('已复制，可以粘贴到 Word 里。'); }
     catch { $('export-msg').textContent = t('浏览器不允许复制。'); }
-  });
-
-  // ---------- 网站练习的错题 ----------
-  let siteWrong = [];
-  let progress = {};
-  try { progress = JSON.parse(localStorage.getItem('sat-progress-v1')) || {}; } catch {}
-  fetch('questions.json').then((r) => r.json()).then((d) => {
-    siteWrong = (d.questions || []).filter((q) => progress[q.id] && !progress[q.id].lastCorrect);
-    $('site-count').textContent = siteWrong.length ? t('{n} 道题待重做', { n: siteWrong.length }) : t('没有错题，继续保持。');
-  }).catch(() => { $('site-count').textContent = ''; });
-  $('export-site').addEventListener('click', () => {
-    if (!siteWrong.length) { $('site-count').textContent = t('没有错题，继续保持。'); return; }
-    const items = siteWrong.map((q) => ({
-      title: q.id,
-      section: q.section,
-      text: [q.passage, q.question, ...(q.choices || []).map((c) => `${c.label}. ${c.text}`), '', `${t('正确答案')}：${q.answer}`].filter((x) => x != null).join('\n'),
-      note: q.explanation,
-    }));
-    exportWord(items, t('网站练习的错题'));
   });
 
   render();
