@@ -659,4 +659,10 @@ window.I18N_EN = {
   "已标：{x}": "Marked: {x}",
   "错因（自己标记）": "Reason (self-reported)",
   "题库加载失败，请刷新页面再试。": "Couldn't load the question bank. Refresh the page and try again.",
+  "英语": "Reading & Writing",
+  "按科目筛选": "Filter by section",
+  "按考点筛选": "Filter by domain",
+  "未分类": "Unclassified",
+  "自动分类": "Auto-classified",
+  "{n} 道没认出科目，可以在“查看和编辑”里选科目。": "{n} couldn't be matched to a section. Pick one under View and edit.",
 };

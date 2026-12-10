@@ -4,6 +4,8 @@
 //   sat-reasons-v1       { 题目id: { reason, at } }   学生自报的错因
 //   sat-word-sources-v1  [{ word, qid, at, created }]  「单词 ↔ 来源题目」关联。单词本身只在单词本（sat-wordbook-v1）里存一份
 // 错因的四个值和试点数据库 pilot_attempts.reported_error_reason 一致。
+// 自动分类：一级 英语（阅读和写作）/ 数学，二级 SAT 考点（domain）。题目自带 domain 就直接用，
+// 没有的（比如学生上传的 PDF 错题）用 classify.js 按题干猜，并标「自动」。上传错题的列表也用这里的分类和筛选（window.MistakeCats）。
 (() => {
   const $ = (id) => document.getElementById(id);
   const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
@@ -18,10 +20,71 @@
     { key: 'other_unsure', label: '说不清' },
   ];
   const reasonLabel = (k) => t(REASONS.find((r) => r.key === k)?.label || '');
-  const SECTION = { reading_writing: '阅读和写作', math: '数学' };
+  const SECTION = { reading_writing: '英语', math: '数学' };
+  const DOMAINS = {
+    reading_writing: { information_and_ideas: '信息与观点', craft_and_structure: '写作手法与结构', expression_of_ideas: '观点表达', standard_english_conventions: '标准英语规范' },
+    math: { algebra: '代数', advanced_math: '高级数学', problem_solving_data_analysis: '问题解决与数据分析', geometry_trigonometry: '几何与三角' },
+  };
+  const domainName = (d) => { for (const sec of Object.values(DOMAINS)) if (sec[d]) return t(sec[d]); return ''; };
 
-  let questions = [];      // 做错、还没重做对的题
-  let filter = 'all';
+  // 一道题属于哪一类：{ section, domain, skill, auto }
+  function catOf(q) {
+    let section = q.section || '', domain = q.domain || '', skill = q.skill || '', auto = false;
+    if (!domain && window.SATClassify) {
+      if (!section) {
+        const rw = SATClassify.classify(q, 'reading_writing');
+        const body = `${q.passage || ''} ${q.question || ''}`;
+        if (rw.domain && rw.conf === 'high') section = 'reading_writing';
+        else if (/\$|[=<>≤≥^√]|\d\s*[a-z]\b|\b(solve|equation|function|graph)\b/i.test(body)) section = 'math';
+      }
+      if (section) {
+        const c = SATClassify.classify(q, section);
+        domain = c.domain || ''; skill = c.skill || ''; auto = !!domain;
+      }
+    }
+    if (!section && domain) section = Object.keys(DOMAINS).find((k) => DOMAINS[k][domain]) || '';
+    return { section, domain, skill, auto };
+  }
+
+  // 两级筛选：第一级科目（可选再加「未标错因」），第二级考点。items 里每项要有 .cat
+  // state = { sec: 'all' | 'reading_writing' | 'math' | 'untagged', dom: '' }；返回筛选后的 items
+  function catFilter(box, items, state, { untagged = null, onChange } = {}) {
+    const inSec = (x, sec) => sec === 'all' ? true : sec === 'untagged' ? untagged(x) : x.cat.section === sec;
+    if (!['all', 'reading_writing', 'math', 'untagged'].includes(state.sec)) state.sec = 'all';
+    const lv1 = [['all', '全部'], ['reading_writing', '英语'], ['math', '数学']];
+    if (untagged) lv1.push(['untagged', '未标错因']);
+    const other = items.filter((x) => !x.cat.section).length;
+    const pills = (level, opts, cur) => `<div class="pill-group" role="group" data-level="${level}" aria-label="${esc(t(level === 1 ? '按科目筛选' : '按考点筛选'))}">${opts.map(([k, l, n]) => `<button type="button" data-k="${k}" aria-pressed="${cur === k}">${esc(t(l))}<span class="n">${n}</span></button>`).join('')}</div>`;
+    let html = pills(1, lv1.map(([k, l]) => [k, l, items.filter((x) => inSec(x, k)).length]), state.sec);
+    const secItems = items.filter((x) => inSec(x, state.sec));
+    if (state.sec === 'reading_writing' || state.sec === 'math') {
+      const doms = Object.entries(DOMAINS[state.sec]).map(([k, l]) => [k, l, secItems.filter((x) => x.cat.domain === k).length]).filter(([, , n]) => n);
+      const none = secItems.filter((x) => !x.cat.domain).length;
+      if (none) doms.push(['none', '未分类', none]);
+      if (!doms.some(([k]) => k === state.dom)) state.dom = '';
+      html += pills(2, [['', '全部', secItems.length], ...doms], state.dom);
+    } else state.dom = '';
+    if (other && state.sec === 'all') html += `<p class="hint">${esc(t('{n} 道没认出科目，可以在“查看和编辑”里选科目。', { n: other }))}</p>`;
+    box.innerHTML = html;
+    if (!box.dataset.bound) {
+      box.dataset.bound = '1';
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-k]'); if (!b) return;
+        if (b.closest('[data-level]').dataset.level === '1') { state.sec = b.dataset.k; state.dom = ''; } else state.dom = b.dataset.k;
+        onChange();
+      });
+    }
+    return secItems.filter((x) => !state.dom || (state.dom === 'none' ? !x.cat.domain : x.cat.domain === state.dom));
+  }
+  const catLabel = (c) => [t(SECTION[c.section] || ''), domainName(c.domain), skillNameOf(c.skill)].filter(Boolean).join(' · ');
+  function skillNameOf(code) {
+    const sk = (window.SAT_SKILLS || []).find((x) => x.code === code);
+    return sk ? t(sk.name) : '';
+  }
+  window.MistakeCats = { catOf, catFilter, catLabel };
+
+  let questions = [];      // 做错、还没重做对的题（每项带 .cat）
+  const state = { sec: 'all', dom: '' };
   let openId = null;
 
   const reasons = () => read('sat-reasons-v1', {});
@@ -49,26 +112,11 @@
         const key = w.toLowerCase().replace(/’/g, "'");
         return `<span class="wtok${saved.has(key) ? ' saved' : ''}" data-w="${key}">${w}</span>`;
       });
-    }).join('');
-  }
-
-  function skillName(q) {
-    const sk = (window.SAT_SKILLS || []).find((x) => x.code === q.skill);
-    return sk ? t(sk.name) : '';
-  }
-
-  function filtered() {
-    const r = reasons();
-    if (filter === 'untagged') return questions.filter((q) => !r[q.id]);
-    if (filter === 'all') return questions;
-    return questions.filter((q) => q.section === filter);
+    }).join('').replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>'); // 题目里 __文字__ 是下划线
   }
 
   function renderFilter() {
     const r = reasons();
-    const n = (f) => f === 'all' ? questions.length : f === 'untagged' ? questions.filter((q) => !r[q.id]).length : questions.filter((q) => q.section === f).length;
-    const opts = [['all', '全部'], ['reading_writing', '阅读和写作'], ['math', '数学'], ['untagged', '未标错因']];
-    $('rv-filter').innerHTML = opts.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${esc(t(l))}<span class="n">${n(k)}</span></button>`).join('');
     const counts = REASONS.map((x) => [x, questions.filter((q) => r[q.id]?.reason === x.key).length]).filter(([, c]) => c);
     $('rv-dist').textContent = counts.length ? t('你标记的错因：') + counts.map(([x, c]) => `${t(x.label)} ${c}`).join(' · ') : '';
   }
@@ -101,7 +149,9 @@
       return `<li class="${right ? 'right' : picked ? 'wrong' : ''}"><b>${esc(c.label)}</b><span>${tokens(c.text, q.id)}</span>${right ? `<span class="who">${esc(t('正确答案'))}</span>` : picked ? `<span class="who">${esc(t('你的答案'))}</span>` : ''}</li>`;
     }).join('');
     const spr = !q.choices?.length ? `<p>${esc(t('正确答案'))}：<strong>${esc(q.answer)}</strong>${mine ? ` · ${esc(t('你的答案'))}：${esc(mine)}` : ''}</p>` : '';
+    const fig = q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '';
     return `<div class="rv-body${r === 'english_comprehension' ? ' picking' : ''}">
+      ${fig}
       ${q.passage ? `<p class="passage">${tokens(q.passage, q.id)}</p>` : ''}
       <p class="question">${tokens(q.question, q.id)}</p>
       ${choices ? `<ol class="rv-choices">${choices}</ol>` : spr}
@@ -116,9 +166,9 @@
   }
 
   function render() {
-    renderFilter();
-    const list = filtered();
     const r = reasons();
+    const list = catFilter($('rv-filter'), questions, state, { untagged: (q) => !r[q.id], onChange: render });
+    renderFilter();
     $('site-count').textContent = questions.length ? t('{n} 道题待复盘', { n: questions.length }) : t('没有错题，继续保持。');
     if (!list.length) {
       $('rv-list').innerHTML = `<li class="empty">${esc(questions.length ? t('这个筛选下没有错题。') : t('还没有错题。去做一组练习，做错的题会出现在这里。'))}</li>`;
@@ -126,11 +176,12 @@
     }
     $('rv-list').innerHTML = list.map((q) => {
       const tag = r[q.id] ? `<span class="level-tag">${esc(t('已标：{x}', { x: reasonLabel(r[q.id].reason) }))}</span>` : `<span class="level-tag warn">${esc(t('未标错因'))}</span>`;
-      const meta = [t(SECTION[q.section] || ''), skillName(q)].filter(Boolean).join(' · ');
+      const meta = catLabel(q.cat);
+      const auto = q.cat.auto ? ` <span class="level-tag none">${esc(t('自动分类'))}</span>` : '';
       const open = openId === q.id;
       return `<li class="mitem rv-item" data-id="${esc(q.id)}">
         <button type="button" class="rv-head" aria-expanded="${open}">
-          <span class="meta-line"><span>${esc(meta || q.id)}</span><small>${esc(q.id)}</small></span>${tag}
+          <span class="meta-line"><span>${esc(meta || t('未分类'))}${auto}</span><small>${esc(q.id)}</small></span>${tag}
         </button>
         ${open ? body(q) : ''}
       </li>`;
@@ -168,10 +219,6 @@
     if (mine?.created && !rest.some((l) => l.word === word) && window.WordKit) WordKit.remove(word);
   }
 
-  $('rv-filter').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-f]'); if (!b) return;
-    filter = b.dataset.f; render();
-  });
   $('rv-list').addEventListener('click', async (e) => {
     const item = e.target.closest('.rv-item'); if (!item) return;
     const qid = item.dataset.id;
@@ -201,10 +248,13 @@
     window.MistakeExport(items, t('网站练习的错题'));
   });
 
+  // 错题来源：题库里的题 + 模考里的题（模考题不一定在题库里，题目内容从模考记录里取）
   const progress = read('sat-progress-v1', {});
   fetch('questions.json').then((r) => r.json()).then((d) => {
-    questions = (d.questions || []).filter((q) => progress[q.id] && !progress[q.id].lastCorrect);
-    if (location.hash === '#untagged') filter = 'untagged';
+    const pool = new Map((d.questions || []).map((q) => [q.id, q]));
+    for (const a of read('sat-mock-attempts-v1', [])) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
+    questions = [...pool.values()].filter((q) => progress[q.id] && !progress[q.id].lastCorrect).map((q) => ({ ...q, cat: catOf(q) }));
+    if (location.hash === '#untagged') state.sec = 'untagged';
     render();
   }).catch(() => { $('site-count').textContent = ''; $('rv-list').innerHTML = `<li class="empty">${esc(t('题库加载失败，请刷新页面再试。'))}</li>`; });
 })();

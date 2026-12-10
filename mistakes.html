@@ -36,9 +36,7 @@
       </div>
     </div>
     <p class="hint">点开一道错题，选一下你觉得自己错在哪里。这是你自己的判断，只用来推荐下一步做什么，不会当成能力评价。</p>
-    <div class="rv-tools">
-      <div class="pill-group" id="rv-filter" role="group" aria-label="筛选错题"></div>
-    </div>
+    <div class="cat-filter" id="rv-filter"></div>
     <p class="hint" id="rv-dist"></p>
     <ul class="mlist" id="rv-list"></ul>
   </section>
@@ -88,6 +86,7 @@
       </div>
     </div>
     <p class="hint" id="export-msg"></p>
+    <div class="cat-filter" id="mine-filter"></div>
     <ul class="mlist" id="mine"></ul>
   </section>
 </main>
@@ -99,6 +98,7 @@
 <script src="goals.js"></script>
 <script src="supabase-config.js"></script>
 <script src="skills.js"></script>
+<script src="classify.js"></script>
 <script src="words.js"></script>
 <script src="review.js"></script>
 <script>
@@ -233,11 +233,13 @@
     e.preventDefault();
     const list = load();
     const v = editorValue();
+    // 自动分类：一级科目、二级考点（按题干猜，见 review.js 的 MistakeCats）
+    const cat = window.MistakeCats ? MistakeCats.catOf({ passage: v.text, question: v.text, section: v.section }) : null;
     if (editing.id) {
       const i = list.findIndex((x) => x.id === editing.id);
-      if (i >= 0) list[i] = { ...list[i], ...v };
+      if (i >= 0) list[i] = { ...list[i], ...v, cat };
     } else {
-      list.unshift({ id: 'm-' + Date.now(), created: Date.now(), fileName: editing.fileName || '', ...v });
+      list.unshift({ id: 'm-' + Date.now(), created: Date.now(), fileName: editing.fileName || '', ...v, cat });
     }
     if (save(list)) {
       $('status').textContent = t('已保存到错题本。');
@@ -249,14 +251,17 @@
   $('e-word').addEventListener('click', () => exportWord([{ ...editorValue(), created: Date.now() }], editorValue().title));
 
   // ---------- 列表 ----------
+  const mineState = { sec: 'all', dom: '' };
   function render() {
-    const list = load();
-    $('mine-count').textContent = list.length ? t('{n} 条', { n: list.length }) : '';
+    const all = load().map((m) => ({ ...m, cat: m.cat || (window.MistakeCats ? MistakeCats.catOf({ passage: m.text, question: m.text, section: m.section }) : { section: m.section }) }));
+    $('mine-count').textContent = all.length ? t('{n} 条', { n: all.length }) : '';
+    const list = all.length && window.MistakeCats ? MistakeCats.catFilter($('mine-filter'), all, mineState, { onChange: render }) : all;
+    if (!all.length) $('mine-filter').innerHTML = '';
     $('mine').innerHTML = list.length ? list.map((m) => `
       <li class="mitem">
         <div class="mtop">
           <strong>${esc(m.title)}</strong>
-          <span class="muted">${esc(t(SECTION_NAMES[m.section] ?? '其他'))} · ${new Date(m.created).toLocaleDateString()}</span>
+          <span class="muted">${esc((window.MistakeCats && MistakeCats.catLabel(m.cat)) || t('未分类'))}${m.cat?.auto ? ` <span class="level-tag none">${esc(t('自动分类'))}</span>` : ''} · ${new Date(m.created).toLocaleDateString()}</span>
         </div>
         <p class="snippet">${esc(m.text.slice(0, 180))}${m.text.length > 180 ? '…' : ''}</p>
         ${m.note ? `<p class="mnote">${esc(m.note)}</p>` : ''}
@@ -265,7 +270,7 @@
           <button type="button" class="btn small" data-act="word" data-id="${esc(m.id)}">导出为 Word</button>
           <button type="button" class="del" data-act="del" data-id="${esc(m.id)}">删除</button>
         </div>
-      </li>`).join('') : `<li class="empty">${t('还没有上传过错题。')}</li>`;
+      </li>`).join('') : `<li class="empty">${all.length ? t('这个筛选下没有错题。') : t('还没有上传过错题。')}</li>`;
   }
   $('mine').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
