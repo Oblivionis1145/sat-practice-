@@ -26,16 +26,21 @@
 <main class="wrap">
   <h1 class="page-title">错题本</h1>
 
-  <!-- 网站上做错的题 -->
-  <section class="mcard site-wrong">
-    <div>
-      <h2>网站练习的错题</h2>
-      <p class="muted" id="site-count">正在统计…</p>
+  <!-- 复盘网站练习的错题：先标错因（学生自报），再给出对应的下一步 -->
+  <section class="gsec review" id="review">
+    <div class="book-head">
+      <h2 class="sub">复盘网站练习的错题 <span class="muted" id="site-count">正在统计…</span></h2>
+      <div class="row-actions">
+        <a class="btn primary small" href="practice.html#wrong">去重做</a>
+        <button type="button" class="btn small" id="export-site">导出为 Word</button>
+      </div>
     </div>
-    <div class="row-actions">
-      <a class="btn primary small" href="practice.html#wrong">去重做</a>
-      <button type="button" class="btn small" id="export-site">导出为 Word</button>
+    <p class="hint">点开一道错题，选一下你觉得自己错在哪里。这是你自己的判断，只用来推荐下一步做什么，不会当成能力评价。</p>
+    <div class="rv-tools">
+      <div class="pill-group" id="rv-filter" role="group" aria-label="筛选错题"></div>
     </div>
+    <p class="hint" id="rv-dist"></p>
+    <ul class="mlist" id="rv-list"></ul>
   </section>
 
   <!-- 上传 PDF -->
@@ -92,6 +97,10 @@
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/docx.iife.js"></script>
 <script src="goals.js"></script>
+<script src="supabase-config.js"></script>
+<script src="skills.js"></script>
+<script src="words.js"></script>
+<script src="review.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -292,6 +301,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     $('export-msg').textContent = t('已生成 Word 文件。如果没有开始下载，可以用“复制全部文字”。');
   }
+  window.MistakeExport = exportWord; // 复盘区（review.js）导出网站错题时用
   $('export-all').addEventListener('click', () => {
     const list = load();
     if (!list.length) { $('export-msg').textContent = t('还没有上传过错题。'); return; }
@@ -301,25 +311,6 @@
     const text = load().map((m) => `${m.title}\n\n${m.text}${m.note ? `\n\n${t('备注')}：${m.note}` : ''}`).join('\n\n----------\n\n');
     try { await navigator.clipboard.writeText(text); $('export-msg').textContent = t('已复制，可以粘贴到 Word 里。'); }
     catch { $('export-msg').textContent = t('浏览器不允许复制。'); }
-  });
-
-  // ---------- 网站练习的错题 ----------
-  let siteWrong = [];
-  let progress = {};
-  try { progress = JSON.parse(localStorage.getItem('sat-progress-v1')) || {}; } catch {}
-  fetch('questions.json').then((r) => r.json()).then((d) => {
-    siteWrong = (d.questions || []).filter((q) => progress[q.id] && !progress[q.id].lastCorrect);
-    $('site-count').textContent = siteWrong.length ? t('{n} 道题待重做', { n: siteWrong.length }) : t('没有错题，继续保持。');
-  }).catch(() => { $('site-count').textContent = ''; });
-  $('export-site').addEventListener('click', () => {
-    if (!siteWrong.length) { $('site-count').textContent = t('没有错题，继续保持。'); return; }
-    const items = siteWrong.map((q) => ({
-      title: q.id,
-      section: q.section,
-      text: [q.passage, q.question, ...(q.choices || []).map((c) => `${c.label}. ${c.text}`), '', `${t('正确答案')}：${q.answer}`].filter((x) => x != null).join('\n'),
-      note: q.explanation,
-    }));
-    exportWord(items, t('网站练习的错题'));
   });
 
   render();
