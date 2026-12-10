@@ -1,14 +1,15 @@
 const { chromium } = require('playwright');
 const BASE = 'http://localhost:8000/';
 const FAKE = 'http://localhost:54321';
-const CONFIG = `window.SAT_SUPABASE = { url: '${FAKE}', key: 'test-key', pilotEmailDomain: 'pilot.test', requireLogin: true };`;
+const cfgOf = (requireLogin) => `window.SAT_SUPABASE = { url: '${FAKE}', key: 'test-key', pilotEmailDomain: 'pilot.test', requireLogin: ${requireLogin} };`;
+const CONFIG = cfgOf(false); // 默认：访客模式 + 试点登录
 const results = [];
 const check = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  — ' + extra : ''}`); };
 const db = () => fetch(FAKE + '/__db').then((r) => r.json());
 
-async function newCtx(browser) {
+async function newCtx(browser, config = CONFIG) {
   const ctx = await browser.newContext();
-  await ctx.route('**/supabase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
+  await ctx.route('**/supabase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: config }));
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr/, (r) => r.abort());
   return ctx;
 }
@@ -31,10 +32,25 @@ async function answer(page) {
   let page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
 
-  // 1. 没登录访问做题页 → 去登录页
+  // 1. 访客：不登录也能做题，记录只存本地、不上传；顶栏有登录入口
   await page.goto(BASE + 'practice.html');
-  await page.waitForURL(/login\.html/);
-  check('未登录访问 practice.html 被带到登录页', /login\.html\?next=practice\.html/.test(page.url()), page.url());
+  await page.waitForSelector('#pilot-badge', { state: 'attached' });
+  check('访客打开 practice.html 不会被带去登录页', /8000\/practice\.html/.test(page.url()));
+  check('访客顶栏显示 Guest 和登录入口', (await page.textContent('#pilot-badge')).includes('Guest') && /login\.html\?next=practice\.html/.test(await page.getAttribute('#pilot-badge .pilot-in', 'href')));
+  await answer(page);
+  await page.waitForTimeout(1500);
+  const guestLocal = await page.evaluate(() => ({ a: JSON.parse(localStorage.getItem('sat-answers-v1') || '[]'), q: JSON.parse(localStorage.getItem('sat-sync-queue-v1') || '[]') }));
+  check('访客作答存在本地、不进上传队列', guestLocal.a.length === 1 && !guestLocal.a[0].uid && guestLocal.q.length === 0);
+  check('访客作答没有上传', (await db()).attempts.length === 0);
+  // 登录页有「以访客身份继续」，点了回到原来的页面
+  await page.goto(BASE + 'login.html?next=practice.html');
+  check('登录页显示访客入口', await page.isVisible('#guest-link') && (await page.getAttribute('#guest-link', 'href')) === 'practice.html');
+  // 关掉访客模式（requireLogin: true）时，没登录会被带到登录页，也不显示访客入口
+  const ctxG = await newCtx(browser, cfgOf(true)); const pageG = await ctxG.newPage();
+  await pageG.goto(BASE + 'practice.html'); await pageG.waitForURL(/login\.html/);
+  check('requireLogin: true 时未登录被带到登录页', /login\.html\?next=practice\.html/.test(pageG.url()));
+  check('requireLogin: true 时不显示访客入口', !(await pageG.isVisible('#guest-link')));
+  await ctxG.close();
 
   // 2. 密码错
   await login(page, 'P01', 'wrong');
@@ -95,8 +111,9 @@ async function answer(page) {
   await page.evaluate(() => document.querySelector('#pilot-badge .pilot-out').click());
   await page.waitForURL(/login\.html\?msg=signedout/);
   check('退出后回到登录页', true);
-  await page.goto(BASE + 'practice.html'); await page.waitForURL(/login\.html/);
-  check('退出后再访问需要重新登录', true);
+  await page.goto(BASE + 'practice.html'); await page.waitForSelector('#pilot-badge', { state: 'attached' });
+  const backGuest = await page.evaluate(() => JSON.parse(localStorage.getItem('sat-answers-v1') || '[]'));
+  check('退出后变回访客，访客自己的本地记录放回', (await page.textContent('#pilot-badge')).includes('Guest') && backGuest.length === 1 && !backGuest[0].uid, `${backGuest.length} 条`);
   await login(page, 'P02', 'pass-p02', 'dashboard.html');
   await page.waitForURL(/8000\/dashboard\.html/);
   const p02local = await page.evaluate(() => JSON.parse(localStorage.getItem('sat-answers-v1') || '[]'));

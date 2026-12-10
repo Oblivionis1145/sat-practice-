@@ -16,7 +16,7 @@
 <body class="login-page">
 <main class="login-wrap">
   <h1 class="login-brand">KnowPath SAT</h1>
-  <p class="login-lead">Sign in to continue learning</p>
+  <p class="login-lead">Pilot students: sign in to continue learning</p>
   <form class="login-card" id="login-form" novalidate>
     <label for="l-id">Username</label>
     <input type="text" id="l-id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Enter your pilot ID" required>
@@ -25,7 +25,8 @@
     <button type="submit" class="primary" id="l-go">Sign In</button>
     <p class="login-status" id="l-status" role="status" aria-live="polite"></p>
   </form>
-  <p class="login-foot">Private pilot access only</p>
+  <p class="login-foot">Private pilot access only. Accounts are created by your teacher.</p>
+  <p class="login-guest" id="guest-row"><a href="index.html" id="guest-link">Continue as a guest</a><br><span class="muted small">Practice without an account. Your answers stay on this device.</span></p>
 </main>
 <script>
 {
@@ -45,6 +46,10 @@
     const n = params.get('next') || '';
     return /^[a-z0-9-]+\.html([?#].*)?$/i.test(n) && !/^login\.html/i.test(n) ? n : 'index.html';
   };
+
+  // 访客入口：requireLogin 为 true（不允许访客）时隐藏
+  if (cfg.requireLogin) $('guest-row').hidden = true;
+  else $('guest-link').href = next();
 
   if (!Pilot.enabled) {
     say('Sign-in is not set up yet (supabase-config.js).', true);
