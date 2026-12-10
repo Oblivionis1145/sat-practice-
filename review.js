@@ -108,7 +108,7 @@
       ${q.explanation ? `<details class="rv-expl"><summary>${esc(t('看解析'))}</summary><p>${esc(q.explanation)}</p></details>` : ''}
       <div class="rv-why">
         <h3>${esc(t('你觉得错在哪里？'))}</h3>
-        <p>${esc(t('选一个最接近的。可以随时改。'))}</p>
+        <p>${esc(t('选一个最接近的。可以随时改，再点一次可以取消。'))}</p>
         <div class="pill-group" role="group" aria-label="${esc(t('错因'))}">${REASONS.map((x) => `<button type="button" data-reason="${x.key}" aria-pressed="${r === x.key}">${esc(t(x.label))}</button>`).join('')}</div>
       </div>
       ${r ? `<div class="rv-next">${nextStep(q, r)}</div>` : ''}
@@ -137,10 +137,13 @@
     }).join('');
   }
 
+  // 再点一次已选的错因 = 取消（reason 为 null）
   function setReason(qid, reason) {
     const all = reasons();
-    all[qid] = { reason, at: Date.now() };
+    if (reason) all[qid] = { reason, at: Date.now() }; else delete all[qid];
     write('sat-reasons-v1', all);
+    // 试点学生登录时上传自报错因（追加记录，不改作答）；没登录时什么都不做
+    window.Pilot?.recordReason?.({ question_id: qid, reason: reason || null });
   }
 
   // 存词：单词只在单词本里存一份；这里只加一条「单词 ↔ 题目」关联
@@ -174,7 +177,7 @@
     const qid = item.dataset.id;
     if (e.target.closest('.rv-head')) { openId = openId === qid ? null : qid; render(); return; }
     const rb = e.target.closest('[data-reason]');
-    if (rb) { setReason(qid, rb.dataset.reason); render(); return; }
+    if (rb) { setReason(qid, rb.getAttribute('aria-pressed') === 'true' ? null : rb.dataset.reason); render(); return; }
     const ub = e.target.closest('[data-unsave]');
     if (ub) { unsaveWord(ub.dataset.unsave, qid); render(); return; }
     const w = e.target.closest('.picking .wtok');

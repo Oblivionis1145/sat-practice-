@@ -651,7 +651,7 @@ window.I18N_EN = {
   "你的答案": "Your answer",
   "看解析": "Explanation",
   "你觉得错在哪里？": "Why do you think you missed it?",
-  "选一个最接近的。可以随时改。": "Pick the closest one. You can change it any time.",
+  "选一个最接近的。可以随时改，再点一次可以取消。": "Pick the closest one. You can change it any time, or tap it again to clear it.",
   "错因": "Reason",
   "{n} 道题待复盘": "{n} to review",
   "这个筛选下没有错题。": "No mistakes match this filter.",
