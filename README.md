@@ -13,7 +13,9 @@
 - `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
 - `annotate.js`：做题页和模考共用的「高亮和笔记」（类似 Bluebook 的 Annotate）。选中文章或题目里的文字后可以选三种颜色高亮、加下划线、写笔记；点高亮可以修改或删除；顶栏按钮列出本题全部标注。做题页的笔记按题目存在浏览器里（`sat-notes-v1`），模考的只在这次模考里有效，交卷后清掉
 - `practice.html`：做题页，网址后加 `#math`、`#reading-writing`、`#wrong` 或考点名（如 `#algebra`）可以直接进入对应内容
-- `dashboard.html`、`dashboard.js`、`dashboard.css`：学习看板。考试倒计时（默认下一次官方考试，官方日期写在 `dashboard.js` 开头的 `OFFICIAL`，每年要按 College Board 日历更新一次）、成绩折线图、各题型正确率对比、分析建议和考前计划。做题页和模考会记录每道题的用时（`sat-answers-v1` 的 `sec`、模考成绩里的 `time`），看板用它分析答题节奏；能力分按题目难度加权（Rasch 模型，简单 -1、中等 0、难 +1）
+- `dashboard.html`：学习看板首页，只回答三件事：现在的水平（估分范围和目标分；数据不够时写「还不能估分」，不编造分数）、今天做什么（最多 3 个任务，按错题、最弱题型、错题里存的生词自动生成；新用户先推荐两科诊断）、最需要提高的 2–3 个题型，再加一块「学习观察」（学生自报的错因分布，只用来推荐下一步，不当作能力结论；答题节奏偏慢的提醒）。考试倒计时是顶部一行小字
+- `performance.html`：学习表现页，从看板底部进入。考试日期设置（官方日期写在 `dashboard.js` 开头的 `OFFICIAL`，每年要按 College Board 日历更新一次）、成绩折线图、添加成绩和上传成绩单 PDF、模考报告（`#report-时间戳`，旧的 `dashboard.html#report-…` 链接会自动跳过来）、各题型对比、技能详情（默认收起，`#dom-题型代码` 展开一个）、答题节奏、详细分析和考前计划（没有数据时不排计划）
+- `dashboard.js`、`dashboard.css`：两个页面共用。做题页和模考会记录每道题的用时（`sat-answers-v1` 的 `sec`、模考成绩里的 `time`），用来分析答题节奏；能力分按题目难度加权（Rasch 模型，简单 -1、中等 0、难 +1）。看板不加新指标，估分范围用诊断说明里的每科 ±40
 - `skills.js`：College Board 的 30 个具体技能和每个技能的提高建议，看板、做题页（`practice.html#skill-words-in-context` 只练一个技能）和管理员后台共用。看板的技能详情里每个技能都有 Khan Academy 链接（Khan 的具体课程地址经常变，所以链到站内搜索；总课程是 https://www.khanacademy.org/digital-sat）
 - `vocab.html`：查单词和单词本，分「高频词」和「我的单词本」两栏（中英切换、遮住一边自测）。「我的单词本」可以上传 PDF：单词表按行识别（单词、词性、中英文意思、例句），文章会挑出比较难的词，勾选后加进单词本
 - `words.js`：查词、高频词、单词本和从文字里挑单词的公共代码
@@ -23,6 +25,7 @@
 - `vendor/`：第三方库（pdf.js 读 PDF，docx 生成 Word），放在本地是为了不依赖外部网站。扫描版 PDF 的文字识别用 Tesseract.js，需要联网时才从 jsdelivr 加载
 - `goals.html`：每日和每周学习目标（可调整目标数、添加自定义目标）
 - `goals.js`：学习记录和目标的公共代码（做题、复习错题、新单词、学习时间自动记录；学习时间按做题页和模考里的计时累计，离开页面时暂停）
+- `prefs.js`、`settings.html`：学习语言偏好（见下面「学习语言偏好」）。
 - `i18n.js`、`i18n-en.js`：中英文切换。界面文字写中文，英文翻译放在 `i18n-en.js`；新增界面文字时要在那里加一行
 - `style.css`：全站样式。开头的 `--font-ui`、`--font-serif` 和颜色变量参考 Bluebook（Roboto + Noto Serif，浅蓝顶栏、蓝色按钮）
 - `exam.css`：做题页的考试界面布局（顶栏、左右分栏、题号栏、排除选项、题目导航、计算器面板）
@@ -53,7 +56,7 @@
 - 各题型的题数按正式考试的比例：数学 代数 8、高级数学 8、数据分析 3、几何 3；阅读和写作 写作手法与结构 8、信息与观点 7、标准英语规范 7、观点表达 5。阅读和写作按正式考试的顺序排，数学从易到难
 - `questions` 里每一项是一个「题位」：`{ "slot": "m-01", "domain": "...", "skill": "...", "difficulty": "easy", "question": null }`
   - `question` 填题目 id（引用 questions.json）或完整题目对象，就固定用这道题
-  - `question` 为 null 时，从题库（questions.json 加上其他模考里写的完整题目）自动挑一道：先找同技能同难度，再同技能，再同题型同难度，最后同题型
+  - `question` 为 null 时，从题库（questions.json 加上演示模考 `tests/demo.json` 里写的完整题目；不用 Practice Test 1 等正式模考的题，免得学生先在诊断里见过）自动挑一道：先找同技能同难度，再同技能，再同题型同难度，最后同题型
   - 题库不够时会少几道，说明页会提示「X of 22 questions are available」
 - 估分：这一科的能力分（Rasch 模型，和看板一样）换算成 200 + 6 × 能力分，取整到 10 分，误差大约 ±40。成绩里 `total` 是 null；两科都做过时，看板用各自最近一次合成一个预测总分
 - 题目要原创或有授权，不能用真题，也不能改编真题
@@ -118,7 +121,7 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 - 同一台电脑上，访客和每个试点学生的本地数据（看板、错题、笔记、单词本等）分开：学生登录时访客的数据收起来，退出时放回。以前没人登录过的电脑上原有的记录算访客的，不会上传。
 - `supabase-config.js` 里 `requireLogin: true` 可以关掉访客，所有学生页面都要先登录。
 
-`pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`、`parallel_of`、`set_id`、`received_at`。上传后不能修改。中文题意和平行题的界面还没做，对应的列现在是空的。
+`pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`（做题页里第一次做这道题是 `original`，以前做过、包括模考里做过的是 `retry`）、`parallel_of`、`set_id`、`received_at`。上传后不能修改。中文题意和平行题的界面还没做，对应的列现在是空的。
 
 学生自报的错因（`reported_error_reason`）单独存在 `pilot_error_reports`：错题本里每次选、改选或取消错因，都调用 `Pilot.recordReason({ question_id, reason })`，加一行（`reason` 是 `english_comprehension` / `knowledge_gap` / `reasoning_mistake` / `other_unsure`，取消时为 null），`attempt_id` 自动对上这道题最近一次做错的作答。同一个人同一道题以最新一行为准，以前的选择保留。换设备登录时最新的错因会拉回 `sat-reasons-v1`。后台导出作答 CSV 时，`reported_error_reason` 一列按 `attempt_id` 补上；也可以单独导出全部错因记录。错因是学生自己的判断，不是诊断；和平行题结果是两种证据，分开分析。
 
@@ -142,6 +145,25 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 
 - `rls.sql`：在本地 PostgreSQL 上检查权限（学生只能写读自己的、不能改删、停用后不能写、重复上传被忽略、匿名用户读不到）。用法见文件开头。
 - `e2e.js` + `fake-supabase.js`：用 Playwright 在浏览器里走一遍登录、作答上传、断网补传、刷新、换人、换设备、后台建号和停用、导出 CSV。假的 Supabase 跑在本机，不连真实数据库。
+
+## 学习语言偏好
+
+三项分开设置，学生可以选英文界面、中文解析、双语单词：
+
+| 设置 | 字段 | 选项 |
+|---|---|---|
+| 网站语言（菜单、按钮、导航） | `ui_language` | `en` / `zh` |
+| 解析语言 | `explanation_language` | `en` / `zh` / `both` |
+| 单词学习 | `vocabulary_language` | `en`（英文释义和例句）/ `both`（英文 + 中文意思）/ `zh`（中文意思 + 英文例句） |
+
+**语言规则**：SAT 题目、选项、限时模考永远是英文（`practice.html`、`mock.html` 固定英文界面），设置只影响界面、解析、单词释义和反馈。
+
+- **首次设置**：第一次打开网站（登录页、设置页、模考页、后台除外）弹出一屏的设置，三个问题加「跳过」；跳过就全部用英文。以后在顶栏「设置」（`settings.html`）里改。没有公开注册，所以是第一次进入网站时问，不是注册时问。
+- **访客**：存在浏览器 localStorage 的 `sat-prefs-v1`。
+- **试点学生**：同时存在 Supabase 的 `user_preferences` 表（`setup.sql` 第 9 部分，RLS：只能读写自己那一行，不能删；管理员能看全部）。已经建好的账号没有这一行，第一次登录也会弹出设置。换设备登录时以云端为准，不会被新设备覆盖；第一次登录、云端还没有记录时，把这台设备上访客已经选好的设置带上去。离线时改的设置联网后上传，按 `updated_at` 判断哪边更新。
+- **单题切换**：每道题的解析右上角有 `EN / 中文 / EN + 中`，只切换这一道，不改全局设置。题库里有 `explanation_en` 的题才能切换（格式见 `question-bank/FORMAT.md`），现在只有 4 道有英文解析，其余题选英文解析时会显示中文并提示。
+- **使用记录**（只记试点学生，`pilot_language_events`，`setup.sql` 第 10 部分）：看解析时显示的语言（按偏好自动显示 `default`，自己切换 `toggle`）、查词时显示了哪种释义、首次设置是保存还是跳过。**只是辅助证据**：选中文、点开中文解析不代表英语不好，不进入能力判断。
+- 设置时不问学生是不是英语母语者，让他们自己选学习方式。
 
 ## 本地预览
 

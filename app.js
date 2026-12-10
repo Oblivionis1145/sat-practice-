@@ -111,8 +111,7 @@
     const b = e.target.closest('[data-go]'); if (!b) return;
     if (b.dataset.go === 'filters') togglePanel('filters', true);
     if (b.dataset.go === 'lang') {
-      try { localStorage.setItem('sat-lang', I18N.lang() === 'en' ? 'zh' : 'en'); } catch {}
-      location.reload();
+      I18N.setLang(I18N.lang() === 'en' ? 'zh' : 'en');
     }
   });
   $('qnav-btn').addEventListener('click', () => { renderGrid(); togglePanel('qgrid-panel'); });
@@ -132,9 +131,24 @@
     }
     fDomain.innerHTML = html;
   }
+  // 模考里做错、题库里没有的题（比如 Practice Test 1 的题）：只在「只看错题」时加进来，可以在这里重做；
+  // 平时练习不显示，免得还没做模考的同学提前看到模考题
+  function mockWrongQuestions() {
+    const have = new Set(allQuestions.map((q) => q.id));
+    const out = new Map();
+    for (const a of read('sat-mock-attempts-v1', [])) {
+      for (const d of a.detail || []) {
+        const q = d.q;
+        if (!q?.id || have.has(q.id) || /^(demo-|q-)/.test(q.id) || !q.section) continue;
+        if (progress[q.id] && !progress[q.id].lastCorrect) out.set(q.id, { ...q, fromMock: true });
+      }
+    }
+    return [...out.values()];
+  }
   function applyFilters() {
-    list = allQuestions.filter((q) =>
-      (SHOW_DRAFTS || q.status === 'reviewed') &&
+    const pool = fWrong.checked ? allQuestions.concat(mockWrongQuestions()) : allQuestions;
+    list = pool.filter((q) =>
+      (SHOW_DRAFTS || q.status === 'reviewed' || q.fromMock) &&
       (!fSection.value || q.section === fSection.value) &&
       (!fDomain.value || q.domain === fDomain.value) &&
       (!fDiff.value || q.difficulty === fDiff.value) &&
@@ -194,7 +208,7 @@
         <span class="qnum">${index + 1}</span>
         <button type="button" class="flag${flags[q.id] ? ' on' : ''}" id="flag" aria-pressed="${!!flags[q.id]}">
           <span class="bm" aria-hidden="true"></span>${esc(t('标记复查'))}</button>
-        <span class="qmeta">${esc(t(domainName))} · ${esc(t(DIFF_NAMES[q.difficulty] || q.difficulty))}${q.status !== 'reviewed' ? ` · <span class="draft">${esc(t('草稿'))}</span>` : ''}</span>
+        <span class="qmeta">${esc(t(domainName))} · ${esc(t(DIFF_NAMES[q.difficulty] || q.difficulty))}${q.status !== 'reviewed' && !q.fromMock ? ` · <span class="draft">${esc(t('草稿'))}</span>` : ''}</span>
         ${q.type === 'multiple_choice' ? `<button type="button" class="abc${strikeMode ? ' on' : ''}" id="abc" aria-pressed="${strikeMode}" title="${esc(t('排除选项'))}">ABC</button>` : ''}
       </div>`;
     if (isMath) html += fig(q);
@@ -296,7 +310,7 @@
     const uid = window.Pilot?.recordAttempt({
       question_id: q.id, source: 'practice', section: q.section, domain: q.domain, skill: q.skill, difficulty: q.difficulty,
       selected_answer: picked == null ? null : String(picked).slice(0, 40), is_correct: correct, time_spent_seconds: sec,
-      vocabulary_lookup_count: vl, attempt_kind: 'original', set_id: SET_ID, created_at: new Date(now).toISOString(),
+      vocabulary_lookup_count: vl, attempt_kind: rec.tries > 1 ? 'retry' : 'original', set_id: SET_ID, created_at: new Date(now).toISOString(),
     }) || undefined;
     // 每次作答都记下来，学习看板用它算各题型正确率的变化
     try {
@@ -316,14 +330,13 @@
     if (input) input.disabled = true;
 
     let html = `<div class="result ${correct ? 'ok' : 'bad'}">
-      <h3>${correct ? esc(t('答对了')) : t('答错了，正确答案是 {x}', { x: esc(q.answer) })}</h3>
-      <p>${esc(q.explanation)}</p>`;
-    if (q.choice_explanations) {
-      html += '<dl>' + Object.entries(q.choice_explanations).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
-    }
+      <h3>${correct ? esc(t('答对了')) : t('答错了，正确答案是 {x}', { x: esc(q.answer) })}</h3>`;
+    // 解析按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。题目本身始终是英文
+    html += window.Prefs ? Prefs.explain(q, { source: 'practice' }) : `<p>${esc(q.explanation)}</p>`;
     if (!correct) html += `<button type="button" class="pill similar" data-similar="${esc(q.id)}">${esc(t('再来一道同类题'))}</button>`;
     $('result').innerHTML = html + '</div>';
     renderMath($('result'));
+    window.Prefs?.markShown($('result'));
   }
 
   // 做错以后再来一道同技能的题（没有同技能的就找同题型的），优先选还没做对过的
@@ -390,8 +403,7 @@
       const saved = WordKit.has(w.word);
       pop.innerHTML = `<button type="button" class="x" aria-label="${esc(t('关闭'))}">×</button>
         <span class="wword">${esc(w.word)}</span> <span class="pos">${esc(w.pos)}</span>
-        ${w.zh ? `<p class="zh">${esc(w.zh)}</p>` : ''}
-        <p class="en">${esc(w.en)}</p>
+        ${window.Prefs ? Prefs.wordHtml(w, { source: 'practice', question_id: cur?.id }) : `${w.zh ? `<p class="zh">${esc(w.zh)}</p>` : ''}<p class="en">${esc(w.en)}</p>`}
         <button type="button" class="primary" ${saved ? 'disabled' : ''}>${esc(t(saved ? '已在单词本' : '加入单词本'))}</button>`;
       const addBtn = pop.querySelector('.primary');
       addBtn.addEventListener('click', () => { WordKit.add(w); addBtn.disabled = true; addBtn.textContent = t('已在单词本'); });

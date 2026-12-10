@@ -17,7 +17,7 @@ window.Pilot = (() => {
   const STASH_PREFIX = 'sat-stash-v1:';
   // 属于某个学生的本地数据。换人登录时整体收起、放回
   const PERSONAL_KEYS = ['sat-answers-v1', 'sat-progress-v1', 'sat-flags-v1', 'sat-notes-v1', 'sat-mock-attempts-v1', 'sat-mock-state-v1',
-    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-word-sources-v1'];
+    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-word-sources-v1', 'sat-prefs-v1'];
   const REASONS = ['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure'];
 
   const sb = enabled ? window.supabase.createClient(cfg.url, cfg.key) : null;
@@ -148,7 +148,7 @@ window.Pilot = (() => {
   function showPending() {
     const el = document.querySelector('#pilot-badge .pilot-sync');
     if (!el) return;
-    const n = mine().length;
+    const n = mineIn(QUEUE_KEY).length + mineIn(REPORT_KEY).length; // 语言使用记录在后台上传，不算进「待上传」
     el.textContent = n ? `· ${n} to upload` : '';
     el.title = n ? 'These answers are saved on this device and will upload when you are online.' : '';
   }
@@ -164,18 +164,21 @@ window.Pilot = (() => {
   // ---------- 上传队列 ----------
   // 两个队列：作答（pilot_attempts）和错因（pilot_error_reports）。都只追加，靠唯一 id 防重复
   const REPORT_KEY = 'sat-sync-reports-v1';
+  const LANG_KEY = 'sat-sync-lang-v1';
   const queue = (key = QUEUE_KEY) => readJSON(key, []);
   const mineIn = (key) => { const u = state.user?.id || early?.id; return queue(key).filter((r) => r._u === u); };
-  const mine = () => mineIn(QUEUE_KEY).concat(mineIn(REPORT_KEY));
+  const mine = () => mineIn(QUEUE_KEY).concat(mineIn(REPORT_KEY), mineIn(LANG_KEY));
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
     : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 
   const FIELDS = ['id', 'question_id', 'source', 'section', 'domain', 'skill', 'difficulty', 'selected_answer', 'is_correct', 'time_spent_seconds',
     'vocabulary_lookup_count', 'translation_support_used', 'simplified_question_result', 'attempt_kind', 'parallel_of', 'set_id', 'created_at'];
   const REPORT_FIELDS = ['id', 'question_id', 'attempt_id', 'reason', 'source', 'created_at'];
+  const LANG_FIELDS = ['id', 'event', 'language', 'trigger', 'question_id', 'word', 'source', 'created_at'];
   const TABLES = [
     { key: QUEUE_KEY, table: 'pilot_attempts', fields: FIELDS },
     { key: REPORT_KEY, table: 'pilot_error_reports', fields: REPORT_FIELDS },
+    { key: LANG_KEY, table: 'pilot_language_events', fields: LANG_FIELDS },
   ];
   const canRecord = (u) => enabled && u && (state.role === 'pilot' || (!state.role && pilotIdOf(u)));
   function enqueue(key, row) {
@@ -222,6 +225,19 @@ window.Pilot = (() => {
     };
     return enqueue(REPORT_KEY, row) ? row.id : null;
   }
+  // 记一次语言使用（prefs.js 调用）：看解析用的语言、查词时显示的释义、设置偏好。
+  // 只是辅助证据：选中文或点开中文解析不代表英语不好，不进入能力判断。
+  const LANG_EVENTS = ['explanation_view', 'vocab_view', 'preferences_set'];
+  function recordLanguageEvent({ event, language, trigger = 'default', question_id, word, source } = {}) {
+    const u = state.user || early;
+    if (!canRecord(u) || !LANG_EVENTS.includes(event) || !['en', 'zh', 'both'].includes(language)) return null;
+    const clip = (v, n) => (v == null ? null : String(v).slice(0, n));
+    return enqueue(LANG_KEY, {
+      id: uuid(), _u: u.id, event, language, trigger: ['default', 'toggle', 'save', 'skip'].includes(trigger) ? trigger : 'default',
+      question_id: clip(question_id, 80), word: clip(word, 60), source: clip(source || 'practice', 30), created_at: new Date().toISOString(),
+    }) ? true : null;
+  }
+
   function lastWrongAttempt(qid) {
     const log = readJSON('sat-answers-v1', []);
     for (let i = log.length - 1; i >= 0; i--) if (log[i].id === qid && !log[i].ok && log[i].uid) return log[i].uid;
@@ -326,10 +342,12 @@ window.Pilot = (() => {
     if (!r.role) { await sb.auth.signOut().catch(() => {}); return r; }
     Object.assign(state, { user, role: r.role, pilotId: r.pilotId });
     adoptOwner(user.id);
+    // 学习偏好：云端有就用云端的；没有就把这台设备上访客选好的带上去（prefs.js）
+    await window.Prefs?.sync().catch(() => {});
     if (r.role === 'pilot') { await flush().catch(() => {}); await pull(true).catch(() => {}); }
     return r;
   }
 
   boot();
-  return { GUEST, completeLogin, ready, state, recordAttempt, recordReason, REASONS, flush, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
+  return { GUEST, completeLogin, ready, state, recordAttempt, recordReason, recordLanguageEvent, REASONS, flush, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
 })();

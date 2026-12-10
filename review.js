@@ -155,7 +155,7 @@
       ${q.passage ? `<p class="passage">${tokens(q.passage, q.id)}</p>` : ''}
       <p class="question">${tokens(q.question, q.id)}</p>
       ${choices ? `<ol class="rv-choices">${choices}</ol>` : spr}
-      ${q.explanation ? `<details class="rv-expl"><summary>${esc(t('看解析'))}</summary><p>${esc(q.explanation)}</p></details>` : ''}
+      ${q.explanation || q.explanation_en ? `<details class="rv-expl"><summary>${esc(t('看解析'))}</summary>${window.Prefs ? Prefs.explain(q, { source: 'mistakes' }) : `<p>${esc(q.explanation)}</p>`}</details>` : ''}
       <div class="rv-why">
         <h3>${esc(t('你觉得错在哪里？'))}</h3>
         <p>${esc(t('选一个最接近的。可以随时改，再点一次可以取消。'))}</p>
