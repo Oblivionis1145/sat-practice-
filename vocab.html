@@ -237,7 +237,11 @@
   for (const id of ['hf-list', 'book-list']) {
     $(id).addEventListener('click', (e) => {
       const add = e.target.closest('[data-add]');
-      if (add) { const w = HF.find((x) => x.word === add.dataset.add); if (w) WordKit.add(w); renderHf(); renderBook(); return; }
+      if (add) {
+        const w = HF.find((x) => x.word === add.dataset.add); if (w) WordKit.add(w); renderHf(); renderBook();
+        document.querySelector(`[data-add="${CSS.escape(add.dataset.add)}"]`)?.classList.add('just-added'); // 加入成功：按钮弹一下
+        return;
+      }
       const del = e.target.closest('[data-del]');
       if (del) { WordKit.remove(del.dataset.del); renderBook(); renderHf(); return; }
       const item = e.target.closest('.witem');

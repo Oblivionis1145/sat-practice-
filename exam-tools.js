@@ -115,7 +115,8 @@ window.ExamTools = (() => {
   function initDivider() {
     const main = $('xmain'), div = $('divider');
     let drag = false;
-    const setSplit = (pct) => main.style.setProperty('--split', Math.min(75, Math.max(25, pct)) + '%');
+    // 拖到正中间附近（±2%）立刻吸附到 50%，不做过渡
+    const setSplit = (pct) => { if (Math.abs(pct - 50) < 2) pct = 50; main.style.setProperty('--split', Math.min(75, Math.max(25, pct)) + '%'); };
     div.addEventListener('pointerdown', (e) => { drag = true; div.setPointerCapture(e.pointerId); });
     div.addEventListener('pointermove', (e) => {
       if (!drag) return;
