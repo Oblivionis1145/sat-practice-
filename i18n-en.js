@@ -96,8 +96,8 @@ window.I18N_EN = {
   '还没有题目': 'No questions yet',
   '{n} 道题 · 还没做过': '{n} questions · not started',
   '{n} 道题 · 做过 {d} · 答对 {r}': '{n} questions · {d} done · {r} correct',
-  '考试结构和各部分占比参考 College Board 公开的 Digital SAT 考试说明。所有练习题均为本站原创。':
-    "Test format and topic weights follow College Board's published Digital SAT specifications. All practice questions are original.",
+  '考试结构和各部分占比参考 College Board 公开的 Digital SAT 考试说明。本站与 College Board 无关。':
+    'Exam structure and section weights follow College Board’s public Digital SAT specifications. KnowPath is not affiliated with College Board.',
 
   // 考点（大类）
   '信息与观点': 'Information and Ideas',

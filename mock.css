@@ -15,6 +15,13 @@ body.exam [hidden] { display: none !important; }
 .tcard h3 { margin: 0; font-size: 1.1rem; }
 .tcard p { margin: 0 0 6px; flex: 1; }
 .tcard button { align-self: flex-start; }
+.tcard.sk { min-height: 150px; }
+.tcard.sk i { display: block; height: 14px; border-radius: 6px; background: #ececec; animation: sk-pulse 1.4s ease-in-out infinite; }
+.tcard.sk i:first-child { width: 60%; height: 18px; }
+.tcard.sk i:nth-child(2) { width: 90%; }
+.tcard.sk i:last-child { width: 72px; height: 34px; border-radius: 18px; margin-top: auto; }
+@keyframes sk-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .tcard.sk i { animation: none; } }
 .badge { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: #fff3c4; color: #6b5300; vertical-align: middle; }
 .att { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .att th, .att td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e1e1e1; }

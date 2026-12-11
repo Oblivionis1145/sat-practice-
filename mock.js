@@ -724,11 +724,15 @@
     const saved = read(STATE_KEY, null);
     if (hashEntry() && !(saved && saved.phase)) openDiagnostic();
   });
+  // 加载时先显示占位卡片，免得连数据库的几秒里是一片空白
+  chrome('screen');
+  $('x-title').textContent = 'Practice Tests';
+  $('screen').innerHTML = `<div class="sc-wrap" aria-busy="true"><h2 class="sc-title">Full-length practice tests</h2><p class="sr-only" role="status">Loading practice tests…</p><div class="tlist">${'<div class="tcard sk" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(3)}</div></div>`;
   loadIndex().then((d) => {
     index = d;
     const saved = read(STATE_KEY, null);
     if (saved && saved.phase && location.hash === '#resume') resume();
     else if (hashEntry() && !(saved && saved.phase)) openDiagnostic();
     else showList();
-  }).catch(() => { chrome('screen'); $('screen').innerHTML = '<div class="sc-wrap"><p>Could not load practice tests.</p></div>'; });
+  }).catch(() => { chrome('screen'); $('screen').innerHTML = '<div class="sc-wrap"><h2 class="sc-title">Full-length practice tests</h2><p>Could not load practice tests. Check your connection and try again.</p><div class="row-actions"><button type="button" class="blue" onclick="location.reload()">Try again</button></div></div>'; });
 }
