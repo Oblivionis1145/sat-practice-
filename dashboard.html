@@ -30,62 +30,61 @@
 </header>
 
 <main class="wrap dash home" id="home">
-  <p class="eyebrow">学习看板</p>
-  <h1 class="page-title">下一步从这里开始</h1>
-  <p class="topline muted small" id="topline"></p>
+  <!-- 首屏：今天做什么 + 唯一的主按钮 -->
+  <header class="kp-hero">
+    <p class="kp-date" id="topline"></p>
+    <h1 class="kp-title" id="hero-title">今天先做什么</h1>
+    <div class="kp-hero-act">
+      <a class="btn primary kp-cta" id="td-start" href="section.html">开始今天的学习</a>
+      <span id="td-extra"></span>
+    </div>
+  </header>
 
-  <!-- A. 现在的水平：估分 + 目标 -->
-  <section class="dcard overview" aria-labelledby="ov-h">
-    <h2 class="visually-hidden" id="ov-h">现在的水平</h2>
-    <div class="ov-grid">
-      <div class="ov-tile">
-        <p class="dlabel">估计分数</p>
-        <p class="ov-num" id="ov-score">–</p>
-        <p class="muted small" id="ov-score-sub"></p>
+  <!-- 1. SAT 概况：分数、目标、进度 -->
+  <section class="kp-sec" aria-labelledby="ov-h">
+    <div class="kp-sh"><h2 id="ov-h">SAT 概况</h2><a href="performance.html#history">成绩记录</a></div>
+    <div class="kp-group kp-ov">
+      <div class="kp-stat">
+        <p class="kp-lab" id="ov-label">估计分数</p>
+        <p class="kp-num" id="ov-score">–</p>
+        <p class="kp-foot" id="ov-score-sub"></p>
       </div>
-      <div class="ov-tile">
-        <p class="dlabel"><label for="target">目标分数</label></p>
-        <p class="ov-num"><input type="number" id="target" min="400" max="1600" step="10" placeholder="1400" inputmode="numeric"></p>
-        <p class="muted small" id="ov-gap"></p>
+      <div class="kp-stat">
+        <p class="kp-lab"><label for="target">目标分数</label></p>
+        <p class="kp-num kp-target"><input type="number" id="target" min="400" max="1600" step="10" placeholder="1400" inputmode="numeric"></p>
+        <p class="kp-foot" id="ov-gap"></p>
       </div>
+      <div class="kp-prog" id="ov-prog" hidden></div>
     </div>
   </section>
 
-  <!-- B. 今天做什么：最多 3 个任务 -->
-  <section class="dcard today-card" aria-labelledby="td-h">
-    <div class="dhead">
-      <h2 id="td-h">今天的任务</h2>
-      <span class="muted small" id="td-total"></span>
-    </div>
-    <ol class="tasks" id="tasks"></ol>
-    <div class="row td-actions">
-      <a class="btn primary" id="td-start" href="section.html">开始今天的学习</a>
-      <span class="muted small" id="td-extra"></span>
-    </div>
+  <!-- 2. 今天的优先任务：最多 3 个 -->
+  <section class="kp-sec" aria-labelledby="td-h">
+    <div class="kp-sh"><h2 id="td-h">今天的优先任务</h2><span class="kp-meta" id="td-total"></span></div>
+    <ol class="kp-group kp-list" id="tasks"></ol>
   </section>
 
-  <!-- C. 最需要提高的 2–3 项 -->
-  <section class="dcard" aria-labelledby="fc-h">
-    <div class="dhead">
-      <h2 id="fc-h">最需要提高</h2>
-      <a class="small" href="performance.html#skills-card">全部技能 →</a>
-    </div>
-    <ul class="focus" id="focus"></ul>
+  <!-- 3. 最弱的 2–3 项 -->
+  <section class="kp-sec" id="sec-focus" aria-labelledby="fc-h">
+    <div class="kp-sh"><h2 id="fc-h">最弱的技能</h2><a href="performance.html#skills-card">全部技能</a></div>
+    <ul class="kp-group kp-list" id="focus"></ul>
   </section>
 
-  <!-- D. 学习观察：错因（学生自报）、答题节奏 -->
-  <section class="dcard" aria-labelledby="in-h">
-    <div class="dhead">
-      <h2 id="in-h">学习观察</h2>
-      <a class="small" href="mistakes.html#review">去复盘 →</a>
-    </div>
-    <div id="insights" class="insights"></div>
+  <!-- 4. 学习观察：错因（学生自报）、英语阅读信号、答题节奏 -->
+  <section class="kp-sec" id="sec-insights" aria-labelledby="in-h">
+    <div class="kp-sh"><h2 id="in-h">学习观察</h2><a href="mistakes.html#review">去复盘</a></div>
+    <div class="kp-group" id="insights"></div>
+    <p class="kp-note" id="ins-note"></p>
   </section>
 
-  <a class="more-link" href="performance.html">
-    <b>查看完整表现</b>
-    <span class="muted small">成绩记录和成绩单上传、模考报告、全部技能、答题节奏、考前计划</span>
-  </a>
+  <!-- 新用户：3、4 两部分还没有数据时，合成一句话 -->
+  <p class="kp-later" id="later" hidden></p>
+
+  <!-- 次要功能：都在学习表现页 -->
+  <section class="kp-sec" aria-labelledby="mo-h">
+    <div class="kp-sh"><h2 id="mo-h">更多数据</h2></div>
+    <ul class="kp-group kp-list kp-more" id="more"></ul>
+  </section>
 </main>
 
 <div class="ttip" id="ttip" role="tooltip" hidden></div>
