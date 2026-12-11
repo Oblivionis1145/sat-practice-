@@ -10,6 +10,13 @@ window.I18N_EN = {
   '目标': 'Goals',
   '单词': 'Words',
   '单词本': 'Word book',
+  // 顶栏：菜单抽屉、深浅色
+  '菜单': 'Menu',
+  '打开菜单': 'Open menu',
+  '关闭菜单': 'Close menu',
+  '深色模式': 'Dark mode',
+  '切换到深色模式': 'Switch to dark mode',
+  '切换到浅色模式': 'Switch to light mode',
   '删除': 'Delete',
   '关闭': 'Close',
   '开始练习': 'Start practicing',
