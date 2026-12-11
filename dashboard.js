@@ -284,34 +284,48 @@
 
   // ---------- 添加成绩 ----------
   const form = $('score-form');
+  // 每科分数范围跟着考试类型变（PSAT 160–760，其余 200–800），都要是 10 的倍数
+  const range = () => ($('sf-kind')?.value === 'psat' ? [160, 760] : [200, 800]);
+  const scoreRule = () => { const [lo, hi] = range(); return t('{lo}–{hi}，10 的倍数', { lo, hi }); };
+  const checkScore = (v) => {
+    const [lo, hi] = range(), x = Number(v);
+    return x >= lo && x <= hi && x % 10 === 0 ? '' : t('每科分数要在 {lo} 到 {hi} 之间，并且是 10 的倍数。', { lo, hi });
+  };
+  const scoreFields = form ? [
+    UI.field($('sf-date'), { messages: { required: t('请选择考试日期。') } }),
+    UI.field($('sf-kind')),
+    UI.field($('sf-rw'), { help: scoreRule(), check: checkScore, messages: { range: '', step: '' } }),
+    UI.field($('sf-math'), { help: scoreRule(), check: checkScore, messages: { range: '', step: '' } }),
+    UI.field($('sf-note'), { label: t('备注'), optional: true }),
+  ] : [];
+  // 原生的 min/max/step 只是给键盘用，范围以 checkScore 为准
+  ['sf-rw', 'sf-math'].forEach((id) => { const n = $(id); if (n) { n.removeAttribute('min'); n.removeAttribute('max'); n.removeAttribute('step'); } });
+  on('sf-kind', 'change', () => { scoreFields[2].setHelp(scoreRule()); scoreFields[3].setHelp(scoreRule()); });
   on('add-score-btn', 'click', () => {
     form.hidden = !form.hidden;
-    if (!form.hidden) { $('sf-date').value = ymd(today()); $('sf-status').textContent = ''; $('sf-rw').focus(); }
+    if (!form.hidden) { $('sf-date').value = ymd(today()); scoreFields.forEach((f) => f.reset()); $('sf-status').textContent = ''; $('sf-rw').focus(); }
   });
-  on('sf-cancel', 'click', () => { form.hidden = true; form.reset(); });
+  on('sf-cancel', 'click', () => { form.hidden = true; form.reset(); scoreFields.forEach((f) => f.reset()); sfDrop?.clear(); });
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const kind = $('sf-kind').value;
-    const lo = kind === 'psat' ? 160 : 200, hi = kind === 'psat' ? 760 : 800;
+    if (!UI.validate(form)) return;
     const rw = Number($('sf-rw').value), math = Number($('sf-math').value);
-    if (![rw, math].every((x) => x >= lo && x <= hi && x % 10 === 0)) {
-      $('sf-status').textContent = t('每科分数要在 {lo} 到 {hi} 之间，并且是 10 的倍数。', { lo, hi }); return;
-    }
     cfg.scores.push({ id: 's' + Date.now(), date: $('sf-date').value, kind, rw, math, note: $('sf-note').value.trim() });
     if (!save()) { cfg.scores.pop(); UI.toast(t('成绩没有保存：浏览器存储空间可能满了。'), { tone: 'error' }); return; }
-    form.reset(); form.hidden = true; renderAll();
+    form.reset(); scoreFields.forEach((f) => f.reset()); sfDrop?.clear(); form.hidden = true; renderAll();
     UI.toast(t('成绩已保存。'));
   });
 
   // 上传成绩单 PDF：读出文字，找总分和两科分数，填进表格让学生核对
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
-  on('sf-pdf', 'change', async (e) => {
-    const f = e.target.files[0]; e.target.value = '';
-    if (!f) return;
-    const st = $('sf-status');
-    if (!window.pdfjsLib) { st.textContent = t('PDF 组件加载失败，请刷新页面再试。'); return; }
+  const sfPdf = $('sf-pdf');
+  const sfDrop = sfPdf ? UI.dropzone(sfPdf.closest('label'), sfPdf, { onFile: (f, dz) => readScorePdf(f, dz) }) : null;
+  async function readScorePdf(f, dz) {
+    // 结果写在上传区下面的文件卡片里（dz.done / dz.fail），旧的 sf-status 只留给表单提示
+    if (!window.pdfjsLib) { dz.fail(t('PDF 组件加载失败，请刷新页面再试。')); return; }
     try {
-      st.textContent = t('正在读取 {f}…', { f: f.name });
+      dz.progress(t('正在读取 {f}…', { f: f.name }));
       const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
       let text = '';
       for (let i = 1; i <= Math.min(pdf.numPages, 4); i++) {
@@ -323,11 +337,12 @@
       if (r.math) $('sf-math').value = r.math;
       if (r.date) $('sf-date').value = r.date;
       if (r.psat) $('sf-kind').value = 'psat';
-      st.textContent = r.rw && r.math
-        ? t('读到了：阅读和写作 {rw}，数学 {m}{tot}。请核对后点「保存成绩」。', { rw: r.rw, m: r.math, tot: r.total ? t('，总分 {n}', { n: r.total }) : '' })
-        : t('没能从这个 PDF 里读到分数（可能是扫描图片），请手动填写。');
-    } catch { st.textContent = t('这个 PDF 读不了，请手动填写。'); }
-  });
+      scoreFields.forEach((f) => f.sync());
+      scoreFields[2].setHelp(scoreRule()); scoreFields[3].setHelp(scoreRule());
+      if (r.rw && r.math) dz.done(t('读到了：阅读和写作 {rw}，数学 {m}{tot}。请核对后点「保存成绩」。', { rw: r.rw, m: r.math, tot: r.total ? t('，总分 {n}', { n: r.total }) : '' }));
+      else dz.fail(t('没能从这个 PDF 里读到分数（可能是扫描图片），请手动填写。'));
+    } catch { dz.fail(t('这个 PDF 读不了，请手动填写。')); }
+  }
   function parseReport(text) {
     const s = text.replace(/\s+/g, ' ');
     const num = (re, lo, hi) => { const m = s.match(re); const n = m && Number(m[1]); return n >= lo && n <= hi && n % 10 === 0 ? n : null; };

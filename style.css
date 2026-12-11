@@ -262,7 +262,9 @@ button.ghost {
 .day.on i { background: var(--ok); border-color: var(--ok); }
 .day.future i { border-style: dashed; }
 .day.now b { color: var(--ink); font-weight: 700; }
-.addform { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.addform { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px 12px; align-items: start; }
+.addform .ui-seg-field, .addform > button { align-self: end; }
+.addform > button { justify-self: start; }
 .addform label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .addform input { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); width: 160px; }
 .addform input[type=number] { width: 100px; }

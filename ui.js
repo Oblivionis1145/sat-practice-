@@ -255,6 +255,256 @@ window.UI = (() => {
     });
   }
 
+  // ---------------- 表单字段 ----------------
+  // UI.field(input, { label, help, optional, star, reveal, check, messages })
+  // 必填标记：一张表里大多数都必填时，只给选填的加「（可不填）」（optional）；只有少数必填时，给必填的加红色星号（star）
+  // 把一个输入框变成统一的字段：标签在框里，聚焦或有内容时缩小移到上方；灰色说明常驻在框下面（和占位符分开）；
+  // 离开输入框和提交时检查，具体的错误写在框正下方。原来的校验规则不变，只是换了显示的位置。
+  // check(value, input) 返回错误文字（没问题返回空）。messages 可以覆盖默认的 required / range / step 文字。
+  const fields = new WeakMap();
+  function field(input, { label, help = '', optional = false, reveal = false, revealText = null, star = false, check = null, messages = {} } = {}) {
+    if (!input || fields.has(input)) return fields.get(input);
+    input.id = input.id || uid('f');
+    // 原来的 <label>文字<input></label>：取出文字当标签，然后拆掉
+    const wrapLabel = input.closest('label');
+    let text = label;
+    if (wrapLabel && !text) text = [...wrapLabel.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+    const box = el('div', 'ui-field');
+    if (input.tagName === 'SELECT' || ['date', 'time', 'month'].includes(input.type)) box.classList.add('ui-pinned'); // 这几种框里总有内容，标签固定在上方
+    if (wrapLabel) { box.className += ` ${wrapLabel.className}`.replace(/\s+$/, ''); wrapLabel.replaceWith(box); } else input.replaceWith(box);
+    const lab = el('label', 'ui-fl', text || '');
+    lab.htmlFor = input.id;
+    if (optional) lab.appendChild(el('span', 'ui-opt', t('（可不填）')));
+    if (star) { const star = el('span', 'ui-req', ' *'); star.setAttribute('aria-hidden', 'true'); lab.appendChild(star); }
+    box.append(input, lab);
+    const helpEl = el('p', 'ui-help', help); helpEl.id = uid('help'); if (!help) helpEl.hidden = true;
+    const errEl = el('p', 'ui-err'); errEl.id = uid('err'); errEl.hidden = true;
+    box.append(helpEl, errEl);
+    input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), helpEl.id, errEl.id].filter(Boolean).join(' '));
+    if (reveal && input.type === 'password') {
+      const [SHOW, HIDE, SHOW_L, HIDE_L] = revealText || [t('显示'), t('隐藏'), t('显示密码'), t('隐藏密码')];
+      const eye = el('button', 'ui-reveal', SHOW);
+      eye.type = 'button';
+      eye.setAttribute('aria-pressed', 'false');
+      eye.setAttribute('aria-controls', input.id);
+      eye.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        eye.textContent = show ? HIDE : SHOW;
+        eye.setAttribute('aria-pressed', String(show));
+        eye.setAttribute('aria-label', show ? HIDE_L : SHOW_L);
+        input.focus();
+      });
+      eye.setAttribute('aria-label', SHOW_L);
+      box.classList.add('ui-has-reveal');
+      box.appendChild(eye);
+    }
+    const name = (text || '').replace(/[（(].*$/, '').trim();
+    const msg = {
+      required: messages.required || t('请填写{l}。', { l: name }),
+      range: messages.range || (input.min && input.max ? t('请输入 {min} 到 {max} 之间的数。', { min: input.min, max: input.max }) : t('这个数不在允许的范围内。')),
+      step: messages.step || t('请输入 {s} 的倍数。', { s: input.step }),
+      type: messages.type || t('格式不对，请检查一下。'),
+    };
+    const sync = () => box.classList.toggle('ui-filled', input.value !== '');
+    let touched = false;
+    function validate() {
+      const v = input.value.trim();
+      let m = '';
+      const vs = input.validity;
+      if (vs.valueMissing || (input.required && !v)) m = msg.required;
+      else if (vs.badInput || vs.typeMismatch) m = msg.type;
+      else if (vs.rangeUnderflow || vs.rangeOverflow) m = msg.range;
+      else if (vs.stepMismatch) m = msg.step;
+      else if (check) m = check(v, input) || '';
+      show(m);
+      return !m;
+    }
+    function show(m) {
+      errEl.textContent = m || '';
+      errEl.hidden = !m;
+      box.classList.toggle('ui-invalid', !!m);
+      if (m) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    }
+    input.addEventListener('input', () => { sync(); if (touched && box.classList.contains('ui-invalid')) validate(); });
+    input.addEventListener('change', sync);
+    input.addEventListener('blur', () => { if (input.value !== '' || touched) { touched = true; validate(); } });
+    sync();
+    const api = { box, input, validate, show, sync, setHelp: (s) => { helpEl.textContent = s; helpEl.hidden = !s; }, reset: () => { touched = false; show(''); sync(); } };
+    fields.set(input, api);
+    return api;
+  }
+  // 少于 5 个选项的 <select> 换成分段按钮（选项都看得见，点一下就选）。原来的 select 留着、藏起来，
+  // 页面代码照样读它的 value、听它的 change。方向键在选项间移动。
+  function segment(select, { label } = {}) {
+    if (!select || select.dataset.uiSeg) return;
+    select.dataset.uiSeg = '1';
+    const wrapLabel = select.closest('label');
+    const text = label || (wrapLabel ? [...wrapLabel.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() : select.getAttribute('aria-label') || '');
+    const group = el('div', 'ui-seg-field');
+    const cap = el('span', 'ui-seg-cap', text);
+    cap.id = uid('seg');
+    const seg = el('div', 'ui-seg');
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-labelledby', cap.id);
+    const btns = [...select.options].map((o) => {
+      const b = el('button', '', o.textContent);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.dataset.v = o.value;
+      seg.appendChild(b);
+      return b;
+    });
+    const sync = () => btns.forEach((b) => { const on = b.dataset.v === select.value; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    const pick = (b) => { if (select.value !== b.dataset.v) { select.value = b.dataset.v; select.dispatchEvent(new Event('change', { bubbles: true })); } sync(); };
+    seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b); });
+    seg.addEventListener('keydown', (e) => {
+      const i = btns.indexOf(document.activeElement);
+      if (i < 0) return;
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const b = btns[(i + d + btns.length) % btns.length];
+      pick(b); b.focus();
+    });
+    select.addEventListener('change', sync);
+    // 页面代码直接改 select.value 时（比如按网址里的 #math 选好科目），按钮也跟着变
+    const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(select, 'value', { configurable: true, get() { return desc.get.call(this); }, set(v) { desc.set.call(this, v); sync(); } });
+    if (wrapLabel) wrapLabel.replaceWith(group); else select.replaceWith(group);
+    select.hidden = true;
+    group.append(cap, seg, select);
+    sync();
+    return { group, sync };
+  }
+
+  // 边输入边提示（combobox）。source(q) 返回 [{ value, detail }]；选中后调用 onPick(value)。
+  // 上下键移动、回车选中、Esc 收起；没有选中项时回车照常提交表单。匹配的开头加粗。
+  function autocomplete(input, { source, onPick, min = 1, label = '' } = {}) {
+    const list = el('ul', 'ui-ac');
+    list.id = uid('ac');
+    list.setAttribute('role', 'listbox');
+    if (label) list.setAttribute('aria-label', label);
+    list.hidden = true;
+    const host = input.parentElement;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.appendChild(list);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('autocomplete', 'off');
+    let items = [], active = -1, token = 0;
+    const open = (on) => { list.hidden = !on; input.setAttribute('aria-expanded', String(on)); if (!on) { active = -1; input.removeAttribute('aria-activedescendant'); } };
+    const mark = (i) => {
+      active = i;
+      [...list.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+      if (i >= 0) { input.setAttribute('aria-activedescendant', list.children[i].id); list.children[i].scrollIntoView({ block: 'nearest' }); }
+      else input.removeAttribute('aria-activedescendant');
+    };
+    const pick = (i) => { const it = items[i]; if (!it) return; input.value = it.value; open(false); onPick?.(it.value); };
+    input.addEventListener('input', async () => {
+      const q = input.value.trim(), my = ++token;
+      if (q.length < min) { open(false); return; }
+      const got = await source(q);
+      if (my !== token) return; // 只显示最新一次输入的结果
+      items = got || [];
+      list.textContent = '';
+      items.forEach((it, i) => {
+        const li = el('li', 'ui-ac-item');
+        li.id = `${list.id}-${i}`;
+        li.setAttribute('role', 'option');
+        const v = String(it.value);
+        const n = v.toLowerCase().startsWith(q.toLowerCase()) ? q.length : 0;
+        const main = el('span', 'ui-ac-main');
+        if (n) main.appendChild(el('b', '', v.slice(0, n)));
+        main.appendChild(document.createTextNode(v.slice(n)));
+        li.appendChild(main);
+        if (it.detail) li.appendChild(el('span', 'ui-ac-detail', it.detail));
+        li.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(i); });
+        list.appendChild(li);
+      });
+      open(items.length > 0);
+      mark(-1);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (list.hidden) { if (e.key === 'ArrowDown' && items.length) { open(true); mark(0); e.preventDefault(); } return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); mark((active + 1) % items.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark(active <= 0 ? items.length - 1 : active - 1); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(active); }
+      else if (e.key === 'Escape') { e.preventDefault(); open(false); }
+    });
+    input.addEventListener('blur', () => setTimeout(() => open(false), 100));
+    input.form?.addEventListener('submit', () => { token++; open(false); });
+    return { close: () => open(false) };
+  }
+
+  // 上传区：点选或拖进来；写明支持的格式和大小上限；选好后显示文件名、进度和移除按钮。
+  // UI.dropzone(label, input, { maxMB, types: /pdf/i, typeText: 'PDF', onFile(file, dz), onRemove() })
+  // dz.progress('正在读取第 2 / 5 页…') 会从「x / y」算出进度条；dz.done(msg)、dz.fail(msg)、dz.clear()
+  function dropzone(label, input, { maxMB = 20, types = /pdf$/i, typeText = 'PDF', onFile, onRemove } = {}) {
+    if (!label || !input) return null;
+    label.classList.add('ui-drop');
+    const meta = el('span', 'ui-drop-meta', t('{f} 文件，最大 {n} MB', { f: typeText, n: maxMB }));
+    label.appendChild(meta);
+    if (!label.hasAttribute('tabindex')) label.tabIndex = 0;
+    label.setAttribute('role', 'button');
+    label.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === label) { e.preventDefault(); input.click(); } });
+    const card = el('div', 'ui-file');
+    card.hidden = true;
+    card.setAttribute('aria-live', 'polite');
+    const name = el('span', 'ui-file-name');
+    const info = el('span', 'ui-file-info');
+    const bar = el('span', 'ui-file-bar'); const fill = el('i'); bar.appendChild(fill);
+    bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+    const x = el('button', 'ui-file-x', '×'); x.type = 'button'; x.setAttribute('aria-label', t('移除文件'));
+    card.append(name, x, info, bar);
+    label.after(card);
+    let current = null;
+    const size = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+    const setBar = (frac) => { bar.hidden = frac == null; if (frac != null) { fill.style.width = `${Math.round(frac * 100)}%`; bar.setAttribute('aria-valuenow', String(Math.round(frac * 100))); } };
+    const api = {
+      progress(msg, frac) {
+        if (frac == null) { const m = /(\d+)\s*\/\s*(\d+)/.exec(msg || ''); if (m) frac = Number(m[1]) / Math.max(1, Number(m[2])); }
+        card.classList.remove('ui-file-bad', 'ui-file-ok');
+        info.textContent = msg || ''; setBar(frac ?? 0.05);
+      },
+      done(msg) { card.classList.add('ui-file-ok'); info.textContent = msg || t('读取完成。'); setBar(1); },
+      fail(msg) { card.classList.add('ui-file-bad'); info.textContent = msg; setBar(null); },
+      clear() { current = null; card.hidden = true; card.className = 'ui-file'; input.value = ''; },
+      get file() { return current; },
+    };
+    x.addEventListener('click', () => { api.clear(); onRemove?.(); label.focus(); });
+    function take(file) {
+      if (!file) return;
+      current = file;
+      card.hidden = false;
+      name.textContent = `${file.name} · ${size(file.size)}`;
+      if (!types.test(file.name) && !types.test(file.type)) { api.fail(t('只支持 {f} 文件，请换一个文件。', { f: typeText })); return; }
+      if (file.size > maxMB * 1048576) { api.fail(t('文件太大（{s}），最大 {n} MB。', { s: size(file.size), n: maxMB })); return; }
+      api.progress(t('正在读取…'));
+      onFile?.(file, api);
+    }
+    input.addEventListener('change', () => { const f = input.files[0]; input.value = ''; take(f); });
+    // 拖进来：立刻变色，不做过渡（拖拽类动作要瞬间响应）
+    label.addEventListener('dragover', (e) => { e.preventDefault(); label.classList.add('over'); });
+    label.addEventListener('dragleave', () => label.classList.remove('over'));
+    label.addEventListener('drop', (e) => { e.preventDefault(); label.classList.remove('over'); take(e.dataTransfer.files[0]); });
+    return api;
+  }
+
+  // 提交时检查整张表里的字段；有错就把焦点放到第一个错的框上。全部没问题返回 true
+  function validate(form) {
+    let first = null;
+    for (const input of form.querySelectorAll('input, select, textarea')) {
+      const f = fields.get(input);
+      if (!f || input.closest('[hidden]')) continue;
+      if (!f.validate() && !first) first = input;
+    }
+    first?.focus();
+    return !first;
+  }
+
   // ---------------- 联网状态 ----------------
   // 断网时页面顶部常驻提示；恢复后收起。做题记录本来就先存在本机，所以说清楚「没丢」
   ready(() => {
@@ -285,5 +535,5 @@ window.UI = (() => {
     });
   });
 
-  return { tip, toast, undo, alert, clearAlert, confirm, modal };
+  return { tip, toast, undo, alert, clearAlert, confirm, modal, field, validate, segment, autocomplete, dropzone, fieldOf: (input) => fields.get(input) };
 })();

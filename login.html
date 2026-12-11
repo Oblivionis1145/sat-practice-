@@ -22,10 +22,8 @@
   <h1 class="login-brand">KnowPath SAT</h1>
   <p class="login-lead">Pilot students: sign in to continue learning</p>
   <form class="login-card" id="login-form" novalidate>
-    <label for="l-id">Username</label>
-    <input type="text" id="l-id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Enter your pilot ID" required>
-    <label for="l-pass">Password</label>
-    <input type="password" id="l-pass" autocomplete="current-password" placeholder="Enter your password" required>
+    <input type="text" id="l-id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="P01" required>
+    <input type="password" id="l-pass" autocomplete="current-password" required>
     <button type="submit" class="primary" id="l-go">Sign In</button>
     <p class="login-status" id="l-status" role="status" aria-live="polite"></p>
   </form>
@@ -66,15 +64,21 @@
     });
   }
 
+  // 字段：标签在框里，说明在下面，离开输入框时检查（登录页固定英文）
+  const validId = (v) => v.includes('@') || /^p\d{2,3}$/i.test(v);
+  UI.field($('l-id'), { label: 'Pilot ID', help: 'The ID your teacher gave you, like P01.', messages: { required: 'Enter your pilot ID.' },
+    check: (v) => (validId(v) ? '' : 'Your pilot ID looks like P01.') });
+  UI.field($('l-pass'), { label: 'Password', reveal: true, revealText: ['Show', 'Hide', 'Show password', 'Hide password'], messages: { required: 'Enter your password.' } });
+
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    say('');
+    if (!UI.validate($('login-form'))) return;
     const raw = $('l-id').value.trim();
     const pass = $('l-pass').value;
-    if (!raw || !pass) return say('Enter your pilot ID and password.', true);
     let email;
     if (raw.includes('@')) email = raw; // 管理员用邮箱登录
-    else if (/^p\d{2,3}$/i.test(raw)) email = `${raw.toLowerCase()}@${cfg.pilotEmailDomain}`;
-    else return say('Your pilot ID looks like P01.', true);
+    else email = `${raw.toLowerCase()}@${cfg.pilotEmailDomain}`;
     $('l-go').disabled = true;
     say('Signing in…');
     try {

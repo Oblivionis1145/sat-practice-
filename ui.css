@@ -150,3 +150,101 @@ body.exam .ui-toast-region { bottom: auto; top: 76px; }
 @media (prefers-reduced-motion: reduce) {
   .ui-tip, .ui-toast, .ui-pop, .ui-modal-bg, .ui-modal { transition: none; translate: none; scale: none; }
 }
+
+/* ---- 表单字段（UI.field）：标签在框里，聚焦或有内容时缩小到上方；说明常驻在下面；错误写在框正下方 ---- */
+.ui-field { position: relative; display: block; min-width: 0; margin: 0; text-align: left; }
+.ui-field[hidden] { display: none; }
+body .ui-field.ui-field > :is(input, select, textarea) {
+  display: block; width: 100%; min-height: 56px; margin: 0;
+  padding: 24px 14px 8px; border-radius: var(--ui-r-m);
+  font: 400 16px/1.35 var(--font-ui, system-ui, sans-serif); color: var(--ui-ink);
+  background-color: var(--ui-field); border: 1px solid transparent; box-shadow: none;
+  transition: background-color .15s, box-shadow .15s;
+}
+body .ui-field.ui-field > textarea { padding-top: 28px; min-height: 96px; resize: vertical; }
+body .ui-field.ui-field > select { padding-left: 11px; padding-right: 36px; }
+body .ui-field.ui-field > :is(input, select, textarea):focus { outline: none; background-color: var(--ui-surface); box-shadow: 0 0 0 2px var(--ui-accent); }
+.ui-field > :is(input, textarea)::placeholder { color: transparent; transition: color .15s; }
+.ui-field > :is(input, textarea):focus::placeholder { color: var(--ui-muted); }
+.ui-field > .ui-fl {
+  display: block; margin: 0; font-weight: 400;
+  position: absolute; left: 15px; top: 17px; max-width: calc(100% - 30px);
+  font: 400 16px/22px var(--font-ui, system-ui, sans-serif); color: var(--ui-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  transform-origin: 0 0; transition: transform .2s var(--ui-ease), color .15s;
+}
+.ui-field:focus-within > .ui-fl, .ui-field.ui-filled > .ui-fl, .ui-field.ui-pinned > .ui-fl { transform: translateY(-10px) scale(.75); }
+.ui-field:focus-within > .ui-fl { color: var(--ui-accent); }
+.ui-req { color: var(--ui-bad); }
+.ui-opt { color: var(--ui-muted); }
+.ui-help, .ui-err { margin: 6px 2px 0; font: 13px/1.45 var(--font-ui, system-ui, sans-serif); }
+.ui-help { color: var(--ui-muted); }
+.ui-err { color: var(--ui-bad); font-weight: 500; }
+.ui-invalid.ui-field > :is(input, select, textarea), body .ui-invalid.ui-field > :is(input, select, textarea):focus { box-shadow: 0 0 0 2px var(--ui-bad); }
+.ui-invalid > .ui-fl, .ui-invalid:focus-within > .ui-fl { color: var(--ui-bad); }
+/* 显示 / 隐藏密码 */
+.ui-has-reveal > input { padding-right: 76px !important; }
+.ui-reveal {
+  position: absolute; right: 8px; top: 10px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ui-accent); font: 500 14px/1 var(--font-ui, system-ui, sans-serif); cursor: pointer;
+}
+.ui-reveal:hover { background: var(--ui-field-hover); }
+.ui-reveal:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .ui-fl { transition: none; } }
+
+/* ---- 分段按钮（UI.segment，少于 5 个选项） ---- */
+.ui-seg-field { display: grid; gap: 6px; min-width: 0; }
+.ui-seg-cap { font: 13px/1.3 var(--font-ui, system-ui, sans-serif); color: var(--ui-muted); }
+.ui-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--ui-r-m); background: var(--ui-field); width: max-content; max-width: 100%; }
+.ui-seg button {
+  font: 500 15px/1 var(--font-ui, system-ui, sans-serif); color: var(--ui-ink); background: transparent;
+  border: 0; border-radius: 9px; min-height: 44px; padding: 0 16px; cursor: pointer;
+  transition: background-color .15s, color .15s, box-shadow .15s, transform .42s var(--ease-spring, var(--ui-ease));
+}
+.ui-seg button:hover:not([aria-checked=true]) { background: var(--ui-field-hover); }
+.ui-seg button[aria-checked=true] { background: var(--ui-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.ui-seg button:active { transform: scale(.95); transition-duration: .15s, .15s, .15s, .08s; }
+.ui-seg button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+body.exam .ui-seg { background: #f0f2f6; }
+body.exam .ui-seg button[aria-checked=true] { background: #324dc7; color: #fff; box-shadow: none; }
+
+/* ---- 联想下拉（UI.autocomplete） ---- */
+.ui-ac {
+  position: absolute; z-index: 800; left: 0; top: calc(100% + 6px); width: min(100%, 440px);
+  max-height: 320px; overflow: auto; margin: 0; padding: 6px; list-style: none;
+  border-radius: var(--ui-r-m); background: var(--ui-surface); box-shadow: var(--ui-shadow);
+}
+.ui-ac[hidden] { display: none; }
+.ui-ac-item {
+  display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  padding: 10px 12px; border-radius: var(--ui-r-s); cursor: pointer;
+  font: 16px/1.35 var(--font-ui, system-ui, sans-serif); color: var(--ui-ink);
+}
+.ui-ac-item:hover, .ui-ac-item[aria-selected=true] { background: var(--ui-field); }
+.ui-ac-main { font-weight: 400; } .ui-ac-main b { font-weight: 650; }
+.ui-ac-detail { color: var(--ui-muted); font-size: 14px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- 上传区（UI.dropzone） ---- */
+.ui-drop { cursor: pointer; }
+.ui-drop:focus-within:not(:focus-visible) { outline: none; }
+.ui-drop:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ui-drop .ui-drop-meta { display: block; margin-top: 2px; font-size: 13px; color: var(--ui-muted); }
+.ui-file {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px;
+  margin: 10px 0 0; padding: 12px 8px 12px 16px; border-radius: var(--ui-r-m); background: var(--ui-field);
+  font: 14px/1.4 var(--font-ui, system-ui, sans-serif);
+}
+.ui-file[hidden] { display: none; }
+.ui-file-name { font-weight: 500; color: var(--ui-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-file-info { grid-column: 1 / -1; color: var(--ui-muted); }
+.ui-file-bad .ui-file-info { color: var(--ui-bad); font-weight: 500; }
+.ui-file-ok .ui-file-info { color: var(--ok, #13804a); }
+.ui-file-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--ui-field-hover); overflow: hidden; }
+.ui-file-bar[hidden] { display: none; }
+.ui-file-bar i { display: block; height: 100%; width: 0; background: var(--ui-accent); border-radius: inherit; transition: width .3s var(--ui-ease); }
+.ui-file-x {
+  width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent;
+  color: var(--ui-muted); font-size: 18px; cursor: pointer;
+}
+.ui-file-x:hover { background: var(--ui-field-hover); color: var(--ui-ink); }
+.ui-file-x:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
