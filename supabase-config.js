@@ -15,3 +15,13 @@ window.SAT_SUPABASE = {
 // showScoreEstimates：网站模考和诊断算出来的估分还没有用真实成绩校准过，先不显示（2026-12-11 Gary 决定）。
 // 只显示答对题数；学生自己填的正式考试 / Bluebook 成绩照常显示。
 window.SAT_FLAGS = { showScoreEstimates: false };
+
+// 错题本「从 Google Drive 选文件」（可选）。两项都填了才显示按钮，没填不影响别的功能。
+// 在 Google Cloud Console 建项目 → 启用 Google Picker API 和 Google Drive API → OAuth 同意屏幕 →
+// 「OAuth 客户端 ID」（Web 应用，已获授权的 JavaScript 来源填 https://knowpathsat.com）→「API 密钥」（限制为上面两个 API 和这个网址）。
+// appId 是项目编号（Project number），可不填。这些都是公开在网页里的值，不是密钥。
+window.SAT_GOOGLE = {
+  clientId: '',
+  apiKey: '',
+  appId: '',
+};

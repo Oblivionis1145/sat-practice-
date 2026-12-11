@@ -119,7 +119,7 @@ http.createServer(async (req, res) => {
       if (T === 'attempts' && !['practice', 'mock', 'review', undefined].includes(r.source)) return send(res, 400, { code: '23514', message: 'check constraint source' });
       if (T === 'mocks' && (!Array.isArray(r.items) || !r.items.length || !(r.correct_count >= 0 && r.correct_count <= r.question_count))) return send(res, 400, { code: '23514', message: 'check constraint mock' });
       if (T === 'vocab' && (!['add', 'remove', 'link', 'unlink'].includes(r.action) || !r.word)) return send(res, 400, { code: '23514', message: 'check constraint vocab' });
-      if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
+      if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
       if (db[T].some((a) => a.id === r.id)) { if (ignore) continue; return send(res, 409, { code: '23505', message: 'duplicate' }); }
       db[T].push({ ...r, received_at: new Date().toISOString() });
     }

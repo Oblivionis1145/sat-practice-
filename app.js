@@ -157,6 +157,13 @@
       (!skillFilter || q.skill === skillFilter)
     );
     index = 0;
+    if (jumpTo && allQuestions.length) {
+      const i = list.findIndex((q) => q.id === jumpTo);
+      // 已经重做对的题不在「只看错题」里：放宽到全部题再找
+      if (i < 0 && fWrong.checked) { fWrong.checked = false; applyFilters(); return; }
+      jumpTo = '';
+      if (i >= 0) index = i;
+    }
     showQuestion();
   }
 
@@ -423,6 +430,7 @@
   // 从别的页面进来时，网址后面带 #math、#reading-writing、#wrong 或考点名，比如 #algebra
   // 只练一个具体技能：#skill-words-in-context（从学习看板跳过来）
   let skillFilter = '';
+  let jumpTo = ''; // #q-题目id：从错题本「重做这道题」跳过来，直接打开这道题
   function setSkill(code) {
     const sk = (window.SAT_SKILLS || []).find((x) => x.code === code);
     skillFilter = sk ? code : '';
@@ -431,6 +439,13 @@
   }
   function applyHash() {
     const h = location.hash.slice(1);
+    if (h.startsWith('q-')) {
+      jumpTo = decodeURIComponent(h.slice(2));
+      setSkill('');
+      fSection.value = ''; fWrong.checked = true; fFlag.checked = false; fDiff.value = '';
+      fillDomainOptions(); fDomain.value = '';
+      return;
+    }
     if (h.startsWith('skill-')) {
       const sk = (window.SAT_SKILLS || []).find((x) => x.code === h.slice(6).replace(/-/g, '_'));
       setSkill(sk ? sk.code : '');
