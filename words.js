@@ -124,30 +124,41 @@ window.WordKit = (() => {
     try { localStorage.setItem(BOOK_KEY, JSON.stringify(list)); } catch { /* 不能存储时忽略 */ }
   }
   function has(word) { return book().some((x) => x.word === word); }
+  // 试点学生登录时，单词本的每次变化也记一条上传（pilot.js，换设备时用它恢复单词本）
+  const sync = (e) => { try { window.Pilot?.recordVocab?.(e); } catch { /* 忽略 */ } };
   function add(entry) {
     if (!has(entry.word) && window.Goals) Goals.log('words'); // 学习目标：新单词 +1
     const list = book().filter((x) => x.word !== entry.word);
-    list.unshift({ word: entry.word, pos: entry.pos || '', en: entry.en || '', zh: entry.zh || '', example: entry.example || '', added: Date.now() });
+    const w = { word: entry.word, pos: entry.pos || '', en: entry.en || '', zh: entry.zh || '', example: entry.example || '', added: Date.now() };
+    list.unshift(w);
     save(list);
+    sync({ action: 'add', ...w, at: w.added });
   }
-  function remove(word) { save(book().filter((x) => x.word !== word)); }
+  function remove(word) { save(book().filter((x) => x.word !== word)); sync({ action: 'remove', word }); }
   // 一次加很多个（PDF 导入用）。已经在单词本里的只补空的释义，不重复加
   function addMany(entries) {
-    const list = book(), at = Date.now();
+    const list = book(), at = Date.now(), changed = [];
     let added = 0;
     for (const e of entries) {
       const old = list.find((x) => x.word === e.word);
-      if (old) { for (const k of ['pos', 'en', 'zh', 'example']) if (!old[k] && e[k]) old[k] = e[k]; continue; }
-      list.unshift({ word: e.word, pos: e.pos || '', en: e.en || '', zh: e.zh || '', example: e.example || '', added: at });
+      if (old) {
+        let filled = false;
+        for (const k of ['pos', 'en', 'zh', 'example']) if (!old[k] && e[k]) { old[k] = e[k]; filled = true; }
+        if (filled) changed.push(old);
+        continue;
+      }
+      const w = { word: e.word, pos: e.pos || '', en: e.en || '', zh: e.zh || '', example: e.example || '', added: at };
+      list.unshift(w); changed.push(w);
       added++;
     }
     save(list);
+    for (const w of changed) sync({ action: 'add', ...w, at: Date.now() });
     if (added && window.Goals) Goals.log('words', added);
     return added;
   }
   function update(word, patch) {
     const list = book(), w = list.find((x) => x.word === word);
-    if (w) { Object.assign(w, patch); save(list); }
+    if (w) { Object.assign(w, patch); save(list); sync({ action: 'add', ...w, at: Date.now() }); }
   }
   // 补释义：单词本里没有英文释义的词，去在线词典查（一次最多 n 个，慢慢查，不占满网络）
   async function fillDefinitions(n = 40, onProgress = () => {}) {

@@ -115,3 +115,73 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 select count(*) from public.pilot_language_events;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select event, language from public.pilot_language_events;
+
+-- ===== 第 11 部分（数据完整性）：用断言写，任何一条不符合预期都会报错停下，最后打印 ALL INTEGRITY RLS CHECKS PASSED =====
+\set ON_ERROR_STOP 1
+reset role;
+create or replace function pg_temp.expect_fail(sql text, what text) returns void language plpgsql as $$
+begin
+  begin execute sql; exception when others then return; end;
+  raise exception 'expected failure but it succeeded: %', what;
+end $$;
+create or replace function pg_temp.expect(cond boolean, what text) returns void language plpgsql as $$
+begin if not coalesce(cond, false) then raise exception 'check failed: %', what; end if; end $$;
+grant execute on all functions in schema pg_temp to authenticated;
+set role authenticated;
+
+-- 11a. 查词次数可以是 null；source = 'review' 合法，别的值不合法
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.pilot_attempts (id,question_id,source,is_correct) values ('11111111-0000-0000-0000-0000000000a1','m-2','mock',true);
+insert into public.pilot_attempts (id,question_id,source,is_correct,vocabulary_lookup_count) values ('11111111-0000-0000-0000-0000000000a2','m-1','review',true,2);
+select pg_temp.expect((select vocabulary_lookup_count is null from public.pilot_attempts where id='11111111-0000-0000-0000-0000000000a1'), 'missing lookup count stays null');
+select pg_temp.expect_fail($$insert into public.pilot_attempts (id,question_id,source,is_correct) values (gen_random_uuid(),'m-1','other',true)$$, 'unknown source');
+
+-- 11b. 模考成绩
+insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count,created_at)
+  values ('22222222-0000-0000-0000-000000000001','diagnostic-math.json','diagnostic','{"math":{"c1":1,"n1":2}}','[{"q":"m-1","sec":"math","mod":"m1","n":1},{"q":"m-2","sec":"math","mod":"m1","n":2}]',2,1,'2026-12-01');
+insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count)
+  values ('22222222-0000-0000-0000-000000000001','x','full','{}','[{"q":"m-1"}]',1,1) on conflict (id) do nothing;
+select pg_temp.expect((select count(*) = 1 from public.pilot_mock_results), 'duplicate mock result upload ignored');
+select pg_temp.expect_fail($$insert into public.pilot_mock_results (id,user_id,test_file,kind,sections,items,question_count,correct_count) values (gen_random_uuid(),'00000000-0000-0000-0000-000000000002','x','full','{}','[{"q":"a"}]',1,0)$$, 'P01 writes mock result as P02');
+select pg_temp.expect_fail($$insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count) values (gen_random_uuid(),'x','full','{}','[{"q":"a"}]',1,2)$$, 'correct_count > question_count');
+select pg_temp.expect_fail($$insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count) values (gen_random_uuid(),'x','full','{}','[]',1,0)$$, 'empty items');
+update public.pilot_mock_results set correct_count = 2;
+delete from public.pilot_mock_results;
+select pg_temp.expect((select correct_count = 1 from public.pilot_mock_results where id='22222222-0000-0000-0000-000000000001'), 'mock results cannot be changed or deleted');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select pg_temp.expect((select count(*) = 0 from public.pilot_mock_results), 'P02 cannot read P01 mock results');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+select pg_temp.expect_fail($$insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count) values (gen_random_uuid(),'x','full','{}','[{"q":"a"}]',1,0)$$, 'inactive pilot writes mock result');
+
+-- 11c. 单词本记录
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.pilot_vocab_events (id,action,word,en) values ('33333333-0000-0000-0000-000000000001','add','candid','frank');
+insert into public.pilot_vocab_events (id,action,word,question_id) values (gen_random_uuid(),'link','candid','m-1');
+select pg_temp.expect_fail($$insert into public.pilot_vocab_events (id,action,word) values (gen_random_uuid(),'forget','candid')$$, 'unknown vocab action');
+select pg_temp.expect_fail($$insert into public.pilot_vocab_events (id,user_id,action,word) values (gen_random_uuid(),'00000000-0000-0000-0000-000000000002','add','x')$$, 'P01 writes vocab as P02');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select pg_temp.expect((select count(*) = 0 from public.pilot_vocab_events), 'P02 cannot read P01 vocab');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+select pg_temp.expect_fail($$insert into public.pilot_vocab_events (id,action,word) values (gen_random_uuid(),'add','x')$$, 'inactive pilot writes vocab');
+
+-- 11d. 学习设置
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.user_study_settings (exam_date,target_score,goals,scores,updated_at) values ('2027-03-06',1450,'{"daily":[]}','[{"id":"s1","rw":700,"math":720}]','2099-01-01');
+select pg_temp.expect((select updated_at <= now() from public.user_study_settings), 'future updated_at clamped to server time');
+select pg_temp.expect_fail($$update public.user_study_settings set target_score = 1455$$, 'target score not a multiple of 10');
+select pg_temp.expect_fail($$insert into public.user_study_settings (user_id,target_score) values ('00000000-0000-0000-0000-000000000002',1400)$$, 'P01 writes settings as P02');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select pg_temp.expect((select count(*) = 0 from public.user_study_settings), 'P02 cannot read P01 settings');
+update public.user_study_settings set target_score = 400;
+delete from public.user_study_settings;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select pg_temp.expect((select target_score = 1450 from public.user_study_settings), 'P02 cannot change or delete P01 settings');
+
+-- 管理员能看到所有人的
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect((select count(*) = 1 from public.pilot_mock_results) and (select count(*) = 2 from public.pilot_vocab_events) and (select count(*) = 1 from public.user_study_settings), 'admin reads all');
+-- 没登录（anon）什么都读不到也写不了（Supabase 默认给 anon 表权限，靠 RLS 挡住）
+reset role; set role anon; set request.jwt.claim.sub = '';
+select pg_temp.expect((select count(*) = 0 from public.pilot_mock_results) and (select count(*) = 0 from public.pilot_vocab_events) and (select count(*) = 0 from public.user_study_settings), 'anon reads nothing');
+select pg_temp.expect_fail($$insert into public.pilot_vocab_events (id,action,word) values (gen_random_uuid(),'add','x')$$, 'anon writes vocab');
+\echo 'ALL INTEGRITY RLS CHECKS PASSED'

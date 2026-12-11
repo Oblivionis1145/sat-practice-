@@ -209,12 +209,14 @@
     }
     all.push({ word, qid, at: Date.now(), created });
     write('sat-word-sources-v1', all);
+    window.Pilot?.recordVocab?.({ action: 'link', word, question_id: qid, source: created ? 'mistakes:created' : 'mistakes' });
   }
   function unsaveWord(word, qid) {
     const all = links();
     const mine = all.find((l) => l.word === word && l.qid === qid);
     const rest = all.filter((l) => l !== mine);
     write('sat-word-sources-v1', rest);
+    if (mine) window.Pilot?.recordVocab?.({ action: 'unlink', word, question_id: qid, source: 'mistakes' });
     // 这个词是从这道题存进单词本的，而且没有别的题再用到它，就一起从单词本里拿掉
     if (mine?.created && !rest.some((l) => l.word === word) && window.WordKit) WordKit.remove(word);
   }
