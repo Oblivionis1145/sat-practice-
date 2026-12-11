@@ -32,87 +32,119 @@
   </nav>
 </header>
 
-<!-- 首屏：新用户看介绍和真题预览；做过题的人看「继续练习」 -->
-<section class="hero" id="hero">
-  <div class="hero-text">
-    <h1 id="hero-title">免费的 SAT 练习题，每道都有详细解析</h1>
-    <p id="hero-sub">按考点和难度分类，做完马上知道为什么对、为什么错。错题自动收进错题本，随时回来复习。</p>
-    <p class="hero-stats" id="hero-stats" hidden></p>
-    <div class="hero-actions">
-      <a class="btn primary" href="practice.html" id="cta-main">开始练习</a>
-      <a class="btn" href="mock.html" id="cta-second">做一套模考</a>
+<!-- 首页按一个故事往下讲：首屏 → 问题 → 解决 → 怎么用 → 和普通题库的区别 → 真实界面 → 开始。
+     只写已经做好的功能；不写题量、不写「跨设备同步」、不写提分承诺。做过题的人首屏换成「欢迎回来」和今日目标。 -->
+<main class="story">
+  <section class="st-hero" id="hero">
+    <div class="st-wrap st-center rv-story">
+      <p class="st-tag" id="hero-tag">免费 · 和 Bluebook 一样的做题界面</p>
+      <h1 id="hero-title">不只是刷题，<br>更要弄懂为什么。</h1>
+      <p class="st-lead" id="hero-sub">每道题都有讲清思路的解析。做错时，KnowPath 帮你找到原因，告诉你下一步练什么。</p>
+      <p class="hero-stats" id="hero-stats" hidden></p>
+      <div class="st-actions">
+        <a class="btn primary big" href="section.html" id="cta-main">开始练习</a>
+        <a class="btn big" href="mock.html" id="cta-second">先做一科诊断</a>
+      </div>
+      <p class="st-note" id="hero-note">不用注册就能做题。访客的做题记录只保存在这台设备上。</p>
+      <!-- 做过题的人：今日目标 -->
+      <a class="today-card" href="goals.html" id="today" hidden aria-label="今日目标，点击查看详情"></a>
     </div>
-  </div>
+  </section>
 
-  <!-- 新用户：一道真题在 Bluebook 界面里的样子 -->
-  <figure class="bb-preview" id="preview" aria-hidden="true" data-no-i18n>
-    <div class="bb-top"><span>Section 1, Module 1: Reading and Writing</span><b>31:42</b></div>
-    <div class="bb-body">
-      <p class="bb-passage">Although the new library was modest in size, its architect designed the reading room with tall windows that made the space feel <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>, as if the walls opened onto the surrounding park.</p>
-      <div class="bb-q">
-        <div class="bb-qbar"><span class="bb-num">1</span><span class="bb-mark">Mark for Review</span></div>
-        <p class="bb-stem">Which choice completes the text with the most logical and precise word or phrase?</p>
-        <ol class="bb-choices">
-          <li><span>A</span>cramped</li>
-          <li class="on"><span>B</span>expansive</li>
-          <li><span>C</span>ordinary</li>
-          <li><span>D</span>fragile</li>
-        </ol>
+  <section class="st st-tint" aria-labelledby="h-problem">
+    <div class="st-wrap st-split">
+      <div class="rv-story">
+        <p class="st-tag">问题</p>
+        <h2 id="h-problem">概念都懂，<br>做题还是错。</h2>
+        <p class="st-lead">很多时候，卡住你的只是一个不熟的词、一个绕弯的句子，或者一步算错。只对答案，下次还会错在同一个地方。</p>
+      </div>
+      <figure class="st-card rv-story" aria-hidden="true">
+        <p class="st-q" data-no-i18n>Although the new library was modest in size, its architect designed the reading room with tall windows that made the space feel ______.</p>
+        <div class="st-choice bad" data-no-i18n><i>A</i>cramped</div>
+        <div class="st-choice" data-no-i18n><i>B</i>expansive</div>
+        <p class="st-why"><b>为什么错？</b><span id="why-text">“Although … modest in size” 是转折：后半句要和“不大”相反，所以不是 cramped（狭窄的）。</span></p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="st" aria-labelledby="h-solution">
+    <div class="st-wrap st-split st-flip">
+      <div class="rv-story">
+        <p class="st-tag">解决</p>
+        <h2 id="h-solution">练习、弄懂、<br>有针对地提高。</h2>
+        <p class="st-lead">做错的题会自动收进错题本。你选出错的原因，KnowPath 按原因给出下一步：补知识点、再练同类题，或者把卡住你的生词存进单词本。</p>
+      </div>
+      <figure class="st-card rv-story" aria-hidden="true">
+        <p class="st-card-h">这道题为什么错？</p>
+        <div class="st-chips"><span class="on">英文没读懂</span><span>知识点不会</span><span>推理或计算出错</span><span>说不清</span></div>
+        <p class="st-next">下一步：把题里不认识的词存进单词本，再做一道同类题。</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="st st-tint" aria-labelledby="h-how">
+    <div class="st-wrap">
+      <div class="rv-story">
+        <p class="st-tag">怎么用</p>
+        <h2 id="h-how">四步，一个循环。</h2>
+      </div>
+      <ol class="st-steps">
+        <li class="rv-story"><span class="st-n">01</span><h3>练习</h3><p>按 SAT 考点和难度选题，界面和 Bluebook 一样。</p></li>
+        <li class="rv-story"><span class="st-n">02</span><h3>复盘</h3><p>错题自动进错题本，选出错的原因。</p></li>
+        <li class="rv-story"><span class="st-n">03</span><h3>学习</h3><p>看解析、查生词，补上薄弱的技能。</p></li>
+        <li class="rv-story"><span class="st-n">04</span><h3>提高</h3><p>看板按差距排好今天最该做的几件事。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="st" aria-labelledby="h-why">
+    <div class="st-wrap">
+      <div class="rv-story">
+        <p class="st-tag">和普通题库的区别</p>
+        <h2 id="h-why">每个功能，都为了下次不再错。</h2>
+      </div>
+      <ul class="st-grid">
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><h3>按技能练习</h3><p>覆盖 College Board 公布的 30 个技能，可以只练其中一个。</p></li>
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/></svg><h3>讲思路的解析</h3><p>说明为什么对、其他选项为什么错。解析可以看中文、英文或中英对照。</p></li>
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m14.5 7-5 5"/><path d="m9.5 7 5 5"/></svg><h3>按错因复盘</h3><p>错题自动收集，按你选的原因推荐下一步。</p></li>
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg><h3>题目里的单词</h3><p>做题时双击英文单词就能查，卡住你的词可以存进单词本。</p></li>
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><h3>自适应模考</h3><p>按正式规则计时，第二模块按表现变难或变易，结束给出估分。</p></li>
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><h3>按你的节奏</h3><p>界面语言和解析语言分开设置，每天、每周的目标自己调。</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="st st-tint" aria-labelledby="h-preview">
+    <div class="st-wrap">
+      <div class="rv-story">
+        <p class="st-tag">真实界面</p>
+        <h2 id="h-preview">打开就是考试的样子。</h2>
+      </div>
+      <div class="st-preview rv-story">
+        <div class="ui-seg st-tabs" role="tablist" aria-labelledby="h-preview">
+          <button type="button" role="tab" id="tab-practice" aria-controls="shot" aria-selected="true" data-shot="practice">练习和解析</button>
+          <button type="button" role="tab" id="tab-mock" aria-controls="shot" aria-selected="false" data-shot="mock" tabindex="-1">模考</button>
+          <button type="button" role="tab" id="tab-vocab" aria-controls="shot" aria-selected="false" data-shot="vocab" tabindex="-1">单词</button>
+        </div>
+        <figure class="st-shot" id="shot" role="tabpanel" aria-labelledby="tab-practice">
+          <img id="shot-img" src="img/home/practice-zh.webp" width="1800" height="1080" loading="lazy" decoding="async" alt="练习页：做错一道阅读题后显示的中文解析，可以切换英文解析，还可以再做一道同类题。">
+        </figure>
       </div>
     </div>
-    <div class="bb-why" id="preview-why">
-      <b>解析</b>“Although … modest in size” 表示转折：图书馆不大，阅览室却显得开阔，所以选 expansive（宽敞的）。
+  </section>
+
+  <section class="st st-end" aria-labelledby="h-cta">
+    <div class="st-cta rv-story">
+      <h2 id="h-cta">今天就做第一道题。</h2>
+      <p class="st-lead">先做一科诊断，看看从哪里开始最有效。</p>
+      <div class="st-actions"><a class="btn big st-cta-btn" href="mock.html">开始诊断</a><a class="st-cta-link" href="section.html">直接去练习 →</a></div>
     </div>
-  </figure>
-
-  <!-- 做过题的人：今日目标 -->
-  <a class="today-card" href="goals.html" id="today" hidden aria-label="今日目标，点击查看详情"></a>
-</section>
-
-<main class="wrap wide">
-  <h2>选择练习内容</h2>
-  <div class="subjects">
-    <a class="tile subject" href="section.html#reading-writing">
-      <div class="tile-head"><h3>阅读和写作</h3><span class="count" id="count-rw"></span></div>
-      <ul>
-        <li>信息与观点</li><li>写作手法与结构</li><li>观点表达</li><li>标准英语规范</li>
-      </ul>
-    </a>
-    <a class="tile subject" href="section.html#math">
-      <div class="tile-head"><h3>数学</h3><span class="count" id="count-math"></span></div>
-      <ul>
-        <li>代数</li><li>高级数学</li><li>问题解决与数据分析</li><li>几何与三角</li>
-      </ul>
-    </a>
-  </div>
-
-  <div class="tools">
-    <a class="tool-card" href="mock.html">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
-      <div><h3>模考</h3><p>按正式规则计时，第二模块自适应，结束给预估分数</p></div>
-    </a>
-    <a class="tool-card" href="mistakes.html">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m14.5 7-5 5"/><path d="m9.5 7 5 5"/></svg>
-      <div><h3>错题本</h3><p id="count-wrong">答错的题自动收集，可上传 PDF、导出 Word</p></div>
-    </a>
-    <a class="tool-card" href="vocab.html">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg>
-      <div><h3>单词</h3><p id="count-words">SAT 常用词，做题时双击生词直接查</p></div>
-    </a>
-  </div>
-
-  <section class="official">
-    <h2>官方免费资源</h2>
-    <ul>
-      <li><a href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener"><b>Bluebook</b><span>College Board 官方考试软件，含完整模考</span></a></li>
-      <li><a href="https://www.khanacademy.org/digital-sat" target="_blank" rel="noopener"><b>Khan Academy</b><span>官方合作的免费课程和练习</span></a></li>
-      <li><a href="https://satsuitequestionbank.collegeboard.org/" target="_blank" rel="noopener"><b>SAT Suite Question Bank</b><span>官方题库，可按考点筛选</span></a></li>
-    </ul>
   </section>
 </main>
 
-<footer class="foot wide">
-  本站所有题目均为原创，与 College Board 无关。SAT 是 College Board 的注册商标。
+<footer class="foot wide st-foot">
+  <p>官方免费资源：<a href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener">Bluebook</a> · <a href="https://www.khanacademy.org/digital-sat" target="_blank" rel="noopener">Khan Academy</a> · <a href="https://satsuitequestionbank.collegeboard.org/" target="_blank" rel="noopener">SAT Suite Question Bank</a></p>
+  <p>本站与 College Board 无关。SAT 是 College Board 的注册商标。</p>
 </footer>
 
 <script src="goals.js"></script>
@@ -122,24 +154,22 @@
   const t = (s, v) => I18N.t(s, v);
   const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const en = I18N.lang() === 'en';
 
-  // 解析预览跟着界面语言
-  if (I18N.lang() === 'en') $('preview-why').innerHTML = '<b>Explanation</b>“Although … modest in size” signals a contrast: the library is small, yet the reading room feels open, so <i>expansive</i> fits.';
+  // 「为什么错」那句跟着界面语言
+  if (en) $('why-text').textContent = '“Although … modest in size” signals a contrast, so the second half must mean the opposite of small. Cramped doesn’t fit.';
 
-  // 做题记录
+  // 做过题的人：首屏换成「欢迎回来」、三个数字和今日目标，故事照常在下面
   const progress = read('sat-progress-v1', {});
   const ids = Object.keys(progress);
   const wrong = ids.filter((id) => !progress[id].lastCorrect).length;
-  const words = read('sat-wordbook-v1', []).length;
-  if (wrong) $('count-wrong').textContent = t('{n} 道错题待复习', { n: wrong });
-  if (words) $('count-words').textContent = t('单词本里有 {n} 个词', { n: words });
-
   if (ids.length) {
-    // 老用户：首屏换成「继续练习」
     document.body.classList.add('returning');
     const rate = Math.round(((ids.length - wrong) / ids.length) * 100);
     $('hero-title').textContent = t('欢迎回来');
     $('hero-sub').hidden = true;
+    $('hero-tag').hidden = true;
+    $('hero-note').hidden = true;
     const stats = $('hero-stats');
     stats.hidden = false;
     stats.innerHTML = [
@@ -148,9 +178,8 @@
     $('cta-main').textContent = t('继续练习');
     $('cta-main').href = 'practice.html';
     if (wrong) { $('cta-second').textContent = t('重做 {n} 道错题', { n: wrong }); $('cta-second').href = 'practice.html#wrong'; }
-    $('preview').hidden = true;
+    else { $('cta-second').textContent = t('做一套模考'); }
 
-    // 今日目标
     const daily = Goals.config().daily;
     if (daily.length) {
       const rows = daily.map((g) => {
@@ -166,18 +195,42 @@
     }
   }
 
-  // 题数：太少时不显示，免得像空题库
-  const MIN_SHOWN = 20;
-  fetch('questions.json')
-    .then((r) => r.json())
-    .then((data) => {
-      const qs = data.questions || [];
-      for (const [sec, id] of [['reading_writing', 'count-rw'], ['math', 'count-math']]) {
-        const n = qs.filter((q) => q.section === sec).length;
-        $(id).textContent = n >= MIN_SHOWN ? t('{n} 道题', { n }) : t('题目陆续增加中');
+  // 真实界面：三张截图用分段标签切换（左右方向键也能切）
+  const SHOTS = {
+    practice: { src: en ? 'img/home/practice-en.webp' : 'img/home/practice-zh.webp', alt: '练习页：做错一道阅读题后显示的中文解析，可以切换英文解析，还可以再做一道同类题。' },
+    mock: { src: 'img/home/mock.webp', alt: '模考页：和 Bluebook 一样的计时、标记和题目导航。' },
+    vocab: { src: en ? 'img/home/vocab-en.webp' : 'img/home/vocab-zh.webp', alt: '单词页：查单词，加入自己的单词本。' },
+  };
+  const tabs = [...document.querySelectorAll('.st-tabs [role=tab]')];
+  const show = (b) => {
+    tabs.forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    const s = SHOTS[b.dataset.shot];
+    $('shot-img').src = s.src; $('shot-img').alt = t(s.alt);
+    $('shot').setAttribute('aria-labelledby', b.id);
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => show(b)));
+  document.querySelector('.st-tabs').addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    e.preventDefault(); const b = tabs[(i + d + tabs.length) % tabs.length]; show(b); b.focus();
+  });
+  show(tabs[0]);
+
+  // 滚动显现：每块第一次进入视野时淡入并上移 12px，只播一次；不劫持滚动；系统要求减少动效时直接显示
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const els = [...document.querySelectorAll('.rv-story')];
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const sibs = [...e.target.parentElement.children].filter((x) => x.classList.contains('rv-story'));
+        e.target.style.setProperty('--st-d', `${Math.min(sibs.indexOf(e.target), 5) * 70}ms`);
+        e.target.classList.add('st-in');
       }
-    })
-    .catch(() => {});
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
+    document.documentElement.classList.add('st-anim');
+    els.forEach((el) => io.observe(el));
+  }
 }
 </script>
 </body>
