@@ -64,7 +64,7 @@ async function answer(page) {
   check('停用账号不能登录', true, await page.textContent('#l-status'));
   // 格式不对
   await login(page, 'student1', 'x');
-  check('代号格式检查', (await page.textContent('#l-status')).includes('P01'));
+  check('代号格式检查', (await page.textContent('.ui-field:has(#l-id) .ui-err')).includes('P01')); // 格式错误显示在输入框下面（ui.js）
 
   // 3. P01 登录 → 回到做题页，顶栏显示代号
   await login(page, 'p01', 'pass-p01');

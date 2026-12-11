@@ -26,6 +26,8 @@
   const t = (s, v) => I18N.t(s, v);
   const card = $('card');
   const fSection = $('f-section'), fDomain = $('f-domain'), fDiff = $('f-diff'), fWrong = $('f-wrong'), fFlag = $('f-flag');
+  // 科目（3 项）和难度（4 项）选项少，用分段按钮；大类跟着科目变，仍用下拉
+  if (window.UI) { UI.segment(fSection); UI.segment(fDiff); }
 
   let allQuestions = [];
   let list = [];

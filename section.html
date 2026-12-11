@@ -11,9 +11,12 @@
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="nav.js"></script>
+<script src="tour.js" defer></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script src="pilot.js"></script>
@@ -46,7 +49,7 @@
   <div id="sections"></div>
 </main>
 
-<footer class="foot wide">考试结构和各部分占比参考 College Board 公开的 Digital SAT 考试说明。所有练习题均为本站原创。</footer>
+<footer class="foot wide">考试结构和各部分占比参考 College Board 公开的 Digital SAT 考试说明。本站与 College Board 无关。</footer>
 
 <script>
 {
@@ -102,7 +105,7 @@
       <p class="ddesc">${esc(d.desc)}</p>
       <ul class="chips">${d.skills.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>
       <div class="dfoot"><span class="dstat">${esc(stat)}</span>
-        ${qs.length ? `<a class="btn primary small" href="practice.html#${hashOf(d.code)}">开始练习</a>` : ''}</div>
+        ${qs.length ? `<a class="btn small" href="practice.html#${hashOf(d.code)}">开始练习</a>` : ''}</div>
     </article>`;
   }
 

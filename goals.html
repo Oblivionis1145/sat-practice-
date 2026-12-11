@@ -11,9 +11,12 @@
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="nav.js"></script>
+<script src="tour.js" defer></script>
 <script src="reveal.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
@@ -145,7 +148,12 @@
     const rm = e.target.closest('[data-remove]');
     if (rm) {
       const [period, idx] = rm.dataset.remove.split(':');
-      const c = Goals.config(); c[period].splice(Number(idx), 1); Goals.saveConfig(c); render();
+      // 先删掉，给 6 秒撤销
+      const c = Goals.config(), i = Number(idx), [gone] = c[period].splice(i, 1);
+      Goals.saveConfig(c); render();
+      if (gone) UI.undo(I18N.t('已删除目标「{n}」。', { n: I18N.t(Goals.info(gone).name) }), () => {
+        const now = Goals.config(); now[period].splice(Math.min(i, now[period].length), 0, gone); Goals.saveConfig(now); render();
+      });
     }
   });
   document.querySelector('main').addEventListener('change', (e) => {
@@ -158,31 +166,46 @@
 
   $('edit-toggle').addEventListener('click', () => { editing = !editing; render(); });
 
-  // 添加目标
+  // 添加目标：周期只有两项，用分段按钮；名称、单位、目标数用统一的字段，错误写在框下面
+  UI.segment($('a-period'));
+  const kindField = UI.field($('a-kind'));
+  UI.field($('a-name'), { help: I18N.t('自定义目标要自己点 +1 记录进度。'), check: (v) => (v ? '' : I18N.t('请填写目标名称。')) });
+  UI.field($('a-unit'), { optional: true });
+  UI.field($('a-target'), { check: (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 ? '' : I18N.t('目标数要是 1 或更大的整数。')), messages: { range: I18N.t('目标数要是 1 或更大的整数。'), step: I18N.t('目标数要是 1 或更大的整数。') } });
+  $('a-kind').addEventListener('change', () => kindField.show(''));
   const syncKind = () => document.querySelectorAll('.custom-only').forEach((el) => { el.hidden = $('a-kind').value !== 'custom'; });
   $('a-kind').addEventListener('change', syncKind);
   syncKind();
   $('add-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (!UI.validate($('add-form'))) return;
     const period = $('a-period').value, kind = $('a-kind').value;
     const target = Math.max(1, Math.round(Number($('a-target').value) || 1));
     const c = Goals.config();
     let goal;
     if (kind === 'custom') {
       const name = $('a-name').value.trim();
-      if (!name) { $('add-msg').textContent = '请填写目标名称。'; return; }
+      if (!name) return;
       goal = { id: 'c-' + Date.now(), name, unit: $('a-unit').value.trim(), target };
     } else {
-      if (c[period].some((g) => g.id === kind)) { $('add-msg').textContent = '这个项目已经有了，直接改目标数就行。'; return; }
+      if (c[period].some((g) => g.id === kind)) { kindField.show(I18N.t('这个项目已经有了，直接改目标数就行。')); $('a-kind').focus(); return; }
       goal = { id: kind, target };
     }
     c[period].push(goal);
     Goals.saveConfig(c);
     $('add-msg').textContent = '';
     $('a-name').value = ''; $('a-unit').value = '';
+    ['a-name', 'a-unit', 'a-target'].forEach((id) => UI.fieldOf($(id))?.reset());
     render();
+    UI.toast(I18N.t('已添加目标。'));
   });
-  $('reset').addEventListener('click', () => { Goals.resetConfig(); render(); });
+  // 恢复默认会丢掉所有自定义目标，不能撤销，所以先在按钮旁边确认
+  $('reset').addEventListener('click', async (e) => {
+    const ok = await UI.confirm(e.currentTarget, { text: I18N.t('恢复默认目标？你加的目标和改过的目标数都会被清掉，做题记录不受影响。'), ok: I18N.t('恢复默认') });
+    if (!ok) return;
+    Goals.resetConfig(); render();
+    UI.toast(I18N.t('已恢复默认目标。'));
+  });
 
   render();
 }

@@ -13,8 +13,10 @@
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="exam.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script src="pilot.js"></script>
@@ -137,5 +139,19 @@
 <script src="skills.js"></script>
 <script src="annotate.js"></script>
 <script src="app.js"></script>
+<script>
+// 第一次做题时的两条小提示（每个账号各一次）：先说高亮和查词，关掉后再说在哪里换题目范围
+addEventListener('load', () => {
+  const t = (s) => I18N.t(s);
+  const go = () => {
+    if (document.querySelector('.pf-dialog')) { setTimeout(go, 500); return; } // 等语言设置关掉
+    UI.hint(document.getElementById('ann-btn'), { key: 'practice-annotate', title: t('高亮、笔记和查词'),
+      text: t('选中文章或题目里的文字，可以高亮、加下划线或写笔记。双击英文单词可以直接查意思。') })
+      .then(() => UI.hint(document.getElementById('more-btn'), { key: 'practice-filters', title: t('换题目范围'),
+        text: t('在「更多」里可以选科目、大类、难度，或者只做错题。') }));
+  };
+  setTimeout(go, 800);
+});
+</script>
 </body>
 </html>

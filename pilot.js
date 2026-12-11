@@ -18,7 +18,8 @@ window.Pilot = (() => {
   // 属于某个学生的本地数据。换人登录时整体收起、放回
   const PERSONAL_KEYS = ['sat-answers-v1', 'sat-progress-v1', 'sat-flags-v1', 'sat-notes-v1', 'sat-mock-attempts-v1', 'sat-mock-state-v1',
     'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-review-v1', 'sat-word-sources-v1', 'sat-prefs-v1',
-    'sat-settings-meta-v1'];
+    'sat-settings-meta-v1',
+    'sat-tour-v1', 'sat-tips-v1']; // 导览和第一次提示看没看过，也是每个人自己的
   // other_unsure 是以前的选项，旧数据里还有；time_pressure 需要 setup.sql 第 11 部分
   const REASONS = ['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'];
 
@@ -332,6 +333,8 @@ window.Pilot = (() => {
   let flushing = null;
   function flush() {
     if (flushing) return flushing;
+    // 结果用 pilot:sync 事件告诉页面（ui.js 据此显示「已上传」或「上传失败」），只在服务器确认之后才算上传成功
+    let uploaded = 0, backlog = 0, failed = false;
     flushing = (async () => {
       if (!enabled || state.role !== 'pilot' || !navigator.onLine) return;
       for (const T of TABLES) for (let round = 0; round < 50; round++) {
@@ -344,12 +347,12 @@ window.Pilot = (() => {
           // 42501：没有写入权限（比如账号被停用）。记录留在本机，顶栏提示，不再重试这一轮
           if (error.code === '42501') { state.blocked = 'inactive'; showPending(); return; }
           // 22xxx / 23xxx：数据本身不合格。逐条重传，把不合格的挪到 sat-sync-rejected-v1（带主人 id，不删），别让它卡住后面的记录
-          if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', T.table, error.message); break; }
+          if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', T.table, error.message); failed = true; break; }
           const bad = [];
           for (let i = 0; i < rows.length; i++) {
             const { error: e1 } = await sb.from(T.table).upsert([rows[i]], { onConflict: 'id', ignoreDuplicates: true });
             if (e1 && /^2[23]/.test(e1.code || '')) bad.push({ ...rows[i], _u: batch[i]._u, _table: T.table, _error: e1.message, _at: new Date().toISOString() });
-            else if (e1) { sent = new Set(); break; }
+            else if (e1) { sent = new Set(); failed = true; break; }
           }
           if (!sent.size) break;
           if (bad.length) {
@@ -360,9 +363,15 @@ window.Pilot = (() => {
         }
         state.blocked = null;
         writeJSON(T.key, queue(T.key).filter((r) => !sent.has(r.id)));
+        uploaded += sent.size;
+        // 存了两分钟以上才传上去的，算「离线时保存的」，传完告诉学生一声；刚做的题照常静默上传
+        backlog += batch.filter((r) => sent.has(r.id) && Date.now() - Date.parse(r.created_at || 0) > 120000).length;
         showPending();
       }
-    })().finally(() => { flushing = null; });
+    })().catch(() => { failed = true; }).finally(() => {
+      flushing = null;
+      dispatchEvent(new CustomEvent('pilot:sync', { detail: { uploaded, backlog, failed, pending: mine().length } }));
+    });
     return flushing;
   }
   addEventListener('online', () => { flush(); pushSettings().catch(() => {}); });

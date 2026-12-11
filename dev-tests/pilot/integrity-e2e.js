@@ -71,7 +71,7 @@ const local = (page, k, d = null) => page.evaluate(([k, d]) => JSON.parse(localS
     if (i < 3) { if (await a.$('#card .choice')) await a.click('#card .choice >> nth=0'); else await a.fill('#spr-input', '1'); }
     await a.click('#next');
   }
-  await a.click('#next'); await a.click('#modal-yes');
+  await a.click('#next'); await a.click('.ui-modal .ui-btn.ui-primary'); // ui.js 的确认对话框
   await a.waitForSelector('.score-hero', { timeout: 10000 });
   const hero = await a.textContent('.score-hero');
   check('诊断成绩页不显示估分，只显示答对题数', /correct/.test(hero) && !/Estimated|200–800|±/.test(hero), hero.replace(/\s+/g, ' ').trim());

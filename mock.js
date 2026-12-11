@@ -164,10 +164,10 @@
       const entry = index.tests[Number(b.dataset.start)];
       b.disabled = true;
       try { test = await loadTest(entry); showIntro(); }
-      catch { b.disabled = false; toast('Could not load this test. Check your connection and try again.'); }
+      catch { b.disabled = false; toast('Could not load this test. Check your connection and try again.', 'error'); }
     }));
     $('resume')?.addEventListener('click', resume);
-    $('discard')?.addEventListener('click', () => ask('Discard the test in progress? Your answers will be lost.', () => { localStorage.removeItem(STATE_KEY); showList(); }));
+    $('discard')?.addEventListener('click', () => ask('Discard the test in progress? Your answers will be lost.', () => { localStorage.removeItem(STATE_KEY); showList(); }, { ok: 'Discard', danger: true }));
     $('screen').querySelectorAll('[data-att]').forEach((b) => b.addEventListener('click', () => showResults(read(ATTEMPTS_KEY, [])[Number(b.dataset.att)])));
   }
 
@@ -453,10 +453,8 @@
     $('timer').style.visibility = hidden ? 'hidden' : '';
     $('timer-btn').textContent = hidden ? 'Show' : 'Hide';
   });
-  function toast(msg) {
-    $('toast').textContent = msg; $('toast').hidden = false;
-    clearTimeout(toast.h); toast.h = setTimeout(() => ($('toast').hidden = true), 5000);
-  }
+  // 共用的提示条（ui.js）。模考界面固定英文，所以文字直接写英文
+  function toast(msg, tone = 'info') { UI.toast(msg, tone === 'error' ? { tone } : { tone, duration: 5000 }); }
 
   // ---------- 成绩 ----------
   // 注意：官方用复杂的统计模型（IRT）算分，这里只是根据正确率和第二模块难度做的估算
@@ -689,7 +687,7 @@
   $('next').addEventListener('click', () => {
     if (st.phase === 'review') {
       const left = qs().filter((q) => !answers()[q.id]).length;
-      ask(left ? `You have ${left} unanswered question${left > 1 ? 's' : ''}. Submit this module anyway? You can't come back to it.` : 'Submit this module? You can\'t come back to it.', submitModule);
+      ask(left ? `You have ${left} unanswered question${left > 1 ? 's' : ''}. Submit this module anyway? You can't come back to it.` : 'Submit this module? You can\'t come back to it.', submitModule, { ok: 'Submit' });
       return;
     }
     if (st.q < qs().length - 1) { st.q++; save(); renderQuestion(); } else showReview();
@@ -712,18 +710,16 @@
     if (e.target.closest('[data-go=exit]')) {
       $('more-menu').hidden = true;
       if (!st) return showList();
-      ask('Exit the test? Your progress is saved and you can resume later, but the timer keeps running.', () => { stopTimer(); showList(); });
+      ask('Exit the test? Your progress is saved and you can resume later, but the timer keeps running.', () => { stopTimer(); showList(); }, { ok: 'Exit test' });
     }
   });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) e.target.closest('.pop-panel').hidden = true; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.pop-panel, .menu').forEach((p) => (p.hidden = true)); });
 
-  // 页面内的确认框
-  function ask(text, yes) {
-    $('modal-text').textContent = text;
-    $('modal').hidden = false;
-    $('modal-yes').onclick = () => { $('modal').hidden = true; yes(); };
-    $('modal-no').onclick = () => { $('modal').hidden = true; };
+  // 确认对话框（ui.js 的 Modal：焦点留在框里、Esc 取消、关掉后焦点回到原来的按钮）
+  async function ask(text, yes, { ok = 'Yes', danger = false } = {}) {
+    const v = await UI.modal({ body: text, actions: [{ label: 'Cancel', value: false }, { label: ok, value: true, primary: !danger, danger }] });
+    if (v) yes();
   }
 
   // ---------- 启动 ----------
@@ -757,11 +753,15 @@
     const saved = read(STATE_KEY, null);
     if (hashEntry() && !(saved && saved.phase)) openDiagnostic();
   });
+  // 加载时先显示占位卡片，免得连数据库的几秒里是一片空白
+  chrome('screen');
+  $('x-title').textContent = 'Practice Tests';
+  $('screen').innerHTML = `<div class="sc-wrap" aria-busy="true"><h2 class="sc-title">Full-length practice tests</h2><p class="sr-only" role="status">Loading practice tests…</p><div class="tlist">${'<div class="tcard sk" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(3)}</div></div>`;
   loadIndex().then((d) => {
     index = d;
     const saved = read(STATE_KEY, null);
     if (saved && saved.phase && location.hash === '#resume') resume();
     else if (hashEntry() && !(saved && saved.phase)) openDiagnostic();
     else showList();
-  }).catch(() => { chrome('screen'); $('screen').innerHTML = '<div class="sc-wrap"><p>Could not load practice tests.</p></div>'; });
+  }).catch(() => { chrome('screen'); $('screen').innerHTML = '<div class="sc-wrap"><h2 class="sc-title">Full-length practice tests</h2><p>Could not load practice tests. Check your connection and try again.</p><div class="row-actions"><button type="button" class="blue" onclick="location.reload()">Try again</button></div></div>'; });
 }

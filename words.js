@@ -135,6 +135,13 @@ window.WordKit = (() => {
     sync({ action: 'add', ...w, at: w.added });
   }
   function remove(word) { save(book().filter((x) => x.word !== word)); sync({ action: 'remove', word }); }
+  // 撤销删除：原样放回原来的位置，不重复计入「新单词」目标；账号同步时重新记一次「加入」
+  function restore(entry, index = 0) {
+    const list = book().filter((x) => x.word !== entry.word);
+    list.splice(Math.min(index, list.length), 0, entry);
+    save(list);
+    sync({ action: 'add', ...entry, at: Date.now() });
+  }
   // 一次加很多个（PDF 导入用）。已经在单词本里的只补空的释义，不重复加
   function addMany(entries) {
     const list = book(), at = Date.now(), changed = [];
@@ -291,5 +298,5 @@ window.WordKit = (() => {
     return { mode: listMode ? 'list' : 'text', words: [...out.values()] };
   }
 
-  return { loadWords, source, lookup, suggest, similar, book, has, add, addMany, update, remove, fillDefinitions, extract, parseLine };
+  return { loadWords, source, lookup, suggest, similar, book, has, add, addMany, update, remove, restore, fillDefinitions, extract, parseLine };
 })();

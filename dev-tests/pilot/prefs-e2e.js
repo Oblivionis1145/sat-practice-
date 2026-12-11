@@ -127,7 +127,7 @@ async function answerFirst(page) {
   check('设置页显示当前偏好', await page.isChecked('input[name=pf-explanation_language][value=both]'));
   await page.check('input[name=pf-explanation_language][value=en]');
   await page.click('#settings-save');
-  await page.waitForFunction(() => /账号|account/.test(document.getElementById('settings-status').textContent));
+  await page.waitForFunction(() => /账号|account/.test(document.querySelector('.ui-toast')?.textContent || '')); // 保存结果用 ui.js 的提示条显示
   sp = prefsOf(await db(), P01);
   check('设置页修改后同步到云端', sp.explanation_language === 'en' && sp.ui_language === 'zh', JSON.stringify(sp));
   // 退出：访客的设置放回

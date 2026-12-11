@@ -15,6 +15,13 @@ body.exam [hidden] { display: none !important; }
 .tcard h3 { margin: 0; font-size: 1.1rem; }
 .tcard p { margin: 0 0 6px; flex: 1; }
 .tcard button { align-self: flex-start; }
+.tcard.sk { min-height: 150px; }
+.tcard.sk i { display: block; height: 14px; border-radius: 6px; background: #ececec; animation: sk-pulse 1.4s ease-in-out infinite; }
+.tcard.sk i:first-child { width: 60%; height: 18px; }
+.tcard.sk i:nth-child(2) { width: 90%; }
+.tcard.sk i:last-child { width: 72px; height: 34px; border-radius: 18px; margin-top: auto; }
+@keyframes sk-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .tcard.sk i { animation: none; } }
 .badge { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: #fff3c4; color: #6b5300; vertical-align: middle; }
 .att { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .att th, .att td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e1e1e1; }
@@ -30,12 +37,7 @@ body.exam [hidden] { display: none !important; }
 .review-box .qgrid { justify-content: center; }
 .bigclock { font-size: 3.5rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 18px 0; }
 .break .bigclock { font-size: 4.5rem; }
-.toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: #1e1e1e; color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 60; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
 .timer.low { color: #b3261e; }
-.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; z-index: 70; }
-.modal { background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: calc(100% - 40px); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
-.modal p { margin: 0 0 18px; line-height: 1.6; }
-.modal .row-actions { display: flex; gap: 10px; justify-content: flex-end; }
 .pill.big { padding: 8px 18px; font-size: 1rem; }
 .pp-foot { display: flex; justify-content: center; padding-top: 12px; border-top: 1px solid #e1e1e1; margin-top: 12px; }
 .preview-label { font-size: .85rem; color: #5b5b5b; margin: 6px 0; }

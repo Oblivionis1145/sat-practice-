@@ -11,9 +11,12 @@
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="nav.js"></script>
+<script src="tour.js" defer></script>
 <script src="reveal.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
@@ -42,7 +45,6 @@
       <button type="submit" class="primary">查询</button>
       <button type="button" id="random">随机一个</button>
     </form>
-    <div class="suggest" id="suggest"></div>
     <div id="result"></div>
   </section>
 
@@ -71,12 +73,15 @@
 
     <div id="panel-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
       <div class="wtools">
-        <label class="ghost-btn" for="wb-pdf" tabindex="0">上传 PDF 导入单词</label>
-        <input type="file" id="wb-pdf" accept="application/pdf,.pdf" hidden>
         <button type="button" class="ghost" id="wb-fill" hidden>补全英文释义</button>
         <span class="tip" id="wb-status" aria-live="polite"></span>
       </div>
-      <p class="tip">可以是单词表（每行「单词 词性 释义」），也可以是一篇文章：网站会把单词挑出来，你勾选后加入。单词本现在存在这台设备的浏览器里，以后开通个人账号就能跨设备同步。</p>
+      <label class="drop small-drop" id="wb-drop">
+        <input type="file" id="wb-pdf" accept="application/pdf,.pdf" hidden>
+        <strong>上传 PDF 导入单词</strong>
+        <span>可以是单词表（每行「单词 词性 释义」），也可以是一篇文章：网站会把单词挑出来，你勾选后加入。文件只在你的浏览器里读取。</span>
+      </label>
+      <p class="tip">没有登录账号时，单词本只存在这台设备的浏览器里，清空浏览器数据后不会保留。</p>
       <div class="wimport" id="wb-import" hidden>
         <div class="wimport-head">
           <b id="wb-import-title" data-no-i18n></b>
@@ -112,7 +117,6 @@
   let current = null; // 当前查到的词
 
   async function search(word) {
-    $('suggest').innerHTML = '';
     if (!word.trim()) return;
     $('result').innerHTML = '<p class="muted">正在查询…</p>';
     current = await WordKit.lookup(word);
@@ -139,6 +143,8 @@
       $('add').addEventListener('click', () => {
         const own = $('own-zh');
         WordKit.add({ ...current, zh: current.zh || (own ? own.value.trim() : '') });
+        if (!WordKit.has(current.word)) { UI.toast(I18N.t('没能加入单词本：浏览器存储空间可能满了。'), { tone: 'error' }); return; }
+        UI.toast(I18N.t('已加入单词本：{w}', { w: current.word }));
         $('add').disabled = true; $('add').textContent = '已在单词本';
         renderAll();
       });
@@ -147,18 +153,15 @@
 
   $('search-form').addEventListener('submit', (e) => { e.preventDefault(); search($('q').value); });
 
-  // 输入联想
-  $('q').addEventListener('input', async () => {
-    const list = await WordKit.suggest($('q').value);
-    $('suggest').innerHTML = list.map((w) => `<button type="button" data-w="${esc(w.word)}">${esc(w.word)} <span>${esc(w.zh)}</span></button>`).join('');
+  // 输入联想：下拉列表，上下键选、回车查
+  UI.autocomplete($('q'), {
+    label: I18N.t('联想词'),
+    source: async (q) => (await WordKit.suggest(q)).map((w) => ({ value: w.word, detail: w.zh })),
+    onPick: (w) => search(w),
   });
   // 点“你要找的是不是”里的词
   $('result').addEventListener('click', (e) => {
     const b = e.target.closest('.near button'); if (!b) return;
-    $('q').value = b.dataset.w; search(b.dataset.w);
-  });
-  $('suggest').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
     $('q').value = b.dataset.w; search(b.dataset.w);
   });
 
@@ -243,12 +246,21 @@
     $(id).addEventListener('click', (e) => {
       const add = e.target.closest('[data-add]');
       if (add) {
-        const w = HF.find((x) => x.word === add.dataset.add); if (w) WordKit.add(w); renderHf(); renderBook();
+        const w = HF.find((x) => x.word === add.dataset.add); if (!w) return;
+        WordKit.add(w); renderHf(); renderBook();
         document.querySelector(`[data-add="${CSS.escape(add.dataset.add)}"]`)?.classList.add('just-added'); // 加入成功：按钮弹一下
+        if (WordKit.has(w.word)) UI.toast(t('已加入单词本：{w}', { w: w.word }));
+        else UI.toast(t('没能加入单词本：浏览器存储空间可能满了。'), { tone: 'error' });
         return;
       }
       const del = e.target.closest('[data-del]');
-      if (del) { WordKit.remove(del.dataset.del); renderBook(); renderHf(); return; }
+      if (del) {
+        // 先删掉，给 6 秒撤销
+        const book = WordKit.book(), at = book.findIndex((x) => x.word === del.dataset.del), entry = book[at];
+        WordKit.remove(del.dataset.del); renderBook(); renderHf();
+        if (entry) UI.undo(t('已从单词本删除：{w}', { w: entry.word }), () => { WordKit.restore(entry, at); renderBook(); renderHf(); });
+        return;
+      }
       const item = e.target.closest('.witem');
       if (item) item.classList.toggle('reveal'); // 自测模式下点一下显示被遮住的一边
     });
@@ -259,26 +271,24 @@
 
   // ---------- 上传 PDF 导入单词 ----------
   let picks = [];
-  document.querySelector('label[for=wb-pdf]').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('wb-pdf').click(); } });
-  $('wb-pdf').addEventListener('change', async (e) => {
-    const file = e.target.files[0]; e.target.value = '';
-    if (!file) return;
-    const st = (m) => ($('wb-status').textContent = m);
+  const wbDrop = UI.dropzone($('wb-drop'), $('wb-pdf'), { onFile: (file, dz) => importPdf(file, dz), onRemove: () => { picks = []; $('wb-import').hidden = true; } });
+  async function importPdf(file, dz) {
+    const st = (m) => { if (m) dz.progress(m); };
     try {
       const r = await PdfText.read(file, st, { langs: 'eng+chi_sim' });
       const { mode: m, words } = await WordKit.extract(r.text);
       const mine = new Set(WordKit.book().map((w) => w.word));
       picks = words.map((w) => ({ ...w, inBook: mine.has(w.word), on: !mine.has(w.word) && (m === 'list' || w.hf) }));
-      if (!picks.length) { st(t(r.ocrFailed ? '扫描页的文字识别失败（需要联网），没找到单词。' : '没在这个 PDF 里找到单词。')); return; }
-      st(r.ocrFailed ? t('有几页是扫描图片，文字识别失败（需要联网），只读了有文字的页。') : '');
+      if (!picks.length) { dz.fail(t(r.ocrFailed ? '扫描页的文字识别失败（需要联网），没找到单词。' : '没在这个 PDF 里找到单词。')); return; }
+      dz.done(r.ocrFailed ? t('有几页是扫描图片，文字识别失败（需要联网），只读了有文字的页。') : t('读取完成，请在下面勾选要加入的单词。'));
       $('wb-import-title').textContent = m === 'list'
         ? t('从「{f}」读到 {n} 个单词（单词表）', { f: file.name, n: picks.length })
         : t('从「{f}」挑出 {n} 个比较难的词，高频词已经勾上', { f: file.name, n: picks.length });
       renderPicks();
       $('wb-import').hidden = false;
       $('wb-import').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (err) { st(t('这个 PDF 读不了：') + err.message); }
-  });
+    } catch (err) { dz.fail(t('这个 PDF 读不了：') + err.message); }
+  }
   function renderPicks() {
     $('wb-pick').innerHTML = picks.map((w, i) => `<li><label>
       <input type="checkbox" data-i="${i}" ${w.on ? 'checked' : ''} ${w.inBook ? 'disabled' : ''}>
@@ -291,11 +301,11 @@
   $('wb-pick').addEventListener('change', (e) => { const i = e.target.dataset.i; if (i != null) { picks[i].on = e.target.checked; renderPicks(); } });
   $('wb-all').addEventListener('click', () => { picks.forEach((w) => (w.on = !w.inBook)); renderPicks(); });
   $('wb-none').addEventListener('click', () => { picks.forEach((w) => (w.on = false)); renderPicks(); });
-  $('wb-cancel').addEventListener('click', () => { picks = []; $('wb-import').hidden = true; });
+  $('wb-cancel').addEventListener('click', () => { picks = []; $('wb-import').hidden = true; wbDrop.clear(); });
   $('wb-add').addEventListener('click', () => {
     const n = WordKit.addMany(picks.filter((w) => w.on && !w.inBook));
     picks = []; $('wb-import').hidden = true;
-    $('wb-status').textContent = t('加入了 {n} 个单词。', { n });
+    $('wb-status').textContent = ''; UI.toast(t('加入了 {n} 个单词。', { n })); wbDrop.clear();
     renderBook(); renderHf();
   });
   $('wb-fill').addEventListener('click', async () => {
