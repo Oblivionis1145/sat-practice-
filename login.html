@@ -6,6 +6,7 @@
 <title>Sign in · KnowPath SAT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
@@ -38,6 +39,7 @@
     inactive: 'This account has been deactivated. Please contact your teacher.',
     noaccess: 'This account is not part of the pilot.',
     signedout: 'You have signed out.',
+    storage: 'This browser is out of storage space, so another student\'s records cannot be set aside safely. Free some space or use another browser, then sign in again.',
   };
   const say = (s, bad) => { $('l-status').textContent = s || ''; $('l-status').classList.toggle('bad', !!bad); };
   say(MSG[params.get('msg')], params.get('msg') && params.get('msg') !== 'signedout');

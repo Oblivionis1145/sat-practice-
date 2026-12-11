@@ -10,6 +10,13 @@ window.I18N_EN = {
   '目标': 'Goals',
   '单词': 'Words',
   '单词本': 'Word book',
+  // 顶栏：菜单抽屉、深浅色
+  '菜单': 'Menu',
+  '打开菜单': 'Open menu',
+  '关闭菜单': 'Close menu',
+  '深色模式': 'Dark mode',
+  '切换到深色模式': 'Switch to dark mode',
+  '切换到浅色模式': 'Switch to light mode',
   '删除': 'Delete',
   '关闭': 'Close',
   '开始练习': 'Start practicing',
@@ -957,4 +964,9 @@ window.I18N_EN = {
   "更多操作": "More actions",
   "错题列表": "Mistake list",
   "复盘": "Review",
+  // ---------- 不显示估分（2026-12-11） ----------
+  '网站模考只显示答对题数，不估分。': 'Practice tests on this site show how many you got right, not an estimated score.',
+  '成绩': 'Score',
+  '添加一次正式考试或 Bluebook 成绩后显示还差多少。': 'Add an official or Bluebook score to see how far you are from your target.',
+  '{s} 答对': '{s} correct',
 };

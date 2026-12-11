@@ -37,6 +37,8 @@
   const qs = () => mod().questions;
   const answers = () => (st.answers[`${st.sec}.${st.mod}`] ||= {});
   const flags = () => (st.flags[`${st.sec}.${st.mod}`] ||= {});
+  // 每道题最后一次选答案的时间（上传作答时用作这道题的作答时间）
+  const markAnswered = (id) => { st.answeredAt ||= {}; (st.answeredAt[`${st.sec}.${st.mod}`] ||= {})[id] = Date.now(); };
 
   // ---------- 读取题目 ----------
   const PREVIEW_KEY = 'sat-mock-preview-v1';
@@ -123,12 +125,17 @@
     document.querySelectorAll('.pop-panel, .menu').forEach((p) => (p.hidden = true));
   }
 
+  // 估分没有校准过，默认不显示，只显示答对题数（supabase-config.js 的 SAT_FLAGS）
+  const SHOW_EST = !!window.SAT_FLAGS?.showScoreEstimates;
+  const secCount = (a, k) => { const rs = (a.detail || []).filter((d) => d.sec === k); return rs.length ? `${rs.filter((d) => d.ok).length}/${rs.length}` : '–'; };
+
   // ---------- 1. 选择模考 ----------
   // 诊断测试卡片上显示最近一次的分数
   function lastDiag(attempts, e) {
     const a = attempts.filter((x) => x.file === e.file).pop();
     if (!a) return '';
-    const v = Object.entries(a.scores).filter(([, x]) => x != null).map(([k, x]) => `${SECTION_TITLES[k]} ${x}`).join(' · ');
+    const v = SHOW_EST ? Object.entries(a.scores).filter(([, x]) => x != null).map(([k, x]) => `${SECTION_TITLES[k]} ${x}`).join(' · ')
+      : Object.keys(a.scores || {}).map((k) => `${SECTION_TITLES[k]} ${secCount(a, k)} correct`).join(' · ');
     return `<p class="small">Last result: <b>${esc(v)}</b> (${new Date(a.at).toLocaleDateString()}) · <a href="dashboard.html#report-${a.at}">Report</a></p>`;
   }
   function showList() {
@@ -148,8 +155,8 @@
           ${e.diagnostic ? lastDiag(attempts, e) : ''}
           <button type="button" class="blue" data-start="${i}">${e.diagnostic && attempts.some((a) => a.file === e.file) ? 'Retake' : 'Start'}</button>
         </article>`).join('') || '<p class="muted">No practice tests yet.</p>'}</div>
-      ${attempts.length ? `<h3 class="sc-sub">Past attempts</h3><table class="att"><thead><tr><th>Test</th><th>Date</th><th>Total</th><th>R&amp;W</th><th>Math</th><th></th></tr></thead><tbody>
-        ${attempts.slice().reverse().map((a, i) => `<tr><td>${esc(a.title)}</td><td>${new Date(a.at).toLocaleDateString()}</td><td><b>${a.total ?? '–'}</b></td><td>${a.scores.reading_writing ?? '–'}</td><td>${a.scores.math ?? '–'}</td><td><button type="button" class="linkish" data-att="${attempts.length - 1 - i}">Review</button></td></tr>`).join('')}
+      ${attempts.length ? `<h3 class="sc-sub">Past attempts</h3><table class="att"><thead><tr><th>Test</th><th>Date</th>${SHOW_EST ? '<th>Total</th><th>R&amp;W</th><th>Math</th>' : '<th>R&amp;W correct</th><th>Math correct</th>'}<th></th></tr></thead><tbody>
+        ${attempts.slice().reverse().map((a, i) => `<tr><td>${esc(a.title)}</td><td>${new Date(a.at).toLocaleDateString()}</td>${SHOW_EST ? `<td><b>${a.total ?? '–'}</b></td><td>${a.scores.reading_writing ?? '–'}</td><td>${a.scores.math ?? '–'}</td>` : `<td>${secCount(a, 'reading_writing')}</td><td>${secCount(a, 'math')}</td>`}<td><button type="button" class="linkish" data-att="${attempts.length - 1 - i}">Review</button></td></tr>`).join('')}
       </tbody></table>` : ''}
       <p class="sc-foot"><a href="index.html">← Back to home</a></p>
     </div>`;
@@ -288,7 +295,7 @@
 
     $('card').querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       if (b.closest('.crow').classList.contains('struck')) return;
-      answers()[q.id] = b.dataset.label; save();
+      answers()[q.id] = b.dataset.label; markAnswered(q.id); save();
       $('card').querySelectorAll('.choice').forEach((x) => x.classList.toggle('picked', x === b));
     }));
     $('card').querySelectorAll('[data-strike]').forEach((b) => b.addEventListener('click', () => {
@@ -305,7 +312,7 @@
     const inp = $('spr-input');
     if (inp) inp.addEventListener('input', () => {
       const v = inp.value.trim();
-      if (v) answers()[q.id] = v; else delete answers()[q.id];
+      if (v) { answers()[q.id] = v; markAnswered(q.id); } else delete answers()[q.id];
       $('spr-preview').textContent = v;
       save();
     });
@@ -459,21 +466,43 @@
     const raw = harder ? 200 + 600 * p : 200 + 450 * p; // 简单路线最高约 650
     return Math.round(raw / 10) * 10;
   }
-  // 试点账号登录时，把每道题的作答也放进上传队列（source: mock）
-  function recordPilot(detail, at) {
+  // 试点账号登录时上传：先记这次模考的成绩（pilot_mock_results，不含估分），再记每道题的作答（pilot_attempts，source: mock，set_id = 成绩的 id）
+  // seen：交卷前已经做过的题（sat-progress-v1），这些题记成 retry
+  function recordPilot(result, seen) {
     if (!window.Pilot) return;
-    const setId = 'mock-' + at.toString(36);
-    for (const d of detail) {
+    const sections = {};
+    for (const k of ['reading_writing', 'math']) {
+      const c = result['count_' + k];
+      if (c) sections[k] = { route: result['route_' + k] || null, c1: c.c1, n1: c.n1, c2: c.c2, n2: c.n2 };
+    }
+    const rid = window.Pilot.recordMockResult?.({
+      test_file: result.file, test_title: result.title, kind: result.diagnostic ? 'diagnostic' : 'full', sections,
+      items: result.detail.map((d) => ({ q: d.q.id, sec: d.sec, mod: d.mod, n: d.n })),
+      question_count: result.detail.length, correct_count: result.detail.filter((d) => d.ok).length,
+      started_at: result.startedAt ? new Date(result.startedAt).toISOString() : null, created_at: new Date(result.at).toISOString(),
+    }) || null;
+    if (rid) result.rid = rid; // 本地成绩也记下 id：换设备拉回时靠它判断是不是同一次
+    for (const d of result.detail) {
       d.uid = window.Pilot.recordAttempt({
         question_id: d.q.id, source: 'mock', section: d.sec, domain: d.q.domain, skill: d.q.skill, difficulty: d.q.difficulty,
         selected_answer: d.ans == null ? null : String(d.ans), is_correct: d.ok, time_spent_seconds: d.time,
-        attempt_kind: 'original', set_id: setId, created_at: new Date(at).toISOString(),
+        // 模考不量查词次数：不传，存 null
+        attempt_kind: seen[d.q.id] ? 'retry' : 'original', set_id: rid || 'mock-' + result.at.toString(36),
+        created_at: new Date(d.at || result.at).toISOString(),
       }) || undefined; // 本地成绩里也记下这条作答的 id，错题本选错因时用它对上
     }
   }
+  // 以前只留最近 20 次模考，更早的整条删掉（成绩和逐题记录都没了）。
+  // 现在全部保留：最近 20 次保留完整题目（可以逐题复盘），更早的只留统计要用的字段，省空间
+  const SLIM_KEYS = ['id', 'section', 'domain', 'skill', 'difficulty', 'answer'];
+  function slimOld(attempts) {
+    return attempts.map((a, i) => (i >= attempts.length - 20 || a.slim ? a : {
+      ...a, slim: true, detail: (a.detail || []).map((d) => ({ ...d, q: Object.fromEntries(SLIM_KEYS.filter((k) => d.q?.[k] != null).map((k) => [k, d.q[k]])) })),
+    }));
+  }
   function finish() {
     stopTimer();
-    const result = { title: test.title, file: test.file, at: Date.now(), scores: {}, detail: [], total: 0 };
+    const result = { title: test.title, file: test.file, at: Date.now(), startedAt: st.startedAt || null, scores: {}, detail: [], total: 0 };
     if (test.sections.every(singleModule)) return finishDiagnostic(result);
     test.sections.forEach((s, i) => {
       const m2 = st.routes[i] || 'm2_easier';
@@ -487,7 +516,7 @@
       result.total += score;
       for (const mk of ['m1', m2]) {
         const a = st.answers[`${i}.${mk}`] || {};
-        s.modules[mk].questions.forEach((q, qi) => result.detail.push({ sec: s.section, mod: mk, n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.${mk}`]?.[q.id] != null ? Math.round(st.times[`${i}.${mk}`][q.id]) : null }));
+        s.modules[mk].questions.forEach((q, qi) => result.detail.push({ sec: s.section, mod: mk, n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.${mk}`]?.[q.id] != null ? Math.round(st.times[`${i}.${mk}`][q.id]) : null, at: st.answeredAt?.[`${i}.${mk}`]?.[q.id] ?? null }));
       }
       result[`route_${s.section}`] = m2;
       result[`count_${s.section}`] = { c1, n1, c2, n2 };
@@ -495,8 +524,8 @@
     if (test.file !== 'preview') { // 管理员试做不算成绩
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
-      recordPilot(result.detail, result.at); // 先记上传，detail 里才有 uid
-      write(ATTEMPTS_KEY, attempts.slice(-20));
+      recordPilot(result, read('sat-progress-v1', {})); // 先记上传，detail 里才有 uid
+      write(ATTEMPTS_KEY, slimOld(attempts));
       if (window.Goals) Goals.log('mocks');
       // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
       const progress = read('sat-progress-v1', {});
@@ -548,7 +577,7 @@
     result.diagnostic = true;
     test.sections.forEach((s, i) => {
       const a = st.answers[`${i}.m1`] || {};
-      const rs = s.modules.m1.questions.map((q, qi) => ({ sec: s.section, mod: 'm1', n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.m1`]?.[q.id] != null ? Math.round(st.times[`${i}.m1`][q.id]) : null }));
+      const rs = s.modules.m1.questions.map((q, qi) => ({ sec: s.section, mod: 'm1', n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.m1`]?.[q.id] != null ? Math.round(st.times[`${i}.m1`][q.id]) : null, at: st.answeredAt?.[`${i}.m1`]?.[q.id] ?? null }));
       result.detail.push(...rs);
       const score = rs.length ? Math.max(200, Math.min(800, Math.round((200 + 6 * ability(rs)) / 10) * 10)) : null;
       result.scores[s.section] = score;
@@ -559,8 +588,8 @@
     if (test.file !== 'preview') {
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
-      recordPilot(result.detail, result.at); // 先记上传，detail 里才有 uid
-      write(ATTEMPTS_KEY, attempts.slice(-20));
+      recordPilot(result, read('sat-progress-v1', {})); // 先记上传，detail 里才有 uid
+      write(ATTEMPTS_KEY, slimOld(attempts));
       const progress = read('sat-progress-v1', {});
       for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
       write('sat-progress-v1', progress);
@@ -574,7 +603,7 @@
     if (r.total != null || !index) return '';
     const done = new Set(read(ATTEMPTS_KEY, []).filter((a) => a.diagnostic).map((a) => a.file));
     const e = index.tests.find((x) => x.diagnostic && x.file !== r.file && !done.has(x.file));
-    return e ? `<p>Take the other section too, and the dashboard will combine both into a predicted total score. <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
+    return e ? `<p>${SHOW_EST ? 'Take the other section too, and the dashboard will combine both into a predicted total score.' : 'Take the other section too, so your skill levels cover both sections.'} <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
   }
   // 交卷后的逐题解析：按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。考试本身始终是英文
   const expl = (q) => (window.Prefs ? Prefs.explain(q, { source: 'mock' })
@@ -587,15 +616,15 @@
     $('screen').innerHTML = `<div class="sc-wrap">
       <p class="muted">${esc(r.title)} · ${new Date(r.at).toLocaleString()}</p>
       <div class="score-hero">
-        ${r.total != null ? `<div><span class="lbl">Estimated total</span><span class="big">${r.total}</span><span class="muted">400–1600 · ±60</span></div>` : ''}
+        ${!SHOW_EST ? secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="big">${r['count_' + k].c1}/${r['count_' + k].n1}</span><span class="muted">correct</span></div>`).join('') : `${r.total != null ? `<div><span class="lbl">Estimated total</span><span class="big">${r.total}</span><span class="muted">400–1600 · ±60</span></div>` : ''}
         ${secs.map((k) => r.total != null
           ? `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k] ?? '–'}</span><span class="muted">${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`
-          : `<div><span class="lbl">Estimated ${SECTION_TITLES[k]} score</span><span class="big">${r.scores[k] ?? '–'}</span><span class="muted">200–800 · about ±40 · ${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`).join('')}
+          : `<div><span class="lbl">Estimated ${SECTION_TITLES[k]} score</span><span class="big">${r.scores[k] ?? '–'}</span><span class="muted">200–800 · about ±40 · ${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`).join('')}`}
       </div>
-      <p class="note">This is a rough estimate from one module. It weighs harder questions more, but a full practice test gives a more reliable score.</p>
+      <p class="note">${SHOW_EST ? 'This is a rough estimate from one module. It weighs harder questions more, but a full practice test gives a more reliable score.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores. Your skill levels on the dashboard use every answer here.'}</p>
       ${otherDiag(r)}
       <div class="row-actions"><a class="blue" href="dashboard.html#report-${r.at}">See your skill levels and study plan</a><button type="button" class="pill big" id="to-list">Back to practice tests</button></div>
-      <h3 class="sc-sub">Question review</h3>
+      <h3 class="sc-sub">Question review</h3>${r.slim ? '<p class="note">The full question text is not kept for this older attempt on this device. Your answers and results are kept.</p>' : ''}
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
           <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>
@@ -618,12 +647,12 @@
     $('screen').innerHTML = `<div class="sc-wrap">
       <p class="muted">${esc(r.title)} · ${new Date(r.at).toLocaleString()}</p>
       <div class="score-hero">
-        <div><span class="lbl">Total score (estimate)</span><span class="big">${r.total}</span><span class="muted">400–1600</span></div>
-        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k]}</span><span class="muted">200–800 · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>
+        ${SHOW_EST ? `<div><span class="lbl">Total score (estimate)</span><span class="big">${r.total}</span><span class="muted">400–1600</span></div>` : ''}
+        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span>${SHOW_EST ? `<span class="mid">${r.scores[k]}</span><span class="muted">200–800 · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>` : `<span class="big">${r['count_' + k].c1 + r['count_' + k].c2}/${r['count_' + k].n1 + r['count_' + k].n2}</span><span class="muted">correct · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>`}
           <span class="muted">M1 ${r['count_' + k].c1}/${r['count_' + k].n1} · M2 ${r['count_' + k].c2}/${r['count_' + k].n2}</span></div>`).join('')}
       </div>
-      <p class="note">This score is an estimate. The real SAT uses a statistical model (item response theory) that also weighs how hard each question is, so your official score can differ.</p>
-      <h3 class="sc-sub">Question review</h3>
+      <p class="note">${SHOW_EST ? 'This score is an estimate. The real SAT uses a statistical model (item response theory) that also weighs how hard each question is, so your official score can differ.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores. Add your official or Bluebook scores on the Performance page.'}</p>
+      <h3 class="sc-sub">Question review</h3>${r.slim ? '<p class="note">The full question text is not kept for this older attempt on this device. Your answers and results are kept.</p>' : ''}
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
           <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> ${MODULE_NAMES[d.mod]} · Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>

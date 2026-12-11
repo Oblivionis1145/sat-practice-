@@ -478,12 +478,14 @@
     }
     all.push({ word, qid, at: Date.now(), created, ...(sentence ? { sentence } : {}) });
     write('sat-word-sources-v1', all);
+    window.Pilot?.recordVocab?.({ action: 'link', word, question_id: qid, source: created ? 'mistakes:created' : 'mistakes' });
   }
   function unsaveWord(word, qid) {
     const all = links();
     const mine = all.find((l) => l.word === word && l.qid === qid);
     const rest = all.filter((l) => l !== mine);
     write('sat-word-sources-v1', rest);
+    if (mine) window.Pilot?.recordVocab?.({ action: 'unlink', word, question_id: qid, source: 'mistakes' });
     // 这个词是从这道题存进单词本的，而且没有别的题再用到它，就一起从单词本里拿掉
     if (mine?.created && !rest.some((l) => l.word === word) && window.WordKit) WordKit.remove(word);
   }
@@ -672,8 +674,8 @@
 
   // ---------- 加载 ----------
   // 错题来源：题库里的题 + 模考里的题（模考题不一定在题库里，题目内容从模考记录里取）
-  function loadQuestions() {
-    loadState = 'loading'; render();
+  function loadQuestions({ quiet = false } = {}) {
+    if (!quiet) { loadState = 'loading'; render(); }
     fetch('questions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
       const pool = new Map((d.questions || []).map((q) => [q.id, q]));
       for (const a of read('sat-mock-attempts-v1', [])) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
@@ -688,4 +690,6 @@
   if (h === 'untagged') ui.status = 'unreviewed';
   showTab(h === 'uploads' ? 'uploads' : 'practice', { silent: true });
   loadQuestions();
+  // 试点学生换设备：云端记录拉回本地后重新整理（不闪加载状态）
+  addEventListener('sat:synced', () => loadQuestions({ quiet: loadState === 'ok' }));
 })();

@@ -18,6 +18,9 @@ const db = {
   reports: [],
   langEvents: [],
   prefs: [],
+  mocks: [],
+  vocab: [],
+  settings: [],
   log: [],
 };
 const userOf = (req) => { const m = /Bearer tok-(.+)/.exec(req.headers.authorization || ''); return m ? db.users.find((u) => u.id === m[1]) : null; };
@@ -85,7 +88,27 @@ http.createServer(async (req, res) => {
       return send(res, 201);
     }
   }
-  const T = { '/rest/v1/pilot_attempts': 'attempts', '/rest/v1/pilot_error_reports': 'reports', '/rest/v1/pilot_language_events': 'langEvents' }[p];
+  // 学习设置：和学习偏好一样，每人一行，按 user_id 合并
+  if (p === '/rest/v1/user_study_settings') {
+    if (req.method === 'GET') {
+      let rows = db.settings.filter((r) => r.user_id === u?.id || isAdmin(u));
+      rows = filt(rows, url.searchParams); return out(pick(rows, url.searchParams.get('select')));
+    }
+    if (req.method === 'POST') {
+      const rows = Array.isArray(json) ? json : [json];
+      for (const r of rows) {
+        r.user_id ??= u?.id;
+        if (!u || r.user_id !== u.id) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "user_study_settings"' });
+        if (r.target_score != null && !(r.target_score >= 400 && r.target_score <= 1600 && r.target_score % 10 === 0)) return send(res, 400, { code: '23514', message: 'check constraint' });
+        if (!r.updated_at || Date.parse(r.updated_at) > Date.now()) r.updated_at = new Date().toISOString();
+        const old = db.settings.find((x) => x.user_id === r.user_id);
+        if (old) Object.assign(old, r); else db.settings.push({ exam_date: null, target_score: null, goals: null, scores: [], hide_onboard: false, ...r });
+      }
+      return send(res, 201);
+    }
+  }
+  const T = { '/rest/v1/pilot_attempts': 'attempts', '/rest/v1/pilot_error_reports': 'reports', '/rest/v1/pilot_language_events': 'langEvents',
+    '/rest/v1/pilot_mock_results': 'mocks', '/rest/v1/pilot_vocab_events': 'vocab' }[p];
   if (T && req.method === 'POST') {
     const rows = Array.isArray(json) ? json : [json];
     for (const r of rows) { r.user_id ??= u?.id; if (!u || r.user_id !== u.id || !activePilot(u)) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "pilot_attempts"' }); }
@@ -93,6 +116,9 @@ http.createServer(async (req, res) => {
     const ignore = /ignore-duplicates/.test(req.headers.prefer || '');
     for (const r of rows) {
       if (T === 'langEvents' && (!['explanation_view', 'vocab_view', 'preferences_set'].includes(r.event) || !['en', 'zh', 'both'].includes(r.language))) return send(res, 400, { code: '23514', message: 'check constraint' });
+      if (T === 'attempts' && !['practice', 'mock', 'review', undefined].includes(r.source)) return send(res, 400, { code: '23514', message: 'check constraint source' });
+      if (T === 'mocks' && (!Array.isArray(r.items) || !r.items.length || !(r.correct_count >= 0 && r.correct_count <= r.question_count))) return send(res, 400, { code: '23514', message: 'check constraint mock' });
+      if (T === 'vocab' && (!['add', 'remove', 'link', 'unlink'].includes(r.action) || !r.word)) return send(res, 400, { code: '23514', message: 'check constraint vocab' });
       if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
       if (db[T].some((a) => a.id === r.id)) { if (ignore) continue; return send(res, 409, { code: '23505', message: 'duplicate' }); }
       db[T].push({ ...r, received_at: new Date().toISOString() });

@@ -670,51 +670,145 @@ body:not(.exam) .wordlist .witem { border: 0; border-radius: 0; box-shadow: none
 body:not(.exam) .wordlist .witem + .witem { box-shadow: inset 0 1px 0 var(--hairline); }
 body:not(.exam) .pf-actions .primary .pf-zh { color: inherit; opacity: .85; }
 
-/* ---- 顶栏图标导航（nav.js）：平时只有图标；电脑上悬停或键盘聚焦时展开文字；手机上始终只有图标 ---- */
+/* ---- 顶栏图标导航（nav.js） ----
+   电脑：平时只有图标。悬停或键盘聚焦时，.nav-face 以图标为中心向两边展开成「图标 + 文字」的浮层，
+         链接本身的位置和大小不变，所以旁边的图标不会被推开。
+   手机：.topnav 变成右侧抽屉，顶栏只留品牌、语言和菜单按钮。 */
 body:not(.exam) .topnav { align-items: center; }
-body:not(.exam) .topnav a.nav-item {
-  gap: 0; padding: 0 9px; min-width: 38px; min-height: 38px; justify-content: center;
-  transition: background-color .15s, color .15s, gap .22s var(--ease), padding .22s var(--ease);
+body:not(.exam) .topnav .nav-item {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; margin: 0;
+  border: 0; border-radius: 999px; background: none !important; color: var(--ink);
+  font: inherit; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
+body:not(.exam) .topnav .nav-item:focus-visible { outline: none; }
 .nav-ico { flex: none; display: block; }
-.nav-label {
-  display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
-  transition: max-width .22s var(--ease), opacity .15s;
+.nav-face {
+  position: absolute; top: 0; left: 50%; height: 100%; width: max-content; z-index: 1;
+  display: flex; align-items: center; gap: 0; padding: 0 9px;
+  border-radius: 999px; white-space: nowrap; pointer-events: none;
+  translate: -50% 0;
+  transition: background-color .2s var(--ease-out), color .2s, box-shadow .3s var(--ease-out),
+    gap .34s var(--ease-out), padding .34s var(--ease-out);
 }
+/* 文字宽度用 0fr → 1fr 过渡：宽度正好是文字本身，不像 max-width 那样收起时有一段「空等」 */
+.nav-label { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .34s var(--ease-out); }
+.nav-text {
+  min-width: 0; overflow: hidden; opacity: 0; translate: -3px 0;
+  transition: opacity .18s ease-out, translate .34s var(--ease-out);
+}
+body:not(.exam) .topnav .nav-item[aria-current] .nav-face { background: var(--accent-bg); color: var(--accent); }
+body:not(.exam) .topnav .nav-item[aria-current] { font-weight: 600; }
+body:not(.exam) .topnav .nav-item:active .nav-face { scale: .96; }
+.nav-switch, .nav-burger, .nav-head, .nav-scrim { display: none; }
+
 @media (hover: hover) and (min-width: 701px) {
-  body:not(.exam) .topnav a.nav-item:is(:hover, :focus-visible) { gap: 6px; padding: 0 13px 0 10px; }
-  .topnav a.nav-item:is(:hover, :focus-visible) .nav-label { max-width: 8em; opacity: 1; }
+  body:not(.exam) .topnav .nav-item:hover .nav-face { background: color-mix(in oklab, var(--paper), var(--ink) 6%); }
+  body:not(.exam) .topnav .nav-item:is(:hover, :focus-visible) { z-index: 2; }
+  body:not(.exam) .topnav .nav-item:is(:hover, :focus-visible) .nav-face {
+    gap: 7px; padding: 0 13px 0 11px; z-index: 2;
+    background: color-mix(in oklab, var(--paper), var(--ink) 6%);
+    box-shadow: 0 6px 20px -10px rgba(0, 0, 0, .28);
+    transition-duration: .2s, .2s, .3s, .38s, .38s;
+  }
+  body:not(.exam) .topnav .nav-item[aria-current]:is(:hover, :focus-visible) .nav-face { background: var(--accent-bg); }
+  /* 展开时旁边被盖住一半的图标淡下去，视线落在展开的那一项 */
+  body:not(.exam) .topnav .nav-face { transition-property: background-color, color, box-shadow, gap, padding, opacity; }
+  body:not(.exam) .topnav:has(.nav-item:hover) .nav-item:not(:hover) .nav-face { opacity: .28; transition-delay: 0s, 0s, 0s, 0s, 0s, .05s; }
+  .topnav .nav-item:is(:hover, :focus-visible) .nav-label { grid-template-columns: 1fr; transition-duration: .38s; }
+  .topnav .nav-item:is(:hover, :focus-visible) .nav-text { opacity: 1; translate: 0 0; transition: opacity .26s ease-out .06s, translate .38s var(--ease-out); }
+  body:not(.exam) .topnav .nav-item:focus-visible .nav-face { box-shadow: 0 0 0 2px var(--accent), 0 6px 20px -10px rgba(0, 0, 0, .28); }
 }
-/* 「设置」和登录跟学习入口之间留一道细线 */
-body:not(.exam) .topnav > a.nav-util:not(.nav-util + .nav-util) { margin-left: 13px; position: relative; }
-body:not(.exam) .topnav > a.nav-util:not(.nav-util + .nav-util)::before {
+/* 「深色模式」和「设置」「登录」跟学习入口之间留一道细线 */
+body:not(.exam) .topnav > .nav-util:not(.nav-util + .nav-util) { margin-left: 13px; }
+body:not(.exam) .topnav > .nav-util:not(.nav-util + .nav-util)::before {
   content: ''; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 1px; background: var(--hairline);
 }
 /* 访客标记：文字收进登录图标的提示里 */
 .topnav .pilot-badge .pilot-guest { display: none; }
-body:not(.exam) .topnav .pilot-badge .pilot-in.nav-item {
-  border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-size: inherit;
-  display: inline-flex; align-items: center; text-decoration: none;
-}
-body:not(.exam) .topnav .pilot-badge .pilot-in.nav-item:hover { background: var(--fill); }
-.topnav .pilot-badge:has(.pilot-in) { margin-left: 13px; position: relative; }
-.topnav .pilot-badge:has(.pilot-in)::before {
-  content: ''; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 1px; background: var(--hairline);
-}
-.topnav > a.nav-util + .pilot-badge::before { display: none; }
-.topnav > a.nav-util + .pilot-badge { margin-left: 2px; }
+body:not(.exam) .topnav .pilot-badge .pilot-in.nav-item { font-size: inherit; }
+.topnav .pilot-badge:has(.pilot-in) { margin-left: 2px; position: relative; }
+.topnav .pilot-badge:not(:has(.pilot-in)) { margin-left: 8px; }
 
-/* 手机：第一行品牌 + 语言，第二行一排图标平均铺开 */
+/* 手机：品牌 + 语言 + 菜单按钮；所有入口在右侧抽屉里 */
 @media (max-width: 700px) {
-  body:not(.exam) .top { padding-top: 8px; padding-bottom: 6px; row-gap: 4px; }
-  body:not(.exam) .top .topnav {
-    order: 3; flex: 1 0 100%; margin: 0 -6px; justify-content: space-between; flex-wrap: nowrap;
-  }
+  /* 顶栏的毛玻璃会让 fixed 的抽屉跟着顶栏定位，手机上改用实底 */
+  body:not(.exam) .top { z-index: auto; padding-top: 8px; padding-bottom: 8px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); flex-wrap: nowrap; }
   body:not(.exam) .top .lang { margin-left: auto; }
-  body:not(.exam) .topnav a.nav-item { min-width: 40px; min-height: 40px; padding: 0; }
-  .topnav > a.nav-util:not(.nav-util + .nav-util), .topnav .pilot-badge:has(.pilot-in) { margin-left: 0 !important; }
-  .topnav > a.nav-util::before, .topnav .pilot-badge::before { display: none; }
-  .nav-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .nav-burger {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; margin: 0 -8px 0 4px; padding: 0; border: 0; border-radius: 999px;
+    background: transparent; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s, scale .42s var(--ease-spring);
+  }
+  .nav-burger:active { background: var(--fill); scale: .92; transition-duration: .1s; }
+  .nav-burger .nav-ico { width: 22px; height: 22px; }
+
+  body:not(.exam) .top .topnav {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 61;
+    width: min(320px, 86vw); margin: 0; padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; flex-wrap: nowrap; gap: 2px;
+    background: var(--paper); box-shadow: -20px 0 48px -24px rgba(0, 0, 0, .35);
+    overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(104%); visibility: hidden;
+  }
+  .nav-ready body:not(.exam) .top .topnav { transition: transform .32s var(--ease-out), visibility 0s linear .32s; }
+  body:not(.exam) .top .topnav:focus { outline: none; }
+  .nav-open body:not(.exam) .top .topnav { transform: none; visibility: visible; transition: transform .42s var(--ease-out), visibility 0s; }
+  .nav-scrim {
+    display: block; position: fixed; inset: 0; z-index: 60;
+    background: rgba(10, 12, 18, .36); opacity: 0; pointer-events: none; transition: opacity .32s var(--ease-out);
+  }
+  .nav-open .nav-scrim { opacity: 1; pointer-events: auto; }
+  .nav-open, .nav-open body { overflow: hidden; }
+
+  .nav-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 2px 0 14px; margin-bottom: 6px; }
+  .nav-head-title { font-size: var(--fs-foot); color: var(--muted); letter-spacing: .02em; }
+  .nav-close {
+    display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
+    border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .nav-close:active { background: var(--fill); }
+
+  /* 抽屉里的每一行：图标 + 文字，整行可点 */
+  body:not(.exam) .topnav .nav-item {
+    width: auto; height: auto; min-height: 48px; justify-content: flex-start; border-radius: 12px;
+    transition: background-color .15s;
+  }
+  body:not(.exam) .topnav .nav-item:active { background: var(--fill) !important; }
+  body:not(.exam) .topnav .nav-item[aria-current] { background: var(--accent-bg) !important; color: var(--accent); }
+  body:not(.exam) .topnav .nav-item:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .nav-face { position: static; width: auto; translate: none; gap: 14px; padding: 0 14px; height: auto; background: none !important; transition: none; }
+  body:not(.exam) .topnav .nav-item:active .nav-face { scale: none; }
+  .nav-label { grid-template-columns: 1fr; }
+  .nav-text { opacity: 1; translate: none; font-size: var(--fs-headline); }
+  body:not(.exam) .topnav .nav-item[aria-current] .nav-text { font-weight: 600; }
+
+  /* 工具组（深色模式、设置、账号）：和学习入口之间空一段，不用分隔线 */
+  body:not(.exam) .topnav > .nav-util:not(.nav-util + .nav-util) { margin: 18px 0 0; }
+  body:not(.exam) .topnav > .nav-util::before { display: none; }
+  /* 深色模式一行：右边一个开关 */
+  .nav-theme { justify-content: space-between !important; padding-right: 14px !important; }
+  .nav-switch {
+    display: block; flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px;
+    background: var(--field-hover, var(--fill)); transition: background-color .2s var(--ease-out);
+  }
+  .nav-switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: translate .42s var(--ease-spring);
+  }
+  .nav-theme[aria-pressed=true] .nav-switch { background: var(--accent); }
+  .nav-theme[aria-pressed=true] .nav-switch::after { translate: 18px 0; }
+
+  /* 账号：放在抽屉最底下 */
+  .topnav .pilot-badge { margin: auto 0 0 !important; padding-top: 16px; }
+  .topnav .pilot-badge:has(.pilot-in) { display: block; }
+  .topnav .pilot-badge .pilot-in.nav-item { display: flex !important; width: 100%; }
+  .topnav .pilot-badge:not(:has(.pilot-in)) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 16px 14px 4px; font-size: var(--fs-sub);
+  }
+  .topnav .pilot-badge .pilot-sync { flex: 1 1 auto; }
+  body:not(.exam) .topnav .pilot-badge .pilot-out { margin-left: auto; min-height: 36px; padding: 0 16px; font-size: var(--fs-sub); }
 }
 
 /* ---- 首页：科目两张大卡、工具一排小卡、真题预览、老用户的「继续练习」 ---- */
@@ -846,8 +940,7 @@ body:not(.exam) .wpick li { border-bottom: 0; }
 body:not(.exam) .wpick li + li { margin-top: 2px; }
 body:not(.exam) .xl-lang + .xl-lang { border-top: 0; margin-top: 12px; }
 body:not(.exam) .mnote { border-left: 0; padding-left: 12px; background: var(--tint); border-radius: 8px; padding: 8px 12px; }
-body:not(.exam) .topnav > a.nav-util:not(.nav-util + .nav-util)::before,
-body:not(.exam) .topnav .pilot-badge:has(.pilot-in)::before { background: var(--fill); }
+body:not(.exam) .topnav > .nav-util:not(.nav-util + .nav-util)::before { background: var(--fill); }
 /* 次要按钮、胶囊：浅底、无边框 */
 body:not(.exam) :is(.btn:not(.primary), .pager button, .search button:not(.primary), .steps button, .lang, .del, .ghost,
   .pf-actions button:not(.primary), .pilot-badge .pilot-out, .pilot-badge .pilot-in, .pill-group button, .pf-opt, .suggest button) {
@@ -929,3 +1022,12 @@ body:not(.exam) :is(.pill-group button, .seg button, .xl-seg button, .wtabs [rol
 @media (prefers-reduced-motion: reduce) {
   .ink-c { animation: none; }
 }
+
+/* ---- 长列表滚动显现（reveal.js）：滚到眼前时从下方 8px 淡入，同一批错开 ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .rv:not(.rv-in) { opacity: 0; }
+  .rv.rv-in { animation: rv .56s var(--ease-out, ease-out) var(--rv-d, 0ms) both; }
+  @keyframes rv { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+/* 深浅色切换时整页淡入淡出（theme.js 用 View Transitions），不做位移 */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease-out; }
