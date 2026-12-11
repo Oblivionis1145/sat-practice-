@@ -2985,6 +2985,1322 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft"
+    },
+    {
+      "id": "m-alg-0002",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_equations_one_variable",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "How many solutions does the equation \\(10(15x - 9) = -15(6 - 10x)\\) have?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Exactly one"
+        },
+        {
+          "label": "B",
+          "text": "Exactly two"
+        },
+        {
+          "label": "C",
+          "text": "Infinitely many"
+        },
+        {
+          "label": "D",
+          "text": "Zero"
+        }
+      ],
+      "answer": "C",
+      "explanation": "展开两边：左边 \\(150x - 90\\)，右边 \\(-90 + 150x\\)。两边完全相同，任何 x 都成立，所以有无穷多个解。",
+      "explanation_en": "Expand both sides: the left side is \\(150x - 90\\) and the right side is \\(-90 + 150x\\). The two sides are identical, so every value of \\(x\\) works and there are infinitely many solutions.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0003",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "systems_linear",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The graph of a system of two linear equations is shown. If a new graph of three linear equations is created using the system of equations shown and the equation \\(x + 4y = -16\\), how many solutions \\((x, y)\\) will the resulting system of three equations have?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Zero"
+        },
+        {
+          "label": "B",
+          "text": "Exactly one"
+        },
+        {
+          "label": "C",
+          "text": "Exactly two"
+        },
+        {
+          "label": "D",
+          "text": "Infinitely many"
+        }
+      ],
+      "answer": "A",
+      "explanation": "斜线过 \\((-4, 5)\\) 和 \\((8, 2)\\)，斜率 \\(-\\dfrac{1}{4}\\)，方程是 \\(y = -\\dfrac{1}{4}x + 4\\)，即 \\(x + 4y = 16\\)。新方程 \\(x + 4y = -16\\) 和它平行但不重合，两条线没有交点，所以三个方程不可能同时成立，解的个数是 0。",
+      "explanation_en": "The slanted line passes through \\((-4, 5)\\) and \\((8, 2)\\), so its slope is \\(-\\dfrac{1}{4}\\) and its equation is \\(x + 4y = 16\\). The new equation \\(x + 4y = -16\\) is parallel to it and never meets it, so no point satisfies all three equations. There are zero solutions.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-sys-graph.png"
+    },
+    {
+      "id": "m-adv-0001",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_equations",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "\\(2|4 - x| + 3|4 - x| = 25\\)\n\nWhat is the positive solution to the given equation?",
+      "answer": "9",
+      "acceptable_answers": [
+        "9"
+      ],
+      "explanation": "合并同类项：\\(5|4 - x| = 25\\)，\\(|4 - x| = 5\\)。所以 \\(4 - x = 5\\) 或 \\(4 - x = -5\\)，得 \\(x = -1\\) 或 \\(x = 9\\)。正的解是 9。",
+      "explanation_en": "Combine like terms: \\(5|4 - x| = 25\\), so \\(|4 - x| = 5\\). Then \\(4 - x = 5\\) or \\(4 - x = -5\\), which gives \\(x = -1\\) or \\(x = 9\\). The positive solution is 9.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0004",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_equations_two_variables",
+      "difficulty": "hard",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "The graph of \\(9x - 10y = 19\\) is translated down 4 units in the \\(xy\\)-plane. What is the \\(x\\)-coordinate of the \\(x\\)-intercept of the resulting graph?",
+      "answer": "59/9",
+      "acceptable_answers": [
+        "59/9",
+        "6.555",
+        "6.556"
+      ],
+      "explanation": "向下平移 4 个单位，把 y 换成 \\(y + 4\\)：\\(9x - 10(y + 4) = 19\\)，即 \\(9x - 10y = 59\\)。令 \\(y = 0\\)，\\(x = \\dfrac{59}{9} \\approx 6.556\\)。",
+      "explanation_en": "Translating down 4 units replaces \\(y\\) with \\(y + 4\\): \\(9x - 10(y + 4) = 19\\), or \\(9x - 10y = 59\\). Set \\(y = 0\\) to get \\(x = \\dfrac{59}{9} \\approx 6.556\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-geo-0001",
+      "section": "math",
+      "domain": "geometry_trigonometry",
+      "skill": "right_triangles_trig",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "An isosceles right triangle has a perimeter of \\(94 + 94\\sqrt{2}\\) inches. What is the length, in inches, of one leg of this triangle?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "47"
+        },
+        {
+          "label": "B",
+          "text": "\\(47\\sqrt{2}\\)"
+        },
+        {
+          "label": "C",
+          "text": "94"
+        },
+        {
+          "label": "D",
+          "text": "\\(94\\sqrt{2}\\)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "设腰长 \\(s\\)，斜边 \\(s\\sqrt{2}\\)，周长 \\(2s + s\\sqrt{2} = s\\sqrt{2}(\\sqrt{2} + 1)\\)。而 \\(94 + 94\\sqrt{2} = 94(1 + \\sqrt{2})\\)，所以 \\(s\\sqrt{2} = 94\\)，\\(s = \\dfrac{94}{\\sqrt{2}} = 47\\sqrt{2}\\)。",
+      "explanation_en": "Let each leg be \\(s\\); the hypotenuse is \\(s\\sqrt{2}\\). The perimeter is \\(2s + s\\sqrt{2} = s\\sqrt{2}(\\sqrt{2} + 1)\\), and \\(94 + 94\\sqrt{2} = 94(1 + \\sqrt{2})\\). So \\(s\\sqrt{2} = 94\\) and \\(s = \\dfrac{94}{\\sqrt{2}} = 47\\sqrt{2}\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0005",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "systems_linear",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "\\(5x + 14y = 45\\)\n\\(10x + 7y = 27\\)\n\nThe solution to the given system of equations is \\((x, y)\\). What is the value of \\(xy\\)?",
+      "answer": "1.8",
+      "acceptable_answers": [
+        "1.8",
+        "9/5"
+      ],
+      "explanation": "第二个方程乘 2：\\(20x + 14y = 54\\)，减去第一个方程：\\(15x = 9\\)，\\(x = 0.6\\)。代回：\\(14y = 45 - 3 = 42\\)，\\(y = 3\\)。\\(xy = 1.8\\)。",
+      "explanation_en": "Multiply the second equation by 2: \\(20x + 14y = 54\\). Subtract the first equation: \\(15x = 9\\), so \\(x = 0.6\\). Then \\(14y = 45 - 3 = 42\\), so \\(y = 3\\). \\(xy = 1.8\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0002",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_functions",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The function \\(f\\) is defined by \\(f(x) = (-8)(2)^x + 22\\). What is the \\(y\\)-intercept of the graph of \\(y = f(x)\\) in the \\(xy\\)-plane?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\((0, 14)\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\((0, 2)\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\((0, 22)\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\((0, -8)\\)"
+        }
+      ],
+      "answer": "A",
+      "explanation": "y 截距就是 \\(f(0)\\)：\\(2^0 = 1\\)，\\(f(0) = -8 + 22 = 14\\)。C 忘了加上 \\(-8\\)。",
+      "explanation_en": "The \\(y\\)-intercept is \\(f(0)\\). Since \\(2^0 = 1\\), \\(f(0) = -8 + 22 = 14\\). Choice C ignores the \\(-8\\) term.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0006",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_inequalities",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "A number \\(x\\) is at most 2 less than 3 times the value of \\(y\\). If the value of \\(y\\) is \\(-4\\), what is the greatest possible value of \\(x\\)?",
+      "answer": "-14",
+      "acceptable_answers": [
+        "-14"
+      ],
+      "explanation": "\"at most 2 less than 3 times y\" 写成 \\(x \\le 3y - 2\\)。代入 \\(y = -4\\)：\\(x \\le -14\\)，最大值是 \\(-14\\)。",
+      "explanation_en": "\"At most 2 less than 3 times \\(y\\)\" means \\(x \\le 3y - 2\\). With \\(y = -4\\), \\(x \\le -14\\), so the greatest possible value is \\(-14\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0003",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "equivalent_expressions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "\\(E = \\dfrac{P - N}{P + N}\\)\n\nThe net effective charge between two particles as a proportion of total charge is represented by \\(E\\) in the formula above, where \\(P\\) is the magnitude of the positive charge and \\(N\\) is the magnitude of the negative charge. Which of the following expresses \\(N\\) in terms of \\(P\\) and \\(E\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(N = \\dfrac{EP}{E - 1}\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(N = \\dfrac{EP}{E + 1}\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(N = \\dfrac{P + EP}{E - 1}\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(N = \\dfrac{P - EP}{E + 1}\\)"
+        }
+      ],
+      "answer": "D",
+      "explanation": "两边乘 \\(P + N\\)：\\(EP + EN = P - N\\)。把含 N 的项移到一边：\\(EN + N = P - EP\\)，\\(N(E + 1) = P - EP\\)，所以 \\(N = \\dfrac{P - EP}{E + 1}\\)。",
+      "explanation_en": "Multiply both sides by \\(P + N\\): \\(EP + EN = P - N\\). Collect the \\(N\\) terms: \\(EN + N = P - EP\\), so \\(N(E + 1) = P - EP\\) and \\(N = \\dfrac{P - EP}{E + 1}\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-geo-0002",
+      "section": "math",
+      "domain": "geometry_trigonometry",
+      "skill": "lines_angles_triangles",
+      "difficulty": "hard",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "In the figure, parallel lines \\(q\\) and \\(t\\) are intersected by lines \\(r\\) and \\(s\\). If \\(a = 43\\) and \\(b = 122\\), what is the value of \\(w\\)?",
+      "answer": "50.5",
+      "acceptable_answers": [
+        "50.5",
+        "101/2"
+      ],
+      "explanation": "r、s 和 q 围成一个三角形。b 的补角 \\(180 - 122 = 58^\\circ\\) 是三角形在 r 与 q 交点处的内角；顶角 a 与三角形顶角是对顶角，也是 \\(43^\\circ\\)。所以三角形在 s 与 q 交点处的内角是 \\(180 - 43 - 58 = 79^\\circ\\)。q ∥ t，s 与 t 相交处的同位角也是 \\(79^\\circ\\)，它和两个 \\(w^\\circ\\) 组成平角：\\(2w + 79 = 180\\)，\\(w = 50.5\\)。",
+      "explanation_en": "Lines \\(r\\), \\(s\\) and \\(q\\) form a triangle. Its angle where \\(r\\) meets \\(q\\) is \\(180 - 122 = 58^\\circ\\), and its top angle equals \\(a = 43^\\circ\\) (vertical angles). So its angle where \\(s\\) meets \\(q\\) is \\(180 - 43 - 58 = 79^\\circ\\). Because \\(q \\parallel t\\), the corresponding angle where \\(s\\) meets \\(t\\) is also \\(79^\\circ\\), and with the two angles \\(w^\\circ\\) it forms a straight angle: \\(2w + 79 = 180\\), so \\(w = 50.5\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-parallel.png"
+    },
+    {
+      "id": "m-geo-0003",
+      "section": "math",
+      "domain": "geometry_trigonometry",
+      "skill": "circles",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "A circle in the \\(xy\\)-plane has its center at \\((-4, -6)\\). Line \\(k\\) is tangent to this circle at the point \\((-7, -7)\\). What is the slope of line \\(k\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "-3"
+        },
+        {
+          "label": "B",
+          "text": "\\(-\\dfrac{1}{3}\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(\\dfrac{1}{3}\\)"
+        },
+        {
+          "label": "D",
+          "text": "3"
+        }
+      ],
+      "answer": "A",
+      "explanation": "切线垂直于过切点的半径。半径斜率 \\(\\dfrac{-7 - (-6)}{-7 - (-4)} = \\dfrac{-1}{-3} = \\dfrac{1}{3}\\)，垂直线斜率是负倒数 \\(-3\\)。C 是半径的斜率。",
+      "explanation_en": "A tangent line is perpendicular to the radius at the point of tangency. The radius has slope \\(\\dfrac{-7 - (-6)}{-7 - (-4)} = \\dfrac{1}{3}\\), so the tangent has slope \\(-3\\), the negative reciprocal. Choice C is the slope of the radius.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-psda-0002",
+      "section": "math",
+      "domain": "problem_solving_data_analysis",
+      "skill": "rates_and_units",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "A certain park has an area of 11,863,808 square yards. What is the area, in square miles, of this park? (1 mile = 1,760 yards)",
+      "choices": [
+        {
+          "label": "A",
+          "text": "1.96"
+        },
+        {
+          "label": "B",
+          "text": "3.83"
+        },
+        {
+          "label": "C",
+          "text": "3,444.39"
+        },
+        {
+          "label": "D",
+          "text": "6,740.8"
+        }
+      ],
+      "answer": "B",
+      "explanation": "1 平方英里 \\(= 1{,}760^2 = 3{,}097{,}600\\) 平方码。\\(11{,}863{,}808 \\div 3{,}097{,}600 \\approx 3.83\\)。D 错在只除了一次 1,760。",
+      "explanation_en": "One square mile is \\(1{,}760^2 = 3{,}097{,}600\\) square yards. \\(11{,}863{,}808 \\div 3{,}097{,}600 \\approx 3.83\\). Choice D divides by 1,760 only once.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0007",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "systems_linear",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "\\(2x + 3y = 7\\)\n\\(10x + 15y = 35\\)\n\nFor each real number \\(r\\), which of the following points lies on the graph of each equation in the \\(xy\\)-plane for the given system?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(\\left(\\dfrac{r}{5} + 7, -\\dfrac{r}{5} + 35\\right)\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(\\left(-\\dfrac{3r}{2} + \\dfrac{7}{2}, r\\right)\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(\\left(r, \\dfrac{2r}{3} + \\dfrac{7}{3}\\right)\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(\\left(r, -\\dfrac{3r}{2} + \\dfrac{7}{2}\\right)\\)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "第二个方程是第一个乘 5，两个方程是同一条线。令 \\(y = r\\)，由 \\(2x + 3r = 7\\) 得 \\(x = -\\dfrac{3r}{2} + \\dfrac{7}{2}\\)，就是 B。D 把 x 和 y 的位置弄反了。",
+      "explanation_en": "The second equation is the first multiplied by 5, so both describe the same line. Let \\(y = r\\); then \\(2x + 3r = 7\\) gives \\(x = -\\dfrac{3r}{2} + \\dfrac{7}{2}\\), which is choice B. Choice D swaps the roles of \\(x\\) and \\(y\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0004",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_functions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The functions \\(f\\) and \\(g\\) are defined by the given equations, where \\(x \\ge 0\\). Which of the following equations displays, as a constant or coefficient, the maximum value of the function it defines, where \\(x \\ge 0\\)?\n\nI. \\(f(x) = 33(0.4)^{x + 3}\\)\nII. \\(g(x) = 33(0.16)(0.4)^{x - 2}\\)",
+      "choices": [
+        {
+          "label": "A",
+          "text": "I only"
+        },
+        {
+          "label": "B",
+          "text": "II only"
+        },
+        {
+          "label": "C",
+          "text": "I and II"
+        },
+        {
+          "label": "D",
+          "text": "Neither I nor II"
+        }
+      ],
+      "answer": "B",
+      "explanation": "两个函数都随 x 增大而减小，最大值在 \\(x = 0\\)。\\(f(0) = 33(0.4)^3 = 2.112\\)，式子里没有这个数。\\(g(0) = 33(0.16)(0.4)^{-2} = 33(0.16)(6.25) = 33\\)，33 正好是式子里的系数。所以只有 II。",
+      "explanation_en": "Both functions decrease as \\(x\\) increases, so each maximum is at \\(x = 0\\). \\(f(0) = 33(0.4)^3 = 2.112\\), which does not appear in equation I. \\(g(0) = 33(0.16)(0.4)^{-2} = 33(0.16)(6.25) = 33\\), which is the coefficient shown in equation II. So II only.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-geo-0004",
+      "section": "math",
+      "domain": "geometry_trigonometry",
+      "skill": "circles",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The circle shown has center \\(O\\), circumference \\(144\\pi\\), and diameters \\(\\overline{PR}\\) and \\(\\overline{QS}\\). The length of arc \\(PS\\) is twice the length of arc \\(PQ\\). What is the length of arc \\(QR\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(24\\pi\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(48\\pi\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(72\\pi\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(96\\pi\\)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "QS 是直径，弧 SP 加弧 PQ 是半圆，长 \\(72\\pi\\)。弧 PS 是弧 PQ 的 2 倍，所以弧 PQ \\(= 24\\pi\\)，弧 PS \\(= 48\\pi\\)。弧 QR 和弧 PS 对应的圆心角是对顶角，相等，所以弧 QR \\(= 48\\pi\\)。",
+      "explanation_en": "Since \\(\\overline{QS}\\) is a diameter, arcs \\(SP\\) and \\(PQ\\) together make a semicircle of length \\(72\\pi\\). Arc \\(PS\\) is twice arc \\(PQ\\), so arc \\(PQ = 24\\pi\\) and arc \\(PS = 48\\pi\\). Arcs \\(QR\\) and \\(PS\\) have vertical central angles, so arc \\(QR = 48\\pi\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-circle.png"
+    },
+    {
+      "id": "m-adv-0005",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "equivalent_expressions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The expression \\(4x^2 + bx - 45\\), where \\(b\\) is a constant, can be rewritten as \\((hx + k)(x + j)\\), where \\(h\\), \\(k\\), and \\(j\\) are integer constants. Which of the following must be an integer?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(\\dfrac{b}{h}\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(\\dfrac{b}{k}\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(\\dfrac{45}{h}\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(\\dfrac{45}{k}\\)"
+        }
+      ],
+      "answer": "D",
+      "explanation": "展开 \\((hx + k)(x + j) = hx^2 + (hj + k)x + kj\\)。常数项 \\(kj = -45\\)，所以 \\(\\dfrac{45}{k} = -j\\)，j 是整数，D 一定是整数。另外 \\(h = 4\\)，\\(\\dfrac{45}{4}\\) 不是整数，排除 C；A、B 取决于 b，不一定是整数。",
+      "explanation_en": "Expanding gives \\(hx^2 + (hj + k)x + kj\\), so \\(kj = -45\\) and \\(\\dfrac{45}{k} = -j\\), which is an integer. Also \\(h = 4\\), so \\(\\dfrac{45}{h}\\) is not an integer, and A and B depend on \\(b\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0008",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_functions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "\\(F(x) = \\dfrac{9}{5}(x - 273.15) + 32\\)\n\nThe function \\(F\\) gives the temperature, in degrees Fahrenheit, that corresponds to a temperature of \\(x\\) kelvins. If a temperature increased by 2.10 kelvins, by how much did the temperature increase, in degrees Fahrenheit?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "3.78"
+        },
+        {
+          "label": "B",
+          "text": "35.78"
+        },
+        {
+          "label": "C",
+          "text": "487.89"
+        },
+        {
+          "label": "D",
+          "text": "519.89"
+        }
+      ],
+      "answer": "A",
+      "explanation": "F 是一次函数，斜率 \\(\\dfrac{9}{5}\\)：x 每增加 1，F 增加 \\(\\dfrac{9}{5}\\)。增加 2.10 开尔文，华氏度增加 \\(\\dfrac{9}{5} \\times 2.10 = 3.78\\)。B 多加了 32。",
+      "explanation_en": "\\(F\\) is linear with slope \\(\\dfrac{9}{5}\\), so each 1-kelvin increase raises \\(F\\) by \\(\\dfrac{9}{5}\\). An increase of 2.10 kelvins raises it by \\(\\dfrac{9}{5} \\times 2.10 = 3.78\\). Choice B wrongly adds 32.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0009",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "systems_linear",
+      "difficulty": "hard",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "\\(\\dfrac{3}{2}y - \\dfrac{1}{4}x = \\dfrac{2}{3} - \\dfrac{3}{2}y\\)\n\\(\\dfrac{1}{2}x + \\dfrac{3}{2} = py + \\dfrac{9}{2}\\)\n\nIn the given system of equations, \\(p\\) is a constant. If the system has no solution, what is the value of \\(p\\)?",
+      "answer": "6",
+      "acceptable_answers": [
+        "6"
+      ],
+      "explanation": "第一个方程整理：\\(3y - \\dfrac{1}{4}x = \\dfrac{2}{3}\\)，即 \\(x = 12y - \\dfrac{8}{3}\\)。第二个：\\(x = 2py + 6\\)。无解要求两条线平行不重合：\\(2p = 12\\)，\\(p = 6\\)，此时常数项 \\(-\\dfrac{8}{3} \\ne 6\\)，确实无解。",
+      "explanation_en": "Rewrite the first equation as \\(x = 12y - \\dfrac{8}{3}\\) and the second as \\(x = 2py + 6\\). No solution means the lines are parallel and distinct: \\(2p = 12\\), so \\(p = 6\\). The constants \\(-\\dfrac{8}{3}\\) and 6 differ, so the system indeed has no solution.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0006",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_equations",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "\\(x^2 - 2x - 9 = 0\\)\n\nOne solution to the given equation can be written as \\(1 + \\sqrt{k}\\), where \\(k\\) is a constant. What is the value of \\(k\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "8"
+        },
+        {
+          "label": "B",
+          "text": "10"
+        },
+        {
+          "label": "C",
+          "text": "20"
+        },
+        {
+          "label": "D",
+          "text": "40"
+        }
+      ],
+      "answer": "B",
+      "explanation": "配方：\\(x^2 - 2x + 1 = 10\\)，\\((x - 1)^2 = 10\\)，\\(x = 1 \\pm \\sqrt{10}\\)。所以 \\(k = 10\\)。",
+      "explanation_en": "Complete the square: \\(x^2 - 2x + 1 = 10\\), so \\((x - 1)^2 = 10\\) and \\(x = 1 \\pm \\sqrt{10}\\). Therefore \\(k = 10\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0010",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_equations_one_variable",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "Each side of a 30-sided polygon has one of three lengths. The number of sides with length 8 centimeters (cm) is 5 times the number of sides \\(n\\) with length 3 cm. There are 6 sides with length 4 cm. Which equation must be true for the value of \\(n\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(5n + 6 = 30\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(6n + 6 = 30\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(8n + 3n + 4n = 30\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(8(5n) + 3n + 4(6) = 30\\)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "按边数相加：8 cm 的边有 \\(5n\\) 条，3 cm 的有 \\(n\\) 条，4 cm 的有 6 条，总共 30 条：\\(5n + n + 6 = 30\\)，即 \\(6n + 6 = 30\\)。D 加的是边长（周长），不是边数。",
+      "explanation_en": "Count sides: \\(5n\\) sides of 8 cm, \\(n\\) sides of 3 cm and 6 sides of 4 cm make 30 sides, so \\(5n + n + 6 = 30\\), or \\(6n + 6 = 30\\). Choice D adds lengths (the perimeter), not the number of sides.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0011",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_inequalities",
+      "difficulty": "hard",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "A small business owner budgets $2,200 to purchase candles. The owner must purchase a minimum of 200 candles to maintain the discounted pricing. If the owner pays $4.90 per candle to purchase small candles and $11.60 per candle to purchase large candles, what is the maximum number of large candles the owner can purchase to stay within the budget and maintain the discounted pricing?",
+      "answer": "182",
+      "acceptable_answers": [
+        "182"
+      ],
+      "explanation": "设小蜡烛 \\(s\\) 个、大蜡烛 \\(L\\) 个：\\(s + L \\ge 200\\)，\\(4.90s + 11.60L \\le 2{,}200\\)。要大蜡烛最多，总数取最少的 200：\\(s = 200 - L\\)。代入：\\(980 + 6.70L \\le 2{,}200\\)，\\(L \\le 182.08\\)，最多 182 个。",
+      "explanation_en": "Let \\(s\\) be small candles and \\(L\\) large candles: \\(s + L \\ge 200\\) and \\(4.90s + 11.60L \\le 2{,}200\\). To maximize \\(L\\), buy exactly 200 candles, so \\(s = 200 - L\\). Then \\(980 + 6.70L \\le 2{,}200\\), so \\(L \\le 182.08\\). The maximum is 182.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0007",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "equivalent_expressions",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "One of the factors of \\(2x^3 + 42x^2 + 208x\\) is \\(x + b\\), where \\(b\\) is a positive constant. What is the smallest possible value of \\(b\\)?",
+      "answer": "8",
+      "acceptable_answers": [
+        "8"
+      ],
+      "explanation": "先提公因式：\\(2x(x^2 + 21x + 104)\\)。找两个数，积 104、和 21：8 和 13。所以 \\(2x(x + 8)(x + 13)\\)，b 可以是 8 或 13，最小是 8。",
+      "explanation_en": "Factor out \\(2x\\): \\(2x(x^2 + 21x + 104)\\). Two numbers with product 104 and sum 21 are 8 and 13, so the expression is \\(2x(x + 8)(x + 13)\\). \\(b\\) can be 8 or 13; the smallest is 8.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-psda-0003",
+      "section": "math",
+      "domain": "problem_solving_data_analysis",
+      "skill": "percentages",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The value of a collectible comic book increased by 167% from the end of 2011 to the end of 2012 and then decreased by 16% from the end of 2012 to the end of 2013. What was the net percentage increase in the value of the collectible comic book from the end of 2011 to the end of 2013?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "124.28%"
+        },
+        {
+          "label": "B",
+          "text": "140.28%"
+        },
+        {
+          "label": "C",
+          "text": "151.00%"
+        },
+        {
+          "label": "D",
+          "text": "209.72%"
+        }
+      ],
+      "answer": "A",
+      "explanation": "增加 167% 是乘 2.67，减少 16% 是乘 0.84。\\(2.67 \\times 0.84 = 2.2428\\)，比原来多 124.28%。C 错在直接 167 − 16。",
+      "explanation_en": "An increase of 167% multiplies the value by 2.67, and a decrease of 16% multiplies it by 0.84. \\(2.67 \\times 0.84 = 2.2428\\), a net increase of 124.28%. Choice C just subtracts 16 from 167.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0012",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_functions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "A window repair specialist charges $220 for the first two hours of repair plus an hourly fee for each additional hour. The total cost for 5 hours of repair is $400. Which function \\(f\\) gives the total cost, in dollars, for \\(x\\) hours of repair, where \\(x \\ge 2\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(f(x) = 60x + 100\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(f(x) = 60x + 220\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(f(x) = 80x\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(f(x) = 80x + 220\\)"
+        }
+      ],
+      "answer": "A",
+      "explanation": "5 小时比前 2 小时多 3 小时，多付 \\(400 - 220 = 180\\)，每小时 60。\\(f(x) = 220 + 60(x - 2) = 60x + 100\\)。B 忘了减去前 2 小时。",
+      "explanation_en": "Five hours is 3 hours beyond the first two, costing \\(400 - 220 = 180\\), so the hourly fee is 60. \\(f(x) = 220 + 60(x - 2) = 60x + 100\\). Choice B forgets that the first two hours are already covered.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-alg-0013",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "linear_functions",
+      "difficulty": "hard",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "The table gives the coordinates of two points on a line in the \\(xy\\)-plane. The \\(y\\)-intercept of the line is \\((k - 5, b)\\), where \\(k\\) and \\(b\\) are constants. What is the value of \\(b\\)?",
+      "answer": "33",
+      "acceptable_answers": [
+        "33"
+      ],
+      "explanation": "y 截距的横坐标是 0，所以 \\(k - 5 = 0\\)，\\(k = 5\\)。斜率 \\(\\dfrac{-15 - 13}{7} = -4\\)。从 \\((5, 13)\\) 往左走 5 个单位到 \\(x = 0\\)，y 增加 \\(4 \\times 5 = 20\\)，\\(b = 33\\)。",
+      "explanation_en": "A \\(y\\)-intercept has \\(x\\)-coordinate 0, so \\(k - 5 = 0\\) and \\(k = 5\\). The slope is \\(\\dfrac{-15 - 13}{7} = -4\\). Moving from \\((5, 13)\\) left 5 units to \\(x = 0\\) raises \\(y\\) by \\(4 \\times 5 = 20\\), so \\(b = 33\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-k-table.png"
+    },
+    {
+      "id": "m-alg-0014",
+      "section": "math",
+      "domain": "algebra",
+      "skill": "systems_linear",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "\\(y = 6x + 18\\)\n\nOne of the equations in a system of two linear equations is given. The system has no solution. Which equation could be the second equation in the system?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(-6x + y = 18\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(-6x + y = 22\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(-12x + y = 36\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(-12x + y = 18\\)"
+        }
+      ],
+      "answer": "B",
+      "explanation": "无解需要斜率相同、截距不同。给定方程是 \\(-6x + y = 18\\)。B 是 \\(y = 6x + 22\\)，斜率 6，截距 22，平行不重合。A 和原方程是同一条线；C、D 斜率是 12。",
+      "explanation_en": "No solution requires the same slope and a different intercept. The given equation is \\(-6x + y = 18\\). Choice B is \\(y = 6x + 22\\): slope 6, intercept 22, so it is parallel and distinct. Choice A is the same line; C and D have slope 12.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0008",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_functions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "\\(f(x) = (x - 10)(x + 13)\\)\n\nThe function \\(f\\) is defined by the given equation. For what value of \\(x\\) does \\(f(x)\\) reach its minimum?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "-130"
+        },
+        {
+          "label": "B",
+          "text": "-13"
+        },
+        {
+          "label": "C",
+          "text": "\\(-\\dfrac{23}{2}\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(-\\dfrac{3}{2}\\)"
+        }
+      ],
+      "answer": "D",
+      "explanation": "开口向上的抛物线，最小值在顶点，顶点横坐标是两个零点 10 和 −13 的中点：\\(\\dfrac{10 + (-13)}{2} = -\\dfrac{3}{2}\\)。",
+      "explanation_en": "The parabola opens upward, so the minimum is at the vertex, whose \\(x\\)-coordinate is halfway between the zeros 10 and \\(-13\\): \\(\\dfrac{10 + (-13)}{2} = -\\dfrac{3}{2}\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-psda-0004",
+      "section": "math",
+      "domain": "problem_solving_data_analysis",
+      "skill": "probability",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "The table summarizes the distribution of age and assigned group for 90 participants in a study. One of these participants will be selected at random. What is the probability of selecting a participant from group A, given that the participant is at least 10 years of age? (Express your answer as a decimal or fraction, not as a percent.)",
+      "answer": "23/60",
+      "acceptable_answers": [
+        "23/60",
+        ".3833",
+        "0.3833",
+        "0.383"
+      ],
+      "explanation": "条件是\"至少 10 岁\"，只看 10–19 岁和 20+ 岁两列：\\(30 + 30 = 60\\) 人。其中 A 组 \\(14 + 9 = 23\\) 人。概率 \\(\\dfrac{23}{60}\\)。",
+      "explanation_en": "Given \"at least 10 years old\", use only the 10–19 and 20+ columns: \\(30 + 30 = 60\\) participants. Of these, group A has \\(14 + 9 = 23\\). The probability is \\(\\dfrac{23}{60}\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-age-table.png"
+    },
+    {
+      "id": "m-adv-0009",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "equivalent_expressions",
+      "difficulty": "hard",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "The expression \\(6\\sqrt[5]{3^5x^{45}} \\cdot \\sqrt[8]{2^8x}\\) is equivalent to \\(ax^b\\), where \\(a\\) and \\(b\\) are positive constants and \\(x > 1\\). What is the value of \\(a + b\\)?",
+      "answer": "45.12",
+      "acceptable_answers": [
+        "45.12",
+        "45.13",
+        "361/8"
+      ],
+      "explanation": "\\(\\sqrt[5]{3^5x^{45}} = 3x^9\\)，\\(\\sqrt[8]{2^8x} = 2x^{\\frac{1}{8}}\\)。乘起来：\\(6 \\cdot 3 \\cdot 2 \\cdot x^{9 + \\frac{1}{8}} = 36x^{9.125}\\)。\\(a + b = 45.125\\)，填 45.12 或 361/8。",
+      "explanation_en": "\\(\\sqrt[5]{3^5x^{45}} = 3x^9\\) and \\(\\sqrt[8]{2^8x} = 2x^{\\frac{1}{8}}\\). The product is \\(6 \\cdot 3 \\cdot 2 \\cdot x^{9 + \\frac{1}{8}} = 36x^{9.125}\\), so \\(a + b = 45.125\\). Enter 45.12 or 361/8.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0010",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_functions",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "\\(f(x) = 9{,}000(0.66)^x\\)\n\nThe given function \\(f\\) models the number of advertisements a company sent to its clients each year, where \\(x\\) represents the number of years since 1997, and \\(0 \\le x \\le 5\\). If \\(y = f(x)\\) is graphed in the \\(xy\\)-plane, which of the following is the best interpretation of the \\(y\\)-intercept of the graph in this context?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The minimum estimated number of advertisements the company sent to its clients during the 5 years was 1,708."
+        },
+        {
+          "label": "B",
+          "text": "The minimum estimated number of advertisements the company sent to its clients during the 5 years was 9,000."
+        },
+        {
+          "label": "C",
+          "text": "The estimated number of advertisements the company sent to its clients in 1997 was 1,708."
+        },
+        {
+          "label": "D",
+          "text": "The estimated number of advertisements the company sent to its clients in 1997 was 9,000."
+        }
+      ],
+      "answer": "D",
+      "explanation": "y 截距是 \\(x = 0\\) 时的值，\\(x = 0\\) 对应 1997 年，\\(f(0) = 9{,}000\\)。所以 1997 年大约发了 9,000 条广告。函数递减，9,000 是最大值不是最小值。",
+      "explanation_en": "The \\(y\\)-intercept is the value at \\(x = 0\\), which is the year 1997: \\(f(0) = 9{,}000\\). So about 9,000 advertisements were sent in 1997. The function decreases, so 9,000 is the maximum, not the minimum.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-psda-0005",
+      "section": "math",
+      "domain": "problem_solving_data_analysis",
+      "skill": "rates_and_units",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The table shows the results of a poll. A total of 803 voters selected at random were asked which candidate they would vote for in the upcoming election. According to the poll, if 6,424 people vote in the election, by how many votes would Angel Cruz be expected to win?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "163"
+        },
+        {
+          "label": "B",
+          "text": "1,304"
+        },
+        {
+          "label": "C",
+          "text": "3,864"
+        },
+        {
+          "label": "D",
+          "text": "5,621"
+        }
+      ],
+      "answer": "B",
+      "explanation": "样本里 Cruz 领先 \\(483 - 320 = 163\\) 票。实际投票人数是样本的 \\(6{,}424 \\div 803 = 8\\) 倍，所以预计领先 \\(163 \\times 8 = 1{,}304\\) 票。A 是样本里的差距；C 是 Cruz 的预计票数。",
+      "explanation_en": "In the poll, Cruz leads by \\(483 - 320 = 163\\). The election has \\(6{,}424 \\div 803 = 8\\) times as many voters, so the expected margin is \\(163 \\times 8 = 1{,}304\\). Choice A is the margin in the sample; C is Cruz\\'s expected vote total.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-poll.png"
+    },
+    {
+      "id": "m-adv-0011",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "equivalent_expressions",
+      "difficulty": "easy",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "\\(0.36x^2 + 0.63x + 1.17\\)\n\nThe given expression can be rewritten as \\(a(4x^2 + 7x + 13)\\), where \\(a\\) is a constant. What is the value of \\(a\\)?",
+      "answer": "0.09",
+      "acceptable_answers": [
+        "0.09",
+        ".09",
+        "9/100"
+      ],
+      "explanation": "对比 \\(x^2\\) 的系数：\\(4a = 0.36\\)，\\(a = 0.09\\)。验算：\\(7 \\times 0.09 = 0.63\\)，\\(13 \\times 0.09 = 1.17\\)。",
+      "explanation_en": "Match the \\(x^2\\) coefficients: \\(4a = 0.36\\), so \\(a = 0.09\\). Check: \\(7 \\times 0.09 = 0.63\\) and \\(13 \\times 0.09 = 1.17\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0012",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_equations",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "In the \\(xy\\)-plane, the graph of the equation \\(y = -x^2 + 9x - 100\\) intersects the line \\(y = c\\) at exactly one point. What is the value of \\(c\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(-\\dfrac{481}{4}\\)"
+        },
+        {
+          "label": "B",
+          "text": "-100"
+        },
+        {
+          "label": "C",
+          "text": "\\(-\\dfrac{319}{4}\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(-\\dfrac{9}{2}\\)"
+        }
+      ],
+      "answer": "C",
+      "explanation": "水平线和开口向下的抛物线只交于一点，必须经过顶点。顶点横坐标 \\(x = \\dfrac{9}{2}\\)，\\(y = -\\dfrac{81}{4} + \\dfrac{81}{2} - 100 = -\\dfrac{319}{4}\\)。",
+      "explanation_en": "A horizontal line meets a downward-opening parabola at exactly one point only at the vertex. The vertex is at \\(x = \\dfrac{9}{2}\\), where \\(y = -\\dfrac{81}{4} + \\dfrac{81}{2} - 100 = -\\dfrac{319}{4}\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0013",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_equations",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "\\(x^2 + y + 7 = 7\\)\n\\(20x + 100 - y = 0\\)\n\nThe solution to the given system of equations is \\((x, y)\\). What is the value of \\(x\\)?",
+      "answer": "-10",
+      "acceptable_answers": [
+        "-10"
+      ],
+      "explanation": "第一个方程得 \\(y = -x^2\\)，第二个得 \\(y = 20x + 100\\)。所以 \\(-x^2 = 20x + 100\\)，\\(x^2 + 20x + 100 = 0\\)，\\((x + 10)^2 = 0\\)，\\(x = -10\\)。",
+      "explanation_en": "From the first equation \\(y = -x^2\\); from the second \\(y = 20x + 100\\). So \\(-x^2 = 20x + 100\\), or \\((x + 10)^2 = 0\\), giving \\(x = -10\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-adv-0014",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_functions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "The rational function \\(f\\) is defined by an equation in the form \\(f(x) = \\dfrac{a}{x + b}\\), where \\(a\\) and \\(b\\) are constants. The partial graph of \\(y = f(x)\\) is shown. If \\(g(x) = f(x + 4)\\), which equation could define function \\(g\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(g(x) = \\dfrac{6}{x}\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(g(x) = \\dfrac{6}{x + 4}\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(g(x) = \\dfrac{6}{x + 8}\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(g(x) = \\dfrac{6(x + 4)}{x + 4}\\)"
+        }
+      ],
+      "answer": "C",
+      "explanation": "图像在 \\(x = -4\\) 附近趋于负无穷，竖直渐近线是 \\(x = -4\\)，所以 \\(b = 4\\)。图像过 \\((-10, -1)\\)：\\(\\dfrac{a}{-6} = -1\\)，\\(a = 6\\)（再验 \\((-6, -3)\\)、\\((-5, -6)\\) 也对）。\\(f(x) = \\dfrac{6}{x + 4}\\)，\\(g(x) = f(x + 4) = \\dfrac{6}{x + 8}\\)。B 是 f 本身。",
+      "explanation_en": "The graph drops toward negative infinity near \\(x = -4\\), so the vertical asymptote is \\(x = -4\\) and \\(b = 4\\). It passes through \\((-10, -1)\\): \\(\\dfrac{a}{-6} = -1\\), so \\(a = 6\\) (check \\((-6, -3)\\) and \\((-5, -6)\\)). Then \\(f(x) = \\dfrac{6}{x + 4}\\) and \\(g(x) = f(x + 4) = \\dfrac{6}{x + 8}\\). Choice B is \\(f\\) itself.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-rational.png"
+    },
+    {
+      "id": "m-psda-0006",
+      "section": "math",
+      "domain": "problem_solving_data_analysis",
+      "skill": "two_variable_data",
+      "difficulty": "medium",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "The scatterplot shows the relationship between the length of time \\(y\\), in hours, a certain bird spent in flight and the number of days after January 11, \\(x\\). What is the average rate of change, in hours per day, of the length of time the bird spent in flight on January 13 to the length of time the bird spent in flight on January 15?",
+      "answer": "4.5",
+      "acceptable_answers": [
+        "4.5",
+        "9/2"
+      ],
+      "explanation": "1 月 13 日是 1 月 11 日之后 2 天（\\(x = 2\\)，6 小时），1 月 15 日是 \\(x = 4\\)（15 小时）。平均变化率 \\(\\dfrac{15 - 6}{4 - 2} = 4.5\\) 小时/天。注意 x 是\"之后的天数\"，不是日期本身。",
+      "explanation_en": "January 13 is 2 days after January 11 (\\(x = 2\\), 6 hours) and January 15 is \\(x = 4\\) (15 hours). The average rate of change is \\(\\dfrac{15 - 6}{4 - 2} = 4.5\\) hours per day. Note that \\(x\\) counts days after January 11, not the date itself.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-bird.png"
+    },
+    {
+      "id": "m-psda-0007",
+      "section": "math",
+      "domain": "problem_solving_data_analysis",
+      "skill": "sample_inference",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "A trivia tournament organizer wanted to study the relationship between the number of points a team scores in a trivia round and the number of hours that a team practices each week. For the study, the organizer selected 55 teams at random from all trivia teams in a certain tournament. The table displays the information for the 40 teams in the sample that practiced for at least 3 hours per week. Which of the following is the largest population to which the results of the study can be generalized?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "All trivia teams in the tournament that scored 14 or more points in the round"
+        },
+        {
+          "label": "B",
+          "text": "The 55 trivia teams in the sample"
+        },
+        {
+          "label": "C",
+          "text": "The 40 trivia teams in the sample that practiced for at least 3 hours per week"
+        },
+        {
+          "label": "D",
+          "text": "All trivia teams in the tournament"
+        }
+      ],
+      "answer": "D",
+      "explanation": "样本是从\"这个比赛的所有队伍\"中随机抽取的，所以结论最多可以推广到这个比赛的所有队伍。B、C 只是样本本身，范围更小；A 只是其中一部分队伍。",
+      "explanation_en": "The sample was chosen at random from all trivia teams in the tournament, so the results can be generalized to all teams in that tournament. Choices B and C are only the sample, and A is just a subgroup.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft",
+      "figure": "img/practice/p-trivia.png"
+    },
+    {
+      "id": "m-adv-0015",
+      "section": "math",
+      "domain": "advanced_math",
+      "skill": "nonlinear_functions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "For the function \\(q\\), the value of \\(q(x)\\) decreases by 45% for every increase in the value of \\(x\\) by 1. If \\(q(0) = 14\\), which equation defines \\(q\\)?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "\\(q(x) = 0.55(14)^x\\)"
+        },
+        {
+          "label": "B",
+          "text": "\\(q(x) = 1.45(14)^x\\)"
+        },
+        {
+          "label": "C",
+          "text": "\\(q(x) = 14(0.55)^x\\)"
+        },
+        {
+          "label": "D",
+          "text": "\\(q(x) = 14(1.45)^x\\)"
+        }
+      ],
+      "answer": "C",
+      "explanation": "每次减少 45%，就是乘 \\(1 - 0.45 = 0.55\\)。初始值 \\(q(0) = 14\\) 放在前面：\\(q(x) = 14(0.55)^x\\)。D 是增加 45%。",
+      "explanation_en": "Decreasing by 45% means multiplying by \\(1 - 0.45 = 0.55\\) each step. With initial value \\(q(0) = 14\\), \\(q(x) = 14(0.55)^x\\). Choice D would be a 45% increase.",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-geo-0005",
+      "section": "math",
+      "domain": "geometry_trigonometry",
+      "skill": "area_volume",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "",
+      "question": "Two identical rectangular prisms each have a height of 90 centimeters (cm). The base of each prism is a square, and the surface area of each prism is \\(K\\) cm\\(^2\\). If the prisms are glued together along a square base, the resulting prism has a surface area of \\(\\dfrac{92}{47}K\\) cm\\(^2\\). What is the side length, in cm, of each square base?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "4"
+        },
+        {
+          "label": "B",
+          "text": "8"
+        },
+        {
+          "label": "C",
+          "text": "9"
+        },
+        {
+          "label": "D",
+          "text": "16"
+        }
+      ],
+      "answer": "B",
+      "explanation": "设底边 \\(s\\)：\\(K = 2s^2 + 360s\\)。粘起来后是高 180 的长方体，表面积 \\(2s^2 + 720s\\)。列方程 \\(47(2s^2 + 720s) = 92(2s^2 + 360s)\\)，化简 \\(94s^2 + 33{,}840s = 184s^2 + 33{,}120s\\)，得 \\(90s^2 = 720s\\)，\\(s = 8\\)。",
+      "explanation_en": "Let the base side be \\(s\\): \\(K = 2s^2 + 360s\\). Glued together, the prism has height 180 and surface area \\(2s^2 + 720s\\). Then \\(47(2s^2 + 720s) = 92(2s^2 + 360s)\\), which simplifies to \\(90s^2 = 720s\\), so \\(s = 8\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "m-geo-0006",
+      "section": "math",
+      "domain": "geometry_trigonometry",
+      "skill": "right_triangles_trig",
+      "difficulty": "easy",
+      "type": "student_produced_response",
+      "passage": "",
+      "question": "The length of a rectangle\\'s diagonal is \\(3\\sqrt{17}\\), and the length of the rectangle\\'s shorter side is 3. What is the length of the rectangle\\'s longer side?",
+      "answer": "12",
+      "acceptable_answers": [
+        "12"
+      ],
+      "explanation": "对角线、两条边构成直角三角形：\\((3\\sqrt{17})^2 = 153\\)，长边 \\(= \\sqrt{153 - 9} = \\sqrt{144} = 12\\)。",
+      "explanation_en": "The diagonal and the two sides form a right triangle: \\((3\\sqrt{17})^2 = 153\\), so the longer side is \\(\\sqrt{153 - 9} = \\sqrt{144} = 12\\).",
+      "tags": [
+        "数学样题",
+        "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
     }
   ]
 }
