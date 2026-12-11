@@ -1034,7 +1034,7 @@ body:not(.exam) :is(.pill-group button, .seg button, .xl-seg button, .wtabs [rol
 /* 深浅色切换时整页淡入淡出（theme.js 用 View Transitions），不做位移 */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease-out; }
 
-/* ======================================================================
+/* ===============================================================
    首页：滚动讲故事（index.html）。一屏一件事：小标题 → 大标题 → 一两句话 → 一个真实界面片段。
    分层只靠底色明暗（白 / 浅灰交替），不画边框；动效只在第一次进入视野时淡入上移 12px。
    ====================================================================== */
@@ -1130,3 +1130,16 @@ body.returning .st-hero { padding-bottom: clamp(56px, 8vw, 96px); }
   .st-end { padding: 0; }
   .st-actions .btn.big { flex: 1 1 100%; }
 }
+=======
+/* ---- 品牌：KnowPath 图标 + 原字体的 SAT；深色模式换反色图标 ---- */
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand-logo { display: block; height: 40px; width: auto; }
+.brand-dark { display: none; }
+:root[data-theme=dark] .brand-light { display: none; }
+:root[data-theme=dark] .brand-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .brand-light { display: none; }
+  :root:not([data-theme=light]) .brand-dark { display: block; }
+}
+.login-brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-serif); }
+.login-brand .brand-logo { height: 60px; }

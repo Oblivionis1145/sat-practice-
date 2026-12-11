@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <script src="theme.js"></script>
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
@@ -19,7 +22,7 @@
 </head>
 <body class="login-page">
 <main class="login-wrap">
-  <h1 class="login-brand">KnowPath SAT</h1>
+  <h1 class="login-brand" aria-label="KnowPath SAT"><img class="brand-logo brand-light" src="img/brand/knowpath.png" alt="KnowPath" width="92" height="60"><img class="brand-logo brand-dark" src="img/brand/knowpath-dark.png" alt="KnowPath" width="92" height="60"><span class="brand-sat">SAT</span></h1>
   <p class="login-lead">Pilot students: sign in to continue learning</p>
   <form class="login-card" id="login-form" novalidate>
     <input type="text" id="l-id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="P01" required>
