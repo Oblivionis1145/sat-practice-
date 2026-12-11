@@ -196,7 +196,7 @@ create table if not exists public.pilot_error_reports (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   question_id text not null check (length(question_id) between 1 and 80),
   attempt_id uuid,
-  reason text check (reason in ('english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure')),
+  reason text check (reason in ('english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure')),
   source text not null default 'mistakes' check (length(source) <= 30),
   created_at timestamptz not null default now(),   -- 学生选错因的时间（浏览器时间）
   received_at timestamptz not null default now()
@@ -278,3 +278,12 @@ grant select, insert on public.pilot_language_events to authenticated;
 drop trigger if exists pilot_language_events_stamp on public.pilot_language_events;
 create trigger pilot_language_events_stamp before insert on public.pilot_language_events
   for each row execute function public.stamp_pilot_attempt();
+
+-- =====================================================================
+-- 11. 错题本新增错因「时间不够」（time_pressure）。可以重复运行。
+--   2026-12-11 起：reasoning_mistake 在界面上显示为「粗心」（以前是「推理或计算出错」），分析时按日期分开看；
+--   other_unsure（说不清）不再提供，旧记录保留。
+-- =====================================================================
+alter table public.pilot_error_reports drop constraint if exists pilot_error_reports_reason_check;
+alter table public.pilot_error_reports add constraint pilot_error_reports_reason_check
+  check (reason in ('english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'));

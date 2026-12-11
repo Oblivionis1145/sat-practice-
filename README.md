@@ -21,7 +21,7 @@
 - `words.js`：查词、高频词、单词本和从文字里挑单词的公共代码
 - `words.json`：自带的高频词（单词、词性、英文释义、中文、例句）。数据库里有高频词时用数据库的，数据库是空的或连不上时用这个文件
 - `pdftext.js`：读 PDF 文字的公共代码（单词本和后台用），扫描版会自动做文字识别
-- `mistakes.html`：错题本。网站练习的错题在「复盘」区逐题展开，学生自己选错因（英文没读懂 / 知识点不会 / 推理或计算出错 / 说不清），页面按错因给出下一步；错题自动分两级：一级英语 / 数学，二级 SAT 考点（题目自带分类就直接用，学生上传的 PDF 错题用 `classify.js` 按题干猜，标「自动分类」），模考里做错的题也会列出来；选「英文没读懂」时可以点题目里的生词存进单词本（逻辑在 `review.js`，错因存在 `sat-reasons-v1`，单词只在单词本存一份，`sat-word-sources-v1` 只记「单词 ↔ 题目」关联）。错题也可以导出为 Word；也可以上传自己的 PDF，识别文字、加备注、保存、导出 Word（.docx）
+- `mistakes.html`：错题本（`mistakes.css`、`review.js`、`uploads.js`）。顶部三个数：待复盘、已复盘（还没验证）、需要再练，「已复盘」不等于「已掌握」。两个标签分开：「练习错题」（网站练习和模考里做错的题）和「我上传的题」。列表可以按复盘状态、科目、考点或技能筛选，搜索，按日期或状态排序。点开一道题走五步：看原题（你的答案、正确答案）→ 为什么错（可不选：没读懂英文 / 不会这个知识点 / 粗心 / 时间不够，学生自报，不是诊断）→ 正确思路（按解析语言偏好）→ 下一步（按错因：存生词并记下原句 / 练同技能 / 3 天后再做 / 练节奏）→ 保存复盘。练习错题只有在复盘后独立重做对、并且同一技能另做对一道新题，才显示「已掌握」；上传的题只能自己确认。复盘状态存在 `sat-review-v1`（只在这个浏览器），错因存在 `sat-reasons-v1`，「单词 ↔ 题目」关联和原句存在 `sat-word-sources-v1`。「重做这道题」打开 `practice.html#q-题目id`。上传：相册或拍照、文件（PDF 或图片）；文字版 PDF 用 pdf.js 读，照片和扫描页用 Tesseract.js 在浏览器里识别（识别程序从 cdn.jsdelivr.net 下载，文件本身不上传），核对、可填我的答案和正确答案后保存。Google Drive 按钮要在 `supabase-config.js` 的 `window.SAT_GOOGLE` 填好 OAuth 客户端 ID 和 API key 才显示。导出 Word、复制全部文字在「⋯」菜单里
 - `vendor/`：第三方库（pdf.js 读 PDF，docx 生成 Word），放在本地是为了不依赖外部网站。扫描版 PDF 的文字识别用 Tesseract.js，需要联网时才从 jsdelivr 加载
 - `goals.html`：每日和每周学习目标（可调整目标数、添加自定义目标）
 - `goals.js`：学习记录和目标的公共代码（做题、复习错题、新单词、学习时间自动记录；学习时间按做题页和模考里的计时累计，离开页面时暂停）
@@ -123,7 +123,7 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 
 `pilot_attempts` 的字段按 Phase 0 验证方案：`question_id`、`selected_answer`、`is_correct`、`time_spent_seconds`、`vocabulary_lookup_count`（答题前双击查词的次数）、`translation_support_used`、`simplified_question_result`、`created_at`（作答时间），另加 `source`、`attempt_kind`（做题页里第一次做这道题是 `original`，以前做过、包括模考里做过的是 `retry`）、`parallel_of`、`set_id`、`received_at`。上传后不能修改。中文题意和平行题的界面还没做，对应的列现在是空的。
 
-学生自报的错因（`reported_error_reason`）单独存在 `pilot_error_reports`：错题本里每次选、改选或取消错因，都调用 `Pilot.recordReason({ question_id, reason })`，加一行（`reason` 是 `english_comprehension` / `knowledge_gap` / `reasoning_mistake` / `other_unsure`，取消时为 null），`attempt_id` 自动对上这道题最近一次做错的作答。同一个人同一道题以最新一行为准，以前的选择保留。换设备登录时最新的错因会拉回 `sat-reasons-v1`。后台导出作答 CSV 时，`reported_error_reason` 一列按 `attempt_id` 补上；也可以单独导出全部错因记录。错因是学生自己的判断，不是诊断；和平行题结果是两种证据，分开分析。
+学生自报的错因（`reported_error_reason`）单独存在 `pilot_error_reports`：错题本里每次选、改选或取消错因，都调用 `Pilot.recordReason({ question_id, reason })`，加一行（`reason` 是 `english_comprehension` / `knowledge_gap` / `reasoning_mistake`（界面上叫「粗心」）/ `time_pressure`（需要 `setup.sql` 第 11 部分）；旧数据里还有 `other_unsure`；取消时为 null），`attempt_id` 自动对上这道题最近一次做错的作答。同一个人同一道题以最新一行为准，以前的选择保留。换设备登录时最新的错因会拉回 `sat-reasons-v1`。后台导出作答 CSV 时，`reported_error_reason` 一列按 `attempt_id` 补上；也可以单独导出全部错因记录。错因是学生自己的判断，不是诊断；和平行题结果是两种证据，分开分析。
 
 ### 第一次设置
 

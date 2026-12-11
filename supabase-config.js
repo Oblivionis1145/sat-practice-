@@ -10,3 +10,13 @@ window.SAT_SUPABASE = {
   // true：不允许访客，所有学生页面都要先登录。
   requireLogin: false,
 };
+
+// 错题本「从 Google Drive 选文件」（可选）。两项都填了才显示按钮，没填不影响别的功能。
+// 在 Google Cloud Console 建项目 → 启用 Google Picker API 和 Google Drive API → OAuth 同意屏幕 →
+// 「OAuth 客户端 ID」（Web 应用，已获授权的 JavaScript 来源填 https://knowpathsat.com）→「API 密钥」（限制为上面两个 API 和这个网址）。
+// appId 是项目编号（Project number），可不填。这些都是公开在网页里的值，不是密钥。
+window.SAT_GOOGLE = {
+  clientId: '',
+  apiKey: '',
+  appId: '',
+};

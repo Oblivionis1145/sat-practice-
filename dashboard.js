@@ -794,9 +794,10 @@
   // 错因是学生自己选的，只用来推荐下一步，不据此下能力结论。
   // ==================================================================
   const REASONS = [
-    { key: 'english_comprehension', label: '英文没读懂', next: '生词和长句是主要障碍：复盘时把题里的生词存进单词本，今天的单词复习会用到它们。' },
-    { key: 'knowledge_gap', label: '知识点不会', next: '先补知识点：看错题的解析，再练同一个技能的题。' },
-    { key: 'reasoning_mistake', label: '推理或计算出错', next: '做完一题后回头核对：题目问的到底是什么，每一步有没有算错。' },
+    { key: 'english_comprehension', label: '没读懂英文', next: '生词和长句是主要障碍：复盘时把题里的生词存进单词本，今天的单词复习会用到它们。' },
+    { key: 'knowledge_gap', label: '不会这个知识点', next: '先补知识点：看错题的解析，再练同一个技能的题。' },
+    { key: 'reasoning_mistake', label: '粗心', next: '做完一题后回头核对：题目问的到底是什么，每一步有没有算错。粗心的题过几天再重做一遍。' },
+    { key: 'time_pressure', label: '时间不够', next: '练节奏：做计时练习，卡住的题先标记跳过，最后再回来。' },
     { key: 'other_unsure', label: '说不清', next: '说不清的错题，对照解析再看一遍，看懂以后再选错因。' },
   ];
   const secName = (k) => t(k === 'math' ? '数学' : '阅读和写作');

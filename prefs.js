@@ -245,12 +245,13 @@ window.Prefs = (() => {
     return { html: (note ? `<p class="xl-note">${esc(note)}</p>` : '') + show.map(block).join(''), shown: show.length === 2 ? 'both' : show[0] || null };
   }
   // source：practice / mock / mistakes。返回 HTML 字符串；放进页面后数学公式照常渲染
-  function explain(q, { source = 'practice' } = {}) {
+  // lang：这一次先用哪种语言显示（比如错题本里学生说「没读懂英文」时先给英文），不改学生的偏好
+  function explain(q, { source = 'practice', lang: first } = {}) {
     const P = explParts(q);
     if (!P.hasEn && !P.hasZh) return '';
     const id = 'xl' + (++seq);
     registry.set(id, { q, source });
-    const lang = get().explanation_language;
+    const lang = ['en', 'zh', 'both'].includes(first) ? first : get().explanation_language;
     const body = explBody(q, lang);
     const both = P.hasEn && P.hasZh;
     const btn = (v, label) => `<button type="button" data-xl="${v}" aria-pressed="${lang === v}" ${both ? '' : 'disabled'}>${label}</button>`;

@@ -17,8 +17,9 @@ window.Pilot = (() => {
   const STASH_PREFIX = 'sat-stash-v1:';
   // 属于某个学生的本地数据。换人登录时整体收起、放回
   const PERSONAL_KEYS = ['sat-answers-v1', 'sat-progress-v1', 'sat-flags-v1', 'sat-notes-v1', 'sat-mock-attempts-v1', 'sat-mock-state-v1',
-    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-word-sources-v1', 'sat-prefs-v1'];
-  const REASONS = ['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure'];
+    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-review-v1', 'sat-word-sources-v1', 'sat-prefs-v1'];
+  // other_unsure 是以前的选项，旧数据里还有；time_pressure 需要 setup.sql 第 11 部分
+  const REASONS = ['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'];
 
   const sb = enabled ? window.supabase.createClient(cfg.url, cfg.key) : null;
   const storageKey = enabled ? `sb-${new URL(cfg.url).hostname.split('.')[0]}-auth-token` : '';

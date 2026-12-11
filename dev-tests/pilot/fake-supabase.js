@@ -93,7 +93,7 @@ http.createServer(async (req, res) => {
     const ignore = /ignore-duplicates/.test(req.headers.prefer || '');
     for (const r of rows) {
       if (T === 'langEvents' && (!['explanation_view', 'vocab_view', 'preferences_set'].includes(r.event) || !['en', 'zh', 'both'].includes(r.language))) return send(res, 400, { code: '23514', message: 'check constraint' });
-      if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
+      if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
       if (db[T].some((a) => a.id === r.id)) { if (ignore) continue; return send(res, 409, { code: '23505', message: 'duplicate' }); }
       db[T].push({ ...r, received_at: new Date().toISOString() });
     }
