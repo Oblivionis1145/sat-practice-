@@ -8,8 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="nav.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
@@ -247,7 +249,8 @@
       list.unshift({ id: 'm-' + Date.now(), created: Date.now(), fileName: editing.fileName || '', ...v, cat });
     }
     if (save(list)) {
-      $('status').textContent = t('已保存到错题本。');
+      $('status').textContent = '';
+      UI.toast(t('已保存到错题本。'));
       closeEditor();
       render();
     }
@@ -283,7 +286,18 @@
     const m = list.find((x) => x.id === b.dataset.id); if (!m) return;
     if (b.dataset.act === 'edit') { openEditor(m); window.scrollTo({ top: $('editor').offsetTop - 80, behavior: 'smooth' }); }
     if (b.dataset.act === 'word') exportWord([m], m.title);
-    if (b.dataset.act === 'del') { save(list.filter((x) => x.id !== m.id)); render(); }
+    if (b.dataset.act === 'del') {
+      // 先删掉，给 6 秒撤销（放回原来的位置）
+      const at = list.indexOf(m);
+      if (!save(list.filter((x) => x.id !== m.id))) return;
+      render();
+      UI.undo(t('已删除「{t}」。', { t: m.title || t('未命名错题') }), () => {
+        const now = load();
+        if (now.some((x) => x.id === m.id)) return;
+        now.splice(Math.min(at, now.length), 0, m);
+        if (save(now)) { render(); UI.toast(t('已恢复。')); }
+      });
+    }
   });
 
   // ---------- 导出 Word（.docx） ----------

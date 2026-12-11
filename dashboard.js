@@ -10,7 +10,7 @@
   const en = () => window.I18N && I18N.lang() === 'en';
   const KEY = 'sat-dashboard-v1';
   const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const SVGNS = 'http://www.w3.org/2000/svg';
   // 两个页面共用这个文件：dashboard.html（#home，每天看的决策页）和 performance.html（#perf，详细数据）
   const on = (id, ev, fn) => $(id)?.addEventListener(ev, fn);
@@ -298,7 +298,9 @@
       $('sf-status').textContent = t('每科分数要在 {lo} 到 {hi} 之间，并且是 10 的倍数。', { lo, hi }); return;
     }
     cfg.scores.push({ id: 's' + Date.now(), date: $('sf-date').value, kind, rw, math, note: $('sf-note').value.trim() });
-    save(); form.reset(); form.hidden = true; renderAll();
+    if (!save()) { cfg.scores.pop(); UI.toast(t('成绩没有保存：浏览器存储空间可能满了。'), { tone: 'error' }); return; }
+    form.reset(); form.hidden = true; renderAll();
+    UI.toast(t('成绩已保存。'));
   });
 
   // 上传成绩单 PDF：读出文字，找总分和两科分数，填进表格让学生核对
@@ -645,8 +647,13 @@
   }
   on('score-table', 'click', (e) => {
     const b = e.target.closest('[data-del]'); if (!b) return;
-    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = t('再点一次删除'); return; }
-    cfg.scores = cfg.scores.filter((s) => s.id !== b.dataset.del); save(); renderAll();
+    // 成绩删掉就找不回来，先在按钮旁边确认
+    UI.confirm(b, { text: t('删除这条成绩？删除后不能恢复。'), ok: t('删除') }).then((ok) => {
+      if (!ok) return;
+      cfg.scores = cfg.scores.filter((s) => s.id !== b.dataset.del);
+      const done = save(); renderAll();
+      UI.toast(done ? t('已删除这条成绩。') : t('没能删除：浏览器存储空间可能满了。'), { tone: done ? 'ok' : 'error' });
+    });
   });
 
   // ---------- 分析和计划 ----------

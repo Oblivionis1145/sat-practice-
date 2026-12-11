@@ -1,0 +1,152 @@
+/* 全站共用的提示和反馈组件（ui.js）。普通页面跟着精修细节的令牌走；做题页和模考（body.exam）换成 Bluebook 配色。
+   规则：不画实体边框，分层靠明度差；只有浮在页面上的东西（提示、气泡、对话框）才有阴影。 */
+:root {
+  --ui-surface: var(--paper, #fff);
+  --ui-ink: var(--ink, #1e1e1e);
+  --ui-muted: var(--muted, #5b6170);
+  --ui-field: var(--field, rgba(0, 0, 0, .05));
+  --ui-field-hover: var(--field-hover, rgba(0, 0, 0, .08));
+  --ui-accent: var(--accent, #3451d1);
+  --ui-on-accent: var(--on-accent, #fff);
+  --ui-bad: var(--bad, #c0362c);
+  --ui-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 32px -8px rgba(0, 0, 0, .22);
+  --ui-ease: var(--ease-out, cubic-bezier(.32, .72, 0, 1));
+  --ui-r-s: 8px; --ui-r-m: 12px; --ui-r-l: 20px;
+}
+
+/* ---- 按钮（气泡和对话框里用；页面上的按钮仍用 .btn） ---- */
+.ui-btn {
+  font: 500 15px/1 var(--font-ui, system-ui, sans-serif); color: var(--ui-ink);
+  min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: var(--ui-field); cursor: pointer;
+  transition: background-color .15s, transform .12s var(--ui-ease);
+}
+.ui-btn:hover { background: var(--ui-field-hover); }
+.ui-btn:active { transform: scale(.97); }
+.ui-btn:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ui-btn.ui-primary { background: var(--ui-accent); color: var(--ui-on-accent); }
+.ui-btn.ui-primary:hover { background: var(--accent-hover, var(--ui-accent)); }
+.ui-btn.ui-danger { background: var(--ui-bad); color: #fff; }
+.ui-btn.ui-danger:hover { background: color-mix(in oklab, var(--ui-bad) 88%, #000); }
+
+/* ---- Tooltip ---- */
+.ui-tip {
+  position: absolute; z-index: 1000; max-width: 260px; pointer-events: none;
+  padding: 6px 10px; border-radius: var(--ui-r-s);
+  background: light-dark(#1d1f27, #eef0f4); color: light-dark(#fff, #14161c);
+  font: 13px/1.4 var(--font-ui, system-ui, sans-serif);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  opacity: 0; translate: 0 2px; transition: opacity .12s ease-out, translate .2s var(--ui-ease);
+}
+.ui-tip.on { opacity: 1; translate: 0 0; }
+
+/* ---- Toast：底部居中，一次一条 ---- */
+.ui-toast-region {
+  position: fixed; z-index: 900; left: 50%; bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.ui-toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 18px; min-height: 48px; border-radius: 999px;
+  background: light-dark(#1d1f27, #2a2e38); color: #fff;
+  font: 15px/1.4 var(--font-ui, system-ui, sans-serif); box-shadow: var(--ui-shadow);
+  opacity: 0; translate: 0 12px; transition: opacity .2s ease-out, translate .32s var(--ui-ease);
+}
+.ui-toast:not(:has(button)) { padding-right: 18px; }
+.ui-toast.on { opacity: 1; translate: 0 0; }
+.ui-toast.ui-error { background: light-dark(#8f241c, #5a1f1b); border-radius: var(--ui-r-m); }
+.ui-toast.ui-ok .ui-toast-text::before {
+  content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: light-dark(#4fd08e, #4fd08e); margin-right: 10px; vertical-align: 1px;
+}
+.ui-toast-act, .ui-toast-x {
+  font: 600 14px/1 var(--font-ui, system-ui, sans-serif); color: inherit; background: rgba(255, 255, 255, .14);
+  border: 0; border-radius: 999px; min-height: 32px; padding: 0 14px; cursor: pointer;
+}
+.ui-toast-act { color: light-dark(#a9baff, #a9baff); }
+.ui-toast-x { padding: 0; width: 32px; font-size: 18px; background: transparent; opacity: .7; }
+.ui-toast-act:hover, .ui-toast-x:hover { background: rgba(255, 255, 255, .22); opacity: 1; }
+.ui-toast button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* ---- Alert：顶栏下面一条常驻通知 ---- */
+.ui-alert {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px max(5vw, 16px); font: 14px/1.5 var(--font-ui, system-ui, sans-serif);
+  background: var(--accent-bg, #eef1fc); color: var(--ui-ink);
+}
+.ui-alert.ui-warning { background: var(--warn-bg, #fdf1dc); }
+.ui-alert.ui-error { background: var(--bad-bg, #fbeae8); }
+.ui-alert-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ui-accent); }
+.ui-alert.ui-warning .ui-alert-dot { background: var(--warn, #a15c00); }
+.ui-alert.ui-error .ui-alert-dot { background: var(--ui-bad); }
+.ui-alert-text { flex: 1; }
+.ui-alert-x {
+  flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent;
+  color: var(--ui-muted); font-size: 18px; cursor: pointer;
+}
+.ui-alert-x:hover { background: var(--ui-field); color: var(--ui-ink); }
+
+/* ---- Popconfirm：贴着按钮的小气泡 ---- */
+.ui-pop {
+  position: absolute; z-index: 950; width: max-content; max-width: min(300px, calc(100vw - 16px));
+  padding: 14px 14px 12px 16px; border-radius: var(--ui-r-m);
+  background: var(--ui-surface); color: var(--ui-ink); box-shadow: var(--ui-shadow);
+  opacity: 0; scale: .96; transition: opacity .14s ease-out, scale .24s var(--ease-spring, var(--ui-ease));
+}
+.ui-pop[data-side=bottom] { transform-origin: var(--arrow-x) 0; }
+.ui-pop[data-side=top] { transform-origin: var(--arrow-x) 100%; }
+.ui-pop.on { opacity: 1; scale: 1; }
+.ui-pop::before {
+  content: ''; position: absolute; left: calc(var(--arrow-x) - 6px); width: 12px; height: 12px;
+  background: inherit; transform: rotate(45deg); border-radius: 2px;
+}
+.ui-pop[data-side=bottom]::before { top: -5px; }
+.ui-pop[data-side=top]::before { bottom: -5px; }
+.ui-pop-text { margin: 0 0 12px; font: 15px/1.45 var(--font-ui, system-ui, sans-serif); position: relative; }
+.ui-pop-row { display: flex; justify-content: flex-end; gap: 8px; position: relative; }
+.ui-pop .ui-btn { min-height: 34px; padding: 0 14px; font-size: 14px; }
+
+/* ---- Modal ---- */
+.ui-modal-open { overflow: hidden; }
+.ui-modal-bg {
+  position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 20px;
+  background: rgba(10, 12, 18, .4); opacity: 0; transition: opacity .2s ease-out;
+}
+.ui-modal-bg.on { opacity: 1; }
+.ui-modal {
+  position: relative; width: min(440px, 100%); max-height: calc(100dvh - 40px); overflow: auto;
+  padding: 24px; border-radius: var(--ui-r-l); background: var(--ui-surface); color: var(--ui-ink);
+  box-shadow: var(--ui-shadow); font: 16px/1.6 var(--font-ui, system-ui, sans-serif);
+  translate: 0 8px; scale: .98; transition: translate .3s var(--ui-ease), scale .3s var(--ui-ease);
+}
+.ui-modal-bg.on .ui-modal { translate: 0 0; scale: 1; }
+.ui-modal-bg.ui-wide .ui-modal { width: min(720px, 100%); }
+.ui-modal-title { margin: 0 40px 8px 0; font-size: 20px; line-height: 1.3; }
+.ui-modal-body > p { margin: 0 0 4px; }
+.ui-modal-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.ui-modal-x {
+  position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: var(--ui-field); color: var(--ui-muted); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.ui-modal-x:hover { background: var(--ui-field-hover); color: var(--ui-ink); }
+.ui-modal-x:focus-visible, .ui-alert-x:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+
+/* ---- 做题页和模考：Bluebook 风格（白底、直角一些、深蓝按钮） ---- */
+body.exam .ui-modal { border-radius: 12px; }
+body.exam .ui-btn { border-radius: 999px; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
+body.exam .ui-btn.ui-primary { background: #324dc7; color: #fff; }
+body.exam .ui-btn:not(.ui-primary):not(.ui-danger) { background: #fff; box-shadow: inset 0 0 0 1px #1e1e1e; }
+body.exam .ui-toast { border-radius: 8px; background: #1e1e1e; }
+body.exam .ui-toast-region { bottom: auto; top: 76px; }
+
+@media (max-width: 560px) {
+  .ui-modal { padding: 20px; }
+  .ui-modal-row { flex-direction: column-reverse; }
+  .ui-modal-row .ui-btn { width: 100%; min-height: 44px; }
+  .ui-toast-region { left: 16px; right: 16px; transform: none; width: auto; }
+  .ui-toast { border-radius: var(--ui-r-m); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-tip, .ui-toast, .ui-pop, .ui-modal-bg, .ui-modal { transition: none; translate: none; scale: none; }
+}

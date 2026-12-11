@@ -8,8 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="nav.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
@@ -59,8 +61,11 @@
     $('settings-status').textContent = t('正在保存…');
     const ok = await saved;
     if (prefs.ui_language !== before) { location.reload(); return; }
-    $('settings-status').textContent = !signedIn ? t('已保存在这台设备上。')
-      : ok ? t('已保存到你的账号，换设备登录也会用这些设置。') : t('已保存在这台设备上，联网后会同步到你的账号。');
+    // 只有服务器确认了才说「已保存到你的账号」
+    $('settings-status').textContent = '';
+    UI.toast(!signedIn ? t('已保存在这台设备上。')
+      : ok ? t('已保存到你的账号，换设备登录也会用这些设置。') : t('已保存在这台设备上，联网后会同步到你的账号。'),
+    { tone: !signedIn || ok ? 'ok' : 'info' });
   });
 }
 </script>

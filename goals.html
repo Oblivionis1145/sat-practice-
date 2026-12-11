@@ -8,8 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="nav.js"></script>
 <script src="reveal.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -142,7 +144,12 @@
     const rm = e.target.closest('[data-remove]');
     if (rm) {
       const [period, idx] = rm.dataset.remove.split(':');
-      const c = Goals.config(); c[period].splice(Number(idx), 1); Goals.saveConfig(c); render();
+      // 先删掉，给 6 秒撤销
+      const c = Goals.config(), i = Number(idx), [gone] = c[period].splice(i, 1);
+      Goals.saveConfig(c); render();
+      if (gone) UI.undo(I18N.t('已删除目标「{n}」。', { n: I18N.t(Goals.info(gone).name) }), () => {
+        const now = Goals.config(); now[period].splice(Math.min(i, now[period].length), 0, gone); Goals.saveConfig(now); render();
+      });
     }
   });
   document.querySelector('main').addEventListener('change', (e) => {
@@ -178,8 +185,15 @@
     $('add-msg').textContent = '';
     $('a-name').value = ''; $('a-unit').value = '';
     render();
+    UI.toast(I18N.t('已添加目标。'));
   });
-  $('reset').addEventListener('click', () => { Goals.resetConfig(); render(); });
+  // 恢复默认会丢掉所有自定义目标，不能撤销，所以先在按钮旁边确认
+  $('reset').addEventListener('click', async (e) => {
+    const ok = await UI.confirm(e.currentTarget, { text: I18N.t('恢复默认目标？你加的目标和改过的目标数都会被清掉，做题记录不受影响。'), ok: I18N.t('恢复默认') });
+    if (!ok) return;
+    Goals.resetConfig(); render();
+    UI.toast(I18N.t('已恢复默认目标。'));
+  });
 
   render();
 }

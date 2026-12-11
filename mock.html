@@ -11,8 +11,10 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="exam.css">
 <link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script src="pilot.js"></script>
@@ -42,7 +44,6 @@
 <div class="xrule" aria-hidden="true"></div>
 
 <div class="drawer" id="directions" hidden></div>
-<div class="toast" id="toast" role="status" hidden></div>
 
 <!-- 做题区域 -->
 <main class="xmain" id="xmain" hidden>
@@ -86,13 +87,6 @@
   <div class="ref-body" id="ref-body"></div>
 </div>
 
-<!-- 页面内确认框（预览环境不允许 confirm 弹窗） -->
-<div class="modal-bg" id="modal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-text">
-    <p id="modal-text"></p>
-    <div class="row-actions"><button type="button" class="pill big" id="modal-no">取消</button><button type="button" class="blue" id="modal-yes">确定</button></div>
-  </div>
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>

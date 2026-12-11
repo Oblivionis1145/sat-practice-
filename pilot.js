@@ -252,6 +252,8 @@ window.Pilot = (() => {
   let flushing = null;
   function flush() {
     if (flushing) return flushing;
+    // 结果用 pilot:sync 事件告诉页面（ui.js 据此显示「已上传」或「上传失败」），只在服务器确认之后才算上传成功
+    let uploaded = 0, backlog = 0, failed = false;
     flushing = (async () => {
       if (!enabled || state.role !== 'pilot' || !navigator.onLine) return;
       for (const T of TABLES) for (let round = 0; round < 20; round++) {
@@ -262,20 +264,26 @@ window.Pilot = (() => {
         let sent = new Set(batch.map((r) => r.id));
         if (error) {
           // 22xxx / 23xxx：数据本身不合格。逐条重传，把不合格的挪到 sat-sync-rejected-v1，别让它卡住后面的记录
-          if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', error.message); break; }
+          if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', error.message); failed = true; break; }
           const bad = [];
           for (const r of rows) {
             const { error: e1 } = await sb.from(T.table).upsert([r], { onConflict: 'id', ignoreDuplicates: true });
             if (e1 && /^2[23]/.test(e1.code || '')) bad.push({ ...r, error: e1.message });
-            else if (e1) { sent = new Set(); break; }
+            else if (e1) { sent = new Set(); failed = true; break; }
           }
           if (bad.length) { console.warn('[pilot] rejected rows:', bad); writeJSON('sat-sync-rejected-v1', readJSON('sat-sync-rejected-v1', []).concat(bad).slice(-200)); }
           if (!sent.size) break;
         }
         writeJSON(T.key, queue(T.key).filter((r) => !sent.has(r.id)));
+        uploaded += sent.size;
+        // 存了两分钟以上才传上去的，算「离线时保存的」，传完告诉学生一声；刚做的题照常静默上传
+        backlog += batch.filter((r) => sent.has(r.id) && Date.now() - Date.parse(r.created_at || 0) > 120000).length;
         showPending();
       }
-    })().finally(() => { flushing = null; });
+    })().catch(() => { failed = true; }).finally(() => {
+      flushing = null;
+      dispatchEvent(new CustomEvent('pilot:sync', { detail: { uploaded, backlog, failed, pending: mine().length } }));
+    });
     return flushing;
   }
   addEventListener('online', () => flush());

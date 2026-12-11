@@ -8,8 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="nav.js"></script>
 <script src="reveal.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -240,12 +242,21 @@
     $(id).addEventListener('click', (e) => {
       const add = e.target.closest('[data-add]');
       if (add) {
-        const w = HF.find((x) => x.word === add.dataset.add); if (w) WordKit.add(w); renderHf(); renderBook();
+        const w = HF.find((x) => x.word === add.dataset.add); if (!w) return;
+        WordKit.add(w); renderHf(); renderBook();
         document.querySelector(`[data-add="${CSS.escape(add.dataset.add)}"]`)?.classList.add('just-added'); // 加入成功：按钮弹一下
+        if (WordKit.has(w.word)) UI.toast(t('已加入单词本：{w}', { w: w.word }));
+        else UI.toast(t('没能加入单词本：浏览器存储空间可能满了。'), { tone: 'error' });
         return;
       }
       const del = e.target.closest('[data-del]');
-      if (del) { WordKit.remove(del.dataset.del); renderBook(); renderHf(); return; }
+      if (del) {
+        // 先删掉，给 6 秒撤销
+        const book = WordKit.book(), at = book.findIndex((x) => x.word === del.dataset.del), entry = book[at];
+        WordKit.remove(del.dataset.del); renderBook(); renderHf();
+        if (entry) UI.undo(t('已从单词本删除：{w}', { w: entry.word }), () => { WordKit.restore(entry, at); renderBook(); renderHf(); });
+        return;
+      }
       const item = e.target.closest('.witem');
       if (item) item.classList.toggle('reveal'); // 自测模式下点一下显示被遮住的一边
     });
@@ -292,7 +303,7 @@
   $('wb-add').addEventListener('click', () => {
     const n = WordKit.addMany(picks.filter((w) => w.on && !w.inBook));
     picks = []; $('wb-import').hidden = true;
-    $('wb-status').textContent = t('加入了 {n} 个单词。', { n });
+    $('wb-status').textContent = ''; UI.toast(t('加入了 {n} 个单词。', { n }));
     renderBook(); renderHf();
   });
   $('wb-fill').addEventListener('click', async () => {
