@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
+<script src="nav.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script src="pilot.js"></script>
@@ -27,78 +28,83 @@
   </nav>
 </header>
 
-<!-- 首屏：标题 + 答题卡图案 -->
-<section class="hero">
+<!-- 首屏：新用户看介绍和真题预览；做过题的人看「继续练习」 -->
+<section class="hero" id="hero">
   <div class="hero-text">
-    <h1>免费的 SAT 练习题，每道都有详细解析</h1>
-    <p>按考点和难度分类，做完马上知道为什么对、为什么错。错题自动收进错题本，随时回来复习。</p>
+    <h1 id="hero-title">免费的 SAT 练习题，每道都有详细解析</h1>
+    <p id="hero-sub">按考点和难度分类，做完马上知道为什么对、为什么错。错题自动收进错题本，随时回来复习。</p>
+    <p class="hero-stats" id="hero-stats" hidden></p>
     <div class="hero-actions">
-      <a class="btn primary" href="practice.html">开始练习</a>
-      <a class="btn" href="practice.html#wrong">复习错题</a>
+      <a class="btn primary" href="practice.html" id="cta-main">开始练习</a>
+      <a class="btn" href="mock.html" id="cta-second">做一套模考</a>
     </div>
-    <p class="progress" id="progress"></p>
-    <a class="today" href="goals.html" id="today" aria-label="今日目标，点击查看详情"></a>
   </div>
-  <div class="sheet" aria-hidden="true" id="sheet"></div>
+
+  <!-- 新用户：一道真题在 Bluebook 界面里的样子 -->
+  <figure class="bb-preview" id="preview" aria-hidden="true" data-no-i18n>
+    <div class="bb-top"><span>Section 1, Module 1: Reading and Writing</span><b>31:42</b></div>
+    <div class="bb-body">
+      <p class="bb-passage">Although the new library was modest in size, its architect designed the reading room with tall windows that made the space feel <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>, as if the walls opened onto the surrounding park.</p>
+      <div class="bb-q">
+        <div class="bb-qbar"><span class="bb-num">1</span><span class="bb-mark">Mark for Review</span></div>
+        <p class="bb-stem">Which choice completes the text with the most logical and precise word or phrase?</p>
+        <ol class="bb-choices">
+          <li><span>A</span>cramped</li>
+          <li class="on"><span>B</span>expansive</li>
+          <li><span>C</span>ordinary</li>
+          <li><span>D</span>fragile</li>
+        </ol>
+      </div>
+    </div>
+    <div class="bb-why" id="preview-why">
+      <b>解析</b>“Although … modest in size” 表示转折：图书馆不大，阅览室却显得开阔，所以选 expansive（宽敞的）。
+    </div>
+  </figure>
+
+  <!-- 做过题的人：今日目标 -->
+  <a class="today-card" href="goals.html" id="today" hidden aria-label="今日目标，点击查看详情"></a>
 </section>
 
 <main class="wrap wide">
   <h2>选择练习内容</h2>
-  <div class="tiles">
-    <a class="tile" href="section.html#reading-writing">
-      <h3>阅读和写作</h3>
-      <p class="count" id="count-rw">…</p>
+  <div class="subjects">
+    <a class="tile subject" href="section.html#reading-writing">
+      <div class="tile-head"><h3>阅读和写作</h3><span class="count" id="count-rw"></span></div>
       <ul>
         <li>信息与观点</li><li>写作手法与结构</li><li>观点表达</li><li>标准英语规范</li>
       </ul>
     </a>
-    <a class="tile" href="section.html#math">
-      <h3>数学</h3>
-      <p class="count" id="count-math">…</p>
+    <a class="tile subject" href="section.html#math">
+      <div class="tile-head"><h3>数学</h3><span class="count" id="count-math"></span></div>
       <ul>
         <li>代数</li><li>高级数学</li><li>问题解决与数据分析</li><li>几何与三角</li>
       </ul>
     </a>
-    <a class="tile" href="mock.html">
-      <h3>模考</h3>
-      <p class="count">按正式规则计时</p>
-      <ul>
-        <li>两个部分、四个模块，第二模块自适应</li><li>中间休息 10 分钟，时间到自动交卷</li><li>预估分数和逐题解析</li>
-      </ul>
+  </div>
+
+  <div class="tools">
+    <a class="tool-card" href="mock.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+      <div><h3>模考</h3><p>按正式规则计时，第二模块自适应，结束给预估分数</p></div>
     </a>
-    <a class="tile" href="mistakes.html">
-      <h3>错题本</h3>
-      <p class="count" id="count-wrong">还没有错题</p>
-      <ul>
-        <li>答错的题自动收集</li><li>上传自己的 PDF 错题</li><li>一键导出为 Word</li>
-      </ul>
+    <a class="tool-card" href="mistakes.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m14.5 7-5 5"/><path d="m9.5 7 5 5"/></svg>
+      <div><h3>错题本</h3><p id="count-wrong">答错的题自动收集，可上传 PDF、导出 Word</p></div>
     </a>
-    <a class="tile" href="vocab.html">
-      <h3>单词</h3>
-      <p class="count" id="count-words">查词和单词本</p>
-      <ul>
-        <li>SAT 常用词，中英释义和例句</li><li>做题时双击生词直接查</li><li>单词本可遮住中文或英文自测</li>
-      </ul>
+    <a class="tool-card" href="vocab.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg>
+      <div><h3>单词</h3><p id="count-words">SAT 常用词，做题时双击生词直接查</p></div>
     </a>
   </div>
 
-  <div class="split">
-    <section>
-      <h2>官方免费资源</h2>
-      <ul class="links">
-        <li><a href="https://bluebook.collegeboard.org/">Bluebook</a>：College Board 官方考试软件，含完整模考</li>
-        <li><a href="https://www.khanacademy.org/digital-sat">Khan Academy</a>：官方合作的免费课程和练习</li>
-        <li><a href="https://satsuitequestionbank.collegeboard.org/">SAT Suite Question Bank</a>：官方题库，可按考点筛选</li>
-      </ul>
-    </section>
-    <section>
-      <h2>即将推出</h2>
-      <ul class="links soon">
-        <li>账号登录，换设备也能看到记录</li>
-        <li>按考试日期生成学习计划</li>
-      </ul>
-    </section>
-  </div>
+  <section class="official">
+    <h2>官方免费资源</h2>
+    <ul>
+      <li><a href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener"><b>Bluebook</b><span>College Board 官方考试软件，含完整模考</span></a></li>
+      <li><a href="https://www.khanacademy.org/digital-sat" target="_blank" rel="noopener"><b>Khan Academy</b><span>官方合作的免费课程和练习</span></a></li>
+      <li><a href="https://satsuitequestionbank.collegeboard.org/" target="_blank" rel="noopener"><b>SAT Suite Question Bank</b><span>官方题库，可按考点筛选</span></a></li>
+    </ul>
+  </section>
 </main>
 
 <footer class="foot wide">
@@ -108,54 +114,66 @@
 <script src="goals.js"></script>
 <script>
 {
-  // 答题卡图案：5 行 A–D 圆圈，随机涂几个
-  const rows = 5, sheet = document.getElementById('sheet');
-  let html = '';
-  for (let i = 1; i <= rows; i++) {
-    const filled = (i * 7) % 4;
-    html += `<div class="row"><span class="num">${i}</span>` +
-      ['A', 'B', 'C', 'D'].map((l, j) => `<span class="b${j === filled ? ' on' : ''}">${l}</span>`).join('') + '</div>';
-  }
-  sheet.innerHTML = html;
+  const $ = (id) => document.getElementById(id);
+  const t = (s, v) => I18N.t(s, v);
+  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
-  // 读取做题记录
-  let progress = {};
-  try { progress = JSON.parse(localStorage.getItem('sat-progress-v1')) || {}; } catch {}
+  // 解析预览跟着界面语言
+  if (I18N.lang() === 'en') $('preview-why').innerHTML = '<b>Explanation</b>“Although … modest in size” signals a contrast: the library is small, yet the reading room feels open, so <i>expansive</i> fits.';
+
+  // 做题记录
+  const progress = read('sat-progress-v1', {});
   const ids = Object.keys(progress);
   const wrong = ids.filter((id) => !progress[id].lastCorrect).length;
+  const words = read('sat-wordbook-v1', []).length;
+  if (wrong) $('count-wrong').textContent = t('{n} 道错题待复习', { n: wrong });
+  if (words) $('count-words').textContent = t('单词本里有 {n} 个词', { n: words });
+
   if (ids.length) {
+    // 老用户：首屏换成「继续练习」
+    document.body.classList.add('returning');
     const rate = Math.round(((ids.length - wrong) / ids.length) * 100);
-    document.getElementById('progress').textContent = I18N.t('你已经做了 {n} 题，正确率 {r}%。', { n: ids.length, r: rate });
-  }
-  try {
-    const nb = (JSON.parse(localStorage.getItem('sat-wordbook-v1')) || []).length;
-    if (nb) document.getElementById('count-words').textContent = I18N.t('单词本里有 {n} 个词', { n: nb });
-  } catch {}
-  if (wrong) document.getElementById('count-wrong').textContent = I18N.t('{n} 道待复习', { n: wrong });
+    $('hero-title').textContent = t('欢迎回来');
+    $('hero-sub').hidden = true;
+    const stats = $('hero-stats');
+    stats.hidden = false;
+    stats.innerHTML = [
+      [ids.length, t('已做题数')], [rate + '%', t('正确率')], [wrong, t('待复习错题')],
+    ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
+    $('cta-main').textContent = t('继续练习');
+    $('cta-main').href = 'practice.html';
+    if (wrong) { $('cta-second').textContent = t('重做 {n} 道错题', { n: wrong }); $('cta-second').href = 'practice.html#wrong'; }
+    $('preview').hidden = true;
 
-  // 今日目标进度
-  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const daily = Goals.config().daily;
-  if (daily.length) {
-    document.getElementById('today').innerHTML = '<span class="tlabel">今日目标 →</span>' + daily.map((g) => {
-      const info = Goals.info(g), n = Goals.today(g.id), pct = Math.min(100, Math.round((n / g.target) * 100));
-      return `<div class="trow${n >= g.target ? ' done' : ''}"><span>${esc(I18N.t(info.name))}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="gnum">${n}/${g.target}</span></div>`;
-    }).join('');
+    // 今日目标
+    const daily = Goals.config().daily;
+    if (daily.length) {
+      const rows = daily.map((g) => {
+        const info = Goals.info(g), n = Goals.today(g.id), pct = Math.min(100, Math.round((n / g.target) * 100));
+        return { done: n >= g.target, html: `<div class="trow${n >= g.target ? ' done' : ''}"><span>${esc(t(info.name))}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="gnum">${Math.round(n)}/${g.target}</span></div>` };
+      });
+      const done = rows.filter((r) => r.done).length;
+      const card = $('today');
+      card.hidden = false;
+      card.innerHTML = `<div class="today-head"><span>${esc(t('今日目标'))}</span><span class="muted">${esc(t('完成 {d}/{n}', { d: done, n: rows.length }))}</span></div>`
+        + rows.map((r) => r.html).join('')
+        + `<span class="today-more">${esc(t('调整目标'))} →</span>`;
+    }
   }
 
-  // 读取题库，统计每科题数
+  // 题数：太少时不显示，免得像空题库
+  const MIN_SHOWN = 20;
   fetch('questions.json')
     .then((r) => r.json())
     .then((data) => {
       const qs = data.questions || [];
-      const n = (sec) => qs.filter((q) => q.section === sec).length;
-      document.getElementById('count-rw').textContent = I18N.t('{n} 道题', { n: n('reading_writing') });
-      document.getElementById('count-math').textContent = I18N.t('{n} 道题', { n: n('math') });
+      for (const [sec, id] of [['reading_writing', 'count-rw'], ['math', 'count-math']]) {
+        const n = qs.filter((q) => q.section === sec).length;
+        $(id).textContent = n >= MIN_SHOWN ? t('{n} 道题', { n }) : t('题目陆续增加中');
+      }
     })
-    .catch(() => {
-      document.getElementById('count-rw').textContent = '';
-      document.getElementById('count-math').textContent = '';
-    });
+    .catch(() => {});
 }
 </script>
 </body>
