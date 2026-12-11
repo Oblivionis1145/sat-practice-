@@ -802,3 +802,130 @@ body:not(.exam) .tile .tile-head .count { margin: 0; color: var(--muted); font-w
 }
 .hero:has(.bb-preview:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
 @media (max-width: 600px) { .hero:has(.bb-preview:not([hidden])) { grid-template-columns: minmax(0, 1fr); } }
+
+/* ======================================================================
+   精修细节（全站，做题页和模考页 body.exam 不受影响，保持 Bluebook 风格）
+   1. 分层只靠 1%–3% 的明度差，不画实体边框和 1px 分割线
+   2. 深色模式正文字重减一档，抵消暗底上的光晕
+   3. 解析出现时「水墨晕染」：字先轻微模糊，再变清楚，逐字错开（见 prefs.js 的 Ink）
+   4. 数字一律等宽，刷新和滚动时不跳
+   5. 动效分性格：拖拽瞬间到位；切换、加入这类反馈用 Q 弹回弹；其余用标准缓出
+   ====================================================================== */
+body { font-variant-numeric: tabular-nums; }
+body:not(.exam) {
+  /* 三层明度：页面底 < 卡片；控件和行悬停在卡片上再差 2%–4% */
+  --bg: light-dark(oklch(97.2% .003 265), oklch(16.5% .008 265));
+  --paper: light-dark(oklch(100% 0 0), oklch(19.5% .009 265));
+  --field: color-mix(in oklab, var(--ink) 4%, transparent);      /* 输入框、次要按钮的底 */
+  --field-hover: color-mix(in oklab, var(--ink) 6.5%, transparent);
+  --fill: color-mix(in oklab, var(--ink) 5%, transparent);       /* 悬停底色 */
+  --tint: color-mix(in oklab, var(--ink) 2.5%, transparent);     /* 卡片里的再一层（嵌套块、表头） */
+  --hairline: transparent;
+  --shadow-card: none;
+  --shadow-lift: 0 12px 32px -16px rgba(0, 0, 0, .18);
+  --ease-out: cubic-bezier(.32, .72, 0, 1);                       /* 标准：快出慢停 */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);                 /* 反馈：Q 弹，略过头再回来 */
+}
+
+/* ---- 1. 去掉边框：卡片、列表、胶囊、按钮、输入框都改用明度差 ---- */
+body:not(.exam) .top { border-bottom: 0; }
+body:not(.exam) :is(.card, .tile, .dcard, .wcard, .goal, .mitem, .mcard, .editor, .wimport, .witem, .facts,
+  .login-card, .today-card, .tool-card, .kp-group, .wordlist, .pop, .ttip, .pilot-badge.floating, .bb-preview) { border-color: transparent; }
+body:not(.exam) .facts { background: var(--bg); gap: 2px; }
+body:not(.exam) :is(.score-form, .rv-next, .advice li, .dom, .rtile) { border-color: transparent; background: var(--tint); }
+body:not(.exam) .wordlist .witem + .witem { box-shadow: none; }
+body:not(.exam) .witem:hover { background: var(--tint); }
+/* 分割线：换成间距和明度 */
+body:not(.exam) :is(.sec-block, .pf-q, .rv-body, .menu .pilot-badge) { border-top-color: transparent; }
+body:not(.exam) .wtabs { border-bottom: 0; gap: 2px; padding: 3px; background: var(--fill); border-radius: 12px; width: fit-content; }
+body:not(.exam) .wtabs [role=tab] { border-bottom: 0; border-radius: 9px; min-height: 38px; }
+body:not(.exam) .wtabs [role=tab][aria-selected=true] { background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+body:not(.exam) .official ul, body:not(.exam) .official li + li { border-top: 0; }
+body:not(.exam) .wpick { border-top: 0; }
+body:not(.exam) .wpick li { border-bottom: 0; }
+body:not(.exam) .wpick li + li { margin-top: 2px; }
+body:not(.exam) .xl-lang + .xl-lang { border-top: 0; margin-top: 12px; }
+body:not(.exam) .mnote { border-left: 0; padding-left: 12px; background: var(--tint); border-radius: 8px; padding: 8px 12px; }
+body:not(.exam) .topnav > a.nav-util:not(.nav-util + .nav-util)::before,
+body:not(.exam) .topnav .pilot-badge:has(.pilot-in)::before { background: var(--fill); }
+/* 次要按钮、胶囊：浅底、无边框 */
+body:not(.exam) :is(.btn:not(.primary), .pager button, .search button:not(.primary), .steps button, .lang, .del, .ghost,
+  .pf-actions button:not(.primary), .pilot-badge .pilot-out, .pilot-badge .pilot-in, .pill-group button, .pf-opt, .suggest button) {
+  border-color: transparent; background: var(--field);
+}
+body:not(.exam) :is(.btn:not(.primary), .pager button, .search button:not(.primary), .steps button, .lang,
+  .pf-actions button:not(.primary), .pilot-badge .pilot-out, .pill-group button, .pf-opt, .suggest button):hover:not(:disabled) {
+  border-color: transparent; background: var(--field-hover);
+}
+body:not(.exam) .del:hover:not(:disabled) { border-color: transparent; }
+body:not(.exam) .del.add-btn { border-color: transparent; background: var(--accent-bg); }
+body:not(.exam) .del.add-btn:hover:not(:disabled) { border-color: transparent; background: color-mix(in oklab, var(--accent-bg), var(--accent) 10%); }
+body:not(.exam) .del.add-btn:disabled { background: var(--ok-bg); }
+body:not(.exam) .goal.done .go { border-color: transparent; background: var(--accent-bg); }
+body:not(.exam) :is(.meta span, .chips li, .level-tag, .lvl) { border-color: transparent; background: var(--field); }
+body:not(.exam) .meta .draft { background: var(--bad-bg); }
+body:not(.exam) .level-tag.ok { background: var(--ok-bg); } body:not(.exam) .level-tag.warn { background: var(--warn-bg); } body:not(.exam) .level-tag.bad { background: var(--bad-bg); }
+body:not(.exam) :is(.hf-tag, .prio) { border-color: transparent; background: var(--accent-bg); }
+/* 选中状态：靠底色，不靠描边 */
+body:not(.exam) .pill-group button[aria-pressed=true], body:not(.exam) .pf-opt:has(input:checked) { background: var(--accent-bg); color: var(--accent); box-shadow: none; }
+body:not(.exam) .xl-seg { border: 0; padding: 2px; gap: 2px; background: var(--fill); border-radius: 9px; }
+body:not(.exam) .xl-seg button { border-radius: 7px; }
+body:not(.exam) .xl-seg button + button { border-left: 0; }
+body:not(.exam) .xl-seg button[aria-pressed=true] { background: var(--paper); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+body:not(.exam) :is(.choice, .rv-choices li) { border-color: transparent; background: var(--field); }
+body:not(.exam) :is(.choice.right, .rv-choices li.right) { background: var(--ok-bg); }
+body:not(.exam) :is(.choice.wrong, .rv-choices li.wrong) { background: var(--bad-bg); }
+body:not(.exam) .choice.picked { background: var(--accent-bg); }
+/* 输入框：凹进去一层的浅底；悬停再深一点；聚焦出蓝色光圈 */
+body:not(.exam) :is(select, input[type=text], input[type=number], input[type=date], input[type=password], input[type=email], input:not([type]), textarea, .wfilter) {
+  border-color: transparent; background-color: var(--field);
+}
+body:not(.exam) :is(select, input[type=text], input[type=number], input[type=date], input[type=password], input[type=email], input:not([type]), textarea, .wfilter):hover:not(:focus) {
+  border-color: transparent; background-color: var(--field-hover);
+}
+body:not(.exam) :is(select, input, textarea, .wfilter):focus-visible { background-color: var(--paper); }
+/* 拖放区：凹进去的浅底代替虚线框 */
+body:not(.exam) .drop { border-color: transparent; background: var(--field); }
+
+/* ---- 2. 深色模式：正文字重减一档（400→350，600→540，700→640） ---- */
+:root[data-theme=dark] body:not(.exam) { font-weight: 350; }
+:root[data-theme=dark] body:not(.exam) :is(b, strong, th, dt, h3, .btn, button, .brand) { font-weight: 540; }
+:root[data-theme=dark] body:not(.exam) :is(h1, h2, .page-title, .hero-stats b, .kp-num) { font-weight: 640; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) body:not(.exam) { font-weight: 350; }
+  :root:not([data-theme=light]) body:not(.exam) :is(b, strong, th, dt, h3, .btn, button, .brand) { font-weight: 540; }
+  :root:not([data-theme=light]) body:not(.exam) :is(h1, h2, .page-title, .hero-stats b, .kp-num) { font-weight: 640; }
+}
+
+/* ---- 3. 水墨晕染：Ink.reveal() 把文字拆成 .ink-c，逐个从模糊到清楚 ---- */
+.ink-c { display: inline; animation: ink .52s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * var(--ink-step, 24ms)); }
+@keyframes ink { from { opacity: 0; filter: blur(5px); } 60% { opacity: 1; } to { opacity: 1; filter: blur(0); } }
+
+/* ---- 4. 展开收起：<details> 高度平滑过渡（支持的浏览器才有，其余照常瞬开） ---- */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.exam) { interpolate-size: allow-keywords; }
+  body:not(.exam) details::details-content {
+    block-size: 0; overflow: clip; opacity: 0;
+    transition: block-size .32s var(--ease-out), opacity .2s ease-out, content-visibility .32s allow-discrete;
+  }
+  body:not(.exam) details[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* ---- 5. 动效分性格 ---- */
+/* 拖拽：进入拖放区立刻变色，不做过渡 */
+body:not(.exam) :is(.drop, .drop.over) { transition: none !important; }
+/* 反馈类（切换、加入）：按下快、松开 Q 弹 */
+body:not(.exam) :is(.pill-group button, .seg button, .xl-seg button, .wtabs [role=tab], .del.add-btn, .pf-opt, .steps button) {
+  transition: background-color .15s, color .15s, box-shadow .15s, transform .42s var(--ease-spring);
+}
+body:not(.exam) :is(.pill-group button, .seg button, .xl-seg button, .wtabs [role=tab], .del.add-btn, .pf-opt, .steps button):active:not(:disabled) {
+  transform: scale(.94); transition-duration: .15s, .15s, .15s, .08s;
+}
+/* 刚加入单词本：弹一下 */
+@media (prefers-reduced-motion: no-preference) {
+  .just-added { animation: spring-pop .5s var(--ease-spring); }
+  @keyframes spring-pop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-c { animation: none; }
+}

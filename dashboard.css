@@ -291,3 +291,18 @@ a.kp-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px;
 .perf-intro { margin: -8px 0 10px; }
 .perf-toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; margin: 0 0 16px; }
 #perf .dcard { scroll-margin-top: 12px; }
+
+/* ---- 精修细节（见 style.css 末尾）：去掉边框和分割线，靠明度分层 ---- */
+body:not(.exam) .dom[open] summary { border-bottom: 0; }
+body:not(.exam) .skill-list li { border-bottom: 0; }
+body:not(.exam) .skill-list li + li { margin-top: 2px; }
+body:not(.exam) .dtable th, body:not(.exam) .dtable td { border-bottom: 0; }
+body:not(.exam) .dtable tbody tr:nth-child(odd) td { background: var(--tint); }
+body:not(.exam) .dtable tbody tr td:first-child { border-radius: 8px 0 0 8px; }
+body:not(.exam) .dtable tbody tr td:last-child { border-radius: 0 8px 8px 0; }
+body:not(.exam) :is(.chart .empty, .pace .empty, #report .empty) { border: 0; background: var(--tint); }
+body:not(.exam) .onboard { border-left: 0; background: var(--accent-bg); }
+body:not(.exam) .home .kp-target input[type=number] { border-color: transparent; background: transparent; }
+body:not(.exam) .home .kp-target input[type=number]:hover { border-color: transparent; background: var(--field); }
+body:not(.exam) .home .kp-target input[type=number]:focus { border-color: transparent; background: var(--field); }
+body:not(.exam) .lvl { border-color: transparent; }
