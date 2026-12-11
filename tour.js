@@ -125,7 +125,7 @@ window.Tour = (() => {
     card.querySelector('#tour-title').textContent = t(s.title);
     card.querySelector('#tour-text').textContent = t(s.text);
     card.querySelector('.tour-prev').hidden = i === 0;
-    card.querySelector('.tour-next').textContent = i === n - 1 ? t('完成') : t('下一步');
+    card.querySelector('.tour-next').textContent = i === n - 1 ? t('完成') : t('继续');
     card.querySelectorAll('.tour-dots i').forEach((d, j) => d.classList.toggle('on', j === i));
     const opening = MOBILE.matches && setDrawer(true);
     // 抽屉滑出要 0.4 秒，等它到位再量位置；抽屉打开时会抢焦点，量完再把焦点放回卡片
