@@ -173,7 +173,7 @@ window.UI = (() => {
       pop.append(p, row);
       document.body.appendChild(pop);
       place(pop, anchor, 10);
-      requestAnimationFrame(() => pop.classList.add('on'));
+      requestAnimationFrame(() => { place(pop, anchor, 10); pop.classList.add('on'); });
       const done = (v) => {
         if (openConfirm !== done) return;
         openConfirm = null;
@@ -191,7 +191,8 @@ window.UI = (() => {
       no.addEventListener('click', () => done(false));
       yes.addEventListener('click', () => done(true));
       openConfirm = done;
-      setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', key, true); }, 0);
+      document.addEventListener('keydown', key, true);
+      setTimeout(() => document.addEventListener('pointerdown', outside, true), 0); // 等这次点击结束，免得一打开就被当成点外面
       no.focus({ preventScroll: true });
     });
   }
@@ -493,6 +494,39 @@ window.UI = (() => {
     return api;
   }
 
+  // 第一次用到某个控件时的小提示（每个提示每个账号只出现一次，记在 sat-tips-v1，换人登录时跟着 pilot.js 一起收起）。
+  // UI.hint(target, { key, text }) → 关掉后 resolve。已经看过、或目标不在页面上时直接 resolve(false)
+  const TIPS_KEY = 'sat-tips-v1';
+  const seenTips = () => { try { return JSON.parse(localStorage.getItem(TIPS_KEY)) || {}; } catch { return {}; } };
+  function hint(target, { key, text, title = '' } = {}) {
+    return new Promise((resolve) => {
+      if (!target || !visible(target) || seenTips()[key] || document.querySelector('.ui-hint, .tour-layer')) { resolve(false); return; }
+      const pop = el('div', 'ui-pop ui-hint');
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', title || t('提示'));
+      if (title) pop.appendChild(el('p', 'ui-hint-title', title));
+      pop.appendChild(el('p', 'ui-pop-text', text));
+      const row = el('div', 'ui-pop-row');
+      const okBtn = el('button', 'ui-btn ui-primary', t('知道了')); okBtn.type = 'button';
+      row.appendChild(okBtn); pop.appendChild(row);
+      document.body.appendChild(pop);
+      place(pop, target, 10);
+      // 字体和换行稳定后再量一次，免得卡片宽度变了伸出屏幕
+      requestAnimationFrame(() => { place(pop, target, 10); pop.classList.add('on'); });
+      const close = () => {
+        const s = seenTips(); s[key] = Date.now();
+        try { localStorage.setItem(TIPS_KEY, JSON.stringify(s)); } catch { /* 存不下就下次再提示 */ }
+        removeEventListener('resize', move); document.removeEventListener('keydown', esc, true);
+        pop.remove(); resolve(true);
+      };
+      const move = () => place(pop, target, 10);
+      const esc = (e) => { if (e.key === 'Escape') close(); };
+      okBtn.addEventListener('click', close);
+      addEventListener('resize', move);
+      document.addEventListener('keydown', esc, true);
+    });
+  }
+
   // 提交时检查整张表里的字段；有错就把焦点放到第一个错的框上。全部没问题返回 true
   function validate(form) {
     let first = null;
@@ -535,5 +569,5 @@ window.UI = (() => {
     });
   });
 
-  return { tip, toast, undo, alert, clearAlert, confirm, modal, field, validate, segment, autocomplete, dropzone, fieldOf: (input) => fields.get(input) };
+  return { tip, toast, undo, alert, clearAlert, confirm, modal, field, validate, segment, autocomplete, dropzone, hint, fieldOf: (input) => fields.get(input) };
 })();
