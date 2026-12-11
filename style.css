@@ -1031,3 +1031,16 @@ body:not(.exam) :is(.pill-group button, .seg button, .xl-seg button, .wtabs [rol
 }
 /* 深浅色切换时整页淡入淡出（theme.js 用 View Transitions），不做位移 */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease-out; }
+
+/* ---- 品牌：KnowPath 图标 + 原字体的 SAT；深色模式换反色图标 ---- */
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand-logo { display: block; height: 40px; width: auto; }
+.brand-dark { display: none; }
+:root[data-theme=dark] .brand-light { display: none; }
+:root[data-theme=dark] .brand-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .brand-light { display: none; }
+  :root:not([data-theme=light]) .brand-dark { display: block; }
+}
+.login-brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-serif); }
+.login-brand .brand-logo { height: 60px; }
