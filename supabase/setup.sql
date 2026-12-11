@@ -279,15 +279,15 @@ drop trigger if exists pilot_language_events_stamp on public.pilot_language_even
 create trigger pilot_language_events_stamp before insert on public.pilot_language_events
   for each row execute function public.stamp_pilot_attempt();
 
--- 11. 数据完整性（2026-12-11）
--- 11a. pilot_attempts：查词次数只在做题页量。没量过（模考）存 null，不当成 0
+-- 12. 数据完整性（2026-12-11）
+-- 12a. pilot_attempts：查词次数只在做题页量。没量过（模考）存 null，不当成 0
 alter table public.pilot_attempts alter column vocabulary_lookup_count drop default;
 alter table public.pilot_attempts alter column vocabulary_lookup_count drop not null;
 -- 重做一道还没做对的错题记成 source = 'review'（错题复习记录），和普通练习分开
 alter table public.pilot_attempts drop constraint if exists pilot_attempts_source_check;
 alter table public.pilot_attempts add constraint pilot_attempts_source_check check (source in ('practice', 'mock', 'review'));
 
--- 11b. 试点模考成绩：每次交卷一行，只追加。
+-- 12b. 试点模考成绩：每次交卷一行，只追加。
 -- 不存估分（估分没校准过）：只存每科每个模块答对几道、第二模块走哪条路线、题目顺序。
 -- 逐题作答在 pilot_attempts 里（source = 'mock'，set_id = 这一行的 id）。
 create table if not exists public.pilot_mock_results (
@@ -319,7 +319,7 @@ drop trigger if exists pilot_mock_results_stamp on public.pilot_mock_results;
 create trigger pilot_mock_results_stamp before insert on public.pilot_mock_results
   for each row execute function public.stamp_pilot_attempt();
 
--- 11c. 试点单词本记录：只追加。加词、删词、改释义、单词和错题的关联都是一行，
+-- 12c. 试点单词本记录：只追加。加词、删词、改释义、单词和错题的关联都是一行，
 -- 同一个词按时间顺序重放，最后一行决定现在的状态（换设备时用它恢复单词本）。
 -- 旧的 user_words 表（第 4 部分）不用了，保留不删。
 create table if not exists public.pilot_vocab_events (
@@ -349,7 +349,7 @@ drop trigger if exists pilot_vocab_events_stamp on public.pilot_vocab_events;
 create trigger pilot_vocab_events_stamp before insert on public.pilot_vocab_events
   for each row execute function public.stamp_pilot_attempt();
 
--- 11d. 学习设置：每人一行（考试日期、目标分、学习目标、自己填的正式成绩）。
+-- 12d. 学习设置：每人一行（考试日期、目标分、学习目标、自己填的正式成绩）。
 -- 和 user_preferences 一样：以修改时间（浏览器时间，不能超过服务器时间）较新的一边为准。
 create table if not exists public.user_study_settings (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
@@ -377,7 +377,7 @@ drop trigger if exists user_study_settings_stamp on public.user_study_settings;
 create trigger user_study_settings_stamp before insert or update on public.user_study_settings
   for each row execute function public.stamp_user_preferences();
 
--- 11e. 触发器函数固定 search_path（Supabase 安全检查的建议）
+-- 12e. 触发器函数固定 search_path（Supabase 安全检查的建议）
 alter function public.stamp_pilot_attempt() set search_path = public;
 alter function public.touch_mock_test() set search_path = public;
 alter function public.stamp_user_preferences() set search_path = public;

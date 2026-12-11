@@ -116,7 +116,7 @@ select count(*) from public.pilot_language_events;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select event, language from public.pilot_language_events;
 
--- ===== 第 11 部分（数据完整性）：用断言写，任何一条不符合预期都会报错停下，最后打印 ALL INTEGRITY RLS CHECKS PASSED =====
+-- ===== 第 12 部分（数据完整性）：用断言写，任何一条不符合预期都会报错停下，最后打印 ALL INTEGRITY RLS CHECKS PASSED =====
 \set ON_ERROR_STOP 1
 reset role;
 create or replace function pg_temp.expect_fail(sql text, what text) returns void language plpgsql as $$
@@ -129,14 +129,14 @@ begin if not coalesce(cond, false) then raise exception 'check failed: %', what;
 grant execute on all functions in schema pg_temp to authenticated;
 set role authenticated;
 
--- 11a. 查词次数可以是 null；source = 'review' 合法，别的值不合法
+-- 12a. 查词次数可以是 null；source = 'review' 合法，别的值不合法
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 insert into public.pilot_attempts (id,question_id,source,is_correct) values ('11111111-0000-0000-0000-0000000000a1','m-2','mock',true);
 insert into public.pilot_attempts (id,question_id,source,is_correct,vocabulary_lookup_count) values ('11111111-0000-0000-0000-0000000000a2','m-1','review',true,2);
 select pg_temp.expect((select vocabulary_lookup_count is null from public.pilot_attempts where id='11111111-0000-0000-0000-0000000000a1'), 'missing lookup count stays null');
 select pg_temp.expect_fail($$insert into public.pilot_attempts (id,question_id,source,is_correct) values (gen_random_uuid(),'m-1','other',true)$$, 'unknown source');
 
--- 11b. 模考成绩
+-- 12b. 模考成绩
 insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count,created_at)
   values ('22222222-0000-0000-0000-000000000001','diagnostic-math.json','diagnostic','{"math":{"c1":1,"n1":2}}','[{"q":"m-1","sec":"math","mod":"m1","n":1},{"q":"m-2","sec":"math","mod":"m1","n":2}]',2,1,'2026-12-01');
 insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count)
@@ -153,7 +153,7 @@ select pg_temp.expect((select count(*) = 0 from public.pilot_mock_results), 'P02
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
 select pg_temp.expect_fail($$insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count) values (gen_random_uuid(),'x','full','{}','[{"q":"a"}]',1,0)$$, 'inactive pilot writes mock result');
 
--- 11c. 单词本记录
+-- 12c. 单词本记录
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 insert into public.pilot_vocab_events (id,action,word,en) values ('33333333-0000-0000-0000-000000000001','add','candid','frank');
 insert into public.pilot_vocab_events (id,action,word,question_id) values (gen_random_uuid(),'link','candid','m-1');
@@ -164,7 +164,7 @@ select pg_temp.expect((select count(*) = 0 from public.pilot_vocab_events), 'P02
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
 select pg_temp.expect_fail($$insert into public.pilot_vocab_events (id,action,word) values (gen_random_uuid(),'add','x')$$, 'inactive pilot writes vocab');
 
--- 11d. 学习设置
+-- 12d. 学习设置
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 insert into public.user_study_settings (exam_date,target_score,goals,scores,updated_at) values ('2027-03-06',1450,'{"daily":[]}','[{"id":"s1","rw":700,"math":720}]','2099-01-01');
 select pg_temp.expect((select updated_at <= now() from public.user_study_settings), 'future updated_at clamped to server time');
