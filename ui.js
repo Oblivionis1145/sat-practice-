@@ -561,11 +561,11 @@ window.UI = (() => {
       const { uploaded, backlog, failed, pending } = e.detail || {};
       if (failed && navigator.onLine) {
         // 连续三次都传不上去才提示，偶尔一次网络抖动不打扰
-        if (++fails >= 3) alert(t('有 {n} 条做题记录还没上传。它们保存在这台设备上，网站会自动重试。', { n: pending }), { tone: 'error', id: SYNC });
+        if (++fails >= 3) alert(t('有 {n} 条学习记录还没上传。它们保存在这台设备上，网站会自动重试。', { n: pending }), { tone: 'error', id: SYNC });
         return;
       }
       if (uploaded || !pending) { fails = 0; clearAlert(SYNC); }
-      if (backlog) toast(t('已上传 {n} 条离线时保存的做题记录。', { n: backlog }));
+      if (backlog) toast(t('已上传 {n} 条离线时保存的学习记录。', { n: backlog }));
     });
   });
 

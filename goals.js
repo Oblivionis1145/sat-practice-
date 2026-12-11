@@ -69,8 +69,10 @@ window.Goals = (() => {
     const c = read(CFG_KEY, null);
     return c && c.daily && c.weekly ? c : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
   }
-  function saveConfig(c) { write(CFG_KEY, c); }
-  function resetConfig() { write(CFG_KEY, DEFAULT_CONFIG); }
+  // 试点学生登录时，学习目标跟着学习设置一起同步到云端（pilot.js）
+  const touch = () => { try { window.Pilot?.touchSettings?.(); } catch { /* 忽略 */ } };
+  function saveConfig(c) { write(CFG_KEY, c); touch(); }
+  function resetConfig() { write(CFG_KEY, DEFAULT_CONFIG); touch(); }
 
   // 目标的显示名称和单位：内置项目用 METRICS，自定义目标用自己的 name/unit
   function info(goal) {

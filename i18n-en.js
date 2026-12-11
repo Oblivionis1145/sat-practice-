@@ -854,8 +854,8 @@ window.I18N_EN = {
   '成绩已保存。': 'Score saved.',
   '网络已断开。做题记录会先保存在这台设备上，联网后自动上传。': 'You’re offline. Your answers are saved on this device and will upload when you’re back online.',
   '网络已断开。做题记录会保存在这台设备上；查词和扫描版 PDF 识别需要联网。': 'You’re offline. Your answers are saved on this device. Word lookups and scanned-PDF recognition need a connection.',
-  '有 {n} 条做题记录还没上传。它们保存在这台设备上，网站会自动重试。': '{n} answers haven’t uploaded yet. They’re saved on this device and the site will keep retrying.',
-  '已上传 {n} 条离线时保存的做题记录。': 'Uploaded {n} answers saved while you were offline.',
+  '有 {n} 条学习记录还没上传。它们保存在这台设备上，网站会自动重试。': '{n} study records haven’t uploaded yet. They’re saved on this device and the site will keep retrying.',
+  '已上传 {n} 条离线时保存的学习记录。': 'Uploaded {n} study records saved while you were offline.',
   // ---------- 表单字段（ui.js） ----------
   '（可不填）': ' (optional)',
   '显示密码': 'Show password',
@@ -878,7 +878,7 @@ window.I18N_EN = {
   '正在读取…': 'Reading…',
   '读取完成，请在下面勾选要加入的单词。': 'Done. Tick the words you want to add below.',
   '可以是单词表（每行「单词 词性 释义」），也可以是一篇文章：网站会把单词挑出来，你勾选后加入。文件只在你的浏览器里读取。': 'A word list (one “word, part of speech, meaning” per line) or an article: the site picks out the words and you tick the ones to add. The file is read only in your browser.',
-  '单词本现在存在这台设备的浏览器里，换设备或清空浏览器数据后不会保留。': 'Your word book is stored in this browser on this device. It won’t carry over to another device or survive clearing browser data.',
+  '没有登录账号时，单词本只存在这台设备的浏览器里，清空浏览器数据后不会保留。': 'Without signing in, your word book is stored only in this browser on this device, and clearing browser data removes it.',
   // ---------- 导览和第一次提示（tour.js） ----------
   '看板': 'Dashboard',
   '今天该做什么：最多三个任务、最需要提高的技能；数据够了以后，这里也会显示你的水平。': 'What to do today: up to three tasks and the skills that need the most work. Once there is enough data, your level shows here too.',
@@ -942,7 +942,7 @@ window.I18N_EN = {
   '题目里的单词': 'Vocabulary from your questions',
   '做题时双击英文单词就能查，卡住你的词可以存进单词本。': 'Double-click any English word while practising to look it up, and save the ones that tripped you up.',
   '自适应模考': 'Adaptive mock tests',
-  '按正式规则计时，第二模块按表现变难或变易，结束给出估分。': 'Official timing, an adaptive second module, and an estimated score at the end.',
+  '按正式规则计时，第二模块按表现变难或变易，结束显示每部分答对多少题。': 'Official timing, an adaptive second module, and your correct count for each section at the end.',
   '按你的节奏': 'Your pace, your language',
   '界面语言和解析语言分开设置，每天、每周的目标自己调。': 'Set the interface and explanation languages separately, and adjust your own daily and weekly goals.',
   '真实界面': 'Real screens',
@@ -957,4 +957,9 @@ window.I18N_EN = {
   '直接去练习 →': 'Go straight to practice →',
   '官方免费资源：': 'Free official resources: ',
   '本站与 College Board 无关。SAT 是 College Board 的注册商标。': 'KnowPath is not affiliated with College Board. SAT is a registered trademark of College Board.',
+  // ---------- 不显示估分（2026-12-11） ----------
+  '网站模考只显示答对题数，不估分。': 'Practice tests on this site show how many you got right, not an estimated score.',
+  '成绩': 'Score',
+  '添加一次正式考试或 Bluebook 成绩后显示还差多少。': 'Add an official or Bluebook score to see how far you are from your target.',
+  '{s} 答对': '{s} correct',
 };

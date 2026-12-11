@@ -16,6 +16,11 @@
   const on = (id, ev, fn) => $(id)?.addEventListener(ev, fn);
   const PERF = !!$('perf');
   const incDemo = () => !!$('inc-demo')?.checked;
+  // 网站模考和诊断的估分没有校准过，默认不显示（supabase-config.js 的 SAT_FLAGS）。只显示答对题数和学生自己填的真实成绩
+  const SHOW_EST = !!window.SAT_FLAGS?.showScoreEstimates;
+  // 一次网站模考 / 诊断里某一科答对几道、一共几道（从逐题记录数，不用估分）
+  const countOf = (a, k) => { const rs = (a.detail || []).filter((d) => d.sec === k); return rs.length ? { ok: rs.filter((d) => d.ok).length, n: rs.length } : null; };
+  const countText = (a, k) => { const c = countOf(a, k); return c ? `${c.ok}/${c.n}` : '–'; };
 
   // ---------- 官方考试日期（College Board，2026-12 查询；2027 秋季以后为预计日期） ----------
   const OFFICIAL = [
@@ -54,7 +59,8 @@
 
   let cfg = read(KEY, {});
   cfg.scores ||= [];
-  const save = () => write(KEY, cfg);
+  // 考试日期、目标分、自己填的成绩：试点学生登录时同步到云端（pilot.js 的学习设置）
+  const save = () => { const ok = write(KEY, cfg); window.Pilot?.touchSettings?.(); return ok; };
 
   // ---------- 倒计时 ----------
   const nextOfficial = () => OFFICIAL.find((o) => parse(o.d) >= today());
@@ -96,6 +102,7 @@
   function allScores() {
     const inc = incDemo();
     const mine = cfg.scores.map((s) => ({ ...s, total: s.rw + s.math, official: s.kind === 'official' || s.kind === 'psat' }));
+    if (!SHOW_EST) return mine.sort((a, b) => a.date.localeCompare(b.date));
     const attempts = read('sat-mock-attempts-v1', []).filter((a) => a.scores && (inc || a.file !== 'demo.json'));
     const site = attempts.filter((a) => a.scores.reading_writing != null && a.scores.math != null)
       .map((a, i) => ({ id: 'site-' + a.at, date: ymd(new Date(a.at)), at: a.at, kind: a.diagnostic ? 'diagnostic' : 'site', note: a.title, rw: a.scores.reading_writing, math: a.scores.math, total: a.total, official: false, site: true, idx: i }));
@@ -581,7 +588,8 @@
     return read('sat-mock-attempts-v1', []).filter((a) => a.detail && (inc || a.file !== 'demo.json')).sort((a, b) => a.at - b.at);
   }
   const recsOfAttempt = (a) => (a.detail || []).map((d) => ({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, sec: d.time ?? null, section: d.sec, mod: d.mod, n: d.n, ans: d.ans }));
-  const secsOf = (a) => ['reading_writing', 'math'].filter((k) => a.scores?.[k] != null);
+  // 这次考了哪几科：看逐题记录（换设备拉回的模考没有估分）
+  const secsOf = (a) => ['reading_writing', 'math'].filter((k) => a.scores?.[k] != null || (a.detail || []).some((d) => d.sec === k));
   function renderReport() {
     const list = attemptsList();
     const box = $('report');
@@ -592,7 +600,7 @@
     }
     $('rep-pick').hidden = false;
     if (!list.some((a) => a.at === repAt)) repAt = list[list.length - 1].at;
-    $('rep-pick').innerHTML = list.slice().reverse().map((a) => `<option value="${a.at}"${a.at === repAt ? ' selected' : ''}>${escH(a.title)} · ${escH(fmtDate(ymd(new Date(a.at))))} · ${a.total ?? secsOf(a).map((k) => a.scores[k]).join(' / ')}</option>`).join('');
+    $('rep-pick').innerHTML = list.slice().reverse().map((a) => `<option value="${a.at}"${a.at === repAt ? ' selected' : ''}>${escH(a.title)} · ${escH(fmtDate(ymd(new Date(a.at))))} · ${SHOW_EST ? (a.total ?? secsOf(a).map((k) => a.scores[k]).join(' / ')) : secsOf(a).map((k) => countText(a, k)).join(' / ')}</option>`).join('');
     const i = list.findIndex((a) => a.at === repAt);
     const A = list[i];
     const P = list.slice(0, i).reverse().find((x) => secsOf(x).join() === secsOf(A).join()) || null;
@@ -601,7 +609,9 @@
     const tile = (label, cur, prev, sub) => `<div class="rtile"><p class="dlabel">${escH(label)}</p><p class="stat-num">${cur ?? '–'} ${delta(cur, prev)}</p>${sub ? `<p class="muted small">${sub}</p>` : ''}</div>`;
     const route = (k) => (A['route_' + k] ? escH(A['route_' + k] === 'm2_harder' ? t('第 2 模块：难') : t('第 2 模块：简单')) : '');
     let html = `<p class="muted small">${P ? escH(t('和上一次比：{n}（{d}）', { n: P.title, d: fmtDate(ymd(new Date(P.at))) })) : escH(t(A.diagnostic ? '这是第一次做这个诊断测试，以后重做就能和这次对比。' : '这是第一次模考，下次就能和这次对比。'))}</p>`;
-    html += `<div class="rtiles">${A.total != null ? tile(t('总分'), A.total, P?.total) : ''}${secsOf(A).map((k) => tile(secName(k), A.scores?.[k], P?.scores?.[k], route(k))).join('')}</div>`;
+    html += SHOW_EST
+      ? `<div class="rtiles">${A.total != null ? tile(t('总分'), A.total, P?.total) : ''}${secsOf(A).map((k) => tile(secName(k), A.scores?.[k], P?.scores?.[k], route(k))).join('')}</div>`
+      : `<div class="rtiles">${secsOf(A).map((k) => tile(t('{s} 答对', { s: secName(k) }), countText(A, k), null, route(k))).join('')}</div>`;
 
     // 按题型
     const domRows = DOMAINS.map((d) => ({ d, a: statOf(ra.filter((r) => r.domain === d.code)), p: statOf(rp.filter((r) => r.domain === d.code)) })).filter((x) => x.a.n);
@@ -842,7 +852,7 @@
     const attempts = read('sat-mock-attempts-v1', []);
     const answered = read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
     const diags = attempts.filter((a) => a.diagnostic);
-    const done = (k) => diags.some((a) => a.scores && a.scores[k] != null);
+    const done = (k) => diags.some((a) => secsOf(a).includes(k));
     const dm = done('math'), dr = done('reading_writing');
     // 和原来的「第一次来」提示一样：两科都做过、填过成绩、或者已经做了很多题（没做过诊断）就不再推荐
     const show = !cfg.hideOnboard && !cfg.scores.length && !(dm && dr) && !(!diags.length && answered >= 20);
@@ -872,7 +882,7 @@
     const latest = pts[pts.length - 1];
     const attempts = read('sat-mock-attempts-v1', []);
     // 只做了一科诊断，而且比最近的总分记录新
-    const one = attempts.filter((a) => a.diagnostic && a.total == null && a.scores).pop();
+    const one = SHOW_EST ? attempts.filter((a) => a.diagnostic && a.total == null && a.scores).pop() : null;
     if (one && (!latest || one.at > (latest.at || parse(latest.date).getTime() + 86399999))) {
       const k = one.scores.math != null ? 'math' : 'reading_writing';
       const v = one.scores[k];
@@ -887,10 +897,12 @@
     const num = $('ov-score'), sub = $('ov-score-sub');
     num.classList.toggle('none', !e);
     num.classList.toggle('range', !!(e && e.exact == null));
-    $('ov-label').textContent = t(e && e.exact != null ? '最近成绩' : '估计分数');
+    $('ov-label').textContent = t(e && e.exact != null ? '最近成绩' : SHOW_EST ? '估计分数' : '成绩');
     if (!e) {
-      num.textContent = t('还不能估分');
-      sub.innerHTML = `${escH(t('做完诊断测试或一次模考后显示。'))} <a href="performance.html#add-score">${escH(t('已经考过？添加成绩'))}</a>`;
+      num.textContent = t(SHOW_EST ? '还不能估分' : '还没有成绩');
+      sub.innerHTML = SHOW_EST
+        ? `${escH(t('做完诊断测试或一次模考后显示。'))} <a href="performance.html#add-score">${escH(t('已经考过？添加成绩'))}</a>`
+        : `${escH(t('网站模考只显示答对题数，不估分。'))} <a href="performance.html#add-score">${escH(t('已经考过？添加成绩'))}</a>`;
     } else if (e.section) {
       num.textContent = `${e.lo}–${e.hi}`;
       sub.textContent = t('只有{s}的诊断估分（每科 200–800）。再做另一科诊断就能估总分。', { s: secName(e.section) });
@@ -904,7 +916,7 @@
     if (document.activeElement !== $('target')) $('target').value = cfg.target || '';
     const gap = $('ov-gap');
     if (!cfg.target) gap.textContent = t('填一个目标分数，任务会按离目标的差距排。');
-    else if (!e || e.section) gap.textContent = t('估出总分后会显示还差多少。');
+    else if (!e || e.section) gap.textContent = t(SHOW_EST ? '估出总分后会显示还差多少。' : '添加一次正式考试或 Bluebook 成绩后显示还差多少。');
     else gap.textContent = cfg.target - e.mid > 0 ? t('还差约 {n} 分', { n: cfg.target - e.mid }) : t('已经达到目标，可以再定高一点');
 
     // 进度：从第一次总分记录到目标。只用真实的成绩记录，没有总分或目标就不显示
@@ -1138,6 +1150,8 @@
   if (PERF && location.hash === '#add-score') { $('score-form').hidden = false; $('sf-date').value = ymd(today()); requestAnimationFrame(() => $('score-form').scrollIntoView({ block: 'center' })); }
   if (PERF && location.hash === '#exam') $('exam-edit').open = true;
   renderAll();
+  // 换设备登录后，云端的记录和设置拉回来了：重新读一遍再画
+  addEventListener('sat:synced', () => { cfg = read(KEY, {}); cfg.scores ||= []; renderAll(); });
   if (hm) requestAnimationFrame(() => $('report-card').scrollIntoView({ block: 'start' }));
   if (openDom) requestAnimationFrame(() => $('dom-' + openDom)?.scrollIntoView({ block: 'start' }));
   // 题库加载后再算一次（补上以前练习记录的技能和难度）
