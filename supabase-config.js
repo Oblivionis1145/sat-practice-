@@ -10,3 +10,8 @@ window.SAT_SUPABASE = {
   // true：不允许访客，所有学生页面都要先登录。
   requireLogin: false,
 };
+
+// 功能开关（全站共用）。
+// showScoreEstimates：网站模考和诊断算出来的估分还没有用真实成绩校准过，先不显示（2026-12-11 Gary 决定）。
+// 只显示答对题数；学生自己填的正式考试 / Bluebook 成绩照常显示。
+window.SAT_FLAGS = { showScoreEstimates: false };

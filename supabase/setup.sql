@@ -278,3 +278,106 @@ grant select, insert on public.pilot_language_events to authenticated;
 drop trigger if exists pilot_language_events_stamp on public.pilot_language_events;
 create trigger pilot_language_events_stamp before insert on public.pilot_language_events
   for each row execute function public.stamp_pilot_attempt();
+
+-- 12. 数据完整性（2026-12-11）
+-- 12a. pilot_attempts：查词次数只在做题页量。没量过（模考）存 null，不当成 0
+alter table public.pilot_attempts alter column vocabulary_lookup_count drop default;
+alter table public.pilot_attempts alter column vocabulary_lookup_count drop not null;
+-- 重做一道还没做对的错题记成 source = 'review'（错题复习记录），和普通练习分开
+alter table public.pilot_attempts drop constraint if exists pilot_attempts_source_check;
+alter table public.pilot_attempts add constraint pilot_attempts_source_check check (source in ('practice', 'mock', 'review'));
+
+-- 12b. 试点模考成绩：每次交卷一行，只追加。
+-- 不存估分（估分没校准过）：只存每科每个模块答对几道、第二模块走哪条路线、题目顺序。
+-- 逐题作答在 pilot_attempts 里（source = 'mock'，set_id = 这一行的 id）。
+create table if not exists public.pilot_mock_results (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  test_file text not null check (length(test_file) between 1 and 80),
+  test_title text not null default '' check (length(test_title) <= 200),
+  kind text not null check (kind in ('full', 'diagnostic')),
+  -- { "reading_writing": { "route": "m2_harder" | "m2_easier" | null, "c1": 15, "n1": 27, "c2": 20, "n2": 27 }, ... }
+  sections jsonb not null check (jsonb_typeof(sections) = 'object'),
+  -- [{ "q": 题目 id, "sec": "math", "mod": "m1", "n": 1 }, ...] 交卷时的题目顺序
+  items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 300),
+  question_count integer not null check (question_count between 1 and 300),
+  correct_count integer not null check (correct_count >= 0 and correct_count <= question_count),
+  started_at timestamptz,                          -- 开始考试（浏览器时间）
+  created_at timestamptz not null default now(),   -- 交卷时间（浏览器时间）
+  received_at timestamptz not null default now()   -- 服务器收到的时间
+);
+create index if not exists pilot_mock_results_user_created on public.pilot_mock_results (user_id, created_at);
+alter table public.pilot_mock_results enable row level security;
+drop policy if exists "pilot inserts own mock results" on public.pilot_mock_results;
+create policy "pilot inserts own mock results" on public.pilot_mock_results
+  for insert to authenticated with check (user_id = auth.uid() and public.is_active_pilot());
+drop policy if exists "pilot reads own mock results, admin reads all" on public.pilot_mock_results;
+create policy "pilot reads own mock results, admin reads all" on public.pilot_mock_results
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+grant select, insert on public.pilot_mock_results to authenticated;
+drop trigger if exists pilot_mock_results_stamp on public.pilot_mock_results;
+create trigger pilot_mock_results_stamp before insert on public.pilot_mock_results
+  for each row execute function public.stamp_pilot_attempt();
+
+-- 12c. 试点单词本记录：只追加。加词、删词、改释义、单词和错题的关联都是一行，
+-- 同一个词按时间顺序重放，最后一行决定现在的状态（换设备时用它恢复单词本）。
+-- 旧的 user_words 表（第 4 部分）不用了，保留不删。
+create table if not exists public.pilot_vocab_events (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  action text not null check (action in ('add', 'remove', 'link', 'unlink')),
+  word text not null check (length(word) between 1 and 48),
+  pos text check (length(pos) <= 20),
+  en text check (length(en) <= 500),
+  zh text check (length(zh) <= 200),
+  example text check (length(example) <= 500),
+  question_id text check (length(question_id) <= 80),   -- link / unlink：单词是从哪道错题存的
+  source text not null default 'vocab' check (length(source) <= 30),
+  created_at timestamptz not null default now(),
+  received_at timestamptz not null default now()
+);
+create index if not exists pilot_vocab_events_user_created on public.pilot_vocab_events (user_id, created_at);
+alter table public.pilot_vocab_events enable row level security;
+drop policy if exists "pilot inserts own vocab events" on public.pilot_vocab_events;
+create policy "pilot inserts own vocab events" on public.pilot_vocab_events
+  for insert to authenticated with check (user_id = auth.uid() and public.is_active_pilot());
+drop policy if exists "pilot reads own vocab events, admin reads all" on public.pilot_vocab_events;
+create policy "pilot reads own vocab events, admin reads all" on public.pilot_vocab_events
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+grant select, insert on public.pilot_vocab_events to authenticated;
+drop trigger if exists pilot_vocab_events_stamp on public.pilot_vocab_events;
+create trigger pilot_vocab_events_stamp before insert on public.pilot_vocab_events
+  for each row execute function public.stamp_pilot_attempt();
+
+-- 12d. 学习设置：每人一行（考试日期、目标分、学习目标、自己填的正式成绩）。
+-- 和 user_preferences 一样：以修改时间（浏览器时间，不能超过服务器时间）较新的一边为准。
+create table if not exists public.user_study_settings (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  exam_date date,
+  target_score integer check (target_score between 400 and 1600 and target_score % 10 = 0),
+  goals jsonb check (goals is null or jsonb_typeof(goals) = 'object'),
+  -- [{ id, date, kind, rw, math, note }]：学生自己填的正式考试 / Bluebook / PSAT 成绩
+  scores jsonb not null default '[]' check (jsonb_typeof(scores) = 'array' and jsonb_array_length(scores) <= 200),
+  hide_onboard boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.user_study_settings enable row level security;
+drop policy if exists "read own study settings, admin reads all" on public.user_study_settings;
+create policy "read own study settings, admin reads all" on public.user_study_settings
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "insert own study settings" on public.user_study_settings;
+create policy "insert own study settings" on public.user_study_settings
+  for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "update own study settings" on public.user_study_settings;
+create policy "update own study settings" on public.user_study_settings
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+revoke delete on public.user_study_settings from anon, authenticated;
+grant select, insert, update on public.user_study_settings to authenticated;
+drop trigger if exists user_study_settings_stamp on public.user_study_settings;
+create trigger user_study_settings_stamp before insert or update on public.user_study_settings
+  for each row execute function public.stamp_user_preferences();
+
+-- 12e. 触发器函数固定 search_path（Supabase 安全检查的建议）
+alter function public.stamp_pilot_attempt() set search_path = public;
+alter function public.touch_mock_test() set search_path = public;
+alter function public.stamp_user_preferences() set search_path = public;

@@ -308,7 +308,8 @@
     // 试点账号登录时，同一条作答也放进上传队列（uid 是这条记录的唯一编号，防止重复上传）
     const now = Date.now();
     const uid = window.Pilot?.recordAttempt({
-      question_id: q.id, source: 'practice', section: q.section, domain: q.domain, skill: q.skill, difficulty: q.difficulty,
+      // 重做一道还没做对的错题记成 review（错题复习记录）
+      question_id: q.id, source: wasWrong ? 'review' : 'practice', section: q.section, domain: q.domain, skill: q.skill, difficulty: q.difficulty,
       selected_answer: picked == null ? null : String(picked).slice(0, 40), is_correct: correct, time_spent_seconds: sec,
       vocabulary_lookup_count: vl, attempt_kind: rec.tries > 1 ? 'retry' : 'original', set_id: SET_ID, created_at: new Date(now).toISOString(),
     }) || undefined;
@@ -316,8 +317,8 @@
     try {
       const log = JSON.parse(localStorage.getItem('sat-answers-v1') || '[]');
       log.push({ uid, id: q.id, domain: q.domain, skill: q.skill, diff: q.difficulty, ans: picked, ok: correct, t: now, sec, vl });
-      localStorage.setItem('sat-answers-v1', JSON.stringify(log.slice(-3000)));
-    } catch {}
+      localStorage.setItem('sat-answers-v1', JSON.stringify(log)); // 不再只留最近 3000 条：旧记录悄悄删掉会让统计少算
+    } catch { window.Pilot?.noteStorageFull?.(); console.warn('[practice] could not save this answer locally (storage full)'); }
     updateStats();
 
     $('submit').disabled = true;

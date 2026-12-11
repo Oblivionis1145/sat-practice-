@@ -836,4 +836,9 @@ window.I18N_EN = {
   '设置考试日期': 'Set exam date',
   '做完诊断或练够题以后，这里会显示你最弱的技能和学习观察（错因、英语阅读、答题节奏）。': 'After the diagnostics or some practice, your weakest skills and learning insights (mistake reasons, English reading, pacing) will show here.',
   '，': ', ',
+  // ---------- 不显示估分（2026-12-11） ----------
+  '网站模考只显示答对题数，不估分。': 'Practice tests on this site show how many you got right, not an estimated score.',
+  '成绩': 'Score',
+  '添加一次正式考试或 Bluebook 成绩后显示还差多少。': 'Add an official or Bluebook score to see how far you are from your target.',
+  '{s} 答对': '{s} correct',
 };
