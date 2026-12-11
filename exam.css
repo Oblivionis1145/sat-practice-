@@ -280,4 +280,4 @@ mark.ann:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; 
 .passage, .stem, .question { white-space: pre-line; }
 .passage u, .stem u, .question u { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .qfig { margin: 0 0 16px; }
-.qfig img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.qfig img { display: block; max-width: min(100%, 620px); max-height: 400px; width: auto; height: auto; margin: 0 auto; }
