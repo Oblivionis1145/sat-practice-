@@ -72,18 +72,42 @@
     const o = nextOfficial();
     return o ? { date: o.d, custom: false, o, auto: true } : null;
   }
+  const EXAM_HOUR = 8;
+  let cdTimer = 0;
+  const stopTick = () => { clearInterval(cdTimer); cdTimer = 0; };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  // ms 为 null 表示没有考试日期
+  function paintClock(ms) {
+    const set = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
+    if (ms === null) { set('cd-d', '–'); ['cd-h', 'cd-m', 'cd-s'].forEach((id) => set(id, '--')); return; }
+    const s = Math.floor(ms / 1000);
+    set('cd-d', String(Math.floor(s / 86400)));
+    set('cd-h', pad2(Math.floor(s / 3600) % 24));
+    set('cd-m', pad2(Math.floor(s / 60) % 60));
+    set('cd-s', pad2(s % 60));
+  }
   function renderCountdown() {
     const ex = examInfo();
     const sel = $('cd-official');
     sel.innerHTML = `<option value="">${t('选择官方考试日期…')}</option>` + OFFICIAL.filter((o) => parse(o.d) >= today())
       .map((o) => `<option value="${o.d}"${ex && ex.date === o.d ? ' selected' : ''}>${fmtDate(o.d)}${o.est ? ' ' + t('（预计）') : ''}</option>`).join('');
     $('cd-custom').value = ex?.custom ? ex.date : '';
-    if (!ex) { $('cd-days').textContent = '–'; $('cd-date').textContent = t('还没有考试日期'); return; }
-    const n = daysBetween(today(), parse(ex.date));
-    $('cd-days').textContent = n;
-    $('cd-label').textContent = n === 0 ? t('今天考试，加油！') : t('距离考试');
+    stopTick();
+    if (!ex) { paintClock(null); $('cd-label').textContent = t('距离考试'); $('cd-date').textContent = t('还没有考试日期'); return; }
+    // 按考试当天早上 8:00 开考倒数（College Board：7:45 入场，8:00 左右开考）
+    const p = parse(ex.date);
+    const start = new Date(p.getFullYear(), p.getMonth(), p.getDate(), EXAM_HOUR);
+    const tick = () => {
+      const ms = start - Date.now();
+      if (ms <= 0) { paintClock(0); $('cd-label').textContent = t('今天考试，加油！'); stopTick(); return; }
+      paintClock(ms);
+      $('cd-label').textContent = t('距离考试');
+    };
+    tick();
+    if (start > Date.now()) cdTimer = setInterval(tick, 1000);
     $('cd-date').textContent = fmtDate(ex.date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' })
-      + ' · ' + (ex.custom ? t('自定义日期') : ex.auto ? t('下一次官方考试') : t('官方考试')) + (ex.o?.est ? ' ' + t('（预计）') : '');
+      + ' · ' + (ex.custom ? t('自定义日期') : ex.auto ? t('下一次官方考试') : t('官方考试')) + (ex.o?.est ? ' ' + t('（预计）') : '')
+      + ' · ' + t('按早上 8:00 开考计算');
     let dl = '';
     if (ex.o?.reg) {
       const r = daysBetween(today(), parse(ex.o.reg));

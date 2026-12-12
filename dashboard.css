@@ -20,6 +20,11 @@
 .stat-num { margin: 4px 0; font-size: 34px; font-weight: 700; line-height: 1.15; }
 .stat-num input { font: inherit; width: 100%; max-width: 160px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; background: var(--bg); color: var(--ink); }
 .countdown p { margin-top: 2px; margin-bottom: 2px; }
+.cd-clock { display: flex; gap: 20px; align-items: flex-end; margin: 2px 0 6px; }
+.cd-unit { display: grid; gap: 2px; }
+.cd-num { font-size: 56px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cd-unit + .cd-unit .cd-num { font-size: 34px; font-weight: 600; color: var(--ink2); }
+.cd-cap { font-size: 13px; color: var(--muted); }
 .inline-edit { margin-top: 8px; font-size: 14px; }
 .inline-edit summary { cursor: pointer; color: var(--accent); }
 .inline-edit[open] { display: grid; gap: 8px; }
@@ -98,6 +103,9 @@
   .sf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
+  .cd-clock { gap: 14px; }
+  .cd-num { font-size: 44px; }
+  .cd-unit + .cd-unit .cd-num { font-size: 26px; }
   .compare-pick select { max-width: 100%; width: 100%; }
   .hero-num { font-size: 48px; }
 }
