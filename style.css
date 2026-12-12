@@ -555,7 +555,7 @@ body:not(.exam) .topnav a {
 body:not(.exam) .topnav a:hover { background: var(--fill); color: var(--ink); }
 body:not(.exam) .topnav a:active { background: var(--accent-bg); }
 body:not(.exam) .topnav a[aria-current] { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
   body:not(.exam) .top { position: relative; }
   body:not(.exam) .top .topnav { margin-left: -12px; }
 }
@@ -732,8 +732,8 @@ body:not(.exam) .topnav .pilot-badge .pilot-in.nav-item { font-size: inherit; }
 .topnav .pilot-badge:has(.pilot-in) { margin-left: 2px; position: relative; }
 .topnav .pilot-badge:not(:has(.pilot-in)) { margin-left: 8px; }
 
-/* 手机：品牌 + 语言 + 菜单按钮；所有入口在右侧抽屉里 */
-@media (max-width: 700px) {
+/* 手机，以及没有鼠标悬停的触屏设备（比如 iPad）：品牌 + 语言 + 菜单按钮；所有入口在右侧抽屉里，每一项都有文字 */
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
   /* 顶栏的毛玻璃会让 fixed 的抽屉跟着顶栏定位，手机上改用实底 */
   body:not(.exam) .top { z-index: auto; padding-top: 8px; padding-bottom: 8px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); flex-wrap: nowrap; }
   body:not(.exam) .top .lang { margin-left: auto; }
@@ -1201,3 +1201,42 @@ body.returning .st-hero > .st-wrap { display: none; }
 }
 :root[data-theme=dark] .hm :is(.hm-greet h1, .hm-num, .hm-next h2, .hm-head h2) { font-weight: 640; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .hm :is(.hm-greet h1, .hm-num, .hm-next h2, .hm-head h2) { font-weight: 640; } }
+
+/* ===============================================================
+   字体体系（2026-12-12）：标题和按钮用 Nunito（圆润），正文和数字用 Inter。
+   两个字体都放在本站 fonts/（只含拉丁字符的可变字体，共约 87 KB），不依赖 Google Fonts。
+   中文字符两种字体都没有，会落到系统中文字体（苹方 / 微软雅黑 / 思源黑体）。
+   只作用于普通页面；做题页和模考（body.exam）保持 Bluebook 的字体。
+   ====================================================================== */
+@font-face { font-family: 'KP Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(fonts/inter-latin-var.woff2) format('woff2-variations'), url(fonts/inter-latin-var.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'KP Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url(fonts/nunito-latin-var.woff2) format('woff2-variations'), url(fonts/nunito-latin-var.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+body:not(.exam) {
+  --font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
+  --font-ui: "KP Inter", var(--font-cjk), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: "KP Nunito", var(--font-cjk), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-num: "KP Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-ui);
+}
+/* 标题：Nunito。页面大标题 800，区块标题 700 */
+body:not(.exam) :is(h1, h2, .page-title, .sc-title, .login-brand) { font-family: var(--font-head); }
+body:not(.exam) :is(h1, .page-title) { font-weight: 800; }
+body:not(.exam) h2 { font-weight: 700; }
+body:not(.exam) h3 { font-family: var(--font-head); font-weight: 700; }
+/* 按钮：Nunito SemiBold */
+body:not(.exam) :is(.btn, button.btn, .ui-primary, .ui-btn, .hm-go, .kp-start) { font-family: var(--font-head); font-weight: 600; }
+/* 数据数字：Inter Bold，等宽 */
+body:not(.exam) :is(.hm-num, .kp-num, .hero-num, .stat-num, .dstat b, .gnum b) { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+/* 小号的大写标签不用圆体 */
+body:not(.exam) .hm .hm-kicker { font-family: var(--font-ui); }
+
+/* 触控区域至少 44px：顶栏图标、语言按钮、菜单和关闭按钮 */
+body:not(.exam) .topnav .nav-item { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+body:not(.exam) .top .lang { min-height: 44px; }
+body:not(.exam) .nav-burger, body:not(.exam) .nav-close { width: 44px; height: 44px; }
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+  body:not(.exam) .topnav .nav-item { width: auto; height: auto; min-height: 48px; }
+}
