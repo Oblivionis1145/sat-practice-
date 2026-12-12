@@ -88,6 +88,25 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
   s = await summaryOf(browser, { 'sat-answers-v1': n9.concat({ id: 'n9', ans: 'A', ok: true, t: T + 9 }) });
   check('10 questions: accuracy shown (7/10 = 70%)', s.firstTry.pct === 70, JSON.stringify(s.firstTry));
 
+  // 9. 下一步：有错题时一次最多复习 5 道
+  {
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: 'w' + i, domain: 'algebra', ans: 'B', ok: false, t: T + i }));
+    const ctx = await ctxWith(browser, { 'sat-answers-v1': many, 'sat-dashboard-v1': { hideOnboard: true, scores: [] } });
+    const p = await ctx.newPage(); await p.goto(BASE + 'index.html');
+    const a = await p.evaluate(() => Stats.nextAction());
+    check('next step: 12 mistakes → review a batch of 5', a.kind === 'review' && a.n === 5 && a.total === 12 && a.domain?.code === 'algebra', JSON.stringify(a));
+    const title = await p.textContent('#hm-next-t');
+    check('next step card shows the batch', /5/.test(title) && /12/.test(title), title);
+    await ctx.close();
+  }
+  {
+    const ctx = await ctxWith(browser, {});
+    const p = await ctx.newPage(); await p.goto(BASE + 'index.html');
+    const a = await p.evaluate(() => Stats.nextAction());
+    check('next step: no data → math diagnostic', a.kind === 'diagnostic' && a.section === 'math', JSON.stringify(a));
+    await ctx.close();
+  }
+
   // ---------- 真实流程 ----------
   // A. 在模考页把 Practice Test 1 四个模块都空着交卷
   {
@@ -110,7 +129,9 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
     check('UI blank test: summary 0 / — / 0', st.s.answered === 0 && st.s.firstTry.pct === null && st.s.toReview === 0);
     const q = Object.values(st.goals).reduce((a, d) => a + (d.questions || 0), 0);
     check('UI blank test: daily Questions goal not increased', q === 0, `questions ${q}`);
-    check('UI blank test: home stays in first-visit mode (no 98 / 0% / 98)', !(await p.evaluate(() => document.body.classList.contains('returning'))));
+    const home = await p.evaluate(() => ({ nums: [...document.querySelectorAll('#home-me .hm-num')].map((x) => x.textContent), note: document.querySelector('#home-me .hm-note')?.textContent || '' }));
+    check('UI blank test: home shows 0 / — / 0, not 98 / 0% / 98', home.nums.join() === '0,—,0', home.nums.join());
+    check('UI blank test: home explains the blank test', /98/.test(home.note), home.note);
     await p.goto(BASE + 'mistakes.html');
     await p.waitForTimeout(1500);
     const mis = await p.evaluate(() => document.body.innerText.match(/98/g)?.length || 0);

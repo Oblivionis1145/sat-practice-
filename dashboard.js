@@ -34,16 +34,7 @@
   ];
 
   // 考点：名称和在考试里的占比（College Board 公布的大约比例）
-  const DOMAINS = [
-    { code: 'information_and_ideas', short: '信息与观点', sec: 'reading_writing', name: '信息与观点', w: 0.26, qs: '12–14' },
-    { code: 'craft_and_structure', short: '写作手法', sec: 'reading_writing', name: '写作手法与结构', w: 0.28, qs: '13–15' },
-    { code: 'expression_of_ideas', short: '观点表达', sec: 'reading_writing', name: '观点表达', w: 0.20, qs: '8–12' },
-    { code: 'standard_english_conventions', short: '英语规范', sec: 'reading_writing', name: '标准英语规范', w: 0.26, qs: '11–15' },
-    { code: 'algebra', short: '代数', sec: 'math', name: '代数', w: 0.35, qs: '13–15' },
-    { code: 'advanced_math', short: '高级数学', sec: 'math', name: '高级数学', w: 0.35, qs: '13–15' },
-    { code: 'problem_solving_data_analysis', short: '数据分析', sec: 'math', name: '问题解决与数据分析', w: 0.15, qs: '5–7' },
-    { code: 'geometry_trigonometry', short: '几何三角', sec: 'math', name: '几何与三角', w: 0.15, qs: '5–7' },
-  ];
+  const DOMAINS = Stats.DOMAINS; // 题型列表在 stats.js，首页和看板共用
   // w：占这一科的比例，qs：每次考试大约几道题（College Board 公布的考试结构）
   const DOMAIN_LINK = (code) => 'practice.html#' + code.replace(/_/g, '-');
   const KIND_NAMES = { official: 'SAT 正式考试', bluebook: 'Bluebook 官方模考', psat: 'PSAT', other: '其他模考', site: '网站模考', diagnostic: '诊断测试' };
@@ -199,21 +190,7 @@
   // 能力分：按题目难度加权（Rasch 模型）。难题做对加分多，简单题做错扣分多。
   // 题目难度：简单 -1、中等 0、难 +1。用 MAP 估计（先验 N(0,1)），题少时分数会往 50 收一点，不会因为做对 2 道就显示满分。
   // 能力分 = 答对一道中等难度题的把握，0–100。
-  const DIFF_B = { easy: -1, medium: 0, hard: 1 };
-  function abilityOf(rs) {
-    if (!rs.length) return null;
-    let th = 0;
-    for (let k = 0; k < 30; k++) {
-      let g = -th, h = -1;
-      for (const r of rs) {
-        const p = 1 / (1 + Math.exp(-(th - (DIFF_B[r.diff] ?? 0))));
-        g += (r.ok ? 1 : 0) - p; h -= p * (1 - p);
-      }
-      const step = g / h; th -= step;
-      if (Math.abs(step) < 1e-6) break;
-    }
-    return Math.round(100 / (1 + Math.exp(-th)));
-  }
+  const abilityOf = Stats.abilityOf; // 公式在 stats.js
   function accuracy(recs) {
     const out = {};
     for (const d of DOMAINS) out[d.code] = statOf(recs.filter((r) => r.domain === d.code));
@@ -222,7 +199,7 @@
 
   // ---------- 答题节奏 ----------
   // 正式考试的平均节奏：阅读和写作 32 分钟 27 题 ≈ 71 秒；数学 35 分钟 22 题 ≈ 95 秒
-  const PACE = { reading_writing: 1920 / 27, math: 2100 / 22 };
+  const PACE = Stats.PACE;
   const QUAD = [
     { k: 'fastok', name: '又快又对', cls: 'q1' },
     { k: 'slowok', name: '对了但慢', cls: 'q2' },
