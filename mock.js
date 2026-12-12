@@ -498,6 +498,13 @@
       ...a, slim: true, detail: (a.detail || []).map((d) => ({ ...d, q: Object.fromEntries(SLIM_KEYS.filter((k) => d.q?.[k] != null).map((k) => [k, d.q[k]])) })),
     }));
   }
+  const blankAns = (a) => a == null || String(a).trim() === '';
+  // 学习目标「做题数」：模考里真正作答的题也算（空白不算；演示模考不算）
+  function logAnswered(result) {
+    if (!window.Goals || result.file === 'demo.json') return;
+    const n = result.detail.filter((d) => !blankAns(d.ans)).length;
+    if (n) Goals.log('questions', n);
+  }
   function finish() {
     stopTimer();
     const result = { title: test.title, file: test.file, at: Date.now(), startedAt: st.startedAt || null, scores: {}, detail: [], total: 0 };
@@ -527,8 +534,10 @@
       if (window.Goals) Goals.log('mocks');
       // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
       const progress = read('sat-progress-v1', {});
-      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
+      // 没作答的题不算做过、也不算做错（stats.js 的口径），不进错题本
+      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id) && !blankAns(d.ans)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
       write('sat-progress-v1', progress);
+      logAnswered(result);
     }
     localStorage.removeItem(STATE_KEY);
     st = null;
@@ -589,8 +598,10 @@
       recordPilot(result, read('sat-progress-v1', {})); // 先记上传，detail 里才有 uid
       write(ATTEMPTS_KEY, slimOld(attempts));
       const progress = read('sat-progress-v1', {});
-      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
+      // 没作答的题不算做过、也不算做错（stats.js 的口径），不进错题本
+      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id) && !blankAns(d.ans)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
       write('sat-progress-v1', progress);
+      logAnswered(result);
     }
     localStorage.removeItem(STATE_KEY);
     st = null;

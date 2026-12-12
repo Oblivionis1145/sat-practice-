@@ -51,6 +51,7 @@ window.I18N_EN = {
   '做一套模考': 'Take a practice test',
   '已做题数': 'Answered',
   '待复习错题': 'To review',
+  '首次正确率': 'First-try accuracy',
   '重做 {n} 道错题': 'Redo {n} missed questions',
   '{n} 道错题待复习': '{n} missed questions to review',
   '今日目标': "Today's goals",

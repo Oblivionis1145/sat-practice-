@@ -120,10 +120,11 @@
   function answerRecords() {
     const inc = incDemo();
     // 以前的练习记录没有存技能和难度，用题库补上
-    const recs = read('sat-answers-v1', []).map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
+    // 空白作答（模考里没答的题）不算：口径在 stats.js
+    const recs = (window.Stats ? Stats.realAnswers() : read('sat-answers-v1', [])).map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
     read('sat-mock-attempts-v1', []).forEach((a) => {
       if (!inc && a.file === 'demo.json') return;
-      (a.detail || []).forEach((d) => recs.push({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, t: a.at, src: 'mock', at: a.at, sec: d.time ?? null }));
+      (a.detail || []).forEach((d) => (window.Stats && Stats.blankRec(d, 'ans')) || recs.push({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, t: a.at, src: 'mock', at: a.at, sec: d.time ?? null }));
     });
     return recs.filter((r) => r.domain).map((r) => ({ ...r, section: SEC_OF[r.domain] }));
   }
@@ -761,8 +762,7 @@
     if (!known.length) add(t('还没有足够的做题记录来分析题型。每个题型至少做 3 道题后，这里会告诉你哪里最弱。') + ` <a href="section.html">${t('去练习')}</a>`);
 
     // 5. 错题
-    const progress = read('sat-progress-v1', {});
-    const wrong = Object.values(progress).filter((r) => r && r.lastCorrect === false).length;
+    const wrong = openMistakes().length;
     if (wrong) add(t('错题本里有 {n} 道题还没做对，每天先重做几道再做新题。', { n: wrong }) + ` <a href="practice.html#wrong">${t('去错题本')}</a>`);
 
     // ---------- 每日目标和每周计划 ----------
@@ -841,8 +841,8 @@
     const progress = read('sat-progress-v1', {});
     const fromMock = {};
     read('sat-mock-attempts-v1', []).forEach((a) => (a.detail || []).forEach((d) => { if (d.q?.id) fromMock[d.q.id] = d.q; }));
-    return Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false)
-      .map((id) => { const q = BANK[id] || fromMock[id] || {}; return { id, domain: q.domain, skill: q.skill }; });
+    const ids = window.Stats ? Stats.summary().review : Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false);
+    return ids.map((id) => { const q = BANK[id] || fromMock[id] || {}; return { id, domain: q.domain, skill: q.skill }; });
   }
   // 从错题里存进单词本、现在还在单词本里的词
   function mistakeWords() {
@@ -851,7 +851,7 @@
   }
   function diagState() {
     const attempts = read('sat-mock-attempts-v1', []);
-    const answered = read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
+    const answered = window.Stats ? Stats.summary().answers : read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
     const diags = attempts.filter((a) => a.diagnostic);
     const done = (k) => diags.some((a) => secsOf(a).includes(k));
     const dm = done('math'), dr = done('reading_writing');
@@ -967,7 +967,7 @@
     // 1. 错题：先重做几道。原因写清楚：一共几道没做对、哪个题型最多
     const mis = openMistakes();
     if (mis.length) {
-      const n = Math.min(3, mis.length);
+      const n = Math.min(5, mis.length); // 一次复习 5 道，不要求一次做完
       const cnt = {}; mis.forEach((m) => { if (m.domain) cnt[m.domain] = (cnt[m.domain] || 0) + 1; });
       const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
       const d = DOMAINS.find((x) => x.code === top);

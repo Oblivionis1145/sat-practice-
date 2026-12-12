@@ -21,6 +21,7 @@
 <script src="supabase-config.js"></script>
 <script src="pilot.js"></script>
 <script src="prefs.js"></script>
+<script src="stats.js"></script>
 </head>
 <body>
 <header class="top">
@@ -163,12 +164,11 @@
   if (en) $('why-text').textContent = '“Although … modest in size” signals a contrast, so the second half must mean the opposite of small. Cramped doesn’t fit.';
 
   // 做过题的人：首屏换成「欢迎回来」、三个数字和今日目标，故事照常在下面
-  const progress = read('sat-progress-v1', {});
-  const ids = Object.keys(progress);
-  const wrong = ids.filter((id) => !progress[id].lastCorrect).length;
-  if (ids.length) {
+  const S = Stats.summary();
+  const wrong = S.toReview;
+  if (S.answered) {
     document.body.classList.add('returning');
-    const rate = Math.round(((ids.length - wrong) / ids.length) * 100);
+    const rate = S.firstTry.pct == null ? '—' : S.firstTry.pct + '%';
     $('hero-title').textContent = t('欢迎回来');
     $('hero-sub').hidden = true;
     $('hero-tag').hidden = true;
@@ -176,7 +176,7 @@
     const stats = $('hero-stats');
     stats.hidden = false;
     stats.innerHTML = [
-      [ids.length, t('已做题数')], [rate + '%', t('正确率')], [wrong, t('待复习错题')],
+      [S.answered, t('已做题数')], [rate, t('首次正确率')], [wrong, t('待复习错题')],
     ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
     $('cta-main').textContent = t('继续练习');
     $('cta-main').href = 'practice.html';
