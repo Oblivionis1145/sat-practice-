@@ -20,6 +20,11 @@
 .stat-num { margin: 4px 0; font-size: 34px; font-weight: 700; line-height: 1.15; }
 .stat-num input { font: inherit; width: 100%; max-width: 160px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; background: var(--bg); color: var(--ink); }
 .countdown p { margin-top: 2px; margin-bottom: 2px; }
+.cd-clock { display: flex; gap: 20px; align-items: flex-end; margin: 2px 0 6px; }
+.cd-unit { display: grid; gap: 2px; }
+.cd-num { font-size: 56px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cd-unit + .cd-unit .cd-num { font-size: 34px; font-weight: 600; color: var(--ink2); }
+.cd-cap { font-size: 13px; color: var(--muted); }
 .inline-edit { margin-top: 8px; font-size: 14px; }
 .inline-edit summary { cursor: pointer; color: var(--accent); }
 .inline-edit[open] { display: grid; gap: 8px; }
@@ -98,6 +103,12 @@
   .sf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
+  .cd-clock { gap: 14px; }
+  .cd-num { font-size: 44px; }
+  .cd-unit + .cd-unit .cd-num { font-size: 26px; }
+  .home .cd-clock { gap: 16px; }
+  .home .cd-num { font-size: 56px; }
+  .home .cd-unit + .cd-unit .cd-num { font-size: 30px; }
   .compare-pick select { max-width: 100%; width: 100%; }
   .hero-num { font-size: 48px; }
 }
@@ -176,7 +187,13 @@
 
 /* 首屏 */
 .kp-hero { margin-bottom: 8px; }
-.kp-date { font-size: var(--fs-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
+.kp-cd { margin-bottom: 16px; }
+.kp-cd + .kp-date { margin-bottom: 14px; }
+.kp-cd[hidden] { display: none; }
+.kp-cd-lab { font-size: var(--fs-sub); color: var(--muted); }
+.home .cd-clock { gap: 24px; margin: 2px 0 0; }
+.home .cd-num { font-size: 72px; letter-spacing: -0.03em; color: var(--navy-text); }
+.home .cd-unit + .cd-unit .cd-num { font-size: 40px; color: var(--ink2); }: var(--fs-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
 .kp-date a { color: var(--accent); }
 body:not(.exam) .home .kp-title { font-size: var(--fs-large); line-height: 1.18; letter-spacing: -.015em; font-weight: 700; color: var(--navy-text); margin: 6px 0 18px; text-wrap: balance; }
 .kp-hero-act { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }

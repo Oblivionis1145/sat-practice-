@@ -40,6 +40,15 @@
 <main class="wrap dash home" id="home">
   <!-- 首屏：今天做什么 + 唯一的主按钮 -->
   <header class="kp-hero">
+    <div class="kp-cd" id="home-cd" hidden>
+      <p class="kp-cd-lab" id="home-cd-label">距离考试</p>
+      <div class="cd-clock" id="home-cd-clock" role="timer" aria-label="考试倒计时">
+        <div class="cd-unit"><span class="cd-num" data-u="d">–</span><span class="cd-cap">天</span></div>
+        <div class="cd-unit"><span class="cd-num" data-u="h">--</span><span class="cd-cap">小时</span></div>
+        <div class="cd-unit"><span class="cd-num" data-u="m">--</span><span class="cd-cap">分钟</span></div>
+        <div class="cd-unit"><span class="cd-num" data-u="s">--</span><span class="cd-cap">秒</span></div>
+      </div>
+    </div>
     <p class="kp-date" id="topline"></p>
     <h1 class="kp-title" id="hero-title">今天先做什么</h1>
     <div class="kp-hero-act">
