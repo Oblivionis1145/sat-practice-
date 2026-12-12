@@ -73,18 +73,30 @@
     return o ? { date: o.d, custom: false, o, auto: true } : null;
   }
   const EXAM_HOUR = 8;
-  let cdTimer = 0;
-  const stopTick = () => { clearInterval(cdTimer); cdTimer = 0; };
   const pad2 = (n) => String(n).padStart(2, '0');
-  // ms 为 null 表示没有考试日期
-  function paintClock(ms) {
-    const set = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
-    if (ms === null) { set('cd-d', '–'); ['cd-h', 'cd-m', 'cd-s'].forEach((id) => set(id, '--')); return; }
-    const s = Math.floor(ms / 1000);
-    set('cd-d', String(Math.floor(s / 86400)));
-    set('cd-h', pad2(Math.floor(s / 3600) % 24));
-    set('cd-m', pad2(Math.floor(s / 60) % 60));
-    set('cd-s', pad2(s % 60));
+  // 实时倒计时：root 里有 [data-u=d|h|m|s] 四个数字；按考试当天早上 8:00 开考倒数（College Board：7:45 入场，8:00 左右开考）
+  function runClock(root, label, ex) {
+    clearInterval(root._t); root._t = 0;
+    const set = (u, v) => { const el = root.querySelector(`[data-u="${u}"]`); if (el.textContent !== v) el.textContent = v; };
+    const paint = (ms) => {
+      if (ms === null) { set('d', '–'); ['h', 'm', 's'].forEach((u) => set(u, '--')); return; }
+      const sec = Math.floor(ms / 1000);
+      set('d', String(Math.floor(sec / 86400)));
+      set('h', pad2(Math.floor(sec / 3600) % 24));
+      set('m', pad2(Math.floor(sec / 60) % 60));
+      set('s', pad2(sec % 60));
+    };
+    if (!ex) { paint(null); label.textContent = t('距离考试'); return; }
+    const p = parse(ex.date);
+    const start = new Date(p.getFullYear(), p.getMonth(), p.getDate(), EXAM_HOUR);
+    const tick = () => {
+      const ms = start - Date.now();
+      if (ms <= 0) { paint(0); label.textContent = t('今天考试，加油！'); clearInterval(root._t); return; }
+      paint(ms);
+      label.textContent = t('距离考试');
+    };
+    tick();
+    if (start > Date.now()) root._t = setInterval(tick, 1000);
   }
   function renderCountdown() {
     const ex = examInfo();
@@ -92,19 +104,8 @@
     sel.innerHTML = `<option value="">${t('选择官方考试日期…')}</option>` + OFFICIAL.filter((o) => parse(o.d) >= today())
       .map((o) => `<option value="${o.d}"${ex && ex.date === o.d ? ' selected' : ''}>${fmtDate(o.d)}${o.est ? ' ' + t('（预计）') : ''}</option>`).join('');
     $('cd-custom').value = ex?.custom ? ex.date : '';
-    stopTick();
-    if (!ex) { paintClock(null); $('cd-label').textContent = t('距离考试'); $('cd-date').textContent = t('还没有考试日期'); return; }
-    // 按考试当天早上 8:00 开考倒数（College Board：7:45 入场，8:00 左右开考）
-    const p = parse(ex.date);
-    const start = new Date(p.getFullYear(), p.getMonth(), p.getDate(), EXAM_HOUR);
-    const tick = () => {
-      const ms = start - Date.now();
-      if (ms <= 0) { paintClock(0); $('cd-label').textContent = t('今天考试，加油！'); stopTick(); return; }
-      paintClock(ms);
-      $('cd-label').textContent = t('距离考试');
-    };
-    tick();
-    if (start > Date.now()) cdTimer = setInterval(tick, 1000);
+    runClock($('cd-clock'), $('cd-label'), ex);
+    if (!ex) { $('cd-date').textContent = t('还没有考试日期'); return; }
     $('cd-date').textContent = fmtDate(ex.date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' })
       + ' · ' + (ex.custom ? t('自定义日期') : ex.auto ? t('下一次官方考试') : t('官方考试')) + (ex.o?.est ? ' ' + t('（预计）') : '')
       + ' · ' + t('按早上 8:00 开考计算');
@@ -889,9 +890,10 @@
     const ex = examInfo();
     const box = $('topline');
     const now = today().toLocaleDateString(en() ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric', weekday: 'short' });
-    if (!ex) { box.innerHTML = `${escH(now)} · <a href="performance.html#exam">${escH(t('设置考试日期'))}</a>`; return; }
-    const n = daysBetween(today(), parse(ex.date));
-    let html = escH(now) + ' · ' + escH(n === 0 ? t('今天考试，加油！') : t('距离考试 {n} 天 · {d}', { n, d: fmtDate(ex.date) }));
+    if (!ex) { $('home-cd').hidden = true; box.innerHTML = `${escH(now)} · <a href="performance.html#exam">${escH(t('设置考试日期'))}</a>`; return; }
+    $('home-cd').hidden = false;
+    runClock($('home-cd-clock'), $('home-cd-label'), ex);
+    let html = escH(now) + ' · ' + escH(t('考试日期：{d}', { d: fmtDate(ex.date, { month: 'short', day: 'numeric', weekday: 'short' }) }));
     if (ex.o?.reg) {
       const r = daysBetween(today(), parse(ex.o.reg));
       if (r >= 0 && r <= 21) html += ` · <span class="warn-text">${escH(t('报名截止还有 {n} 天', { n: r }))}</span>`;

@@ -106,6 +106,9 @@
   .cd-clock { gap: 14px; }
   .cd-num { font-size: 44px; }
   .cd-unit + .cd-unit .cd-num { font-size: 26px; }
+  .home .cd-clock { gap: 16px; }
+  .home .cd-num { font-size: 56px; }
+  .home .cd-unit + .cd-unit .cd-num { font-size: 30px; }
   .compare-pick select { max-width: 100%; width: 100%; }
   .hero-num { font-size: 48px; }
 }
@@ -184,7 +187,13 @@
 
 /* 首屏 */
 .kp-hero { margin-bottom: 8px; }
-.kp-date { font-size: var(--fs-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
+.kp-cd { margin-bottom: 16px; }
+.kp-cd + .kp-date { margin-bottom: 14px; }
+.kp-cd[hidden] { display: none; }
+.kp-cd-lab { font-size: var(--fs-sub); color: var(--muted); }
+.home .cd-clock { gap: 24px; margin: 2px 0 0; }
+.home .cd-num { font-size: 72px; letter-spacing: -0.03em; color: var(--navy-text); }
+.home .cd-unit + .cd-unit .cd-num { font-size: 40px; color: var(--ink2); }: var(--fs-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
 .kp-date a { color: var(--accent); }
 body:not(.exam) .home .kp-title { font-size: var(--fs-large); line-height: 1.18; letter-spacing: -.015em; font-weight: 700; color: var(--navy-text); margin: 6px 0 18px; text-wrap: balance; }
 .kp-hero-act { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
