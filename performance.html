@@ -171,7 +171,13 @@
   <!-- 考试日期 -->
   <section class="dcard countdown" id="exam">
       <p class="dlabel" id="cd-label">距离下一次考试</p>
-      <p class="hero-num"><span id="cd-days">–</span> <span class="unit">天</span></p>
+      <div class="cd-clock" id="cd-clock" role="timer" aria-label="考试倒计时">
+        <div class="cd-unit"><span class="cd-num" data-u="d">–</span><span class="cd-cap">天</span></div>
+        <div class="cd-unit"><span class="cd-num" data-u="h">--</span><span class="cd-cap">小时</span></div>
+        <div class="cd-unit"><span class="cd-num" data-u="m">--</span><span class="cd-cap">分钟</span></div>
+        <div class="cd-unit"><span class="cd-num" data-u="s">--</span><span class="cd-cap">秒</span></div>
+      </div>
+      </div>
       <p class="muted" id="cd-date"></p>
       <p class="muted small" id="cd-deadline"></p>
       <details class="inline-edit" id="exam-edit">
