@@ -369,11 +369,9 @@
     if (singleModule(section())) {
       if (st.sec + 1 < test.sections.length) {
         if ((test.break_seconds ?? 0) > 0) return startBreak();
-        const nextTitle = SECTION_TITLES[test.sections[st.sec + 1].section];
-        st.transMsg = `${SECTION_TITLES[section().section]} is complete. ${nextTitle} is next.`;
+        // 和 Bluebook 一样：不停在确认页，直接进入下一部分
         st.sec += 1; st.mod = 'm1';
-        st.phase = 'transition'; save();
-        return showTransition(st.transMsg, startModule);
+        return startModule();
       }
       return finish();
     }
@@ -382,19 +380,13 @@
       const ratio = correctCount(st.sec, 'm1') / Math.max(1, s.modules.m1.questions.length);
       st.mod = ratio >= (s.route_threshold ?? 0.6) && s.modules.m2_harder ? 'm2_harder' : 'm2_easier';
       st.routes[st.sec] = st.mod;
-      st.transMsg = `Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[s.section]} is next.`;
-      st.phase = 'transition'; save();
-      showTransition(`Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[s.section]} is next.`, startModule);
+      // 和 Bluebook 一样：Module 1 时间到或提前交卷后，直接开始 Module 2，中间没有确认页
+      startModule();
     } else if (st.sec + 1 < test.sections.length) {
       startBreak();
     } else {
       finish();
     }
-  }
-  function showTransition(msg, next) {
-    chrome('screen');
-    $('screen').innerHTML = `<div class="sc-wrap center"><h2 class="sc-title">${esc(msg)}</h2><p class="sc-lead">The next module starts when you're ready.</p><button type="button" class="blue" id="go">Continue</button></div>`;
-    $('go').addEventListener('click', next);
   }
 
   // ---------- 休息 ----------
@@ -673,7 +665,7 @@
     if (!entry) { localStorage.removeItem(STATE_KEY); return showList(); }
     test = await loadTest(entry);
     if (st.phase === 'break') return showBreak();
-    if (st.phase === 'transition') return showTransition(st.transMsg || `Module 1 is complete. ${MODULE_NAMES[st.mod]} of ${SECTION_TITLES[section().section]} is next.`, startModule);
+    if (st.phase === 'transition') return startModule(); // 旧版本存下的“确认页”进度：直接开始下一模块
     if (Date.now() >= st.deadline) return submitModule(); // 离开期间时间已经用完
     if (st.phase === 'review') { showModule(); return showReview(); }
     showModule();
@@ -686,8 +678,7 @@
   });
   $('next').addEventListener('click', () => {
     if (st.phase === 'review') {
-      const left = qs().filter((q) => !answers()[q.id]).length;
-      ask(left ? `You have ${left} unanswered question${left > 1 ? 's' : ''}. Submit this module anyway? You can't come back to it.` : 'Submit this module? You can\'t come back to it.', submitModule, { ok: 'Submit' });
+      submitModule(); // 和 Bluebook 一样：检查页点 Next 直接进入下一模块，不再弹确认框
       return;
     }
     if (st.q < qs().length - 1) { st.q++; save(); renderQuestion(); } else showReview();
