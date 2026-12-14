@@ -880,9 +880,9 @@
           "text": "for, Pakistani truck art, a"
         }
       ],
-      "answer": "C",
-      "explanation": "\"famous for Pakistani truck art\" 中 for 和宾语之间不能断开；后面 \"a vibrant artistic practice dating back to the 1920s\" 是同位语，用破折号引出，后面的逗号接主句 \"truck art represents…\"。",
-      "explanation_en": "In \"famous for Pakistani truck art,\" nothing can separate \"for\" from its object. \"A vibrant artistic practice dating back to the 1920s\" is an appositive introduced by a dash, and the comma after it leads into the main clause \"truck art represents….\"",
+      "answer": "A",
+      "explanation": "\"the elaborately decorated cargo trucks the country is famous for\" 中，for 的宾语是前面的 trucks（省略了 that 的定语从句），所以 for 就是这个句子的结尾。破折号引出它们的名字 \"Pakistani truck art\"，然后用句号结束。下一句 \"A vibrant artistic practice dating back to the 1920s, truck art represents…\" 以同位语开头，是完整的句子，选 A。B 把 \"Pakistani truck art, a vibrant…, truck art represents\" 弄成主语重复；C 用破折号把两个句子连在一起，形成 run-on；D 的逗号同样造成句子结构混乱。",
+      "explanation_en": "In \"the cargo trucks the country is famous for,\" the object of \"for\" is \"trucks\" (a relative clause with \"that\" left out), so the sentence ends at \"for.\" A dash then names them, \"Pakistani truck art,\" and a period ends the sentence. The next sentence, \"A vibrant artistic practice dating back to the 1920s, truck art represents…,\" is complete: A. B gives the second sentence two subjects, and C and D run two sentences together.",
       "tags": [
         "错题本",
         "语法错题"
@@ -956,9 +956,9 @@
           "text": "In response,"
         }
       ],
-      "answer": "C",
-      "explanation": "前一句说 Gates 杂交抗白化珊瑚；后一句说她的做法\"体现了\"研究重点从观察转向干预的趋势。前一句是后一句趋势的例子，按原题答案选 C。",
-      "explanation_en": "The first sentence says Gates crossbreeds corals that resist bleaching. The next says her approach reflects a shift in research from observing to intervening. The first sentence is an example of the trend in the second; the original answer key gives C.",
+      "answer": "A",
+      "explanation": "前一句说 Gates 杂交抗白化的珊瑚，想培育\"超级珊瑚\"；后一句说她的做法体现了研究重点从\"观察白化\"转向\"主动干预\"的新趋势。后一句是在给前一句的做法定性，用 As such（就其本身而言、作为这样的做法），选 A。For instance 会让后一句成为前一句的例子，但这里是前一句的做法例证了后一句的趋势，方向反了；However 表示转折；In response 要求前一句是一个需要回应的事件。",
+      "explanation_en": "The first sentence describes Gates crossbreeding bleaching-resistant corals to encourage \"super-coral.\" The next says her intervention exemplified a shift from observing bleaching to intervening. The second sentence characterizes the action in the first, so As such fits: A. For instance would make the second sentence an example of the first, but here the first is an example of the trend in the second. However signals a contrast, and In response needs an event to respond to.",
       "tags": [
         "错题本",
         "语法错题"
@@ -4297,6 +4297,1531 @@
       "tags": [
         "数学样题",
         "lightentest"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0028",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "The use of electronic automotive diagnostic scanners has become widespread because they provide mechanics with immediate access to fault codes and system data, but these tools are not without limitations. Thus, most mechanics ______ their use of these scanners with traditional hands-on inspection methods.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "contradict"
+        },
+        {
+          "label": "B",
+          "text": "supplement"
+        },
+        {
+          "label": "C",
+          "text": "confuse"
+        },
+        {
+          "label": "D",
+          "text": "exchange"
+        }
+      ],
+      "answer": "B",
+      "explanation": "前半句说扫描仪很方便，\"but these tools are not without limitations\"（但也有局限），所以 Thus 引出的结论是：技师会用传统人工检查来\"补充\"扫描仪，supplement。contradict（反驳）、confuse（混淆）、exchange（交换）都不符合\"互相配合\"的意思。",
+      "explanation_en": "The scanners are useful but \"not without limitations,\" so mechanics add traditional hands-on inspection to them: they supplement the scanners. Contradict, confuse, and exchange do not describe using the two methods together.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q2"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0029",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "When researchers used a robot shaped like Caudipteryx—a flightless, omnivorous dinosaur with minuscule wings—to imitate flush-pursue foraging (a hunting strategy in which a predator flashes its wings), nearby grasshoppers emerged from hiding. The researchers therefore hypothesized that very small wings without obvious utility may have ______ some early dinosaurs’ ability to capture prey.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "deferred"
+        },
+        {
+          "label": "B",
+          "text": "revitalized"
+        },
+        {
+          "label": "C",
+          "text": "enhanced"
+        },
+        {
+          "label": "D",
+          "text": "encompassed"
+        }
+      ],
+      "answer": "C",
+      "explanation": "机器人模仿扇动小翅膀后，草丛里的蚱蜢被惊出来，说明小翅膀能帮助捕猎，所以推测小翅膀\"增强\"了捕猎能力，enhanced。deferred（推迟）、revitalized（使恢复活力，暗示原来衰退过）、encompassed（包含）都不合逻辑。",
+      "explanation_en": "When the robot flashed its tiny wings, grasshoppers came out of hiding, so small wings could help a predator catch prey: they enhanced that ability. Deferred, revitalized (which implies the ability had faded), and encompassed do not fit.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q4"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0030",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Human taste receptors contain TRPM5 channels, which affect how sweet or bitter, among other flavors, things are. These channels are most active at high temperatures, conferring the greatest effect for food that is consumed hot. Conversely, for foods eaten cold (particularly below 59°F), these channels are less active and confer less flavor; thus, something like ice cream containing large amounts of sugar will taste as intended when eaten cold but may become cloyingly sweet once it melts.",
+      "question": "Which choice best states the main purpose of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "To indicate why some flavors are consistently more prominent than others across a range of temperatures"
+        },
+        {
+          "label": "B",
+          "text": "To suggest changes to the formulations of some foods to account for the temperatures at which they are meant to be consumed"
+        },
+        {
+          "label": "C",
+          "text": "To discuss how particular temperature-sensitive structures affect perceptions of flavor"
+        },
+        {
+          "label": "D",
+          "text": "To explain how discoveries related to taste receptors might influence the temperatures at which foods are typically consumed"
+        }
+      ],
+      "answer": "C",
+      "explanation": "全文讲 TRPM5 通道在高温下更活跃、低温下不活跃，所以同一食物冷热吃起来味道不同（冰淇淋化了会更甜）。主旨是\"对温度敏感的结构如何影响味觉\"，选 C。A 说某些味道在各种温度下\"始终\"更突出，与原文相反；B、D 讲改配方或改变食用温度，原文没有提出。",
+      "explanation_en": "The text explains that TRPM5 channels are more active when hot and less active when cold, so the same food tastes different at different temperatures (melted ice cream tastes sweeter). Its purpose is to show how temperature-sensitive structures affect flavor: C. A says some flavors stay more prominent at all temperatures, the opposite of the text; B and D (changing recipes or serving temperatures) are never proposed.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q6"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0031",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Archaeologist Yijie Zhuang and colleagues uncovered a network of ceramic pipes and drainage ditches in China that date back to the Longshan period (about 4,000 years ago). The system’s complexity would have required a highly advanced level of community-wide planning, but there is no evidence of a centralized authority that could have overseen such planning. The intricacy of the network refutes the common view that only a centralized governing power would be able to gather the resources to build such a complex water-management system.",
+      "question": "Which choice best describes the overall structure of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "It describes a discovery made by Zhuang and colleagues, notes important contextual information about that discovery, and then explains a potential implication of that discovery and contextual information."
+        },
+        {
+          "label": "B",
+          "text": "It introduces an unusual aspect of an ancient water system in China, offers a hypothesis about how that aspect came to be, and then signals future research that might bolster that hypothesis."
+        },
+        {
+          "label": "C",
+          "text": "It summarizes a conclusion reached by Zhuang and colleagues, acknowledges a counterargument to that conclusion, and then refutes that counterargument with additional evidence."
+        },
+        {
+          "label": "D",
+          "text": "It highlights an ancient water-management system discovered in China, points out a significant feature of that system, and then provides additional information clarifying the function of that feature."
+        }
+      ],
+      "answer": "A",
+      "explanation": "第一句介绍 Zhuang 团队发现的陶管排水系统（发现）；第二句补充背景：这么复杂需要全社区规划，但没有中央权力的证据（背景信息）；第三句说这推翻了\"只有中央权力才能建这种系统\"的常见看法（含义）。正好对应 A。B 的\"假设和未来研究\"、C 的\"反驳论点\"、D 的\"解释某个部件的功能\"原文都没有。",
+      "explanation_en": "Sentence 1 describes the discovery of the pipe and ditch network; sentence 2 gives context (it needed community-wide planning, yet there is no sign of a central authority); sentence 3 gives an implication (it refutes the view that only a central power could build such a system). That is A. The text offers no hypothesis or future research (B), no counterargument (C), and no explanation of how a feature works (D).",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q7"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0027",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "central_ideas",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "In the art world, finding the lost work of a famous artist is an exciting event. This happened in 2022, when a painting by Italian master Caravaggio was found at an auction. The painting was almost sold as the work of another artist, but experts noticed that it might be a long-lost masterpiece by Caravaggio. Its authenticity was confirmed, making it one of only seventy or so known works by the artist. Illustrating the significance of the find, Spain’s main art museum, the Prado, featured the painting in a special one-piece exhibition.",
+      "question": "Which choice best states the main topic of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The discovery of a work by a famous artist"
+        },
+        {
+          "label": "B",
+          "text": "The purchase price of a painting bought by a museum"
+        },
+        {
+          "label": "C",
+          "text": "A description of a famous artist's work"
+        },
+        {
+          "label": "D",
+          "text": "The history of a famous artist"
+        }
+      ],
+      "answer": "A",
+      "explanation": "文章从\"找到名画家的失传作品很令人兴奋\"开始，讲 2022 年在拍卖会上发现卡拉瓦乔的画、确认真迹、普拉多博物馆专门展出，主题是\"一位著名画家作品的发现\"，选 A。B 的价格、C 对作品的描述、D 画家生平都没展开。",
+      "explanation_en": "The text opens with how exciting it is to find a famous artist's lost work, then tells how a Caravaggio painting was found at an auction in 2022, authenticated, and shown at the Prado. The main topic is the discovery of a work by a famous artist: A. The price (B), a description of the work (C), and the artist's life (D) are not discussed.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q8"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0028",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "central_ideas",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "Information from the Great Sunflower Project helps scientists track pollinator population-size declines caused by habitat loss. Participants monitor which pollinators visit specific plants and the frequency of those visits. Scientists then use this information to determine which plant species best support pollinators and identify where those plant species have declined. Without bees, butterflies, and other pollinators performing their vital role in plant reproduction and food production, ecosystems would suffer—making the conservation efforts informed by this citizen science project all the more important!",
+      "question": "According to the text, why is the information collected by the Great Sunflower Project valuable?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "It helps gardeners learn how to grow larger sunflowers through better pollination."
+        },
+        {
+          "label": "B",
+          "text": "It helps scientists develop strategies for addressing pollinator habitat loss."
+        },
+        {
+          "label": "C",
+          "text": "It helps scientists determine which flowers produce the most honey when visited by bees."
+        },
+        {
+          "label": "D",
+          "text": "It helps project participants demonstrate that butterfly population sizes are growing faster than bee population sizes."
+        }
+      ],
+      "answer": "B",
+      "explanation": "文章说项目数据帮助科学家判断哪些植物最能支持传粉者、这些植物在哪里减少了，从而为保护工作提供依据，即帮助科学家\"应对传粉者栖息地丧失\"，选 B。A 种更大的向日葵、C 哪种花产蜜最多、D 蝴蝶比蜜蜂增长快，原文都没说。",
+      "explanation_en": "The data help scientists find which plants best support pollinators and where those plants have declined, which informs conservation: it helps them address pollinator habitat loss (B). Growing bigger sunflowers (A), honey production (C), and butterflies outgrowing bees (D) are not mentioned.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q9"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0029",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "The Ascent of Ethiopia is a painting by Lois Mailou Jones, dated 1932. It's part of the full collection of the Milwaukee Art Museum in Milwaukee, Wisconsin. A digital image of it can also be found in an online collection. In a paper, a student claims that __people usually spend more time viewing a work of art in a museum than they do online.__",
+      "question": "Which finding, if true, would most directly support the underlined claim?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "More than one museum has works of art by Lois Mailou Jones in its full collection."
+        },
+        {
+          "label": "B",
+          "text": "The Ascent of Ethiopia isn't the only work of art by Lois Mailou Jones that has been put online."
+        },
+        {
+          "label": "C",
+          "text": "Most people spend about three minutes viewing The Ascent of Ethiopia at the museum and only about one minute viewing it online."
+        },
+        {
+          "label": "D",
+          "text": "Most people who go to museums in Milwaukee are visiting from other places."
+        }
+      ],
+      "answer": "C",
+      "explanation": "要支持的说法是：人们在博物馆看一件作品的时间比在网上看更长。C 给出了同一幅画的直接比较：博物馆约 3 分钟，网上约 1 分钟，直接支持。A、B 讲收藏和上网的作品数量，D 讲参观者来自哪里，都和观看时长无关。",
+      "explanation_en": "The claim is that people spend more time viewing art in a museum than online. C compares the same painting directly: about three minutes in the museum versus about one minute online. A and B are about which works are collected or online, and D is about where visitors come from; none is about viewing time.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q10"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0030",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_quantitative",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "figure": "img/practice/rw-ok-economy.png",
+      "figure_alt": "Table: Impact of Four Key Industries on Oklahoma Economy in 2017",
+      "passage": "The nearly forty tribes located in Oklahoma, including the Choctaw Nation and the Comanche Nation, operate numerous businesses and generate billions of dollars in revenue. A student in an economics class is researching the tribes' collective activity as a single industry. The student wants to compare that industry's contribution to Oklahoma's overall economy in 2017 with the contributions by three other industries in the state. Looking at the table, the student finds that tribal economic activity totaled over $7.3 billion, ranking it above ______",
+      "question": "Which choice most effectively uses data from the table to complete the comparison?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "both administration/waste and wholesale trade but below health care."
+        },
+        {
+          "label": "B",
+          "text": "health care, wholesale trade, and administration/waste."
+        },
+        {
+          "label": "C",
+          "text": "administration/waste but below both health care and wholesale trade."
+        },
+        {
+          "label": "D",
+          "text": "administration/waste and nearly equal to health care and wholesale trade."
+        }
+      ],
+      "answer": "C",
+      "explanation": "表中总贡献：医疗 137 亿、批发 107 亿、部落经济 73 亿、行政/废物处理 58 亿。部落经济只高于行政/废物处理，低于医疗和批发，选 C。注意题目比的是\"total contribution\"一列，不是人均贡献。",
+      "explanation_en": "Total contributions: health care $13.7 billion, wholesale trade $10.7 billion, tribal economic activity $7.3 billion, administration/waste $5.8 billion. Tribal activity ranks above administration/waste but below health care and wholesale trade: C. Use the total-contribution column, not the per-employee column.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q11"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0031",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "A film studies student is researching early 20th-century film serials, which consisted of individual episodes of a single long story that were shown weekly in theaters. The Shadow of the Eagle is a 1932 serial that, over its 12 episodes, kept its audience interested with the suspense and cliffhangers that are typical of the crime genre. The student, however, claims that ultimately audiences of the time preferred resolution and closure over ongoing tension.",
+      "question": "Which finding, if true, would most directly support the student’s claim?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Audiences of the time considered The Shadow of the Eagle to belong to a genre other than the crime genre."
+        },
+        {
+          "label": "B",
+          "text": "The 12th episode of The Shadow of the Eagle was the most expensive episode of the series to produce."
+        },
+        {
+          "label": "C",
+          "text": "Modern critics generally regard the first episode as the best installment of The Shadow of the Eagle."
+        },
+        {
+          "label": "D",
+          "text": "The 12th episode of The Shadow of the Eagle was viewed by more people than was any previous episode in the series."
+        }
+      ],
+      "answer": "D",
+      "explanation": "学生的观点：观众最终更喜欢\"结局和收尾\"而不是持续的悬念。如果最后一集（第 12 集，有结局的那集）的观看人数比之前任何一集都多，就说明观众最想看结局，直接支持，选 D。B 讲制作成本、C 讲现代评论家，都不能说明当时观众的偏好；A 讲类型归属，与偏好结局无关。",
+      "explanation_en": "The student claims audiences preferred resolution over ongoing tension. If the final (12th) episode, where the story is resolved, drew more viewers than any earlier episode, audiences most wanted the ending: D. Production cost (B) and modern critics' views (C) say nothing about audiences of the time, and genre labels (A) do not show a preference for closure.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q12"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0032",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "A botanist proposes that a desert shrub's unusually deep roots primarily help it access stable groundwater rather than capture brief pulses of rain near the surface.",
+      "question": "Which finding, if true, would most directly support the botanist's proposal?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "After light rain, soil moisture increases sharply in the upper 10 centimeters of soil."
+        },
+        {
+          "label": "B",
+          "text": "The shrub's shallow lateral roots grow rapidly during unusually wet years."
+        },
+        {
+          "label": "C",
+          "text": "Isotopic signatures in water extracted from the shrub's xylem closely match groundwater 8 meters below the surface and differ from recent rainwater."
+        },
+        {
+          "label": "D",
+          "text": "Seedlings of the shrub have shorter roots than mature plants do."
+        }
+      ],
+      "answer": "C",
+      "explanation": "第一句说 kecak 舞\"融合\"了巴厘传统舞蹈和《罗摩衍那》的叙述，所以空格指这些艺术元素的\"综合、融合\"，synthesis。resurgence（复兴）、pretense（假装）、disruption（破坏）都不对。",
+      "explanation_en": "The first sentence says the kecak dance merges traditional Balinese dance with the retelling of the Ramayana, so the blank refers to the combination of these elements: synthesis. Resurgence, pretense, and disruption do not fit.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q13"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0032",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "The state of Maine has classified the smallmouth bass as an invasive species that could outcompete some of the state’s native species. But researchers Alejandro Camacho and Jason McLachlan have pointed out that Earth’s climate is changing in ways that challenge such classifications. Climate changes may cause animals to leave their current ranges and establish new ones. Climate changes may also create good habitats in areas where a species couldn’t live previously. These observations suggest that ______",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Maine was previously home to some smallmouth bass but they were outcompeted by invading species."
+        },
+        {
+          "label": "B",
+          "text": "even if Earth's climate doesn't change in the way scientists predict, the smallmouth bass will likely establish itself in Maine."
+        },
+        {
+          "label": "C",
+          "text": "Maine may come to find that categorizing the smallmouth bass as invasive no longer reflects environmental reality."
+        },
+        {
+          "label": "D",
+          "text": "it's useful at present for Maine to distinguish between invasive and native species in some instances but not in the case of the smallmouth bass."
+        }
+      ],
+      "answer": "C",
+      "explanation": "研究者指出气候变化会让动物离开原有分布区、在新的地方找到适宜栖息地，这挑战了\"入侵物种\"这种分类。所以推论是：缅因州可能会发现，把小口黑鲈归为入侵物种已不再符合环境现实，选 C。A、B 原文没有依据；D 说区分入侵和本地物种在某些情况下有用，原文没讨论。",
+      "explanation_en": "The researchers say climate change can move species into new ranges and create new suitable habitats, which challenges labels like \"invasive.\" So Maine may find that calling the smallmouth bass invasive no longer reflects environmental reality: C. A and B have no support in the text, and D discusses something the text never addresses.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q14"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0016",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "Today, the Michelin Guide is widely known as the arbiter of fine dining, with its coveted 3-star rating being awarded to top restaurants like Kitcho Arashiyama in Kyoto. However, few know the guide started as a marketing gimmick in 1902, when brothers Andre and Edouard Michelin sought to increase profits for their tire company by encouraging their customers to ______ their cars across France, visiting the guide’s recommended hotels and restaurants along the way.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "drive"
+        },
+        {
+          "label": "B",
+          "text": "drive-"
+        },
+        {
+          "label": "C",
+          "text": "drive;"
+        },
+        {
+          "label": "D",
+          "text": "drive,"
+        }
+      ],
+      "answer": "A",
+      "explanation": "\"encouraging their customers to drive their cars across France\" 中，to drive 是不定式，动词和宾语 their cars 之间不能加任何标点，选 A。",
+      "explanation_en": "In \"encouraging their customers to drive their cars across France,\" nothing should separate the verb \"drive\" from its object \"their cars,\" so no punctuation is needed: A.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q15"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0017",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "Quality metrics help quantify project performance against established standards. Depending on which project metrics are most relevant, project management professionals might track and report such metrics as ______ on-time delivery rates. These data provide objective measurements for evaluating both process and product quality.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "defect density, customer satisfaction and,"
+        },
+        {
+          "label": "B",
+          "text": "defect density, customer satisfaction, and"
+        },
+        {
+          "label": "C",
+          "text": "defect density; customer satisfaction, and"
+        },
+        {
+          "label": "D",
+          "text": "defect density, customer satisfaction; and"
+        }
+      ],
+      "answer": "B",
+      "explanation": "空格是一个并列的列举：\"defect density, customer satisfaction, and on-time delivery rates\"。三项并列用逗号隔开，最后一项前用 \", and\"，选 B。A 把逗号放在 and 后面；C、D 在列举中间用分号，都不对。",
+      "explanation_en": "The blank is a simple list: \"defect density, customer satisfaction, and on-time delivery rates.\" Items are separated by commas with \", and\" before the last item: B. A puts the comma after \"and,\" and C and D put a semicolon inside a simple list.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q16"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0018",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "Located in eastern Utah, Arches National Park is a Dark Sky Park, a type of natural area recognized by DarkSky International. The area is known for ______ ideal stargazing conditions, which are made possible by low levels of light pollution.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "its"
+        },
+        {
+          "label": "B",
+          "text": "it's"
+        },
+        {
+          "label": "C",
+          "text": "they're"
+        },
+        {
+          "label": "D",
+          "text": "their"
+        }
+      ],
+      "answer": "A",
+      "explanation": "空格指 \"The area\"（这片区域）拥有的理想观星条件，需要单数物主代词 its。it's 是 it is 的缩写；they're 是 they are；their 是复数，与单数的 area 不一致。",
+      "explanation_en": "The blank refers to the ideal stargazing conditions belonging to \"the area,\" a singular noun, so the singular possessive its is needed. It's means \"it is,\" they're means \"they are,\" and their is plural.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q17"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0019",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "Completed in 1885, Vincent van Gogh’s drawing Head of an Old Man is less well known than his ______ it is still considered by scholars to be an important work.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "paintings but"
+        },
+        {
+          "label": "B",
+          "text": "paintings"
+        },
+        {
+          "label": "C",
+          "text": "paintings,"
+        },
+        {
+          "label": "D",
+          "text": "paintings, but"
+        }
+      ],
+      "answer": "D",
+      "explanation": "空格前后都是完整的句子（\"...is less well known than his paintings\" 和 \"it is still considered...\"），用\"逗号 + 并列连词 but\"连接，选 D。A 缺逗号；B 两个句子直接连在一起（run-on）；C 只用逗号是逗号粘连。",
+      "explanation_en": "Both sides of the blank are complete sentences, so join them with a comma plus the conjunction \"but\": D. A lacks the comma, B runs the two sentences together, and C joins them with only a comma (a comma splice).",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q18"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0020",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "While the greater adjutant (Leptoptilos dubius) can be found in places like the Inner Gulf of Thailand and Hakaluki Haor in Bangladesh, more than 80 percent of this endangered stork species is found in Assam, India. There, wildlife ______ is on the front lines of conservation efforts to bring adjutants back from near extinction.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "biologist: Dr. Purnima Devi Barman"
+        },
+        {
+          "label": "B",
+          "text": "biologist, Dr. Purnima Devi Barman,"
+        },
+        {
+          "label": "C",
+          "text": "biologist Dr. Purnima Devi Barman"
+        },
+        {
+          "label": "D",
+          "text": "biologist, Dr. Purnima Devi Barman"
+        }
+      ],
+      "answer": "C",
+      "explanation": "\"wildlife biologist Dr. Purnima Devi Barman\" 中，biologist 是限定性的头衔，紧贴人名，中间不加标点，选 C。B、D 加逗号把人名当成非限定同位语，但前面的 \"wildlife biologist\" 没有特指某一位，不能用逗号隔开；D 还只有一个逗号。A 的冒号前不是完整句子。",
+      "explanation_en": "\"Wildlife biologist\" works as a title directly before the name, so no punctuation goes between them: C. B and D set off the name with commas as if it were extra information, but \"wildlife biologist\" alone does not identify one person (and D has only one comma). A uses a colon after an incomplete clause.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q19"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0021",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "The traveling art installation Mathemalchemy is bringing together mathematicians and artists from across North America. This interdisciplinary approach—integrating mathematical knowledge with artistic disciplines like fiber arts and ceramics—______ invaluable, enabling the team to create an immersive installation that neither group could have developed alone.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "has proved"
+        },
+        {
+          "label": "B",
+          "text": "have proved"
+        },
+        {
+          "label": "C",
+          "text": "are proving"
+        },
+        {
+          "label": "D",
+          "text": "proving"
+        }
+      ],
+      "answer": "A",
+      "explanation": "主语是单数的 \"This interdisciplinary approach\"，两个破折号之间的插入语不影响主谓一致，所以用单数谓语 has proved，选 A。B、C 是复数；D 的 proving 不是谓语动词，句子缺少主要动词。",
+      "explanation_en": "The subject is the singular \"This interdisciplinary approach\"; the phrase between the dashes does not change that. So the verb is singular: has proved (A). B and C are plural, and D (proving) leaves the sentence without a main verb.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q20"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0022",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Set in the Ottoman Empire in the 1500s, Orhan Pamuk’s 1998 novel My Name Is Red shifts between the perspectives of no fewer than twenty-one different first person narrators. Each one—including the color red; artists nicknamed Black, Butterfly, and Stork; and drawings of animals and objects—______ to the novel’s complex portrayal of the nature of art.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "contribute"
+        },
+        {
+          "label": "B",
+          "text": "contributing"
+        },
+        {
+          "label": "C",
+          "text": "contributes"
+        },
+        {
+          "label": "D",
+          "text": "are contributing"
+        }
+      ],
+      "answer": "C",
+      "explanation": "主语是 \"Each one\"（每一个），单数，破折号之间的列举只是插入语。所以谓语用单数 contributes，选 C。A、D 是复数；B 的 contributing 不能作谓语。",
+      "explanation_en": "The subject is \"Each one,\" which is singular; the list between the dashes is only an interruption. So the verb is the singular contributes: C. A and D are plural, and B (contributing) cannot be the main verb.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q21"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0009",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "easy",
+      "type": "multiple_choice",
+      "passage": "In ancient Egypt, the pharaoh was granted complete power over the kingdom. ______ everyone was expected to follow the pharaoh's commands without question.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "As a result,"
+        },
+        {
+          "label": "B",
+          "text": "Nevertheless,"
+        },
+        {
+          "label": "C",
+          "text": "However,"
+        },
+        {
+          "label": "D",
+          "text": "In contrast,"
+        }
+      ],
+      "answer": "A",
+      "explanation": "前一句：法老拥有绝对权力；后一句：所有人都要无条件服从他。后者是前者的结果，用 As a result，选 A。Nevertheless、However、In contrast 都表示转折，不合逻辑。",
+      "explanation_en": "The pharaoh had complete power; therefore everyone had to obey him. The second sentence is a result of the first: As a result (A). Nevertheless, However, and In contrast all signal a contrast.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q22"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0010",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Some languages mark evidentiality grammatically; ______ speakers must indicate whether a statement is based on direct observation, inference, or reported information.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "in contrast,"
+        },
+        {
+          "label": "B",
+          "text": "that is,"
+        },
+        {
+          "label": "C",
+          "text": "nevertheless,"
+        },
+        {
+          "label": "D",
+          "text": "subsequently,"
+        }
+      ],
+      "answer": "B",
+      "explanation": "分号前说有些语言在语法上标记\"证据来源\"（evidentiality），分号后解释这是什么意思：说话人必须说明信息是亲眼看到、推断还是听说的。后句是对前句的解释，用 that is（也就是说），选 B。",
+      "explanation_en": "The first clause says some languages mark evidentiality grammatically; the second explains what that means (speakers must say whether a statement is observed, inferred, or reported). Explaining the previous idea calls for that is: B.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q23"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0011",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "If you could travel in a spaceship to Elara, one of Jupiter’s many moons, you’d find a moon with a prograde orbit. This means that Elara orbits Jupiter in the same direction that Jupiter rotates on its axis. ______ at Mneme, another Jovian moon, you’d find an example of a retrograde orbit, with the moon revolving around Jupiter in the opposite direction.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "For example,"
+        },
+        {
+          "label": "B",
+          "text": "Elsewhere,"
+        },
+        {
+          "label": "C",
+          "text": "Specifically,"
+        },
+        {
+          "label": "D",
+          "text": "In other words,"
+        }
+      ],
+      "answer": "B",
+      "explanation": "前面讲木卫 Elara 是顺行轨道，后面讲另一颗卫星 Mneme 是逆行轨道。从一个地方转到\"另一个地方\"的例子，用 Elsewhere（在别处），选 B。For example 和 Specifically 会让后句成为前句的例子或细化，但逆行轨道不是顺行轨道的例子；In other words 表示换句话说，也不对。",
+      "explanation_en": "The text moves from Elara's prograde orbit to a different moon, Mneme, with a retrograde orbit. Shifting to another place calls for Elsewhere: B. For example and Specifically would make Mneme an instance of a prograde orbit, and In other words would restate the same idea.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q24"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0012",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "rhetorical_synthesis",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "While researching a topic, a student has taken the following notes:\n\n• Most of the plant and bird species in Oahu, Hawaii, are non-native.\n• In a 2019 study, researchers wanted to know what role non-native birds play in dispersing plant seeds in Oahu.\n• Researchers catalogued plant seeds found in fecal samples from non-native birds.\n• Clermontia kakeana, a flowering shrub, was one of fifteen native species catalogued.\n• Ardisia elliptica, a tree, was one of twenty-nine non-native species catalogued.\n• Researchers concluded that non-native birds play a vital role in dispersing the seeds of native and non-native plants.",
+      "question": "The student wants to emphasize a difference between the two plants. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Though Clermontia kakeana and Ardisia elliptica can both be found in Oahu, Hawaii, only the former plant is native."
+        },
+        {
+          "label": "B",
+          "text": "Seeds from Clermontia kakeana and Ardisia elliptica plants were found in the fecal samples of non-native Hawaiian birds, according to a 2019 study."
+        },
+        {
+          "label": "C",
+          "text": "A 2019 study catalogued plant seeds found in bird fecal samples in Oahu, Hawaii, to determine what role non-native birds play in seed dispersal."
+        },
+        {
+          "label": "D",
+          "text": "Most plant species found in Oahu, Hawaii, like Ardisia elliptica, are non-native."
+        }
+      ],
+      "answer": "A",
+      "explanation": "目标是强调两种植物的\"区别\"。笔记里 Clermontia kakeana 是本地物种，Ardisia elliptica 是外来物种。A 用 \"only the former plant is native\" 点出这个区别，选 A。B 说两者种子都在鸟粪中被发现（共同点）；C 只讲研究目的；D 只讲 Ardisia elliptica。",
+      "explanation_en": "The goal is a difference between the two plants. The notes say Clermontia kakeana is native and Ardisia elliptica is not. A states exactly that (\"only the former plant is native\"). B gives a similarity, C only describes the study, and D mentions only one plant.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q25"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0013",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "rhetorical_synthesis",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "• Maya Lin is a US artist known for her memorials and large-scale installation artworks.\n• She became famous in 1984 when she completed the Vietnam Veterans Memorial, which consists of two 250-foot granite walls.\n• She completed Above and Below in 2009.\n• It is an installation composed of aluminum tubing that fills an entire gallery ceiling.\n• She completed Silver Upper White River in 2017.\n• It is an installation composed of recycled silver that fills an entire gallery wall.",
+      "question": "Which choice most effectively uses information from the given sentences to emphasize a difference between Above and Below and Silver Upper White River?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Maya Lin is known for her memorials and installation art, such as Above and Below and Silver Upper White River."
+        },
+        {
+          "label": "B",
+          "text": "The Vietnam Veterans Memorial is a large work Maya Lin completed before Above and Below."
+        },
+        {
+          "label": "C",
+          "text": "The sprawling size of Maya Lin's Vietnam Veterans Memorial is echoed in Above and Below, a work made of aluminum tubing that fills an entire gallery ceiling."
+        },
+        {
+          "label": "D",
+          "text": "Maya Lin's Above and Below is composed of aluminum tubing; Silver Upper White River, by contrast, is composed of recycled silver."
+        }
+      ],
+      "answer": "D",
+      "explanation": "目标是强调 Above and Below 和 Silver Upper White River 的\"区别\"。D 指出前者用铝管、后者用回收银，并用 by contrast 点明对比，选 D。A 把两件作品并列为同类；B、C 讲的是越战纪念碑，没有比较这两件作品。",
+      "explanation_en": "The goal is to emphasize a difference between Above and Below and Silver Upper White River. D contrasts their materials (aluminum tubing versus recycled silver) and signals the contrast with \"by contrast.\" A groups the two works together, and B and C focus on the Vietnam Veterans Memorial.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 1 Q26"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0033",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "To estimate historical wildfire frequency, ecologists sometimes examine tree rings for scars left by past fires. But because a scar forms only when a tree survives a fire and is wounded in a particular way, the absence of scars in a given decade cannot ______ the possibility that a fire occurred then.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "preclude"
+        },
+        {
+          "label": "B",
+          "text": "substantiate"
+        },
+        {
+          "label": "C",
+          "text": "approximate"
+        },
+        {
+          "label": "D",
+          "text": "amplify"
+        }
+      ],
+      "answer": "A",
+      "explanation": "树只有在火灾中存活并以特定方式受伤时才会留下疤痕，所以某十年没有疤痕，并不能\"排除\"那段时间发生过火灾的可能性，preclude（排除、使不可能）。substantiate（证实）意思相反；approximate（近似）、amplify（放大）不合逻辑。",
+      "explanation_en": "A scar forms only when a tree survives a fire and is wounded in a certain way, so a decade with no scars cannot rule out a fire then: preclude. Substantiate means the opposite (to prove), and approximate and amplify do not fit.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q2"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0034",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "words_in_context",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Rather than treating the fragmentary census as unusable, historian Idris Ko assembled tax rolls, parish lists, and probate records to estimate the missing households. The resulting reconstruction is necessarily imperfect, but its evidentiary basis is unusually ______ because each household estimate can be checked against several independent records.",
+      "question": "Which choice completes the text with the most logical and precise word or phrase?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "opaque"
+        },
+        {
+          "label": "B",
+          "text": "arbitrary"
+        },
+        {
+          "label": "C",
+          "text": "auditable"
+        },
+        {
+          "label": "D",
+          "text": "derivative"
+        }
+      ],
+      "answer": "C",
+      "explanation": "因为每个家庭的估计都可以用多份独立记录去核对，所以它的证据基础\"可核查\"，auditable。opaque（不透明）、arbitrary（随意的）与\"可以核对\"相反；derivative（派生的、缺乏原创的）也不对。",
+      "explanation_en": "Each household estimate can be checked against several independent records, so the evidence is unusually auditable (able to be checked). Opaque and arbitrary suggest the opposite, and derivative (unoriginal) does not fit.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q3"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0035",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "text_structure_purpose",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "According to a study led by Claire Heeryung Kim, artifact emojis—pictorial symbols representing objects, such as a flower—generally elicit consumer skepticism when used in digital marketing messages. However, the effect was found to be moderated by the emojis’ relevance to the message content: for instance, a pizza company’s email about football and pizza prompted less skepticism when it included football and pizza symbols than when it included gift-box and speaker symbols. This suggests that, barring avoidance of artifact emojis altogether, marketers would benefit from selecting symbols based on their pertinence.",
+      "question": "Which choice best describes the main purpose of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "To explain that inconsistent use of artifact emojis across digital marketing communications undermines consumers' trust in and willingness to engage with a company"
+        },
+        {
+          "label": "B",
+          "text": "To illustrate why artifact emojis typically prompt consumer skepticism when they are incorporated into digital marketing communications"
+        },
+        {
+          "label": "C",
+          "text": "To present research findings about consumer responses to artifact emojis that point to a recommendation for more effective implementation in marketing messages"
+        },
+        {
+          "label": "D",
+          "text": "To contrast two methodological approaches researchers used in a study to measure consumer responses to the inclusion of artifact emojis in different forms of marketing messages"
+        }
+      ],
+      "answer": "C",
+      "explanation": "文章先介绍 Kim 的研究发现（物品类表情符号一般会引起消费者怀疑，但相关度高时怀疑减少），最后得出建议：营销人员应按相关性选表情符号。即\"介绍研究发现并引出更有效使用的建议\"，选 C。A 的\"使用不一致\"、D 的\"两种研究方法对比\"原文都没有；B 只说出了文章的前半部分。",
+      "explanation_en": "The text presents Kim's findings (artifact emojis usually prompt skepticism, but less when they are relevant) and ends with a recommendation: choose emojis by relevance. That is C. Inconsistent use (A) and two methods (D) are not in the text, and B covers only the first part.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q6"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-cs-0036",
+      "section": "reading_writing",
+      "domain": "craft_and_structure",
+      "skill": "cross_text_connections",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Text 1\nIn 2019 Cochabamba, Bolivia, was named a City of Gastronomy by UNESCO in recognition of the city’s unique food culture. The honor is well known among both residents of the city and tourists who visit. Simply by selecting Cochabamba, UNESCO has helped bring awareness to local recipes, cooking practices, and chefs and has provided a significant boost to the city’s tourism industry.\n\nText 2\nMany people in Cochabamba’s restaurant industry hoped that food tourism would increase after the city was chosen as a City of Gastronomy in 2019. However, as researcher Eerang Park and colleagues argue, cities must still create effective marketing strategies to benefit fully from being named a City of Gastronomy. Without the intentional effort that was made to promote the city’s food scene, many current and potential visitors to Cochabamba would not even be aware that it’s home to uniquely delicious food.",
+      "question": "Which choice best describes a difference in how the authors of the texts view the benefits of being named a City of Gastronomy?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "The author of Text 1 views Cochabamba's status as a City of Gastronomy as having been beneficial for the city, but the author of Text 2 questions whether there's been a benefit."
+        },
+        {
+          "label": "B",
+          "text": "The author of Text 1 states that the benefits are automatic, while the author of Text 2 states that effort is required to fully achieve the benefits."
+        },
+        {
+          "label": "C",
+          "text": "The author of Text 1 assumes that a city's restaurant owners and chefs are most likely to benefit from a city being named a City of Gastronomy, but the author of Text 2 states that the honor most affects tour guides and tour operators."
+        },
+        {
+          "label": "D",
+          "text": "Text 1 says the benefits fade sooner than Text 2 says they do."
+        }
+      ],
+      "answer": "B",
+      "explanation": "Text 1 说\"Simply by selecting Cochabamba\"，UNESCO 就带来了关注和旅游增长，好处是自动的；Text 2 说城市必须做有效营销才能充分受益，需要主动努力。选 B。A 错在 Text 2 并没有怀疑是否有好处；C、D 的内容两篇都没提。",
+      "explanation_en": "Text 1 says that \"simply by selecting Cochabamba,\" UNESCO brought awareness and tourism, so the benefits are automatic. Text 2 says cities must create effective marketing to benefit fully, so effort is required: B. Text 2 does not doubt that there was a benefit (A), and C and D are not in either text.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q7"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0033",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "central_ideas",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The following text is from Nathaniel Hawthorne’s 1830 short story “Sir William Phips.”\n\nThe knowledge, communicated by the historian and biographer, is analogous to that which we acquire of a country by the map,—minute, perhaps, and accurate, and available for all necessary purposes, but cold and naked, and wholly destitute of the mimic charm produced by painting. These defects are partly remediable, and even without an absolute violation of literal truth, although by methods rightfully interdicted to professors of biographical exactness.",
+      "question": "Which choice best states the main idea of the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Historians' fidelity to the truth often results in work that is less engaging than it could be."
+        },
+        {
+          "label": "B",
+          "text": "Maps are more practical to own than paintings."
+        },
+        {
+          "label": "C",
+          "text": "Historians do not agree among themselves about the best methods of recording history."
+        },
+        {
+          "label": "D",
+          "text": "Biographers are more-skilled writers than other kinds of historians."
+        }
+      ],
+      "answer": "A",
+      "explanation": "霍桑说历史学家和传记作者传达的知识像地图：精确、实用，但冷冰冰、缺少绘画那种魅力。也就是说，忠于事实的历史写作往往不够生动，选 A。B 只抓住了比喻的字面；C、D 原文没有提到。",
+      "explanation_en": "Hawthorne compares historians' knowledge to a map: accurate and useful but \"cold and naked,\" lacking the charm of a painting. So history that sticks to the facts is often less engaging than it could be: A. B takes the metaphor literally, and C and D are not discussed.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q8"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0034",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_quantitative",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "figure": "img/practice/rw-coral-depths.png",
+      "figure_alt": "Table: Minimum and Maximum Depths of Stony Coral Species in Caribbean and Indo-Pacific Waters",
+      "passage": "Some scientists have suggested that as ocean temperatures rise, many fish and corals found in the shallow zone (less than 30 meters below the surface) could take refuge in the cooler, darker mesophotic zone (30 to 150 meters below the surface). However, it isn’t clear that all such species will be able to tolerate mesophotic conditions. In 2018, Luiz Rocha and colleagues studied stony corals in the two zones in Caribbean and Indo-Pacific waters. Based on the depths at which those corals are now found, the species that seems best suited to a full migration to the mesophotic zone is ______",
+      "question": "Which choice most effectively uses data from the table to complete the statement?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Acropora lokani, because its maximum depth is closest to the point where the shallow zone and mesophotic zone meet."
+        },
+        {
+          "label": "B",
+          "text": "Agaricia grahamae, because it's already found in the shallow zone and relatively deep in the mesophotic zone."
+        },
+        {
+          "label": "C",
+          "text": "Astreopora gracilis, because its minimum depth isn't the shallowest of those listed."
+        },
+        {
+          "label": "D",
+          "text": "Heliofungia fralinae, because it's found at a wide range of depths in the shallow zone."
+        }
+      ],
+      "answer": "B",
+      "explanation": "要\"完全迁移\"到中光层（30–150 米），物种需要已经能在较深处生存。表中只有 Agaricia grahamae 的最大深度（115 米）远超 30 米，它已经生活在浅水层（20 米起）并深入中光层，选 B。其他三种的最大深度都不到 30 米，说明它们只生活在浅水层。",
+      "explanation_en": "To move fully into the mesophotic zone (30–150 meters), a species should already live at those depths. Only Agaricia grahamae reaches well into that zone (maximum 115 meters) while also living in the shallow zone (from 20 meters): B. The other three species have maximum depths under 30 meters, so they live only in the shallow zone.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q9"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ii-0035",
+      "section": "reading_writing",
+      "domain": "information_and_ideas",
+      "skill": "inferences",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "A study compares two methods for estimating the age of ancient wooden structures. Method X dates the outermost surviving tree ring, whereas Method Y dates organic material embedded in mortar. In buildings known from inscriptions to have been completed soon after construction began, X is usually within six years of the inscription date, while Y is often decades older. The researchers caution, however, that reused timber can make X yield dates older than construction. It can therefore be inferred that ______",
+      "question": "Which choice most logically completes the text?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "neither method can ever yield a date younger than a building's completion date."
+        },
+        {
+          "label": "B",
+          "text": "Method X may generally track construction more closely than Method Y, but its accuracy depends on whether the timber was newly cut for the building."
+        },
+        {
+          "label": "C",
+          "text": "Method Y is more accurate whenever mortar contains organic material."
+        },
+        {
+          "label": "D",
+          "text": "Inscription dates cannot help researchers assess dating methods."
+        }
+      ],
+      "answer": "B",
+      "explanation": "在已知建成日期的建筑中，方法 X 通常与铭文日期相差不到六年，而方法 Y 常常早几十年，所以 X 一般更接近真实建造时间；但研究者提醒，重复使用的旧木料会让 X 的结果偏早。合起来：X 通常更准确，但前提是木料是为这座建筑新砍的，选 B。A 说\"永远不会\"太绝对；C、D 原文没有依据。",
+      "explanation_en": "In buildings with known dates, Method X is usually within six years while Method Y is often decades too old, so X generally tracks construction more closely. But reused timber can make X too old. Together: X is usually closer, but only if the timber was newly cut: B. A is too absolute (\"can ever\"), and C and D are not supported.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q14"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0023",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Among the rarities held by the US Library of Congress is one of the smallest printed books in the world: Old King Cole, a version of the children's nursery rhyme. ______ by the Gleniffer Press in 1985, this tiny volume measures just one millimeter in length and width.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Publishes"
+        },
+        {
+          "label": "B",
+          "text": "Publish"
+        },
+        {
+          "label": "C",
+          "text": "Published"
+        },
+        {
+          "label": "D",
+          "text": "Publishing"
+        }
+      ],
+      "answer": "C",
+      "explanation": "\"______ by the Gleniffer Press in 1985\" 是放在主句前修饰主语 \"this tiny volume\" 的分词短语，书是\"被出版\"的，用过去分词 Published，选 C。Publishes、Publish 是谓语形式，会让句子有两个谓语；Publishing 是主动，书不能主动出版。",
+      "explanation_en": "The opening phrase modifies \"this tiny volume,\" and the book was published by the press, so the past participle Published is needed: C. Publishes and Publish are finite verbs that create a second main verb, and Publishing is active (the book did not do the publishing).",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q16"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0024",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+      "passage": "Al-Muwatta of Imam Malik is one of the hundreds of thousands of manuscripts that have survived from roughly the sixteenth century to the present ______ being passed down through private libraries in the city of Timbuktu, Mali. Many of these manuscripts can be found at the Ahmad Boularaf Library.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "day; by"
+        },
+        {
+          "label": "B",
+          "text": "day by,"
+        },
+        {
+          "label": "C",
+          "text": "day by"
+        },
+        {
+          "label": "D",
+          "text": "day. By"
+        }
+      ],
+      "answer": "C",
+      "explanation": "\"survived from roughly the sixteenth century to the present day by being passed down...\" 中，\"by being passed down\" 说明手稿是\"如何\"保存下来的，紧接动词短语，不需要标点，选 C。A 分号后不是完整句子；B 在 by 后面加逗号，把介词和宾语隔开；D 句号后 \"By being passed down...\" 不是完整句子。",
+      "explanation_en": "\"By being passed down through private libraries\" explains how the manuscripts survived, so it follows \"the present day\" with no punctuation: C. A puts an incomplete clause after a semicolon, B separates \"by\" from its object, and D creates a sentence fragment.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q17"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0025",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "The Nimatron, an electro-mechanical machine devised by physicist Edward Condon for an exhibit at the 1939–1940 World’s Fair, was designed to play the mathematical game Nim against human opponents. Condon only later recognized potential applications for the machine’s capacity to store digital ______ he viewed the Nimatron as merely an amusing novelty.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "information; at the time,"
+        },
+        {
+          "label": "B",
+          "text": "information at the time,"
+        },
+        {
+          "label": "C",
+          "text": "information, at the time,"
+        },
+        {
+          "label": "D",
+          "text": "information, at the time"
+        }
+      ],
+      "answer": "A",
+      "explanation": "空格前 \"Condon only later recognized ... digital information\" 是完整句子，后面 \"at the time, he viewed the Nimatron as merely an amusing novelty\" 也是完整句子。两个独立句子用分号连接，\"at the time\" 是第二句开头的状语，后面接逗号，选 A。B 缺少分隔；C 只用逗号是逗号粘连；D 也是逗号粘连。",
+      "explanation_en": "Both \"Condon only later recognized ... digital information\" and \"at the time, he viewed the Nimatron...\" are complete sentences, so a semicolon joins them, and \"at the time\" introduces the second one with a comma: A. B has no break between the sentences, and C and D are comma splices.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q18"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0026",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "form_structure_sense",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "Inspired by the region’s sandstone cliffs and variegated mesas, ______ from which she sources many of her dyes.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "D.Y. Begay's tapestries depict the landscape of her Navajo Tselani homeland using rich, saturated colors,"
+        },
+        {
+          "label": "B",
+          "text": "the landscape of D.Y. Begay's Navajo Tselani homeland is depicted in rich, saturated colors in her tapestries,"
+        },
+        {
+          "label": "C",
+          "text": "D.Y. Begay uses rich, saturated colors to depict the landscape of her Navajo Tselani homeland in her tapestries,"
+        },
+        {
+          "label": "D",
+          "text": "D.Y. Begay uses rich, saturated colors in her tapestries to depict the landscape of her Navajo Tselani homeland,"
+        }
+      ],
+      "answer": "D",
+      "explanation": "开头的 \"Inspired by the region's sandstone cliffs and variegated mesas\" 是悬垂修饰语检查：被\"启发\"的必须是人，也就是 D.Y. Begay 本人，所以主语要紧跟逗号，排除 A（tapestries）和 B（landscape）。C 和 D 都以 Begay 开头，但后面的 \"from which she sources many of her dyes\" 要修饰的是\"landscape/homeland\"，D 中 homeland 紧挨 from which，选 D；C 中紧挨的是 tapestries，变成从挂毯里取染料，不合逻辑。",
+      "explanation_en": "The opening phrase \"Inspired by the region's sandstone cliffs...\" must describe a person, D.Y. Begay, so she must come right after the comma; that rules out A (tapestries) and B (the landscape). Then \"from which she sources many of her dyes\" must sit next to the homeland. In D it follows \"Navajo Tselani homeland\"; in C it would follow \"tapestries,\" meaning she gets dyes from her tapestries.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q19"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-sec-0027",
+      "section": "reading_writing",
+      "domain": "standard_english_conventions",
+      "skill": "boundaries",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "In the hunt for potential mineral deposits, modern gem prospectors utilize advanced satellite ______ this technology allowing prospectors to detect specific electromagnetic signatures unique to gem-bearing formations, extensive on-the-ground operations can be reduced.",
+      "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "imagery. With"
+        },
+        {
+          "label": "B",
+          "text": "imagery, with"
+        },
+        {
+          "label": "C",
+          "text": "imagery, with which"
+        },
+        {
+          "label": "D",
+          "text": "imagery with"
+        }
+      ],
+      "answer": "A",
+      "explanation": "空格前 \"modern gem prospectors utilize advanced satellite imagery\" 是完整句子；后面 \"With this technology allowing prospectors to detect ..., extensive on-the-ground operations can be reduced\" 也是完整句子。两个句子用句号分开，选 A。B 只用逗号会连成逗号粘连；C 的 \"with which\" 后面语法不通；D 没有标点，是 run-on。",
+      "explanation_en": "\"Modern gem prospectors utilize advanced satellite imagery\" is a complete sentence, and \"With this technology allowing prospectors..., extensive on-the-ground operations can be reduced\" is another. Separate them with a period: A. B creates a comma splice, C makes \"with which\" ungrammatical, and D is a run-on.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q20"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0014",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "transitions",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "For several centuries after the birth of opera in sixteenth-century Florence, Italian remained the default language in which most opera scores were written. ______ opera singers today, such as the soprano Verónica Villarroel, encounter a wide range of Italian terms—from con fuoco (with fire) to lentando (at a decelerating tempo)—when following many eighteenth-century opera scores.",
+      "question": "Which choice completes the text with the most logical transition?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Granted,"
+        },
+        {
+          "label": "B",
+          "text": "Hence,"
+        },
+        {
+          "label": "C",
+          "text": "Lastly,"
+        },
+        {
+          "label": "D",
+          "text": "However,"
+        }
+      ],
+      "answer": "B",
+      "explanation": "前一句：几百年来歌剧总谱默认用意大利语写成；后一句：所以今天的歌剧演唱者看 18 世纪总谱时会碰到很多意大利语术语。后者是前者的结果，用 Hence（因此），选 B。Granted 表示让步；Lastly 表示列举最后一项；However 表示转折。",
+      "explanation_en": "For centuries opera scores were written in Italian; therefore singers today meet many Italian terms in eighteenth-century scores. The second sentence is a consequence of the first: Hence (B). Granted concedes a point, Lastly ends a list, and However signals a contrast.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q22"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0015",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "rhetorical_synthesis",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "• A copyright prevents a book's contents from being reproduced (published) without permission from the copyright holder.\n• When a book's copyright expires, the book enters the public domain.\n• Public domain books can be legally reproduced by anyone.\n• On a Grey Thread is a poetry collection by Elsa Gidlow.\n• It was published in 1923 and entered the public domain on January 1, 2019 (ninety-six years later).",
+      "question": "Which choice most effectively uses information from the given sentences to explain why On a Grey Thread entered the public domain?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Before On a Grey Thread entered the public domain, only its copyright holder could give permission for others to reproduce its contents."
+        },
+        {
+          "label": "B",
+          "text": "On a Grey Thread, a poetry collection by Elsa Gidlow, is freely available to the public."
+        },
+        {
+          "label": "C",
+          "text": "The copyright to On a Grey Thread expired in 2019, causing the poetry collection to enter the public domain."
+        },
+        {
+          "label": "D",
+          "text": "Once On a Grey Thread entered the public domain, anyone could publish its contents."
+        }
+      ],
+      "answer": "C",
+      "explanation": "目标是\"解释为什么\"这本诗集进入公有领域。笔记说版权到期书就进入公有领域，所以要说出\"版权在 2019 年到期，因此进入公有领域\"，选 C。A、D 讲进入前后谁能出版，B 只说可以免费获取，都没有解释原因。",
+      "explanation_en": "The goal is to explain why the book entered the public domain. The notes say a book enters the public domain when its copyright expires, so the answer must say the copyright expired in 2019, causing the change: C. A and D describe who could publish it before or after, and B only says it is freely available; none gives the reason.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q25"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0016",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "rhetorical_synthesis",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "While researching a topic, a student has taken the following notes:\n\n• Species A and Species B are closely related desert annual plants.\n• Species A seeds germinate after either winter rain or summer rain.\n• Species B seeds germinate almost exclusively after winter rain.\n• In a common-garden experiment, both species received identical soil, temperature, and watering treatments.\n• Species A still germinated under both seasonal watering schedules, whereas Species B germinated mainly under the winter schedule.",
+      "question": "The student wants to emphasize evidence that the difference is not explained solely by the plants' usual field environments. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "These two plants are unrelated species from different habitats."
+        },
+        {
+          "label": "B",
+          "text": "Species A can germinate after summer rain, whereas Species B usually germinates after winter rain."
+        },
+        {
+          "label": "C",
+          "text": "The common-garden experiment included soil, temperature, and watering treatments."
+        },
+        {
+          "label": "D",
+          "text": "Even when the two species were grown under identical common-garden conditions, Species A germinated under both watering schedules while Species B germinated mainly under the winter schedule."
+        }
+      ],
+      "answer": "D",
+      "explanation": "目标是证明两种植物发芽时间的差异\"不只是由野外环境造成的\"。关键证据是同样条件的共同园实验：环境完全相同时，A 仍在冬夏两种浇水条件下都发芽，B 仍主要在冬季条件下发芽，说明差异来自物种本身，选 D。A 与笔记矛盾（两者是近亲）；B 只描述了差异，没有排除环境；C 只说明实验条件。",
+      "explanation_en": "The goal is to show the difference is not explained only by the plants' field environments. The key evidence is the common-garden experiment: with identical conditions, Species A still germinated under both schedules and Species B mainly under the winter one: D. A contradicts the notes (the species are closely related), B only restates the difference, and C only lists the experimental conditions.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q26"
+      ],
+      "source": "third_party",
+      "author": "Gary",
+      "status": "draft"
+    },
+    {
+      "id": "rw-ei-0017",
+      "section": "reading_writing",
+      "domain": "expression_of_ideas",
+      "skill": "rhetorical_synthesis",
+      "difficulty": "hard",
+      "type": "multiple_choice",
+      "passage": "While researching a topic, a student has taken the following notes:\n\n• During the Industrial Revolution (from the mid-1700s to the mid-1800s), the number of people living in urban areas of the UK grew substantially (30%).\n• Urbanization occurred as large segments of the country’s rural population relocated to cities to support the burgeoning industry.\n• The industrial city of Manchester, England, experienced the most population growth (2,000%).\n• A comparison of a 1746 map of Manchester with maps of the city from the late 1800s reflects the city’s expansion.\n• According to historian Donna Sherman, these maps present “a powerful visual representation of the transformation of Manchester’s landscape.”",
+      "question": "The student wants to connect the quotation from Sherman to the increase in the UK’s urban population during the Industrial Revolution. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "choices": [
+        {
+          "label": "A",
+          "text": "Rural populations relocating to cities like Manchester created a phenomenon that Sherman describes as “a powerful visual representation” of how the UK transformed during the Industrial Revolution."
+        },
+        {
+          "label": "B",
+          "text": "Sherman claims that period maps of the UK present “a powerful visual representation” of how the country's rural landscape was transformed by population shifts during the Industrial Revolution."
+        },
+        {
+          "label": "C",
+          "text": "Sherman claims that maps of Industrial Revolution-era Manchester, England, present “a powerful visual representation of the transformation of Manchester’s landscape” during a time period in which the UK experienced a substantial (2,000%) increase in population."
+        },
+        {
+          "label": "D",
+          "text": "The sizeable growth in the UK’s urban population during the Industrial Revolution is reflected in before-and-after maps that present, in Sherman’s view, “a powerful visual representation” of how the increase transformed Manchester."
+        }
+      ],
+      "answer": "D",
+      "explanation": "目标是把 Sherman 的引语和\"英国城市人口增长\"联系起来。D 先说城市人口大幅增长，再说前后对比的地图在 Sherman 看来是\"a powerful visual representation\"，展示这种增长如何改变了曼彻斯特，选 D。C 把 2,000% 错当成全英国的人口增长（实际是曼彻斯特，全国城市人口增长 30%）；A 把引语说成描述\"整个英国的变化\"；B 把引语用在\"农村景观\"上，都歪曲了笔记。",
+      "explanation_en": "The goal is to connect Sherman's quotation to the growth of the UK's urban population. D links the urban growth to before-and-after maps that, in Sherman's view, give \"a powerful visual representation\" of how that growth transformed Manchester. C wrongly gives 2,000% as the UK's increase (that was Manchester; UK urban growth was 30%), A applies the quotation to the whole UK, and B applies it to the rural landscape.",
+      "tags": [
+        "阅读样题",
+        "lightentest",
+        "RW Module 2 Q27"
       ],
       "source": "third_party",
       "author": "Gary",
