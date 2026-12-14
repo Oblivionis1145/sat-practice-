@@ -1240,3 +1240,5 @@ body:not(.exam) .nav-burger, body:not(.exam) .nav-close { width: 44px; height: 4
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   body:not(.exam) .topnav .nav-item { width: auto; height: auto; min-height: 48px; }
 }
+/* 品牌：方块路标 + KNOW / PATH 两行 + 小号 SAT（img/brand/knowpath.svg，深色版 knowpath-dark.svg） */
+@media (max-width: 700px) { .top .brand-logo { height: 34px; } }
