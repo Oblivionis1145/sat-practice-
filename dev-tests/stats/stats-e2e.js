@@ -95,8 +95,9 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
     const p = await ctx.newPage(); await p.goto(BASE + 'index.html');
     const a = await p.evaluate(() => Stats.nextAction());
     check('next step: 12 mistakes → review a batch of 5', a.kind === 'review' && a.n === 5 && a.total === 12 && a.domain?.code === 'algebra', JSON.stringify(a));
-    const title = await p.textContent('#hm-next-t');
-    check('next step card shows the batch', /5/.test(title) && /12/.test(title), title);
+    const hero = await p.evaluate(() => ({ title: document.getElementById('hero-title').textContent, nums: [...document.querySelectorAll('#hero-stats b')].map((x) => x.textContent), second: document.getElementById('cta-second').textContent, sub: document.getElementById('hero-sub').hidden }));
+    check('home hero: centered welcome back with stats.js numbers 12 / 0% / 12', hero.nums.join() === '12,0%,12' && hero.sub, JSON.stringify(hero));
+    check('home hero: redo button counts questions to review', /12/.test(hero.second), hero.second);
     await ctx.close();
   }
   {
@@ -129,9 +130,8 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
     check('UI blank test: summary 0 / — / 0', st.s.answered === 0 && st.s.firstTry.pct === null && st.s.toReview === 0);
     const q = Object.values(st.goals).reduce((a, d) => a + (d.questions || 0), 0);
     check('UI blank test: daily Questions goal not increased', q === 0, `questions ${q}`);
-    const home = await p.evaluate(() => ({ nums: [...document.querySelectorAll('#home-me .hm-num')].map((x) => x.textContent), note: document.querySelector('#home-me .hm-note')?.textContent || '' }));
-    check('UI blank test: home shows 0 / — / 0, not 98 / 0% / 98', home.nums.join() === '0,—,0', home.nums.join());
-    check('UI blank test: home explains the blank test', /98/.test(home.note), home.note);
+    const home = await p.evaluate(() => ({ statsHidden: document.getElementById('hero-stats').hidden, text: document.getElementById('hero').innerText }));
+    check('UI blank test: home does not show 98 / 0% / 98 (first-visit hero stays)', home.statsHidden && !/98/.test(home.text), home.text.slice(0, 120));
     await p.goto(BASE + 'mistakes.html');
     await p.waitForTimeout(1500);
     const mis = await p.evaluate(() => document.body.innerText.match(/98/g)?.length || 0);
