@@ -34,16 +34,7 @@
   ];
 
   // 考点：名称和在考试里的占比（College Board 公布的大约比例）
-  const DOMAINS = [
-    { code: 'information_and_ideas', short: '信息与观点', sec: 'reading_writing', name: '信息与观点', w: 0.26, qs: '12–14' },
-    { code: 'craft_and_structure', short: '写作手法', sec: 'reading_writing', name: '写作手法与结构', w: 0.28, qs: '13–15' },
-    { code: 'expression_of_ideas', short: '观点表达', sec: 'reading_writing', name: '观点表达', w: 0.20, qs: '8–12' },
-    { code: 'standard_english_conventions', short: '英语规范', sec: 'reading_writing', name: '标准英语规范', w: 0.26, qs: '11–15' },
-    { code: 'algebra', short: '代数', sec: 'math', name: '代数', w: 0.35, qs: '13–15' },
-    { code: 'advanced_math', short: '高级数学', sec: 'math', name: '高级数学', w: 0.35, qs: '13–15' },
-    { code: 'problem_solving_data_analysis', short: '数据分析', sec: 'math', name: '问题解决与数据分析', w: 0.15, qs: '5–7' },
-    { code: 'geometry_trigonometry', short: '几何三角', sec: 'math', name: '几何与三角', w: 0.15, qs: '5–7' },
-  ];
+  const DOMAINS = Stats.DOMAINS; // 题型列表在 stats.js，首页和看板共用
   // w：占这一科的比例，qs：每次考试大约几道题（College Board 公布的考试结构）
   const DOMAIN_LINK = (code) => 'practice.html#' + code.replace(/_/g, '-');
   const KIND_NAMES = { official: 'SAT 正式考试', bluebook: 'Bluebook 官方模考', psat: 'PSAT', other: '其他模考', site: '网站模考', diagnostic: '诊断测试' };
@@ -145,10 +136,11 @@
   function answerRecords() {
     const inc = incDemo();
     // 以前的练习记录没有存技能和难度，用题库补上
-    const recs = read('sat-answers-v1', []).map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
+    // 空白作答（模考里没答的题）不算：口径在 stats.js
+    const recs = (window.Stats ? Stats.realAnswers() : read('sat-answers-v1', [])).map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
     read('sat-mock-attempts-v1', []).forEach((a) => {
       if (!inc && a.file === 'demo.json') return;
-      (a.detail || []).forEach((d) => recs.push({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, t: a.at, src: 'mock', at: a.at, sec: d.time ?? null }));
+      (a.detail || []).forEach((d) => (window.Stats && Stats.blankRec(d, 'ans')) || recs.push({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, t: a.at, src: 'mock', at: a.at, sec: d.time ?? null }));
     });
     return recs.filter((r) => r.domain).map((r) => ({ ...r, section: SEC_OF[r.domain] }));
   }
@@ -223,21 +215,7 @@
   // 能力分：按题目难度加权（Rasch 模型）。难题做对加分多，简单题做错扣分多。
   // 题目难度：简单 -1、中等 0、难 +1。用 MAP 估计（先验 N(0,1)），题少时分数会往 50 收一点，不会因为做对 2 道就显示满分。
   // 能力分 = 答对一道中等难度题的把握，0–100。
-  const DIFF_B = { easy: -1, medium: 0, hard: 1 };
-  function abilityOf(rs) {
-    if (!rs.length) return null;
-    let th = 0;
-    for (let k = 0; k < 30; k++) {
-      let g = -th, h = -1;
-      for (const r of rs) {
-        const p = 1 / (1 + Math.exp(-(th - (DIFF_B[r.diff] ?? 0))));
-        g += (r.ok ? 1 : 0) - p; h -= p * (1 - p);
-      }
-      const step = g / h; th -= step;
-      if (Math.abs(step) < 1e-6) break;
-    }
-    return Math.round(100 / (1 + Math.exp(-th)));
-  }
+  const abilityOf = Stats.abilityOf; // 公式在 stats.js
   function accuracy(recs) {
     const out = {};
     for (const d of DOMAINS) out[d.code] = statOf(recs.filter((r) => r.domain === d.code));
@@ -246,7 +224,7 @@
 
   // ---------- 答题节奏 ----------
   // 正式考试的平均节奏：阅读和写作 32 分钟 27 题 ≈ 71 秒；数学 35 分钟 22 题 ≈ 95 秒
-  const PACE = { reading_writing: 1920 / 27, math: 2100 / 22 };
+  const PACE = Stats.PACE;
   const QUAD = [
     { k: 'fastok', name: '又快又对', cls: 'q1' },
     { k: 'slowok', name: '对了但慢', cls: 'q2' },
@@ -786,8 +764,7 @@
     if (!known.length) add(t('还没有足够的做题记录来分析题型。每个题型至少做 3 道题后，这里会告诉你哪里最弱。') + ` <a href="section.html">${t('去练习')}</a>`);
 
     // 5. 错题
-    const progress = read('sat-progress-v1', {});
-    const wrong = Object.values(progress).filter((r) => r && r.lastCorrect === false).length;
+    const wrong = openMistakes().length;
     if (wrong) add(t('错题本里有 {n} 道题还没做对，每天先重做几道再做新题。', { n: wrong }) + ` <a href="practice.html#wrong">${t('去错题本')}</a>`);
 
     // ---------- 每日目标和每周计划 ----------
@@ -866,8 +843,8 @@
     const progress = read('sat-progress-v1', {});
     const fromMock = {};
     read('sat-mock-attempts-v1', []).forEach((a) => (a.detail || []).forEach((d) => { if (d.q?.id) fromMock[d.q.id] = d.q; }));
-    return Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false)
-      .map((id) => { const q = BANK[id] || fromMock[id] || {}; return { id, domain: q.domain, skill: q.skill }; });
+    const ids = window.Stats ? Stats.summary().review : Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false);
+    return ids.map((id) => { const q = BANK[id] || fromMock[id] || {}; return { id, domain: q.domain, skill: q.skill }; });
   }
   // 从错题里存进单词本、现在还在单词本里的词
   function mistakeWords() {
@@ -876,7 +853,7 @@
   }
   function diagState() {
     const attempts = read('sat-mock-attempts-v1', []);
-    const answered = read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
+    const answered = window.Stats ? Stats.summary().answers : read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
     const diags = attempts.filter((a) => a.diagnostic);
     const done = (k) => diags.some((a) => secsOf(a).includes(k));
     const dm = done('math'), dr = done('reading_writing');
@@ -993,7 +970,7 @@
     // 1. 错题：先重做几道。原因写清楚：一共几道没做对、哪个题型最多
     const mis = openMistakes();
     if (mis.length) {
-      const n = Math.min(3, mis.length);
+      const n = Math.min(5, mis.length); // 一次复习 5 道，不要求一次做完
       const cnt = {}; mis.forEach((m) => { if (m.domain) cnt[m.domain] = (cnt[m.domain] || 0) + 1; });
       const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
       const d = DOMAINS.find((x) => x.code === top);

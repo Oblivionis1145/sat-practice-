@@ -46,11 +46,14 @@
   const lookups = {};           // { 题目id: 答题前查词次数 }
   let submittedId = null;       // 当前这道题已经提交过（之后的查词不算答题前）
 
+  // 待复习的题（最近一次非空白作答是错的）：口径在 stats.js，每次作答后重算
+  let review = window.Stats ? Stats.reviewSet() : new Set(Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false));
+  const isReview = (id) => review.has(id);
   function updateStats() {
-    const ids = Object.keys(progress);
-    if (!ids.length) { $('stats').textContent = t('还没有做题记录'); return; }
-    const correct = ids.filter((id) => progress[id].lastCorrect).length;
-    $('stats').textContent = t('已做 {a} 题 · 答对 {b} 题 · 错题 {c} 道', { a: ids.length, b: correct, c: ids.length - correct });
+    if (window.Stats) review = Stats.reviewSet();
+    const s = window.Stats ? Stats.summary() : null;
+    if (!s || !s.answered) { $('stats').textContent = t('还没有做题记录'); return; }
+    $('stats').textContent = t('已做 {a} 题 · 答对 {b} 题 · 错题 {c} 道', { a: s.answered, b: s.answered - s.toReview, c: s.toReview });
   }
 
   // ---------- 工具 ----------
@@ -142,7 +145,7 @@
       for (const d of a.detail || []) {
         const q = d.q;
         if (!q?.id || have.has(q.id) || /^(demo-|q-)/.test(q.id) || !q.section) continue;
-        if (progress[q.id] && !progress[q.id].lastCorrect) out.set(q.id, { ...q, fromMock: true });
+        if (isReview(q.id)) out.set(q.id, { ...q, fromMock: true });
       }
     }
     return [...out.values()];
@@ -154,7 +157,7 @@
       (!fSection.value || q.section === fSection.value) &&
       (!fDomain.value || q.domain === fDomain.value) &&
       (!fDiff.value || q.difficulty === fDiff.value) &&
-      (!fWrong.checked || (progress[q.id] && !progress[q.id].lastCorrect)) &&
+      (!fWrong.checked || isReview(q.id)) &&
       (!fFlag.checked || flags[q.id]) &&
       (!skillFilter || q.skill === skillFilter)
     );
@@ -302,7 +305,7 @@
       ? picked === q.answer
       : (q.acceptable_answers || [q.answer]).some((a) => norm(a) === norm(picked));
 
-    const wasWrong = progress[q.id] && !progress[q.id].lastCorrect;
+    const wasWrong = isReview(q.id);
     const sec = takeClock();
     const vl = lookups[q.id] || 0;
     delete lookups[q.id];

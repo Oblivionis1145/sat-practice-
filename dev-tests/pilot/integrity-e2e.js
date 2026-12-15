@@ -141,12 +141,14 @@ const local = (page, k, d = null) => page.evaluate(([k, d]) => JSON.parse(localS
   check('新设备：诊断测试恢复（22 题，答对数一致）', cMocks.length === 1 && cMocks[0].detail.length === 22 && cMocks[0].detail.filter((x) => x.ok).length === mr.correct_count && cMocks[0].diagnostic === true);
   check('新设备：单词本恢复（candid 在，laconic 已删）', cWords.map((w) => w.word).join() === 'candid', cWords.map((w) => w.word).join());
   check('新设备：目标分和学习目标恢复', cDash.target === 1450 && cGoals?.daily?.[0]?.target === 25);
-  // 错题状态：按全部记录（练习 + 模考）最后一次的对错
+  // 错题状态：按全部记录（练习 + 模考）最后一次非空白作答的对错（模考里没答的题 selected_answer 为空，不算做错，口径见 stats.js）
   const lastOk = {};
-  for (const r of p01Practice.concat(p01Mock).sort((x, y) => (x.created_at < y.created_at ? -1 : 1))) lastOk[r.question_id] = r.is_correct;
+  for (const r of p01Practice.concat(p01Mock).sort((x, y) => (x.created_at < y.created_at ? -1 : 1))) if (r.selected_answer != null && String(r.selected_answer).trim() !== '') lastOk[r.question_id] = r.is_correct;
   const wrongIds = Object.keys(lastOk).filter((id) => !lastOk[id] && !/^(demo-|q-)/.test(id)).sort();
   const cWrong = Object.keys(cProg).filter((id) => cProg[id].lastCorrect === false).sort();
   check('新设备：待复习错题和云端原始记录算出来的一致', JSON.stringify(wrongIds) === JSON.stringify(cWrong), `${cWrong.length} 道`);
+  const cStats = await c.evaluate(() => Stats.summary().review.filter((id) => !/^q-/.test(id)).sort());
+  check('新设备：stats.js 的待复习和云端原始记录算出来的一致', JSON.stringify(wrongIds) === JSON.stringify(cStats), `${cStats.length} 道`);
   // 页面数字：模考报告的答对数 = 云端成绩
   await c.goto(BASE + 'performance.html'); await c.waitForSelector('#report');
   await c.waitForTimeout(500);

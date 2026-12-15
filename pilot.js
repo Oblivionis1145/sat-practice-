@@ -450,8 +450,10 @@ window.Pilot = (() => {
     const ids = new Set([...add.map((r) => r.id), ...newA.flatMap((a) => a.detail.map((d) => d.q.id))].filter(notMockOnly));
     if (ids.size) {
       const recs = {};
-      for (const r of merged) if (ids.has(r.id)) (recs[r.id] ||= []).push({ ok: r.ok, t: r.t || 0 });
-      for (const a of allAttempts) for (const d of a.detail || []) if (ids.has(d.q?.id)) (recs[d.q.id] ||= []).push({ ok: d.ok, t: d.at || a.at || 0 });
+      // 空白作答（模考里没答的题）不算做过、也不算做错：和 stats.js 的口径一样，不写进 sat-progress-v1
+      const blank = (r) => Object.prototype.hasOwnProperty.call(r, 'ans') && (r.ans == null || String(r.ans).trim() === '');
+      for (const r of merged) if (ids.has(r.id) && !blank(r)) (recs[r.id] ||= []).push({ ok: r.ok, t: r.t || 0 });
+      for (const a of allAttempts) for (const d of a.detail || []) if (ids.has(d.q?.id) && !blank(d)) (recs[d.q.id] ||= []).push({ ok: d.ok, t: d.at || a.at || 0 });
       const progress = readJSON('sat-progress-v1', {});
       for (const id of ids) {
         const rs = (recs[id] || []).sort((a, b) => a.t - b.t);

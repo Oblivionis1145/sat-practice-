@@ -21,10 +21,11 @@
 <script src="supabase-config.js"></script>
 <script src="pilot.js"></script>
 <script src="prefs.js"></script>
+<script src="stats.js"></script>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html" aria-label="KnowPath SAT"><img class="brand-logo brand-light" src="img/brand/knowpath.png" alt="KnowPath" width="61" height="40"><img class="brand-logo brand-dark" src="img/brand/knowpath-dark.png" alt="KnowPath" width="61" height="40"><span class="brand-sat">SAT</span></a>
+  <a class="brand" href="index.html" aria-label="KnowPath SAT"><img class="brand-logo brand-light" src="img/brand/knowpath.svg" alt="KnowPath SAT" width="147" height="40"><img class="brand-logo brand-dark" src="img/brand/knowpath-dark.svg" alt="KnowPath SAT" width="147" height="40"></a>
   <nav class="topnav">
     <a href="dashboard.html">看板</a>
     <a href="section.html">练习</a>
@@ -43,15 +44,14 @@
       <p class="st-tag" id="hero-tag">免费 · 和 Bluebook 一样的做题界面</p>
       <h1 id="hero-title">不只是刷题，<br>更要弄懂为什么。</h1>
       <p class="st-lead" id="hero-sub">每道题都有讲清思路的解析。做错时，KnowPath 帮你找到原因，告诉你下一步练什么。</p>
-      <p class="hero-stats" id="hero-stats" hidden></p>
       <div class="st-actions">
         <a class="btn primary big" href="section.html" id="cta-main">开始练习</a>
         <a class="btn big" href="mock.html" id="cta-second">先做一科诊断</a>
       </div>
       <p class="st-note" id="hero-note">不用注册就能做题。访客的做题记录只保存在这台设备上。</p>
-      <!-- 做过题的人：今日目标 -->
-      <a class="today-card" href="goals.html" id="today" hidden aria-label="今日目标，点击查看详情"></a>
     </div>
+    <!-- 做过题的人：问候、学习概况、下一步、今日目标（数字的口径在 stats.js） -->
+    <div class="hm" id="home-me" hidden></div>
   </section>
 
   <section class="st st-tint" aria-labelledby="h-problem">
@@ -151,6 +151,7 @@
 </footer>
 
 <script src="goals.js"></script>
+<script src="skills.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -162,41 +163,101 @@
   // 「为什么错」那句跟着界面语言
   if (en) $('why-text').textContent = '“Although … modest in size” signals a contrast, so the second half must mean the opposite of small. Cramped doesn’t fit.';
 
-  // 做过题的人：首屏换成「欢迎回来」、三个数字和今日目标，故事照常在下面
-  const progress = read('sat-progress-v1', {});
-  const ids = Object.keys(progress);
-  const wrong = ids.filter((id) => !progress[id].lastCorrect).length;
-  if (ids.length) {
-    document.body.classList.add('returning');
-    const rate = Math.round(((ids.length - wrong) / ids.length) * 100);
-    $('hero-title').textContent = t('欢迎回来');
-    $('hero-sub').hidden = true;
-    $('hero-tag').hidden = true;
-    $('hero-note').hidden = true;
-    const stats = $('hero-stats');
-    stats.hidden = false;
-    stats.innerHTML = [
-      [ids.length, t('已做题数')], [rate + '%', t('正确率')], [wrong, t('待复习错题')],
-    ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
-    $('cta-main').textContent = t('继续练习');
-    $('cta-main').href = 'practice.html';
-    if (wrong) { $('cta-second').textContent = t('重做 {n} 道错题', { n: wrong }); $('cta-second').href = 'practice.html#wrong'; }
-    else { $('cta-second').textContent = t('做一套模考'); }
-
-    const daily = Goals.config().daily;
-    if (daily.length) {
-      const rows = daily.map((g) => {
-        const info = Goals.info(g), n = Goals.today(g.id), pct = Math.min(100, Math.round((n / g.target) * 100));
-        return { done: n >= g.target, html: `<div class="trow${n >= g.target ? ' done' : ''}"><span>${esc(t(info.name))}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="gnum">${Math.round(n)}/${g.target}</span></div>` };
-      });
-      const done = rows.filter((r) => r.done).length;
-      const card = $('today');
-      card.hidden = false;
-      card.innerHTML = `<div class="today-head"><span>${esc(t('今日目标'))}</span><span class="muted">${esc(t('完成 {d}/{n}', { d: done, n: rows.length }))}</span></div>`
-        + rows.map((r) => r.html).join('')
-        + `<span class="today-more">${esc(t('调整目标'))} →</span>`;
-    }
+  // 做过题的人：首屏换成问候 + 学习概况 + 下一步 + 今日目标，故事照常在下面。
+  // 所有数字来自 stats.js（空白作答不算、首次正确率、待复习看最近一次作答），和看板、错题本是同一个口径。
+  const GOAL_LINK = { questions: 'section.html', reviews: 'mistakes.html#review', words: 'vocab.html', minutes: 'goals.html' };
+  const locale = () => (en ? 'en-US' : 'zh-CN');
+  function greeting() {
+    const h = new Date().getHours();
+    return t(h < 5 ? '晚上好' : h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好');
   }
+  function examLine() {
+    const cfg = read('sat-dashboard-v1', {});
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let line = today.toLocaleDateString(locale(), { month: 'short', day: 'numeric', weekday: 'short' });
+    if (cfg.examDate) {
+      const [y, m, d] = cfg.examDate.split('-').map(Number);
+      const n = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+      if (n > 0) line += ' · ' + t('距离考试 {n} 天', { n });
+      else if (n === 0) line += ' · ' + t('今天考试，加油！');
+    }
+    return line;
+  }
+  function stat(num, label, sub, na) {
+    return `<div class="hm-stat"><b class="hm-num${na ? ' na' : ''}">${esc(num)}</b><span class="hm-lab">${esc(label)}</span><span class="hm-sub">${esc(sub)}</span></div>`;
+  }
+  function nextCard(a) {
+    let title, sub, btn;
+    const min = t('约 {m} 分钟', { m: a.min });
+    if (a.kind === 'diagnostic') {
+      title = t(a.section === 'math' ? '做数学诊断' : '做阅读写作诊断');
+      sub = t('{n} 题 · {m} · 找出最该先练的地方', { n: a.n, m: min });
+      btn = t('开始');
+    } else if (a.kind === 'review') {
+      title = a.total > a.n ? t('先复习 {k} 道错题（共 {n} 道）', { k: a.n, n: a.total }) : t('复习 {k} 道错题', { k: a.n });
+      sub = a.domain && a.total > 1 ? t('{d}最多 · {m}', { d: t(a.domain.name), m: min }) : min;
+      btn = t('开始复习');
+    } else if (a.domain) {
+      title = t('练 5 道题：{s}', { s: t(a.skill ? a.skill.name : a.domain.name) });
+      sub = (a.why === 'weak' ? t('{d}是你提分空间最大的地方', { d: t(a.domain.name) }) : t('{d}还没做够 3 题，先看看水平', { d: t(a.domain.name) })) + ' · ' + min;
+      btn = t('开始练习');
+    } else {
+      title = t('继续练习'); sub = min; btn = t('开始练习');
+    }
+    return `<section class="hm-card hm-next" aria-labelledby="hm-next-t"><div><p class="hm-kicker">${esc(t('下一步'))}</p><h2 id="hm-next-t">${esc(title)}</h2><p class="hm-subline">${esc(sub)}</p></div><a class="btn primary hm-go" href="${esc(a.href)}">${esc(btn)}</a></section>`;
+  }
+  function goalsCard() {
+    const daily = Goals.config().daily;
+    if (!daily.length) {
+      return `<section class="hm-card hm-goals" aria-labelledby="hm-goals-t"><div class="hm-head"><h2 id="hm-goals-t">${esc(t('今日目标'))}</h2></div>
+        <p class="hm-empty">${esc(t('还没设置每日目标。给做题、复习错题、新单词或学习时间定一个每天的量。'))}</p>
+        <a class="btn hm-set" href="goals.html">${esc(t('设置目标'))}</a></section>`;
+    }
+    const rows = daily.map((g) => {
+      const info = Goals.info(g), n = Math.round(Goals.today(g.id)), pct = Math.min(100, Math.round((n / g.target) * 100)), done = n >= g.target;
+      const unit = g.id === 'minutes' ? ' ' + t('分钟') : '';
+      const name = t(info.name);
+      return { done, html: `<a class="hm-goal${done ? ' done' : ''}" href="${GOAL_LINK[g.id] || 'goals.html'}" aria-label="${esc(t('{g}：今天 {n}/{t}', { g: name, n, t: g.target }))}">
+        <span class="hm-gname">${esc(name)}</span><span class="hm-gnum"><b>${n}</b> / ${g.target}${esc(unit)}</span>
+        <span class="hm-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></a>` };
+    });
+    const doneN = rows.filter((r) => r.done).length;
+    return `<section class="hm-card hm-goals" aria-labelledby="hm-goals-t"><div class="hm-head"><h2 id="hm-goals-t">${esc(t('今日目标'))}</h2><span class="hm-subline">${esc(t('完成 {d}/{n}', { d: doneN, n: rows.length }))}</span></div>
+      ${rows.map((r) => r.html).join('')}<a class="hm-more" href="goals.html">${esc(t('调整目标'))} →</a></section>`;
+  }
+  function renderHome() {
+    const S = Stats.summary();
+    const box = $('home-me');
+    // 做过题，或者交过全空白的模考（要说明为什么数字是 0）
+    const on = S.answered > 0 || S.blankTests.length > 0;
+    document.body.classList.toggle('returning', on);
+    box.hidden = !on;
+    if (!on) return;
+    const k = Math.min(5, S.toReview);
+    const hint = !S.answered ? t('还没有算进统计的作答。先做一科诊断，看看从哪里开始。') : S.toReview
+      ? t('{n} 道错题待复习。今天先复习 {k} 道，错题就不会越积越多。', { n: S.toReview, k })
+      : t('没有待复习的错题。继续做新题，看看哪些题型还会出错。');
+    const acc = S.firstTry.pct;
+    const blanks = S.blankTests.slice(-2).map((b) => t('{title}（{date}）交卷时一道都没答，这 {n} 道题没有算进做过的题和错题。', {
+      title: b.title, n: b.n, date: new Date(b.at).toLocaleDateString(locale(), { month: 'short', day: 'numeric' }) }));
+    box.innerHTML = `
+      <header class="hm-greet"><div><h1>${esc(greeting())}</h1><p>${esc(hint)}</p></div><p class="hm-date">${esc(examLine())}</p></header>
+      <section class="hm-card hm-overview" aria-labelledby="hm-ov-t">
+        <h2 class="hm-kicker" id="hm-ov-t">${esc(t('学习概况'))}<span> · ${esc(t('全部记录'))}</span></h2>
+        <div class="hm-stats">
+          ${stat(S.answered, t('做过的题'), S.answers ? t('共 {n} 次作答', { n: S.answers }) : t('还没有作答'))}
+          ${stat(acc == null ? '—' : acc + '%', t('首次正确率'), acc == null ? t('做够 {m} 道题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n }) : t('{a}/{n} 道题第一次就答对', { a: S.firstTry.ok, n: S.firstTry.n }), acc == null)}
+          ${stat(S.toReview, t('待复习的题'), S.toReview ? t('最近一次作答是错的') : t('没有要复习的题'))}
+        </div>
+        <p class="hm-scope">${esc(t('统计练习和模考里的作答。模考里没作答的题不算。'))}</p>
+        ${blanks.map((b) => `<p class="hm-note">${esc(b)}</p>`).join('')}
+      </section>
+      ${nextCard(Stats.nextAction())}
+      ${goalsCard()}`;
+  }
+  renderHome();
+  // 试点账号在新设备上：云端记录拉回来以后重画（不用刷新页面）
+  addEventListener('sat:synced', renderHome);
 
   // 真实界面：三张截图用分段标签切换（左右方向键也能切）
   const SHOTS = {

@@ -114,8 +114,11 @@
     const progress = read('sat-progress-v1', {});
     const att = new Map();
     const add = (id, r) => { if (!id) return; if (!att.has(id)) att.set(id, []); att.get(id).push(r); };
-    for (const a of answers) add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, sec: a.sec });
-    for (const m of mocks) for (const d of m.detail || []) add(d.q?.id, { t: m.at || 0, ok: !!d.ok, ans: d.ans, sec: d.time });
+    // 空白作答（模考里没答的题）不算做错，不进错题本：口径在 stats.js
+    const blank = (r) => (window.Stats ? Stats.blankRec(r, 'ans') : false);
+    const seen = new Set(); // 有作答记录的题（含空白）：这些题不再看 sat-progress-v1
+    for (const a of answers) { if (a.id) seen.add(a.id); if (!blank(a)) add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, sec: a.sec }); }
+    for (const m of mocks) for (const d of m.detail || []) { if (d.q?.id) seen.add(d.q.id); if (!blank(d)) add(d.q?.id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, sec: d.time }); }
     correctLog = [];
     for (const [id, list] of att) {
       list.sort((a, b) => a.t - b.t);
@@ -123,7 +126,8 @@
       for (const r of list) if (r.ok) correctLog.push({ id, skill: q?.skill || '', domain: q?.domain || '', t: r.t });
     }
     const ids = new Set([...att].filter(([, l]) => l.some((r) => !r.ok)).map(([id]) => id));
-    for (const [id, p] of Object.entries(progress)) if (p && p.lastCorrect === false) ids.add(id);
+    // 只有 sat-progress-v1、没有作答明细的老记录
+    for (const [id, p] of Object.entries(progress)) if (p && p.lastCorrect === false && !seen.has(id)) ids.add(id);
     const out = [];
     for (const id of ids) {
       const q = pool.get(id);
@@ -131,7 +135,8 @@
       const list = att.get(id) || [];
       const wrongs = list.filter((r) => !r.ok);
       const lastWrong = wrongs[wrongs.length - 1] || null;
-      const lastOk = progress[id] ? progress[id].lastCorrect === true : !!list[list.length - 1]?.ok;
+      // 最近一次非空白作答对不对；没有明细的老记录看 sat-progress-v1
+      const lastOk = list.length ? !!list[list.length - 1].ok : progress[id]?.lastCorrect === true;
       const cat = catOf(q);
       out.push({
         kind: 'practice', id, q, cat, lastOk,
