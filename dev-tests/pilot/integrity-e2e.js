@@ -17,7 +17,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function newCtx(browser, init) {
   const ctx = await browser.newContext();
-  await ctx.route('**/supabase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
+  await ctx.route(/\/supabase-config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr|dictionaryapi/, (r) => r.abort());
   await ctx.addInitScript(() => { if (!localStorage.getItem('sat-prefs-v1')) localStorage.setItem('sat-prefs-v1', JSON.stringify({ ui_language: 'en', explanation_language: 'en', vocabulary_language: 'en', onboarding_completed: true, updated_at: '2026-01-01T00:00:00Z' })); });
   if (init) await ctx.addInitScript(init);
@@ -71,7 +71,7 @@ const local = (page, k, d = null) => page.evaluate(([k, d]) => JSON.parse(localS
     if (i < 3) { if (await a.$('#card .choice')) await a.click('#card .choice >> nth=0'); else await a.fill('#spr-input', '1'); }
     await a.click('#next');
   }
-  await a.click('#next'); await a.click('.ui-modal .ui-btn.ui-primary'); // ui.js 的确认对话框
+  await a.click('#next'); // 交卷不再弹确认框（与 Bluebook 一致）
   await a.waitForSelector('.score-hero', { timeout: 10000 });
   const hero = await a.textContent('.score-hero');
   check('诊断成绩页不显示估分，只显示答对题数', /correct/.test(hero) && !/Estimated|200–800|±/.test(hero), hero.replace(/\s+/g, ' ').trim());
