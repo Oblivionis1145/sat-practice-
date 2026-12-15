@@ -314,7 +314,7 @@
     const spr = !q.choices?.length ? `<p class="mr-anss"><span class="mr-ans ok"><em>${esc(t('正确答案'))}</em> ${esc(q.answer)}</span>${mine ? `<span class="mr-ans bad"><em>${esc(t('你的答案'))}</em> ${esc(mine)}</span>` : ''}</p>` : '';
     const fig = q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '';
     const noMine = q.choices?.length && !mine ? `<p class="mr-fine">${esc(t('没有找到你当时选的答案（可能是没作答）。'))}</p>` : '';
-    return `${fig}${q.passage ? `<p class="passage" lang="en">${tokens(q.passage, q.id)}</p>` : ''}
+    return `${fig}${q.passage ? `<p class="passage${/most nearly mean/i.test(q.question || '') ? ' wic' : ''}" lang="en">${tokens(q.passage, q.id)}</p>` : ''}
       <p class="question" lang="en">${tokens(q.question, q.id)}</p>
       ${choices ? `<ol class="rv-choices" lang="en">${choices}</ol>` : spr}${noMine}`;
   }
