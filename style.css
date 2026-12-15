@@ -1187,3 +1187,6 @@ body:not(.exam) .nav-burger, body:not(.exam) .nav-close { width: 44px; height: 4
 }
 /* 品牌：方块路标 + KNOW / PATH 两行 + 小号 SAT（img/brand/knowpath.svg，深色版 knowpath-dark.svg） */
 @media (max-width: 700px) { .top .brand-logo { height: 34px; } }
+
+/* 同词同义题：文中被问到的词下划线 + 加粗（.passage.wic 由 app.js / mock.js / review.js 加上） */
+.passage.wic u { font-weight: 600; }
