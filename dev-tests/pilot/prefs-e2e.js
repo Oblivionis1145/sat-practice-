@@ -14,7 +14,7 @@ const local = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('sat
 const errors = [];
 async function newPage(browser) {
   const ctx = await browser.newContext();
-  await ctx.route('**/supabase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
+  await ctx.route(/\/supabase-config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr|dictionaryapi/, (r) => r.abort());
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));

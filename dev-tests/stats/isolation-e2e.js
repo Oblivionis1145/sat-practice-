@@ -14,7 +14,7 @@ const check = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext();
-  await ctx.route('**/supabase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
+  await ctx.route(/\/supabase-config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr|dictionaryapi/, (r) => r.abort());
   await ctx.addInitScript(() => {
     if (!localStorage.getItem('sat-prefs-v1')) localStorage.setItem('sat-prefs-v1', JSON.stringify({ ui_language: 'en', explanation_language: 'en', vocabulary_language: 'en', onboarding_completed: true, updated_at: '2026-01-01T00:00:00Z' }));
