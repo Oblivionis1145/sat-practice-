@@ -61,6 +61,8 @@
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   // 文章里写 __文字__ 会显示成下划线；figure 是题目配图（图片路径）
+  // 同词同义题（“most nearly mean”）：文中考的词下划线并加粗，和 Bluebook 一致
+  const wic = (q) => (/most nearly mean/i.test(q.question || '') ? ' wic' : '');
   const rich = (s) => esc(s).replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>');
   const fig = (q) => (q && q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '');
   // 高亮和笔记：按题目 id 存在这台电脑的浏览器里
@@ -213,7 +215,7 @@
     const domainName = DOMAINS[q.section]?.[q.domain] || q.domain;
 
     // 阅读和写作：文章放左边；数学：题干和问题都在一栏
-    $('passage').innerHTML = !isMath && (q.passage || q.figure) ? fig(q) + (q.passage ? `<p class="passage">${rich(q.passage)}</p>` : '') : '';
+    $('passage').innerHTML = !isMath && (q.passage || q.figure) ? fig(q) + (q.passage ? `<p class="passage${wic(q)}">${rich(q.passage)}</p>` : '') : '';
 
     const s = struck[q.id] || (struck[q.id] = new Set());
     let html = `<div class="qbar">
