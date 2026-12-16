@@ -172,7 +172,7 @@ body:not(.exam) .mr-tools select { background-color: var(--paper); }
 .mr-words i { font-size: 13px; color: var(--muted); font-family: var(--font-serif); }
 .mr-words button { flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
 .mr-words button:hover { background: var(--fill); color: var(--ink); }
-.wtok.pop { animation: mr-in .3s var(--ease-spring); }
+.wtok.wtok-pop { display: inline-block; animation: mr-in .3s var(--ease-spring); }
 @keyframes mr-in { from { transform: scale(.94); opacity: .4; } }
 .picking .wtok { box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--ink) 25%, transparent); }
 

@@ -847,6 +847,7 @@ window.I18N_EN = {
   '已删除「{t}」。': 'Deleted “{t}”.',
   '已恢复。': 'Restored.',
   '已加入单词本：{w}': 'Added to your word book: {w}',
+  '已从这道题移除 {w}': 'Removed {w} from this question',
   '没能加入单词本：浏览器存储空间可能满了。': 'Couldn’t add the word: your browser storage may be full.',
   '已从单词本删除：{w}': 'Removed from your word book: {w}',
   '已删除目标「{n}」。': 'Deleted the goal “{n}”.',
