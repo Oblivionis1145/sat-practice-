@@ -1190,3 +1190,31 @@ body:not(.exam) .nav-burger, body:not(.exam) .nav-close { width: 44px; height: 4
 
 /* 同词同义题：文中被问到的词下划线 + 加粗（.passage.wic 由 app.js / mock.js / review.js 加上） */
 .passage.wic u { font-weight: 600; }
+
+/* 我的单词本：编辑 + 删除两个按钮；没有中文释义时的「添加中文释义」；原地编辑表单 */
+.witem.mine { padding-right: 150px; }
+.wacts { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.wacts .del { position: static; }
+body:not(.exam) .wacts .del[data-edit]:hover:not(:disabled) { color: var(--accent); background: var(--accent-bg); }
+.wadd-zh {
+  font: inherit; font-size: 15px; font-weight: 500; color: var(--accent); background: transparent; border: 0;
+  padding: 6px 0; margin: -6px 0; min-height: 36px; cursor: pointer; text-underline-offset: 3px;
+}
+.wadd-zh:hover { text-decoration: underline; }
+.witem.wedit { cursor: default; padding: 16px 18px 18px; background: var(--paper); }
+body:not(.exam) .witem.wedit:hover { background: var(--paper); }
+.wedit-head { margin-bottom: 12px; }
+.wedit-grid { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 10px; margin-bottom: 14px; }
+.wedit-grid .wf-en, .wedit-grid .wf-ex { grid-column: 1 / -1; }
+.wedit-grid > label:not(.ui-field) { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.wedit-note { margin-left: 4px; }
+@media (max-width: 600px) {
+  .witem.mine { padding-right: 18px; }
+  .witem.mine .wacts { position: static; margin: 6px -8px -6px 0; justify-content: flex-end; }
+  .witem.mine.mode-zh .wacts { order: 2; }
+  .wedit-grid { grid-template-columns: minmax(0, 1fr) 96px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .witem.just-saved { animation: wsaved 1.2s var(--ease-out); }
+  @keyframes wsaved { 0% { background: var(--accent-bg); } 100% { background: transparent; } }
+}

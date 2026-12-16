@@ -10,9 +10,9 @@
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261215d">
+<link rel="stylesheet" href="style.css?v=20261216w">
 <link rel="stylesheet" href="ui.css?v=20261215c">
-<script src="i18n-en.js?v=20261215c"></script>
+<script src="i18n-en.js?v=20261216w"></script>
 <script src="i18n.js?v=20261215c"></script>
 <script src="ui.js?v=20261215c"></script>
 <script src="nav.js?v=20261215c"></script>
@@ -106,7 +106,7 @@
 
 <script src="vendor/pdf.min.js?v=20261215c"></script>
 <script src="goals.js?v=20261215c"></script>
-<script src="words.js?v=20261215c"></script>
+<script src="words.js?v=20261216w"></script>
 <script src="pdftext.js?v=20261215c"></script>
 <script>
 {
@@ -183,21 +183,79 @@
     zh: '自测模式：看中文想英文，点卡片显示答案。',
   };
   let HF = [];
+  let editing = null, editFocus = 'zh'; // 正在编辑释义的词，打开时先聚焦哪个框
   const hfSet = () => new Set(HF.map((w) => w.word));
 
   // 一张单词卡片。kind = 'hf'（高频词，可以加入单词本）或 'mine'（我的单词本，可以删除）
   function card(w, kind, inBook, isHf) {
+    if (kind === 'mine' && editing === w.word) return editCard(w, isHf);
+    const W = esc(w.word);
     const action = kind === 'hf'
-      ? `<button type="button" class="del add-btn" data-add="${esc(w.word)}" ${inBook ? 'disabled' : ''}>${inBook ? t('已加入') : t('加入')}</button>`
-      : `<button type="button" class="del" data-del="${esc(w.word)}" aria-label="${t('删除')} ${esc(w.word)}">${t('删除')}</button>`;
-    return `<li class="witem mode-${mode}" tabindex="0" data-w="${esc(w.word)}">
+      ? `<button type="button" class="del add-btn" data-add="${W}" ${inBook ? 'disabled' : ''}>${inBook ? t('已加入') : t('加入')}</button>`
+      : `<div class="wacts"><button type="button" class="del" data-edit="${W}" aria-label="${t('编辑')} ${W}">${t('编辑')}</button><button type="button" class="del" data-del="${W}" aria-label="${t('删除')} ${W}">${t('删除')}</button></div>`;
+    // 我的单词本里没有中文释义的词：直接给一个「添加中文释义」，点了打开编辑
+    const noZh = kind === 'mine'
+      ? `<button type="button" class="wadd-zh" data-edit="${W}" data-focus="zh">${t('+ 添加中文释义')}</button>`
+      : `<span class="muted">${t('（还没有中文释义）')}</span>`;
+    return `<li class="witem mode-${mode}${kind === 'mine' ? ' mine' : ''}" tabindex="0" data-w="${W}">
         <div class="side en-side">
-          <span class="wword">${esc(w.word)}</span> <span class="pos">${esc(w.pos)}</span>${kind === 'mine' && isHf ? ` <span class="hf-tag">${t('高频')}</span>` : ''}
+          <span class="wword">${W}</span> <span class="pos">${esc(w.pos)}</span>${kind === 'mine' && isHf ? ` <span class="hf-tag">${t('高频')}</span>` : ''}
           ${w.en ? `<p class="en">${esc(w.en)}</p>` : ''}
         </div>
-        <div class="side zh-side"><p class="zh">${esc(w.zh) || `<span class="muted">${t('（还没有中文释义）')}</span>`}</p></div>
+        <div class="side zh-side"><p class="zh">${esc(w.zh) || noZh}</p></div>
         ${action}
       </li>`;
+  }
+  // 编辑释义：卡片原地变成表单。回车保存，Esc 取消
+  function editCard(w, isHf) {
+    const W = esc(w.word);
+    return `<li class="witem wedit" data-w="${W}">
+      <form class="wedit-form" data-save="${W}" autocomplete="off">
+        <div class="wedit-head"><span class="wword">${W}</span>${isHf ? ` <span class="hf-tag">${t('高频')}</span>` : ''}</div>
+        <div class="wedit-grid">
+          <label class="wf-zh">${t('中文释义')}<input type="text" name="zh" value="${esc(w.zh)}" maxlength="200" placeholder="${t('例如：减弱；减少')}"></label>
+          <label class="wf-pos">${t('词性')}<input type="text" name="pos" value="${esc(w.pos)}" maxlength="20" placeholder="v. / adj."></label>
+          <label class="wf-en">${t('英文释义')}<input type="text" name="en" value="${esc(w.en)}" maxlength="300" spellcheck="true"></label>
+          <label class="wf-ex">${t('例句')}<textarea name="example" rows="2" maxlength="500" spellcheck="true">${esc(w.example)}</textarea></label>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="primary">${t('保存')}</button>
+          <button type="button" class="ghost" data-cancel>${t('取消')}</button>
+          ${isHf ? `<span class="tip wedit-note">${t('只改你自己的单词本，高频词表不变。')}</span>` : ''}
+        </div>
+      </form>
+    </li>`;
+  }
+  function openEdit(word, focus = 'zh') {
+    editing = word; editFocus = focus;
+    renderBook();
+    const li = $('book-list').querySelector('.wedit');
+    if (!li) return;
+    li.querySelectorAll('input, textarea').forEach((i) => UI.field(i));
+    const f = li.querySelector(`[name="${focus}"]`) || li.querySelector('input');
+    f.focus(); f.select?.();
+    const r = li.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight) li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function closeEdit(word) {
+    editing = null; renderBook();
+    $('book-list').querySelector(`.witem[data-w="${CSS.escape(word)}"]`)?.focus({ preventScroll: true });
+  }
+  function saveEdit(form) {
+    const word = form.dataset.save, d = new FormData(form);
+    const patch = {};
+    for (const k of ['zh', 'pos', 'en', 'example']) patch[k] = String(d.get(k) || '').replace(/\s+/g, ' ').trim();
+    const old = WordKit.book().find((x) => x.word === word);
+    const same = old && Object.keys(patch).every((k) => (old[k] || '') === patch[k]);
+    if (!same) WordKit.update(word, patch);
+    const ok = same || WordKit.book().find((x) => x.word === word)?.zh === patch.zh;
+    if (!ok) { UI.toast(t('没能保存：浏览器存储空间可能满了。'), { tone: 'error' }); return; }
+    closeEdit(word);
+    if (!same) {
+      UI.toast(t('已保存：{w}', { w: word }));
+      const li = $('book-list').querySelector(`.witem[data-w="${CSS.escape(word)}"]`);
+      li?.classList.add('just-saved');
+    }
   }
   function renderTabs() {
     document.querySelectorAll('.wtabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
@@ -257,17 +315,29 @@
       if (del) {
         // 先删掉，给 6 秒撤销
         const book = WordKit.book(), at = book.findIndex((x) => x.word === del.dataset.del), entry = book[at];
+        if (editing === del.dataset.del) editing = null;
         WordKit.remove(del.dataset.del); renderBook(); renderHf();
         if (entry) UI.undo(t('已从单词本删除：{w}', { w: entry.word }), () => { WordKit.restore(entry, at); renderBook(); renderHf(); });
         return;
       }
+      const ed = e.target.closest('[data-edit]');
+      if (ed) { openEdit(ed.dataset.edit, ed.dataset.focus || 'zh'); return; }
+      if (e.target.closest('[data-cancel]')) { closeEdit(editing); return; }
+      if (e.target.closest('.wedit')) return;
       const item = e.target.closest('.witem');
       if (item) item.classList.toggle('reveal'); // 自测模式下点一下显示被遮住的一边
     });
     $(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && e.target.closest('.wedit')) { e.preventDefault(); closeEdit(editing); return; }
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('witem')) { e.preventDefault(); e.target.classList.toggle('reveal'); }
     });
   }
+
+  $('book-list').addEventListener('submit', (e) => { e.preventDefault(); saveEdit(e.target); });
+  // 例句框里按回车（不按 Shift）也是保存
+  $('book-list').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.tagName === 'TEXTAREA') { e.preventDefault(); e.target.form.requestSubmit(); }
+  });
 
   // ---------- 上传 PDF 导入单词 ----------
   let picks = [];

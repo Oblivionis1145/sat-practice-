@@ -69,13 +69,23 @@ window.WordKit = (() => {
     const w = String(raw || '').trim().toLowerCase().replace(/[^a-z-]/g, '');
     if (!w) return null;
     const words = await loadWords();
+    const mine = book();
     for (const c of candidates(w)) {
       const hit = words.find((x) => x.word === c);
-      if (hit) return hit;
+      if (hit) return withMine(hit, mine);
     }
-    const inBook = book().find((x) => x.word === w);
+    const inBook = mine.find((x) => x.word === w);
     if (inBook) return inBook;
     return onlineLookup(w);
+  }
+
+  // 学生在单词本里改过的释义优先：词库的词如果也在单词本里，用单词本里填了的字段
+  function withMine(hit, mine = book()) {
+    const own = mine.find((x) => x.word === hit.word);
+    if (!own) return hit;
+    const out = { ...hit };
+    for (const k of ['pos', 'en', 'zh', 'example']) if (own[k]) out[k] = own[k];
+    return out;
   }
 
   // 输入时的联想：本地词库里以输入开头的词
