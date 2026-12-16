@@ -7,6 +7,8 @@
   const t = (s, v) => I18N.t(s, v);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 文章里写 __文字__ 会显示成下划线；figure 是题目配图（图片路径）
+  // 同词同义题（“most nearly mean”）：文中考的词下划线并加粗，和 Bluebook 一致
+  const wic = (q) => (/most nearly mean/i.test(q.question || '') ? ' wic' : '');
   const rich = (s) => esc(s).replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>');
   const fig = (q) => (q && q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '');
   const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
@@ -260,7 +262,7 @@
     $('next').textContent = 'Next';
     $('who').textContent = test.title;
 
-    $('passage').innerHTML = !isMath && (q.passage || q.figure) ? fig(q) + (q.passage ? `<p class="passage">${rich(q.passage)}</p>` : '') : '';
+    $('passage').innerHTML = !isMath && (q.passage || q.figure) ? fig(q) + (q.passage ? `<p class="passage${wic(q)}">${rich(q.passage)}</p>` : '') : '';
     const s = struck[q.id] || (struck[q.id] = new Set());
     const a = answers()[q.id];
     const f = flags()[q.id];
@@ -629,7 +631,7 @@
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
           <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>
-          ${fig(d.q)}${d.q.passage ? `<p class="passage">${rich(d.q.passage)}</p>` : ''}
+          ${fig(d.q)}${d.q.passage ? `<p class="passage${wic(d.q)}">${rich(d.q.passage)}</p>` : ''}
           <p class="question">${rich(d.q.question)}</p>
           ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
           ${expl(d.q)}
@@ -657,7 +659,7 @@
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
           <summary><span class="tag">${d.ok ? 'Correct' : d.ans == null ? 'Omitted' : 'Incorrect'}</span> ${MODULE_NAMES[d.mod]} · Q${d.n} <span class="muted">Your answer: ${esc(d.ans ?? '—')} · Correct: ${esc(d.q.answer)}${d.time != null ? ` · Time: ${fmt(d.time)}` : ''}</span></summary>
-          ${fig(d.q)}${d.q.passage ? `<p class="passage">${rich(d.q.passage)}</p>` : ''}
+          ${fig(d.q)}${d.q.passage ? `<p class="passage${wic(d.q)}">${rich(d.q.passage)}</p>` : ''}
           <p class="question">${rich(d.q.question)}</p>
           ${d.q.choices ? `<ul class="rv-choices">${d.q.choices.map((c) => `<li class="${c.label === d.q.answer ? 'right' : c.label === d.ans ? 'wrong' : ''}"><b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>` : ''}
           ${expl(d.q)}

@@ -1088,7 +1088,7 @@
       "skill": "words_in_context",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "The following text is from Tobias Smollett's 1753 novel The Adventures of Ferdinand Count Fathom.\nBy these prescriptions, which for some time produced no sensible effect, the embers were, in all probability, kept glowing, and the vital power revived, for, after a considerable pause, respiration was gradually renewed at long intervals, a languid motion was perceived at the heart, a few feeble and irregular pulsations were felt at the wrist, the clay-coloured livery of death began to vanish from his face, the circulation acquired new force, and he opened his eyes with a sigh, which proclaimed his return from the shades of death.",
+      "passage": "The following text is from Tobias Smollett's 1753 novel The Adventures of Ferdinand Count Fathom.\nBy these prescriptions, which for some time produced no sensible effect, the embers were, in all probability, kept glowing, and the vital power revived, for, after a considerable pause, respiration was gradually renewed at long intervals, __a languid motion was perceived at the heart__, a few feeble and irregular pulsations were felt at the wrist, the clay-coloured livery of death began to vanish from his face, the circulation acquired new force, and he opened his eyes with a sigh, which proclaimed his return from the shades of death.",
       "question": "As used in the text, what does the phrase “a languid motion was perceived at the heart” most nearly mean?",
       "choices": [
         {
@@ -1165,7 +1165,7 @@
       "skill": "words_in_context",
       "difficulty": "easy",
       "type": "multiple_choice",
-      "passage": "The following text is adapted from John Matheus’s 1926 short story, “Mr. Bradford Teaches Sunday School.” Mr. Bradford is driving through the countryside in Florida.\nThe moss in the towering water oaks had become enlivened with a verdant sheen of silver and hung like festoons of carnival or like funeral decorations for the mourning of the dead. The pine green was resplendent. The bald cypresses spread themselves along the water courses while the willows wept as they always did. Mr. Bradford was conscious of this gorgeous display of nature.",
+      "passage": "The following text is adapted from John Matheus’s 1926 short story, “Mr. Bradford Teaches Sunday School.” Mr. Bradford is driving through the countryside in Florida.\nThe moss in the towering water oaks had become enlivened with a verdant sheen of silver and hung like festoons of carnival or like funeral decorations for the mourning of the dead. The pine green was resplendent. The bald cypresses spread themselves along the water courses while the willows wept as they always did. Mr. Bradford was conscious of this gorgeous __display__ of nature.",
       "question": "As used in the text, what does the word “display” most nearly mean?",
       "choices": [
         {
@@ -1241,7 +1241,7 @@
       "skill": "words_in_context",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "The following text is from Shirley Jackson’s 1951 novel Hangsaman.\nNatalie was leaving for her first year in college a week after her brother went back to high school; sometimes twenty-one days resolved itself into three weeks, and seemed endless; sometimes it seemed a matter of minutes slipping by so swiftly that there would never be time to approach college with appropriate consideration, to form a workable personality to take along.",
+      "passage": "The following text is from Shirley Jackson’s 1951 novel Hangsaman.\nNatalie was leaving for her first year in college a week after her brother went back to high school; sometimes twenty-one days resolved itself into three weeks, and seemed endless; sometimes it seemed a matter of minutes slipping by so swiftly that there would never be time to approach college with appropriate __consideration__, to form a workable personality to take along.",
       "question": "As used in the text, what does the word “consideration” most nearly mean?",
       "choices": [
         {
@@ -1507,7 +1507,7 @@
       "skill": "words_in_context",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "The following text is adapted from Virginia Woolf's 1919 novel Night and Day. Katharine is the granddaughter of a celebrated poet.\n[Katharine's] descent from [a celebrated poet] was no surprise to her, but matter for satisfaction, until, as the years wore on, certain drawbacks made themselves very manifest. Perhaps it is a little depressing to inherit not lands but an example of intellectual virtue; perhaps the conclusiveness of a great ancestor is a little discouraging to those who run the risk of comparison with him.",
+      "passage": "The following text is adapted from Virginia Woolf's 1919 novel Night and Day. Katharine is the granddaughter of a celebrated poet.\n[Katharine's] descent from [a celebrated poet] was no surprise to her, but matter for satisfaction, until, as the years wore on, certain drawbacks made themselves very __manifest__. Perhaps it is a little depressing to inherit not lands but an example of intellectual virtue; perhaps the conclusiveness of a great ancestor is a little discouraging to those who run the risk of comparison with him.",
       "question": "As used in the text, what does the word \"manifest\" most nearly mean?",
       "choices": [
         {
@@ -4658,8 +4658,8 @@
     {
       "id": "rw-cs-0032",
       "section": "reading_writing",
-      "domain": "craft_and_structure",
-      "skill": "words_in_context",
+      "domain": "information_and_ideas",
+      "skill": "command_of_evidence_textual",
       "difficulty": "medium",
       "type": "multiple_choice",
       "passage": "A botanist proposes that a desert shrub's unusually deep roots primarily help it access stable groundwater rather than capture brief pulses of rain near the surface.",
@@ -4683,8 +4683,8 @@
         }
       ],
       "answer": "C",
-      "explanation": "第一句说 kecak 舞\"融合\"了巴厘传统舞蹈和《罗摩衍那》的叙述，所以空格指这些艺术元素的\"综合、融合\"，synthesis。resurgence（复兴）、pretense（假装）、disruption（破坏）都不对。",
-      "explanation_en": "The first sentence says the kecak dance merges traditional Balinese dance with the retelling of the Ramayana, so the blank refers to the combination of these elements: synthesis. Resurgence, pretense, and disruption do not fit.",
+      "explanation": "植物学家的观点是：深根主要用来吸收稳定的地下水，而不是近地表的短暂降雨。C 说木质部里的水和 8 米深的地下水同位素特征一致、和近期雨水不同，直接证明植物喝的是地下水，最支持这个观点。A 只说明下雨后表层土壤变湿，没说植物用了哪里的水；B 说浅根在雨多的年份长得快，反而偏向利用降雨；D 只比较幼苗和成株的根长，和水的来源无关。",
+      "explanation_en": "The botanist claims the deep roots mainly tap stable groundwater rather than brief surface rain. Choice C shows the water inside the shrub's xylem matches groundwater 8 meters down and differs from recent rainwater, which directly shows the plant is drinking groundwater. A only describes surface soil after rain, B points toward using rain, and D compares root length by age without saying where the water comes from.",
       "tags": [
         "阅读样题",
         "lightentest",
