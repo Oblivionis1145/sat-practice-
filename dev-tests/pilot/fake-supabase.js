@@ -36,6 +36,7 @@ function filt(rows, q) {
   for (const [k, v] of q) {
     if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) continue;
     const m = /^eq\.(.*)$/.exec(v); if (m) rows = rows.filter((r) => String(r[k]) === m[1]);
+    const mi = /^in\.\((.*)\)$/.exec(v); if (mi) { const set = new Set(mi[1].split(',').map((x) => x.replace(/^"|"$/g, ''))); rows = rows.filter((r) => set.has(String(r[k]))); }
   }
   return rows;
 }

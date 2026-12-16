@@ -18,7 +18,7 @@ window.Pilot = (() => {
   // 属于某个学生的本地数据。换人登录时整体收起、放回
   const PERSONAL_KEYS = ['sat-answers-v1', 'sat-progress-v1', 'sat-flags-v1', 'sat-notes-v1', 'sat-mock-attempts-v1', 'sat-mock-state-v1',
     'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-review-v1', 'sat-word-sources-v1', 'sat-prefs-v1',
-    'sat-settings-meta-v1',
+    'sat-settings-meta-v1', 'sat-backfill-v1',
     'sat-tour-v1', 'sat-tips-v1']; // 导览和第一次提示看没看过，也是每个人自己的
   // other_unsure 是以前的选项，旧数据里还有；time_pressure 需要 setup.sql 第 11 部分
   const REASONS = ['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'];
@@ -140,7 +140,7 @@ window.Pilot = (() => {
     reveal();
     addBadge();
     readyResolve(state);
-    if (state.role === 'pilot') { flush(); pull().catch(() => {}); }
+    if (syncsRecords()) { backfill(); flush(); pull().catch(() => {}); }
     if (state.role) syncSettings().catch(() => {});
   }
 
@@ -230,7 +230,9 @@ window.Pilot = (() => {
     { key: VOCAB_KEY, table: 'pilot_vocab_events', fields: VOCAB_FIELDS },
     { key: LANG_KEY, table: 'pilot_language_events', fields: LANG_FIELDS },
   ];
-  const canRecord = (u) => enabled && u && (state.role === 'pilot' || (!state.role && pilotIdOf(u)));
+  // 只有试点学生的学习记录上传。管理员账号不上传（Gary 2026-12-16 决定：测试学习数据用试点代号登录）
+  const syncsRecords = () => state.role === 'pilot';
+  const canRecord = (u) => enabled && u && (syncsRecords() || (!state.role && pilotIdOf(u)));
   // 浏览器存储满了：记下来，顶栏提示（页面脚本存不下自己的本地记录时也调用）
   function noteStorageFull(full = true) { if (state.storageFull !== full) { state.storageFull = full; showPending(); } }
   function enqueue(key, row) {
@@ -330,13 +332,62 @@ window.Pilot = (() => {
     return null;
   }
 
+  // ---------- 补传：这台设备上还没进过上传队列的记录 ----------
+  // 比如断网时打开页面没认出账号、浏览器存储满时没进队列。每次打开页面检查一遍：
+  // 作答和模考按「有没有 uid / rid」判断（补传后写回，不会重复）；单词本和错因每台设备每个账号只补传一次
+  function backfill() {
+    const u = state.user;
+    if (!canRecord(u)) return;
+    const log = readJSON('sat-answers-v1', []);
+    let n = 0;
+    for (const r of log) {
+      if (r.uid || !r.id) continue;
+      const uid = recordAttempt({ question_id: r.id, source: 'practice', domain: r.domain, skill: r.skill, difficulty: r.diff,
+        selected_answer: r.ans == null ? null : String(r.ans), is_correct: r.ok, time_spent_seconds: r.sec, vocabulary_lookup_count: r.vl ?? null,
+        created_at: new Date(r.t || Date.now()).toISOString() });
+      if (!uid) break; // 存不下：剩下的下次再补
+      r.uid = uid; n++;
+    }
+    if (n) writeJSON('sat-answers-v1', log);
+    const mocks = readJSON('sat-mock-attempts-v1', []);
+    let m = 0;
+    for (const a of mocks) {
+      if (a.rid || a.pulled || !(a.detail || []).length) continue;
+      const sections = {};
+      for (const k of ['reading_writing', 'math']) {
+        const c = a['count_' + k];
+        if (c) sections[k] = { route: a['route_' + k] || null, c1: c.c1, n1: c.n1, c2: c.c2, n2: c.n2 };
+      }
+      const rid = recordMockResult({ test_file: a.file, test_title: a.title, kind: a.diagnostic ? 'diagnostic' : 'full', sections,
+        items: a.detail.map((d) => ({ q: d.q?.id, sec: d.sec, mod: d.mod, n: d.n })), correct_count: a.detail.filter((d) => d.ok).length,
+        started_at: a.startedAt ? new Date(a.startedAt).toISOString() : null, created_at: new Date(a.at || Date.now()).toISOString() });
+      if (!rid) break;
+      a.rid = rid; m++;
+      for (const d of a.detail) {
+        if (d.uid) continue;
+        d.uid = recordAttempt({ question_id: d.q?.id, source: 'mock', section: d.sec, domain: d.q?.domain, skill: d.q?.skill, difficulty: d.q?.difficulty,
+          selected_answer: d.ans == null ? null : String(d.ans), is_correct: d.ok, time_spent_seconds: d.time, set_id: rid,
+          created_at: new Date(d.at || a.at || Date.now()).toISOString() }) || undefined;
+      }
+    }
+    if (m) writeJSON('sat-mock-attempts-v1', mocks);
+    const done = readJSON('sat-backfill-v1', {});
+    if (!done.words) {
+      let ok = true;
+      for (const w of readJSON('sat-wordbook-v1', [])) ok = recordVocab({ action: 'add', ...w, at: w.added }) && ok;
+      for (const l of readJSON('sat-word-sources-v1', [])) ok = recordVocab({ action: 'link', word: l.word, question_id: l.qid, source: l.created ? 'mistakes:created' : 'mistakes', at: l.at }) && ok;
+      for (const [qid, r] of Object.entries(readJSON('sat-reasons-v1', {}))) if (r?.reason) ok = recordReason({ question_id: qid, reason: r.reason, at: r.at }) && ok;
+      if (ok) writeJSON('sat-backfill-v1', { ...done, words: Date.now() }); // 有没存进队列的就下次整批再补（重复的记录按时间重放，不影响结果）
+    }
+  }
+
   let flushing = null;
   function flush() {
     if (flushing) return flushing;
     // 结果用 pilot:sync 事件告诉页面（ui.js 据此显示「已上传」或「上传失败」），只在服务器确认之后才算上传成功
     let uploaded = 0, backlog = 0, failed = false;
     flushing = (async () => {
-      if (!enabled || state.role !== 'pilot' || !navigator.onLine) return;
+      if (!enabled || !syncsRecords() || !navigator.onLine) return;
       for (const T of TABLES) for (let round = 0; round < 50; round++) {
         const batch = mineIn(T.key).slice(0, 200);
         if (!batch.length) break;
@@ -392,12 +443,19 @@ window.Pilot = (() => {
     }
     return got;
   }
+  // 两次拉取至少隔 30 秒。打开页面、切回这个标签页时都会拉一次，另一台设备刚做的题很快就能看到
+  const PULL_GAP = 30 * 1000;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !syncsRecords()) return;
+    flush(); pull().catch(() => {});
+    syncSettings().catch(() => {});
+  });
   const notMockOnly = (id) => !/^(demo-|q-)/.test(id || ''); // 和 mock.js 一样：模考专用题不进错题本
   async function pull(force) {
     if (!state.user) return;
     const PULLED = 'sat-pulled-v1:' + state.user.id;
     const last = Number(sessionStorage.getItem(PULLED) || 0);
-    if (!force && Date.now() - last < 10 * 60 * 1000) return;
+    if (!force && Date.now() - last < PULL_GAP) return;
     const [atts, results] = await Promise.all([
       fetchAll('pilot_attempts', 'id,question_id,source,section,domain,skill,difficulty,selected_answer,is_correct,time_spent_seconds,vocabulary_lookup_count,set_id,created_at'),
       fetchAll('pilot_mock_results', 'id,test_file,test_title,kind,sections,items,started_at,created_at'),
@@ -502,7 +560,8 @@ window.Pilot = (() => {
       if (e.action === 'add') {
         if (!cur) { byWord.set(w, { word: w, pos: e.pos || '', en: e.en || '', zh: e.zh || '', example: e.example || '', added: t }); changed = true; }
         else if ((cur.added || 0) <= t) {
-          for (const k of ['pos', 'en', 'zh', 'example']) if (e[k] && cur[k] !== e[k]) { cur[k] = e[k]; changed = true; }
+          // 每条 add 记录都带这个词的完整释义（words.js），所以空的也照搬：另一台设备清空的字段这里也清空
+          for (const k of ['pos', 'en', 'zh', 'example']) if ((cur[k] || '') !== (e[k] || '')) { cur[k] = e[k] || ''; changed = true; }
         }
       } else if (cur && (cur.added || 0) <= t) { byWord.delete(w); changed = true; }
     }
@@ -593,7 +652,7 @@ window.Pilot = (() => {
     if (!adoptOwner(user.id)) { await sb.auth.signOut().catch(() => {}); Object.assign(state, { user: null, role: null, pilotId: null }); return { role: null, reason: 'storage' }; }
     // 学习偏好：云端有就用云端的；没有就把这台设备上访客选好的带上去（prefs.js）
     await window.Prefs?.sync().catch(() => {});
-    if (r.role === 'pilot') { await flush().catch(() => {}); await pull(true).catch(() => {}); }
+    if (syncsRecords()) { backfill(); await flush().catch(() => {}); await pull(true).catch(() => {}); }
     await syncSettings().catch(() => {});
     return r;
   }
