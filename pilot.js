@@ -230,8 +230,8 @@ window.Pilot = (() => {
     { key: VOCAB_KEY, table: 'pilot_vocab_events', fields: VOCAB_FIELDS },
     { key: LANG_KEY, table: 'pilot_language_events', fields: LANG_FIELDS },
   ];
-  // 试点学生和管理员（老师自己练习）的学习记录都上传；后台统计只算试点学生（admin.js）
-  const syncsRecords = () => state.role === 'pilot' || state.role === 'admin';
+  // 只有试点学生的学习记录上传。管理员账号不上传（Gary 2026-12-16 决定：测试学习数据用试点代号登录）
+  const syncsRecords = () => state.role === 'pilot';
   const canRecord = (u) => enabled && u && (syncsRecords() || (!state.role && pilotIdOf(u)));
   // 浏览器存储满了：记下来，顶栏提示（页面脚本存不下自己的本地记录时也调用）
   function noteStorageFull(full = true) { if (state.storageFull !== full) { state.storageFull = full; showPending(); } }
@@ -333,7 +333,7 @@ window.Pilot = (() => {
   }
 
   // ---------- 补传：这台设备上还没进过上传队列的记录 ----------
-  // 比如管理员账号以前不上传、断网时打开页面没认出账号。每次打开页面检查一遍：
+  // 比如断网时打开页面没认出账号、浏览器存储满时没进队列。每次打开页面检查一遍：
   // 作答和模考按「有没有 uid / rid」判断（补传后写回，不会重复）；单词本和错因每台设备每个账号只补传一次
   function backfill() {
     const u = state.user;

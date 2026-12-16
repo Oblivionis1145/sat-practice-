@@ -1,7 +1,7 @@
-// 同一个账号在两台设备上的同步（管理员账号，setup.sql 第 13 部分）：
-// - 以前没上传过的本地记录（作答、单词本）登录后自动补传
+// 同一个试点账号在两台设备上的同步：
+// - 本机还没进过上传队列的记录（作答、单词本、错因）打开页面后自动补传
 // - 设备 A 新做的题、改的单词（包括清空释义），设备 B 切回标签页时拉回来
-// - 管理员自己的练习不混进后台的试点学生统计
+// - 管理员账号不上传学习记录（Gary 2026-12-16 决定）
 // 运行（每次都要重新开一个干净的假 Supabase）：
 //   node dev-tests/pilot/fake-supabase.js            （终端 1）
 //   python3 -m http.server 8000                       （终端 2，在网站目录）
@@ -9,7 +9,7 @@
 const { chromium } = require('playwright');
 const BASE = 'http://localhost:8000/';
 const FAKE = 'http://localhost:54321';
-const ADMIN = 'a0000000-0000-4000-8000-000000000000';
+const P01 = 'a0000000-0000-4000-8000-000000000001';
 const CONFIG = `window.SAT_SUPABASE = { url: '${FAKE}', key: 'test-key', pilotEmailDomain: 'pilot.test', requireLogin: false };
 window.SAT_FLAGS = { showScoreEstimates: false };`;
 const results = [];
@@ -27,9 +27,9 @@ async function newCtx(browser) {
   });
   return ctx;
 }
-async function login(page, next) {
+async function login(page, next, id = 'P01', pass = 'pass-p01') {
   await page.goto(BASE + 'login.html?next=' + next);
-  await page.fill('#l-id', 'admin@test.dev'); await page.fill('#l-pass', 'adminpass');
+  await page.fill('#l-id', id); await page.fill('#l-pass', pass);
   await page.click('#l-go');
   await page.waitForURL((u) => u.pathname.endsWith('/' + next));
   await page.waitForLoadState('load');
@@ -41,14 +41,14 @@ async function answer(page) {
   await page.waitForSelector('.result');
 }
 const local = (p, k, d) => p.evaluate(([k, d]) => JSON.parse(localStorage.getItem(k) || d), [k, d]);
-const mine = async (t) => (await db())[t].filter((r) => r.user_id === ADMIN);
+const mine = async (t) => (await db())[t].filter((r) => r.user_id === P01);
 
 (async () => {
   const browser = await chromium.launch();
   const errors = [];
   const watch = (p) => p.on('pageerror', (e) => errors.push(e.message));
 
-  // 设备 A：登录后，模拟以前（管理员不上传时）留在这台设备上的记录，刷新后应该补传
+  // 设备 A：登录后，模拟留在这台设备上、没进过上传队列的记录，刷新后应该补传
   const a = await (await newCtx(browser)).newPage(); watch(a);
   await login(a, 'practice.html');
   await a.evaluate(() => {
@@ -77,7 +77,7 @@ const mine = async (t) => (await db())[t].filter((r) => r.user_id === ADMIN);
   await a.goto(BASE + 'practice.html'); await answer(a);
   await a.waitForTimeout(1200); await a.evaluate(() => Pilot.flush());
   att = await mine('attempts');
-  check('管理员新做的题上传', att.length === 3, String(att.length));
+  check('新做的题上传', att.length === 3, String(att.length));
   check('顶栏没有待上传或暂停提示', !(await a.textContent('#pilot-badge')).match(/to upload|paused/), await a.textContent('#pilot-badge'));
 
   // 设备 B：同一个账号登录，看到全部记录
@@ -109,12 +109,12 @@ const mine = async (t) => (await db())[t].filter((r) => r.user_id === ADMIN);
   await b.waitForTimeout(500);
   check('30 秒内不重复拉取', !(await db()).log.slice(before).some((l) => l.includes('GET /rest/v1/pilot_attempts')));
 
-  // 后台：管理员自己的作答不算进试点学生统计
-  await a.goto(BASE + 'admin.html#pilots');
-  await a.waitForFunction(() => /条作答/.test(document.getElementById('p-status')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
-  const st = await a.textContent('#p-status');
-  check('后台统计不含管理员自己的作答', /0 条作答/.test(st), st);
-  check('后台最近作答列表不含管理员', !(await a.textContent('#p-recent')).includes('old-1'));
+  // 管理员账号：做题只存本机，不上传
+  const c = await (await newCtx(browser)).newPage(); watch(c);
+  await login(c, 'practice.html', 'admin@test.dev', 'adminpass');
+  await answer(c); await c.waitForTimeout(1200); await c.evaluate(() => Pilot.flush());
+  const d = await db();
+  check('管理员账号的作答不上传', d.attempts.every((r) => r.user_id === P01) && (await local(c, 'sat-sync-queue-v1', '[]')).length === 0);
 
   check('页面没有报错', !errors.length, errors.join(' | '));
   await browser.close();

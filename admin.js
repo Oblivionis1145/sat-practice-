@@ -880,14 +880,10 @@
     throw new Error(msg);
   }
   // 读全部作答（每次最多 1000 行，分页读）
-  // 只读试点学生的记录：管理员自己练习也会上传（跨设备同步），不能混进学生统计和导出
   async function allAttempts(cols, table = 'pilot_attempts') {
-    await ensurePilots();
-    const ids = pilots.map((p) => p.user_id);
     const out = [];
-    if (!ids.length) return out;
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from(table).select(cols).in('user_id', ids).order('created_at', { ascending: true }).range(from, from + 999);
+      const { data, error } = await sb.from(table).select(cols).order('created_at', { ascending: true }).range(from, from + 999);
       if (error) throw error;
       out.push(...data);
       if (data.length < 1000) return out;
@@ -950,8 +946,7 @@
   async function showRecent() {
     let q = sb.from('pilot_attempts').select('user_id,question_id,source,selected_answer,is_correct,time_spent_seconds,vocabulary_lookup_count,created_at')
       .order('created_at', { ascending: false }).limit(50);
-    await ensurePilots();
-    q = $('p-filter').value ? q.eq('user_id', $('p-filter').value) : q.in('user_id', pilots.map((p) => p.user_id)); // 不显示管理员自己的练习
+    if ($('p-filter').value) q = q.eq('user_id', $('p-filter').value);
     const { data, error } = await q;
     if (error) { $('p-recent').innerHTML = `<tr><td colspan="8" class="bad">读取失败：${esc(error.message)}</td></tr>`; return; }
     $('p-recent').innerHTML = data.length ? data.map((a) => `<tr>

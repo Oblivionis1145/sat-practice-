@@ -391,33 +391,3 @@ create trigger user_study_settings_stamp before insert or update on public.user_
 alter function public.stamp_pilot_attempt() set search_path = public;
 alter function public.touch_mock_test() set search_path = public;
 alter function public.stamp_user_preferences() set search_path = public;
-
--- 13. 管理员账号也同步自己的学习记录（2026-12-16）。可以重复运行。
--- 以前只有在用的试点学生能上传作答、错因、模考成绩、单词本和语言使用记录，
--- 管理员（老师）自己在网站上练习的记录只留在各自设备上，换设备就看不到。
--- 现在管理员也能上传「自己的」记录（user_id 仍必须是自己）。后台统计和导出只算试点学生（admin.js 按 pilot_students 过滤）。
-create or replace function public.can_sync_records()
-returns boolean
-language sql stable security definer
-set search_path = public
-as $$
-  select public.is_active_pilot() or public.is_admin();
-$$;
-revoke execute on function public.can_sync_records() from public, anon;
-grant execute on function public.can_sync_records() to authenticated;
-
-drop policy if exists "pilot inserts own attempts" on public.pilot_attempts;
-create policy "pilot inserts own attempts" on public.pilot_attempts
-  for insert to authenticated with check (user_id = auth.uid() and public.can_sync_records());
-drop policy if exists "pilot inserts own reports" on public.pilot_error_reports;
-create policy "pilot inserts own reports" on public.pilot_error_reports
-  for insert to authenticated with check (user_id = auth.uid() and public.can_sync_records());
-drop policy if exists "pilot inserts own language events" on public.pilot_language_events;
-create policy "pilot inserts own language events" on public.pilot_language_events
-  for insert to authenticated with check (user_id = auth.uid() and public.can_sync_records());
-drop policy if exists "pilot inserts own mock results" on public.pilot_mock_results;
-create policy "pilot inserts own mock results" on public.pilot_mock_results
-  for insert to authenticated with check (user_id = auth.uid() and public.can_sync_records());
-drop policy if exists "pilot inserts own vocab events" on public.pilot_vocab_events;
-create policy "pilot inserts own vocab events" on public.pilot_vocab_events
-  for insert to authenticated with check (user_id = auth.uid() and public.can_sync_records());
