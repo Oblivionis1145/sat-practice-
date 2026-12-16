@@ -471,19 +471,22 @@
     const hit = text.split(/(?<=[.!?])\s+/).find((s) => re.test(s)) || text;
     return hit.length > 300 ? hit.slice(0, 297) + '…' : hit;
   }
+  // 先记下关联、马上画出高亮，再在后台查释义：查词典可能很慢（或断网），不能让点击卡在那里
   async function saveWord(word, qid, sentence) {
     const all = links();
-    if (all.some((l) => l.word === word && l.qid === qid)) return;
-    let created = false;
-    if (window.WordKit && !WordKit.has(word)) {
-      const hit = await WordKit.lookup(word).catch(() => null);
-      const base = hit && hit.word === word ? hit : { word, ...(hit ? { pos: hit.pos, en: hit.en, zh: hit.zh } : {}) };
-      WordKit.add({ ...base, example: base.example || sentence || '' });
-      created = true;
-    }
+    if (all.some((l) => l.word === word && l.qid === qid)) return false;
+    const created = !!window.WordKit && !WordKit.has(word);
     all.push({ word, qid, at: Date.now(), created, ...(sentence ? { sentence } : {}) });
     write('sat-word-sources-v1', all);
     window.Pilot?.recordVocab?.({ action: 'link', word, question_id: qid, source: created ? 'mistakes:created' : 'mistakes' });
+    if (created) {
+      const hit = await WordKit.lookup(word).catch(() => null);
+      // 查词期间学生又取消了，就不再加进单词本
+      if (!links().some((l) => l.word === word && l.qid === qid) || WordKit.has(word)) return true;
+      const base = hit && hit.word === word ? hit : { word, ...(hit ? { pos: hit.pos, en: hit.en, zh: hit.zh } : {}) };
+      WordKit.add({ ...base, example: base.example || sentence || '' });
+    }
+    return true;
   }
   function unsaveWord(word, qid) {
     const all = links();
@@ -566,14 +569,25 @@
     if (ub) { unsaveWord(ub.dataset.unsave, qkey(it)); render(); return; }
     const w = e.target.closest('.picking .wtok');
     if (w) {
-      if (w.classList.contains('saved')) unsaveWord(w.dataset.w, qkey(it));
-      else {
-        w.classList.add('saved', 'pop');
-        await saveWord(w.dataset.w, qkey(it), sentenceOf(w.closest('.passage, .question, .rv-choices li, .mr-utext'), w.dataset.w));
+      const word = w.dataset.w, qid = qkey(it);
+      const redraw = (pop) => {
+        const y = $('mr-pane').scrollTop, wy = window.scrollY;
+        render();
+        $('mr-pane').scrollTop = y; window.scrollTo(0, wy);
+        // 刚存的词在原文里轻轻弹一下（类名不能叫 .pop：那是全站查词弹窗，会把单词变成底部浮层）
+        if (pop && !reduced()) $('mr-pane').querySelectorAll(`.wtok[data-w="${CSS.escape(word)}"]`).forEach((x) => x.classList.add('wtok-pop'));
+      };
+      const sentence = sentenceOf(w.closest('.passage, .question, .rv-choices li, .mr-utext'), word);
+      if (w.classList.contains('saved')) {
+        unsaveWord(word, qid);
+        redraw(false);
+        toast(t('已从这道题移除 {w}', { w: word }), () => { saveWord(word, qid, sentence); redraw(true); });
+        return;
       }
-      const y = $('mr-pane').scrollTop, wy = window.scrollY;
-      render();
-      $('mr-pane').scrollTop = y; window.scrollTo(0, wy);
+      const pending = saveWord(word, qid, sentence);
+      redraw(true);
+      toast(t('已加入单词本：{w}', { w: word }), () => { unsaveWord(word, qid); redraw(false); });
+      await pending;
     }
   });
   $('mr-pane').addEventListener('toggle', (e) => {
