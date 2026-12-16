@@ -184,4 +184,19 @@ select pg_temp.expect((select count(*) = 1 from public.pilot_mock_results) and (
 reset role; set role anon; set request.jwt.claim.sub = '';
 select pg_temp.expect((select count(*) = 0 from public.pilot_mock_results) and (select count(*) = 0 from public.pilot_vocab_events) and (select count(*) = 0 from public.user_study_settings), 'anon reads nothing');
 select pg_temp.expect_fail($$insert into public.pilot_vocab_events (id,action,word) values (gen_random_uuid(),'add','x')$$, 'anon writes vocab');
+-- 13. 管理员也能上传自己的学习记录（跨设备同步），但不能冒充别人；停用学生、普通账号仍然不能写
+reset role; set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.pilot_attempts (id,question_id,is_correct) values ('aaaaaaaa-0000-0000-0000-000000000001','m-a',true);
+insert into public.pilot_mock_results (id,test_file,kind,sections,items,question_count,correct_count) values ('aaaaaaaa-0000-0000-0000-000000000002','x','full','{}','[{"q":"a"}]',1,1);
+insert into public.pilot_vocab_events (id,action,word) values ('aaaaaaaa-0000-0000-0000-000000000003','add','terse');
+insert into public.pilot_error_reports (id,question_id,reason) values ('aaaaaaaa-0000-0000-0000-000000000004','m-a','knowledge_gap');
+insert into public.pilot_language_events (id,event,language) values ('aaaaaaaa-0000-0000-0000-000000000005','explanation_view','zh');
+select pg_temp.expect((select count(*) = 1 from public.pilot_attempts where user_id = auth.uid()) and (select count(*) = 1 from public.pilot_vocab_events where user_id = auth.uid()), 'admin uploads own records');
+select pg_temp.expect_fail($$insert into public.pilot_attempts (id,user_id,question_id,is_correct) values (gen_random_uuid(),'00000000-0000-0000-0000-000000000001','m-x',true)$$, 'admin writes as P01');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select pg_temp.expect((select count(*) = 0 from public.pilot_attempts where question_id = 'm-a'), 'P01 cannot read admin records');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000009';
+select pg_temp.expect_fail($$insert into public.pilot_attempts (id,question_id,is_correct) values (gen_random_uuid(),'m-9',true)$$, 'non-pilot non-admin still blocked (part 13)');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+select pg_temp.expect_fail($$insert into public.pilot_attempts (id,question_id,is_correct) values (gen_random_uuid(),'m-3',true)$$, 'inactive pilot still blocked (part 13)');
 \echo 'ALL INTEGRITY RLS CHECKS PASSED'

@@ -1,4 +1,4 @@
-// 测试用（运行：node dev-tests/pilot/fake-supabase.js，另开终端在网站目录 python3 -m http.server 8000，再 node dev-tests/pilot/e2e.js）。测试用的假 Supabase：Auth + PostgREST 的一小部分 + pilot-admin 云函数，按 setup.sql 的 RLS 规则判断
+// 测试用（运行：node dev-tests/pilot/fake-supabase.js，另开终端在网站目录 python3 -m http.server 8000，再 node dev-tests/pilot/e2e.js）。测试用的假 Supabase：Auth + PostgREST 的一小部分 + pilot-admin 云函数，按 setup.sql 的 RLS 规则判断（第 13 部分：管理员也能写自己的学习记录）
 const http = require('http');
 const crypto = require('crypto');
 const db = {
@@ -36,6 +36,7 @@ function filt(rows, q) {
   for (const [k, v] of q) {
     if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) continue;
     const m = /^eq\.(.*)$/.exec(v); if (m) rows = rows.filter((r) => String(r[k]) === m[1]);
+    const mi = /^in\.\((.*)\)$/.exec(v); if (mi) { const set = new Set(mi[1].split(',').map((x) => x.replace(/^"|"$/g, ''))); rows = rows.filter((r) => set.has(String(r[k]))); }
   }
   return rows;
 }
@@ -111,7 +112,7 @@ http.createServer(async (req, res) => {
     '/rest/v1/pilot_mock_results': 'mocks', '/rest/v1/pilot_vocab_events': 'vocab' }[p];
   if (T && req.method === 'POST') {
     const rows = Array.isArray(json) ? json : [json];
-    for (const r of rows) { r.user_id ??= u?.id; if (!u || r.user_id !== u.id || !activePilot(u)) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "pilot_attempts"' }); }
+    for (const r of rows) { r.user_id ??= u?.id; if (!u || r.user_id !== u.id || !(activePilot(u) || isAdmin(u))) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "pilot_attempts"' }); }
     for (const r of rows) if (r.difficulty && !['easy', 'medium', 'hard'].includes(r.difficulty)) return send(res, 400, { code: '23514', message: 'check constraint' });
     const ignore = /ignore-duplicates/.test(req.headers.prefer || '');
     for (const r of rows) {
