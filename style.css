@@ -1218,3 +1218,22 @@ body:not(.exam) .witem.wedit:hover { background: var(--paper); }
   .witem.just-saved { animation: wsaved 1.2s var(--ease-out); }
   @keyframes wsaved { 0% { background: var(--accent-bg); } 100% { background: transparent; } }
 }
+
+/* iPad 等没有悬停的平板：图标下面直接显示文字（像 iPadOS 的标签栏），不用悬停也知道每个入口是什么 */
+@media (hover: none) and (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+  body:not(.exam) .topnav .nav-item { width: auto; min-width: 44px; height: 52px; min-height: 52px; }
+  body:not(.exam) .topnav .nav-face {
+    position: static; translate: none; height: 100%; width: auto;
+    flex-direction: column; justify-content: center; gap: 4px; padding: 0 7px; border-radius: 12px;
+  }
+  .topnav .nav-label { grid-template-columns: 1fr; }
+  .topnav .nav-text { opacity: 1; translate: none; font-size: 11px; line-height: 1; letter-spacing: 0; }
+  body:not(.exam) .topnav .nav-item:active .nav-face { background: var(--fill); }
+}
+/* 竖着拿的 iPad 放不下全部文字：品牌只留方块路标，「帮助 / 深色 / 设置 / 登录」只留图标，六个学习入口保留文字 */
+@media (hover: none) and (pointer: coarse) and (min-width: 701px) and (max-width: 999px) and (min-height: 501px) {
+  body:not(.exam) .top { padding-left: 24px; padding-right: 24px; }
+  body:not(.exam) .top .brand { width: 40px; overflow: hidden; flex: none; }
+  body:not(.exam) .top .brand-logo { max-width: none; }
+  .topnav .nav-util .nav-label { display: none; }
+}
