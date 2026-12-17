@@ -10,7 +10,8 @@ window.Tour = (() => {
   const KEY = 'sat-tour-v1';
   const VERSION = 1;
   const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
-  const MOBILE = matchMedia('(max-width: 700px)');
+  // 和 nav.js 的抽屉断点一致：抽屉布局时先打开抽屉再圈入口
+  const MOBILE = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px)');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   const mark = (status) => { try { localStorage.setItem(KEY, JSON.stringify({ version: VERSION, status, at: new Date().toISOString() })); } catch { /* 存不下就下次再问 */ } };

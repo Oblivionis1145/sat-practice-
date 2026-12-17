@@ -88,8 +88,9 @@
   }
 
   // 手机抽屉：顶栏右边一个菜单按钮，点开从右侧滑出；点遮罩、按 Esc、点关闭都能收起
-  // 和 style.css 的抽屉断点一致：窄屏，或者没有悬停的触屏设备（iPad 上图标的文字提示出不来，所以也用抽屉）
-  const MOBILE = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');
+  // 和 style.css、tour.js 的抽屉断点一致：窄屏，或者横过来的触屏手机（高度很矮）。
+  // iPad 不论横竖都用电脑版顶栏。
+  const MOBILE = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px)');
   function drawer(top, nav) {
     nav.id = nav.id || 'site-nav';
     const burger = document.createElement('button');

@@ -560,7 +560,7 @@ body:not(.exam) .topnav a {
 body:not(.exam) .topnav a:hover { background: var(--fill); color: var(--ink); }
 body:not(.exam) .topnav a:active { background: var(--accent-bg); }
 body:not(.exam) .topnav a[aria-current] { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
-@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   body:not(.exam) .top { position: relative; }
   body:not(.exam) .top .topnav { margin-left: -12px; }
 }
@@ -737,8 +737,8 @@ body:not(.exam) .topnav .pilot-badge .pilot-in.nav-item { font-size: inherit; }
 .topnav .pilot-badge:has(.pilot-in) { margin-left: 2px; position: relative; }
 .topnav .pilot-badge:not(:has(.pilot-in)) { margin-left: 8px; }
 
-/* 手机，以及没有鼠标悬停的触屏设备（比如 iPad）：品牌 + 语言 + 菜单按钮；所有入口在右侧抽屉里，每一项都有文字 */
-@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+/* 手机（竖屏窄屏，或横过来的触屏手机）：品牌 + 语言 + 菜单按钮；所有入口在右侧抽屉里，每一项都有文字 */
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   /* 顶栏的毛玻璃会让 fixed 的抽屉跟着顶栏定位，手机上改用实底 */
   body:not(.exam) .top { z-index: auto; padding-top: 8px; padding-bottom: 8px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); flex-wrap: nowrap; }
   body:not(.exam) .top .lang { margin-left: auto; }
@@ -1182,7 +1182,7 @@ body:not(.exam) :is(.kp-num, .hero-num, .stat-num, .dstat b, .gnum b) { font-fam
 body:not(.exam) .topnav .nav-item { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
 body:not(.exam) .top .lang { min-height: 44px; }
 body:not(.exam) .nav-burger, body:not(.exam) .nav-close { width: 44px; height: 44px; }
-@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   body:not(.exam) .topnav .nav-item { width: auto; height: auto; min-height: 48px; }
 }
 /* 品牌：方块路标 + KNOW / PATH 两行 + 小号 SAT（img/brand/knowpath.svg，深色版 knowpath-dark.svg） */
