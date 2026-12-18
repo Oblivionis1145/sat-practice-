@@ -1,6 +1,7 @@
 // 单词功能的公共代码：查词 + 高频词 + 单词本。查词页、做题页和管理员后台都会用到。
 // 用法：WordKit.lookup('abate').then(...)、WordKit.loadWords()（高频词）、WordKit.book()、WordKit.add(entry)、WordKit.remove(word)
-// 高频词：管理员在后台编辑，存在 Supabase 的 vocab_words 表；表是空的或连不上时用网站自带的 words.json。
+// 高频词：网站自带的 words.json（52 个 list，每个词有 list、no 序号、词性、英文释义、中文释义、同义词 syn、分类 cat）。
+// 管理员在后台改过的释义存在 Supabase 的 vocab_words 表，读出来后按单词盖在 words.json 上（list、序号、同义词、分类仍以 words.json 为准）。
 // 我的单词本：现在存在浏览器 localStorage（sat-wordbook-v1）；以后有学生账号后同步到 user_words 表。
 window.WordKit = (() => {
   const BOOK_KEY = 'sat-wordbook-v1';
@@ -24,18 +25,35 @@ window.WordKit = (() => {
     }
     return out.length ? out : null;
   }
-  // 高频词（只读一次）
+  // 网站自带的高频词表
+  let meta = { lists: 0, categories: [] };
+  const localWords = () => fetch('words.json?v=20261218').then((r) => r.json()).then((d) => {
+    meta = { lists: d.lists || 0, categories: d.categories || [] };
+    return d.words || [];
+  }).catch(() => []);
+  // 高频词（只读一次）：words.json 为底，后台改过的释义按单词覆盖上去；后台新加、words.json 里没有的词排在最后
   function loadWords() {
     if (!wordsPromise) {
-      wordsPromise = remoteWords()
-        .then((rows) => {
-          if (rows) { wordsSource = 'remote'; return rows; }
-          return fetch('words.json').then((r) => r.json()).then((d) => d.words || []);
-        })
-        .catch(() => []);
+      wordsPromise = Promise.all([localWords(), remoteWords().catch(() => null)]).then(([local, rows]) => {
+        if (!rows) return local;
+        wordsSource = 'remote';
+        const byWord = new Map(rows.map((r) => [r.word, r]));
+        const out = local.map((w) => {
+          const r = byWord.get(w.word); if (!r) return w;
+          byWord.delete(w.word);
+          const o = { ...w };
+          for (const k of ['pos', 'en', 'zh', 'example']) if (r[k]) o[k] = r[k];
+          return o;
+        });
+        return out.concat([...byWord.values()]);
+      }).catch(() => []);
     }
     return wordsPromise;
   }
+  // 高频词表的 list 数和分类（loadWords 之后才有）
+  const info = () => meta;
+  // 某个词在高频词表里的那一条（同一个词出现在两个 list 时取第一个）
+  async function hfEntry(word) { return (await loadWords()).find((x) => x.word === word) || null; }
   const source = () => wordsSource;
 
   // 简单的词形还原：devices → device，studied → study，running → run
@@ -84,7 +102,7 @@ window.WordKit = (() => {
     const own = mine.find((x) => x.word === hit.word);
     if (!own) return hit;
     const out = { ...hit };
-    for (const k of ['pos', 'en', 'zh', 'example']) if (own[k]) out[k] = own[k];
+    for (const k of FIELDS) if (own[k]) out[k] = own[k];
     return out;
   }
 
@@ -127,6 +145,9 @@ window.WordKit = (() => {
   }
 
   // ---------- 单词本（存在浏览器 localStorage） ----------
+  // 每个词的字段和高频词表一样：词性、英文释义、中文释义、同义词、分类，外加例句
+  const FIELDS = ['pos', 'en', 'zh', 'syn', 'cat', 'example'];
+  const pick = (e) => Object.fromEntries(FIELDS.map((k) => [k, String(e[k] || '')]));
   function book() {
     try { return JSON.parse(localStorage.getItem(BOOK_KEY)) || []; } catch { return []; }
   }
@@ -139,7 +160,7 @@ window.WordKit = (() => {
   function add(entry) {
     if (!has(entry.word) && window.Goals) Goals.log('words'); // 学习目标：新单词 +1
     const list = book().filter((x) => x.word !== entry.word);
-    const w = { word: entry.word, pos: entry.pos || '', en: entry.en || '', zh: entry.zh || '', example: entry.example || '', added: Date.now() };
+    const w = { word: entry.word, ...pick(entry), added: Date.now() };
     list.unshift(w);
     save(list);
     sync({ action: 'add', ...w, at: w.added });
@@ -160,11 +181,11 @@ window.WordKit = (() => {
       const old = list.find((x) => x.word === e.word);
       if (old) {
         let filled = false;
-        for (const k of ['pos', 'en', 'zh', 'example']) if (!old[k] && e[k]) { old[k] = e[k]; filled = true; }
+        for (const k of FIELDS) if (!old[k] && e[k]) { old[k] = e[k]; filled = true; }
         if (filled) changed.push(old);
         continue;
       }
-      const w = { word: e.word, pos: e.pos || '', en: e.en || '', zh: e.zh || '', example: e.example || '', added: at };
+      const w = { word: e.word, ...pick(e), added: at };
       list.unshift(w); changed.push(w);
       added++;
     }
@@ -308,5 +329,5 @@ window.WordKit = (() => {
     return { mode: listMode ? 'list' : 'text', words: [...out.values()] };
   }
 
-  return { loadWords, source, lookup, suggest, similar, book, has, add, addMany, update, remove, restore, fillDefinitions, extract, parseLine };
+  return { FIELDS, loadWords, info, hfEntry, source, lookup, suggest, similar, book, has, add, addMany, update, remove, restore, fillDefinitions, extract, parseLine };
 })();

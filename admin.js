@@ -680,7 +680,7 @@
     const b = $('w-seed-btn');
     if (b) b.onclick = async () => {
       b.disabled = true; wStatus('正在导入…');
-      try { await upsertWords(local.filter((w) => WORD_RE.test(normWord(w.word))).map((w) => ({ ...w, word: normWord(w.word) }))); wStatus(`已导入 ${local.length} 个词。`); }
+      try { await upsertWords([...new Map(local.filter((w) => WORD_RE.test(normWord(w.word))).map((w) => [normWord(w.word), { ...w, word: normWord(w.word) }])).values()]); wStatus(`已导入 ${local.length} 个词。`); }
       catch (err) { wStatus('导入失败：' + (tableMissing(err) ? NO_TABLE : err.message)); b.disabled = false; return; }
       reloadWords();
     };
