@@ -1,7 +1,7 @@
 {
   "id": "mock-2026-06",
   "title": "2026/6月",
-  "description": "2026 年 6 月真题回忆（模考AI「26年06月 SAT精校真题第1套」），从截图整理。只有一套第二模块，所以第二模块不论第一模块对错都是同一套题。原截图缺了阅读第 1、7 题和数学第一模块第 4 题、第二模块第 16 题，暂未收录。",
+  "description": "2026 年 6 月真题回忆（模考AI「26年06月 SAT精校真题第1套」），从截图整理。只有一套第二模块，所以第二模块不论第一模块对错都是同一套题。",
   "break_seconds": 600,
   "sections": [
     {
@@ -11,6 +11,45 @@
         "m1": {
           "time": 1920,
           "questions": [
+            {
+              "id": "mock2606-rw1-01",
+              "section": "reading_writing",
+              "domain": "craft_and_structure",
+              "skill": "words_in_context",
+              "difficulty": "easy",
+              "type": "multiple_choice",
+              "passage": "The following text is from the 1996 novel Desert Birds by Elena Ruiz. A young girl is sitting in a room with her grandmother, Teresa, whose old rocking chair had previously been kept on the porch.\n\nThe girl took comfort in the mere presence of the chair in the room. Comfort in its movement. It was faded by years in the sun and bent by occasional rain, and only in the last few months had Teresa decided to bring it inside with the family.",
+              "question": "As used in the text, what does the phrase “mere presence of the chair” most nearly refer to?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "The chair’s relative simplicity compared with the rest of the furniture"
+                },
+                {
+                  "label": "B",
+                  "text": "The simple fact of the chair’s existence"
+                },
+                {
+                  "label": "C",
+                  "text": "The chair’s lack of appeal to the rest of the family"
+                },
+                {
+                  "label": "D",
+                  "text": "The idea that the chair is unnoticeable"
+                }
+              ],
+              "answer": "B",
+              "explanation": "mere 是\"仅仅\"，presence 是\"存在\"。女孩只要椅子在房间里就感到安慰，说的是椅子存在这件事本身，选 B。A 原文没有和其他家具比较；C、D 带负面色彩，与\"took comfort\"不符。",
+              "explanation_en": "\"Mere\" means just or only, and \"presence\" means being there. The girl is comforted simply because the chair is in the room: B. The text never compares it with other furniture (A), and C and D are negative, which clashes with \"took comfort.\"",
+              "tags": [
+                "2026/6月",
+                "模考AI",
+                "RW Module 1 Q1"
+              ],
+              "source": "third_party",
+              "author": "Gary",
+              "status": "draft"
+            },
             {
               "id": "mock2606-rw1-02",
               "section": "reading_writing",
@@ -202,6 +241,45 @@
                 "2026/6月",
                 "模考AI",
                 "RW Module 1 Q6"
+              ],
+              "source": "third_party",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "mock2606-rw1-07",
+              "section": "reading_writing",
+              "domain": "craft_and_structure",
+              "skill": "text_structure_purpose",
+              "difficulty": "hard",
+              "type": "multiple_choice",
+              "passage": "The following text is from Frances Burney’s 1784 satirical play The Busy Salon. Clara, Lady Venom, and Edward Fairman are discussing their mutual acquaintance Lord Arthur Sharp.\n\nCLARA: [Lord Arthur] has done nothing—but his talk is a perpetual slander on all his acquaintances.\n\nFAIRMAN: Aye, and the worst of it is there is no advantage in not knowing him, for he’ll abuse a stranger just as soon as his closest friend—and [his cousin] is as bad.\n\nLADY VENOM: Nay, but we should make allowance. Lord Arthur is a wit and a poet.\n\nCLARA: For my part—I admit, madam—wit loses its respect with me when I see it in company with malice. What say you, Mr. Fairman?\n\nFAIRMAN: __Certainly, madam, to smile at the jest that leaves a wound in another’s heart is to become a principal in the mischief.__",
+              "question": "Which choice best describes the function of the underlined sentence in the text as a whole?",
+              "choices": [
+                {
+                  "label": "A",
+                  "text": "It illustrates and expands on one character’s definition of a term that was discussed earlier in the text."
+                },
+                {
+                  "label": "B",
+                  "text": "It appears to offer an explanation for the behavior of the character who is the topic of conversation in the text."
+                },
+                {
+                  "label": "C",
+                  "text": "It contrasts the point of view of one character with that of another through the use of figurative language."
+                },
+                {
+                  "label": "D",
+                  "text": "It presents a position that seems to support the stance of one character and undermine that of another."
+                }
+              ],
+              "answer": "D",
+              "explanation": "Fairman 回应 Clara 的问题，同意她\"机智一旦和恶意在一起就不值得尊重\"的看法，并进一步说：对伤人的玩笑发笑，就等于成了恶作剧的主犯。这句话支持了 Clara 的立场，同时削弱了 Lady Venom 为 Lord Arthur 开脱的说法（\"他是才子和诗人\"），选 D。A 原文没有给什么术语下定义；B 没有解释 Lord Arthur 的行为；C 不是对比，Fairman 是认同 Clara。",
+              "explanation_en": "Fairman answers Clara's question by agreeing that wit joined with malice deserves no respect, and goes further: laughing at a hurtful joke makes you a partner in the harm. So the line supports Clara's stance and undermines Lady Venom's excuse that Lord Arthur is \"a wit and a poet\": D. A: no term is defined; B: it doesn't explain Lord Arthur's behavior; C: Fairman agrees with Clara rather than contrasting with her.",
+              "tags": [
+                "2026/6月",
+                "模考AI",
+                "RW Module 1 Q7"
               ],
               "source": "third_party",
               "author": "Gary",
@@ -3244,6 +3322,35 @@
               "status": "draft"
             },
             {
+              "id": "mock2606-m1-04",
+              "section": "math",
+              "domain": "problem_solving_data_analysis",
+              "skill": "probability",
+              "difficulty": "easy",
+              "type": "student_produced_response",
+              "passage": "",
+              "question": "Two sets of blocks include both wood-finish and painted blocks. The table summarizes the types of blocks in each set.\n\nIf one of these blocks is selected at random, what is the probability of selecting a wood-finish block that is in set A? (Express your answer as a decimal or fraction, not as a percent.)",
+              "answer": "4/31",
+              "acceptable_answers": [
+                "4/31",
+                ".129",
+                ".1290",
+                "0.129"
+              ],
+              "figure": "img/mock-2026-06/m1-04.png",
+              "figure_alt": "Table: set A has 4 wood-finish and 8 painted blocks (12 total); set B has 14 wood-finish and 5 painted (19 total); totals 18, 13, 31.",
+              "explanation": "表中 A 组木纹积木有 4 块，两组积木一共 31 块，所以概率 \\(=\\dfrac{4}{31}\\approx0.129\\)。注意分母是全部积木 31，不是 A 组的 12。",
+              "explanation_en": "Set A has 4 wood-finish blocks and there are 31 blocks in all, so the probability is \\(\\dfrac{4}{31}\\approx0.129\\). The denominator is all 31 blocks, not the 12 in set A.",
+              "tags": [
+                "2026/6月",
+                "模考AI",
+                "Math Module 1 Q4"
+              ],
+              "source": "third_party",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
               "id": "mock2606-m1-05",
               "section": "math",
               "domain": "advanced_math",
@@ -4480,6 +4587,30 @@
               "status": "draft"
             },
             {
+              "id": "mock2606-m2-16",
+              "section": "math",
+              "domain": "advanced_math",
+              "skill": "equivalent_expressions",
+              "difficulty": "hard",
+              "type": "student_produced_response",
+              "passage": "",
+              "question": "The expression \\(\\dfrac{x+7}{x^2+2x-35}-\\dfrac{16-x^2}{x+4}\\) is equivalent to \\(\\dfrac{x^2+bx+c}{x-5}\\), where \\(b\\) and \\(c\\) are constants and \\(x>5\\). What is the value of \\(bc\\)?",
+              "answer": "-189",
+              "acceptable_answers": [
+                "-189"
+              ],
+              "explanation": "\\(x^2+2x-35=(x+7)(x-5)\\)，第一项约分为 \\(\\dfrac{1}{x-5}\\)；\\(16-x^2=(4-x)(4+x)\\)，第二项为 \\(4-x\\)。原式 \\(=\\dfrac{1}{x-5}+(x-4)=\\dfrac{1+(x-4)(x-5)}{x-5}=\\dfrac{x^2-9x+21}{x-5}\\)。所以 \\(b=-9\\)，\\(c=21\\)，\\(bc=-189\\)。",
+              "explanation_en": "\\(x^2+2x-35=(x+7)(x-5)\\), so the first fraction is \\(\\dfrac{1}{x-5}\\); \\(16-x^2=(4-x)(4+x)\\), so the second is \\(4-x\\). The expression is \\(\\dfrac{1}{x-5}+x-4=\\dfrac{1+(x-4)(x-5)}{x-5}=\\dfrac{x^2-9x+21}{x-5}\\). So \\(b=-9\\), \\(c=21\\), \\(bc=-189\\).",
+              "tags": [
+                "2026/6月",
+                "模考AI",
+                "Math Module 2 Q16"
+              ],
+              "source": "third_party",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
               "id": "mock2606-m2-17",
               "section": "math",
               "domain": "advanced_math",
@@ -5235,6 +5366,30 @@
                 "2026/6月",
                 "模考AI",
                 "Math Module 2 Q15"
+              ],
+              "source": "third_party",
+              "author": "Gary",
+              "status": "draft"
+            },
+            {
+              "id": "mock2606-m2-16",
+              "section": "math",
+              "domain": "advanced_math",
+              "skill": "equivalent_expressions",
+              "difficulty": "hard",
+              "type": "student_produced_response",
+              "passage": "",
+              "question": "The expression \\(\\dfrac{x+7}{x^2+2x-35}-\\dfrac{16-x^2}{x+4}\\) is equivalent to \\(\\dfrac{x^2+bx+c}{x-5}\\), where \\(b\\) and \\(c\\) are constants and \\(x>5\\). What is the value of \\(bc\\)?",
+              "answer": "-189",
+              "acceptable_answers": [
+                "-189"
+              ],
+              "explanation": "\\(x^2+2x-35=(x+7)(x-5)\\)，第一项约分为 \\(\\dfrac{1}{x-5}\\)；\\(16-x^2=(4-x)(4+x)\\)，第二项为 \\(4-x\\)。原式 \\(=\\dfrac{1}{x-5}+(x-4)=\\dfrac{1+(x-4)(x-5)}{x-5}=\\dfrac{x^2-9x+21}{x-5}\\)。所以 \\(b=-9\\)，\\(c=21\\)，\\(bc=-189\\)。",
+              "explanation_en": "\\(x^2+2x-35=(x+7)(x-5)\\), so the first fraction is \\(\\dfrac{1}{x-5}\\); \\(16-x^2=(4-x)(4+x)\\), so the second is \\(4-x\\). The expression is \\(\\dfrac{1}{x-5}+x-4=\\dfrac{1+(x-4)(x-5)}{x-5}=\\dfrac{x^2-9x+21}{x-5}\\). So \\(b=-9\\), \\(c=21\\), \\(bc=-189\\).",
+              "tags": [
+                "2026/6月",
+                "模考AI",
+                "Math Module 2 Q16"
               ],
               "source": "third_party",
               "author": "Gary",
