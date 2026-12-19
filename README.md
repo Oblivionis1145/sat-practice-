@@ -116,21 +116,23 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 
 后台编辑模考时，打开「导入题目到本模块」，选 PDF、Word（.docx）或截图（可以一次选多个；Google 文档先「文件 → 下载 → Microsoft Word (.docx)」），点「Claude 识别题目、答案和解析」：
 
-1. 第 1 步，每页（Word 里每张图片算一页，文字约 3000 字一页）发给 Claude：看原图拆出题目，改掉识别错字（改了什么会列出来），数学写成 LaTeX，下划线写成 `__词__`，有图表、表格、几何图的题会截下配图。原文标了正确答案或解析的也会读出来。
-2. 第 2 步，每 2 道题一批：Claude 自己做一遍，给出答案、考点、技能、难度、中文和英文解析、每个错误选项为什么错。
-   - 原文有答案、和 Claude 一致：直接用。
-   - 原文有答案、和 Claude 不一样：先保留原文的答案并标红，可以点「改成 Claude 的答案」。
-   - 原文没有答案：填上 Claude 的答案，标黄提醒核对。
+1. 第 1 步（Claude Haiku，便宜、快）：每页（Word 里每张图片算一页，文字约 3000 字一页）看原图拆出题目，改掉识别错字（改了什么会列出来），数学写成 LaTeX，下划线写成 `__词__`，有图表、表格、几何图的题会截下配图。原文标了正确答案或解析的也会读出来。
+2. 第 2 步（Claude Sonnet）：每 3 道题一组，自己做一遍，给出答案、考点、技能、难度、中文解析、每个错误选项为什么错。勾「同时写英文解析」才写英文。
+   - 默认「批量模式」：走 Anthropic 的 Message Batches，价格是一半，但要等（通常几分钟，偶尔 1 小时以上）。提交后可以先做别的，结果到了自动填进来；关掉页面的话，下次打开同一套模考会接着取（待取的批次记在这台电脑的浏览器里）。可以点「取消批量做题」。
+   - 取消勾选就马上做，每组大约 1 分钟。
+   - 原文有答案、和 Claude 一致：直接用。原文有答案、和 Claude 不一样：先保留原文的答案并标红，可以点「改成 Claude 的答案」。原文没有答案：填上 Claude 的答案，标黄提醒核对。
 3. 题目加到当前模块，分类标「Claude 识别」，逐题看完点「确认」，再保存。配图可以删掉或换一张，解析和错误选项解析都可以改。
 
-费用（粗估）：默认 claude-opus-5-5，每道题大约 5–10 美分（主要是写中英文解析），一整套 98 题大约 5–10 美元；跑完会显示这次实际大约花了多少。可以随时点「停止」。不想花钱可以展开「不用 AI：按题号拆分」，和以前一样按题号拆。
+费用（粗估，后台勾选时会显示）：批量模式、只写中文，每道题约 1 美分，一整套 98 题约 1 美元；加英文解析约 1.2 美分；不用批量翻倍。跑完会显示实际花费。不想花钱可以展开「不用 AI：按题号拆分」。整套题也可以直接发给项目里的 Claude 整理（走 Claude 订阅，不另外付 API 费）。
+
+模型可以在 Secrets 里改：`IMPORT_EXTRACT_MODEL`（默认 `claude-haiku-5-5`）、`IMPORT_SOLVE_MODEL`（默认 `claude-sonnet-5-5`，改成 `claude-opus-5-5` 更准但贵一倍）。
 
 设置步骤（和「Claude 校对和分类」用同一个 key）：
 1. 如果还没有 Anthropic API key：按上面「Claude 校对和分类」第 1 步创建。
 2. Supabase 控制台 → Edge Functions → Deploy a new function → Via Editor，函数名填 `import-questions`，把 `supabase/functions/import-questions/index.ts` 的内容整个粘贴进去，点 Deploy function。保留默认的 JWT 验证。
 3. Edge Functions → Secrets 里要有 `ANTHROPIC_API_KEY`。
 
-测试（不联网、不花钱，用假的云函数）：在网站目录运行 `python3 -m http.server 8000`，再运行 `node dev-tests/import/ai-import-e2e.js <文件夹>`，文件夹用 `sh dev-tests/import/make-fixtures.sh /tmp/impt` 生成。
+测试（不联网、不花钱，用假的云函数）：在网站目录运行 `python3 -m http.server 8000`，再运行 `node dev-tests/import/ai-import-e2e.js /tmp/impt`，文件夹用 `sh dev-tests/import/make-fixtures.sh /tmp/impt` 生成。
 
 ## 试点账号（Phase 0 验证）
 

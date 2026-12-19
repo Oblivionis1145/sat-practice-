@@ -2,17 +2,22 @@
 // 只有管理员能调用（数据库函数 is_admin()）。Anthropic API key 只存在 Supabase 的 Secrets 里，不会发到浏览器。
 //
 // 两步，后台会分批调用：
-//   mode = "extract"：一页（图片和/或文字）→ 题目列表（题干、选项、原文给的答案、配图位置）
-//   mode = "solve"：最多 2 道题 → 答案、考点、难度、中英文解析、每个错误选项为什么错
+//   mode = "extract"：一页（图片和/或文字）→ 题目列表（题干、选项、原文给的答案、配图位置）。用便宜的 Haiku。
+//   mode = "solve"：最多 3 道题 → 答案、考点、难度、中文解析（可选英文）、每个错误选项为什么错。用 Sonnet，马上返回。
+//   mode = "solve_submit" / "solve_poll" / "solve_cancel"：同样的做题，走 Message Batches 批量接口，
+//     便宜一半，但要等（通常几分钟，最长 24 小时）。后台提交后每隔一会儿来问结果。
 //
 // 需要的 Secrets（和 classify-questions 一样）：
 //   ANTHROPIC_API_KEY  必填
-//   CLAUDE_MODEL       可选，默认 claude-opus-5-5
+//   IMPORT_EXTRACT_MODEL  可选，识别题目用的模型，默认 claude-haiku-5-5
+//   IMPORT_SOLVE_MODEL    可选，做题写解析用的模型，默认 claude-sonnet-5-5（想更准可以改成 claude-opus-5-5，贵一倍）
 import Anthropic from "npm:@anthropic-ai/sdk@1";
 import { withSupabase } from "npm:@supabase/server@1";
 
-const MODEL = Deno.env.get("CLAUDE_MODEL") || "claude-opus-5-5";
-const MAX_SOLVE = 2;          // solve 每次最多几道题（每道要写中英文解析，太多会超时）
+const EXTRACT_MODEL = Deno.env.get("IMPORT_EXTRACT_MODEL") || "claude-haiku-5-5";
+const SOLVE_MODEL = Deno.env.get("IMPORT_SOLVE_MODEL") || "claude-sonnet-5-5";
+const MAX_SOLVE = 3;          // 每个请求最多几道题
+const MAX_GROUPS = 40;        // solve_submit 一次最多几个请求
 const MAX_TEXT = 20000;       // 每页文字最多几个字符
 const MAX_IMAGE_B64 = 5_000_000; // 每张图片 base64 最多 5 MB
 
@@ -151,8 +156,8 @@ const SOLVE_SYSTEM = `You are an expert Digital SAT tutor reviewing questions fo
 3. Classify it with the College Board Digital SAT taxonomy below (domain must belong to the section; skill must belong to that domain), and rate the difficulty as the College Board would: "easy", "medium", or "hard".
 4. Write explanations a student reads after answering:
    - explanation_zh: why the correct answer is right, in clear Simplified Chinese, 2-5 sentences. For math, show the key steps. Keep English quotations, words being tested, and math notation as they are.
-   - explanation_en: the same explanation in plain English.
-   - choice_explanations_zh / choice_explanations_en: for multiple choice, one short sentence per WRONG choice saying why it is wrong (give the letter in "choice"); an empty list for student-produced responses.
+   - choice_explanations_zh: for multiple choice, one short sentence per WRONG choice saying why it is wrong (give the letter in "choice"); an empty list for student-produced responses.
+   - Only when the output format asks for explanation_en and choice_explanations_en: the same explanations in plain English.
    Use \\( ... \\) for math in explanations. Do not mention "the source" or the admin in explanations.
 5. notes: anything the admin should check, in short Simplified Chinese (two choices could both be right, the question seems incomplete, a figure is missing), or an empty string.
 
@@ -172,7 +177,7 @@ const CHOICE_EXPL = {
     properties: { choice: { type: "string", enum: ["A", "B", "C", "D"] }, text: { type: "string" } },
   },
 };
-const solveSchema = (section: Section) => ({
+const solveSchema = (section: Section, english: boolean) => ({
   type: "object",
   additionalProperties: false,
   required: ["results"],
@@ -182,7 +187,7 @@ const solveSchema = (section: Section) => ({
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["id", "answers", "answer_status", "answer_reason", "confidence", "domain", "skill", "difficulty", "explanation_zh", "explanation_en", "choice_explanations_zh", "choice_explanations_en", "notes"],
+        required: ["id", "answers", "answer_status", "answer_reason", "confidence", "domain", "skill", "difficulty", "explanation_zh", "choice_explanations_zh", "notes", ...(english ? ["explanation_en", "choice_explanations_en"] : [])],
         properties: {
           id: { type: "string" },
           answers: { type: "array", items: { type: "string" } },
@@ -194,10 +199,9 @@ const solveSchema = (section: Section) => ({
           skill: { type: "string", enum: Object.values(TAXONOMY[section]).flatMap((d) => Object.keys(d)) },
           difficulty: { type: "string", enum: ["easy", "medium", "hard"] },
           explanation_zh: { type: "string" },
-          explanation_en: { type: "string" },
           choice_explanations_zh: CHOICE_EXPL,
-          choice_explanations_en: CHOICE_EXPL,
           notes: { type: "string" },
+          ...(english ? { explanation_en: { type: "string" }, choice_explanations_en: CHOICE_EXPL } : {}),
         },
       },
     },
@@ -261,6 +265,26 @@ function solveContent(body: Record<string, unknown>): Content | string {
   return content;
 }
 
+const SECTIONS = Object.keys(TAXONOMY);
+function solveParams(section: Section, english: boolean, content: Content) {
+  return {
+    model: SOLVE_MODEL,
+    max_tokens: 32000,
+    system: [{ type: "text" as const, text: SOLVE_SYSTEM, cache_control: { type: "ephemeral" as const } }],
+    output_config: { effort: "medium" as const, format: { type: "json_schema" as const, schema: solveSchema(section, english) } },
+    messages: [{ role: "user" as const, content }],
+  };
+}
+// 能用服务器端自动换模型（被安全检查拒绝时）的模型；Haiku 不支持
+const canFallback = (model: string) => /^claude-(opus|sonnet|fable)/.test(model);
+// deno-lint-ignore no-explicit-any
+function readMessage(response: any) {
+  if (response.stop_reason === "refusal") throw Object.assign(new Error("Claude declined"), { code: "refused" });
+  if (response.stop_reason === "max_tokens") throw Object.assign(new Error("the answer was cut off"), { code: "too_long" });
+  const text = (response.content as { type: string; text?: string }[]).map((b) => (b.type === "text" ? b.text ?? "" : "")).join("");
+  return JSON.parse(text);
+}
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") return fail("method_not_allowed", 405);
@@ -270,40 +294,74 @@ export default {
 
     let body: Record<string, unknown>;
     try { body = await req.json(); } catch { return fail("bad_request", 400, "invalid JSON"); }
-    if (!((body.section as string) in TAXONOMY)) return fail("bad_request", 400, "section must be reading_writing or math");
-    const mode = body.mode === "solve" ? "solve" : body.mode === "extract" ? "extract" : null;
-    if (!mode) return fail("bad_request", 400, "mode must be extract or solve");
-
-    const content = mode === "extract" ? extractContent(body) : solveContent(body);
-    if (typeof content === "string") return fail("bad_request", 400, content);
-
+    const mode = String(body.mode || "");
+    const section = body.section as Section;
+    const english = body.english === true;
     const client = new Anthropic();
-    const params = {
-      model: MODEL,
-      max_tokens: 32000,
-      system: [{ type: "text" as const, text: mode === "extract" ? EXTRACT_SYSTEM : SOLVE_SYSTEM, cache_control: { type: "ephemeral" as const } }],
-      output_config: {
-        effort: (mode === "extract" ? "low" : "medium") as "low" | "medium",
-        format: { type: "json_schema" as const, schema: mode === "extract" ? EXTRACT_SCHEMA : solveSchema(body.section as Section) },
-      },
-      messages: [{ role: "user" as const, content }],
-    };
 
     try {
-      // 用流式请求，避免长回答时 HTTP 超时；Opus / Sonnet 被安全检查拒绝时自动换模型重试
-      const response = MODEL.startsWith("claude-haiku")
-        ? await client.messages.stream(params).finalMessage()
-        : await client.beta.messages.stream({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }).finalMessage();
+      // ---- 批量：问进度 / 取消（不需要 section） ----
+      if (mode === "solve_poll" || mode === "solve_cancel") {
+        const id = String(body.batch_id || "");
+        if (!/^msgbatch_[A-Za-z0-9]+$/.test(id)) return fail("bad_request", 400, "bad batch_id");
+        if (mode === "solve_cancel") { await client.messages.batches.cancel(id); return Response.json({ ok: true }); }
+        const batch = await client.messages.batches.retrieve(id);
+        if (batch.processing_status !== "ended") return Response.json({ status: batch.processing_status, counts: batch.request_counts });
+        const groups: Record<string, unknown>[] = [];
+        for await (const r of await client.messages.batches.results(id)) {
+          if (r.result.type === "succeeded") {
+            try {
+              const parsed = readMessage(r.result.message);
+              groups.push({ custom_id: r.custom_id, results: parsed.results, usage: r.result.message.usage, model: r.result.message.model });
+            } catch (e) { groups.push({ custom_id: r.custom_id, error: (e as { code?: string }).code || "api_error", usage: r.result.message.usage, model: r.result.message.model }); }
+          } else groups.push({ custom_id: r.custom_id, error: r.result.type === "errored" ? "api_error" : r.result.type });
+        }
+        return Response.json({ status: "ended", counts: batch.request_counts, groups, batch: true });
+      }
 
-      if (response.stop_reason === "refusal") return fail("refused", 502, "Claude declined this page");
-      if (response.stop_reason === "max_tokens") return fail("too_long", 502, "the answer was cut off");
-      const text = (response.content as { type: string; text?: string }[]).map((b) => (b.type === "text" ? b.text ?? "" : "")).join("");
-      const parsed = JSON.parse(text);
+      if (!SECTIONS.includes(section)) return fail("bad_request", 400, "section must be reading_writing or math");
+
+      // ---- 批量：提交 ----
+      if (mode === "solve_submit") {
+        const list = Array.isArray(body.groups) ? body.groups.slice(0, MAX_GROUPS) as Record<string, unknown>[] : [];
+        if (!list.length) return fail("bad_request", 400, "no groups");
+        const requests = [];
+        for (const [i, g] of list.entries()) {
+          const content = solveContent(g);
+          if (typeof content === "string") return fail("bad_request", 400, `group ${i}: ${content}`);
+          requests.push({ custom_id: String(g.custom_id || `g${i}`).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64) || `g${i}`, params: solveParams(section, english, content) });
+        }
+        const batch = await client.messages.batches.create({ requests });
+        return Response.json({ batch_id: batch.id, status: batch.processing_status, model: SOLVE_MODEL });
+      }
+
+      // ---- 马上返回：识别一页 / 做几道题 ----
+      if (mode !== "extract" && mode !== "solve") return fail("bad_request", 400, "unknown mode");
+      const content = mode === "extract" ? extractContent(body) : solveContent(body);
+      if (typeof content === "string") return fail("bad_request", 400, content);
+      const params = mode === "extract"
+        ? {
+          model: EXTRACT_MODEL,
+          max_tokens: 32000,
+          system: [{ type: "text" as const, text: EXTRACT_SYSTEM, cache_control: { type: "ephemeral" as const } }],
+          output_config: { effort: "low" as const, format: { type: "json_schema" as const, schema: EXTRACT_SCHEMA } },
+          messages: [{ role: "user" as const, content }],
+        }
+        : solveParams(section, english, content);
+      // 用流式请求，避免长回答时 HTTP 超时；Opus / Sonnet 被安全检查拒绝时自动换模型重试
+      const response = canFallback(params.model)
+        ? await client.beta.messages.stream({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }).finalMessage()
+        : await client.messages.stream(params).finalMessage();
+      const parsed = readMessage(response);
       return Response.json({ ...parsed, model: response.model, usage: response.usage });
     } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === "refused") return fail("refused", 502, "Claude declined this request");
+      if (code === "too_long") return fail("too_long", 502, "the answer was cut off");
       if (err instanceof Anthropic.AuthenticationError) return fail("bad_key", 500, "ANTHROPIC_API_KEY was rejected");
       if (err instanceof Anthropic.PermissionDeniedError) return fail("bad_key", 500, err.message);
       if (err instanceof Anthropic.RateLimitError) return fail("rate_limited", 429, err.message);
+      if (err instanceof Anthropic.NotFoundError) return fail("not_found", 400, err.message);
       if (err instanceof Anthropic.BadRequestError) return fail("api_error", 502, err.message);
       if (err instanceof Anthropic.APIError) return fail("api_error", 502, `${err.status}: ${err.message}`);
       if (err instanceof SyntaxError) return fail("api_error", 502, "could not read Claude's answer");
