@@ -45,7 +45,7 @@
 模考放在 `tests/` 文件夹：`tests/index.json` 是列表，每套题一个 JSON 文件（参考 `tests/demo.json`）。
 
 - `sections`：两个部分，`reading_writing` 和 `math`，按顺序考
-- 每个部分有 `modules.m1`、`modules.m2_easier`、`modules.m2_harder`；第 1 模块答对比例 ≥ `route_threshold`（默认 0.6）进入难的第 2 模块
+- 每个部分有 `modules.m1` 和第 2 模块。后台建的模考只有 `modules.m1`、`modules.m2_harder` 两个模块，所有人做完第 1 模块都进这个第 2 模块，按「难」的第 2 模块算分（后台打开以前有简单、难两个第 2 模块的模考时，用难的那个，难的是空的就用简单的）。JSON 里也可以同时写 `m2_easier` 和 `m2_harder`：第 1 模块答对比例 ≥ `route_threshold`（默认 0.6）进难的，否则进简单的
 - 每个模块有 `time`（秒）和 `questions`（题目 id，引用 questions.json；或直接写完整题目）
 - 正式规则：阅读和写作每模块 27 题、1920 秒（32 分钟）；数学每模块 22 题、2100 秒（35 分钟）；`break_seconds` 600（休息 10 分钟）
 - `allow_early_submit`：默认允许时间没到就提前交卷（和 Bluebook 一样）；设成 false 就必须等时间用完
