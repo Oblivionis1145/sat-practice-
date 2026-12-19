@@ -21,6 +21,12 @@
       "summary": "Full-length test transcribed from screenshots: Reading and Writing 27 + 27, Math 22 + 22. Module 2 is the same set either way."
     },
     {
+      "id": "mock-2026-06",
+      "file": "mock-2026-06.json",
+      "title": "2026/6月",
+      "summary": "June 2026 test recollection, transcribed from screenshots: Reading and Writing 25 + 27, Math 21 + 21. Module 2 is the same set either way. A few questions were missing from the screenshots."
+    },
+    {
       "id": "demo",
       "file": "demo.json",
       "title": "Demo Practice Test (short)",
