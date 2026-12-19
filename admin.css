@@ -112,3 +112,8 @@ label.check.small { display: flex; align-items: center; gap: 6px; color: var(--i
 .ce-edit .ce-row b { text-align: center; }
 @media (max-width: 700px) { .ce-edit .ce-row { grid-template-columns: 28px minmax(0, 1fr); } .ce-edit .ce-row input + input { grid-column: 2; } }
 .ai-box li.warn { color: light-dark(#8a5a00, #f0c060); }
+
+.imp-opts { display: grid; gap: 4px; font-size: 14px; }
+.imp-opts .chk { display: flex; gap: 8px; align-items: center; color: var(--ink); }
+.imp-opts .chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+.imp-opts p { margin: 2px 0 0; }

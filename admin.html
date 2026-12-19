@@ -120,7 +120,12 @@
           <div class="imp-ai">
             <div>
               <b>让 Claude 识别</b>
-              <p class="muted small">逐页看原图，拆出题目、改掉识别错字、截下图表，再自己做一遍：给出答案（和原文的答案对照）、考点、难度、中英文解析和每个错误选项为什么错。按用量付费，<span id="imp-cost"></span></p>
+              <p class="muted small">逐页看原图，拆出题目、改掉识别错字、截下图表，再自己做一遍：给出答案（和原文的答案对照）、考点、难度、中文解析和每个错误选项为什么错。<span id="imp-cost"></span></p>
+            </div>
+            <div class="imp-opts">
+              <label class="chk"><input type="checkbox" id="imp-batch" checked> 批量模式：便宜一半，要等几分钟（偶尔 1 小时以上）</label>
+              <label class="chk"><input type="checkbox" id="imp-en"> 同时写英文解析</label>
+              <p class="muted small" id="imp-est"></p>
             </div>
             <div class="row-actions">
               <button type="button" class="btn primary small" id="imp-ai">Claude 识别题目、答案和解析</button>
@@ -147,6 +152,7 @@
         <button type="button" class="btn small" id="auto-classify" title="按题干的固定说法和关键词猜，不联网、不花钱">自动识别考点和难度</button>
         <button type="button" class="btn small primary" id="ai-check" title="用 Claude 分类、核对答案、找识别错字（需要先在 Supabase 设置，按用量付费）">Claude 校对和分类</button>
         <button type="button" class="linkish small" id="auto-ok-all">全部确认</button>
+        <button type="button" class="linkish small" id="batch-cancel" hidden>取消批量做题</button>
         <span class="muted small" id="ai-status" aria-live="polite"></span>
       </div>
       <ol class="qlist" id="qlist"></ol>

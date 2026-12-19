@@ -173,9 +173,10 @@
     $('pdf-box').hidden = true; $('pdf-status').textContent = ''; $('pdf-import').open = false;
     setStatus(rowId ? '' : '还没保存');
     renderAll();
+    pollBatches();
   }
   const readDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return null; } };
-  $('restore').addEventListener('click', () => { const d = readDraft(); T = normalize(d.T); dirty = true; $('restore-note').hidden = true; renderAll(); setStatus('已恢复，记得保存'); });
+  $('restore').addEventListener('click', () => { const d = readDraft(); T = normalize(d.T); dirty = true; $('restore-note').hidden = true; renderAll(); setStatus('已恢复，记得保存'); pollBatches(); });
   $('drop-draft').addEventListener('click', () => { localStorage.removeItem(DRAFT_KEY); $('restore-note').hidden = true; });
   function touch() {
     dirty = true;
@@ -592,7 +593,7 @@
     $('pdf-box').hidden = false;
     $('imp-prog').hidden = true;
     const imgs = pages.filter((p) => p.canvas).length;
-    $('imp-cost').textContent = `一共 ${pages.length} 页${imgs ? `（${imgs} 页是图片）` : ''}，粗估每道题 5–10 美分，跑完会显示实际花费。`;
+    $('imp-cost').textContent = `一共 ${pages.length} 页${imgs ? `（${imgs} 页是图片）` : ''}。`;
     st.textContent = `读取完成：${imp.names}。确认是「${SECTION_NAMES[sec().section]} ${MODULE_NAMES[cur.m]}」的题，再点下面的按钮。`;
   }
 
@@ -675,7 +676,7 @@
     const status = error.context?.status;
     const msg = IMP_ERRORS[code] || (status === 404 ? '还没部署 import-questions 云函数（步骤见 README「Claude 识别题目」）。' : `出错了：${detail || error.message}`);
     const fatal = ['not_admin', 'no_key', 'bad_key'].includes(code) || status === 404;
-    throw Object.assign(new Error(msg), { fatal });
+    throw Object.assign(new Error(msg), { fatal, code });
   }
   // 同时最多跑 n 个请求
   async function pool(items, n, fn) {
@@ -696,6 +697,15 @@
   }
   const normAns = (a) => String(a || '').trim().replace(/^\(?([A-Da-d])\)?\.?$/, (m, L) => L.toUpperCase());
 
+  // 费用粗估（美元）：识别每页约 0.2 美分（Haiku）；做题写中文解析每道约 1.8 美分（Sonnet），英文解析多约 0.6 美分；批量模式减半
+  function showEstimate() {
+    const per = (0.018 + ($('imp-en').checked ? 0.006 : 0)) * ($('imp-batch').checked ? 0.5 : 1);
+    const cents = (v) => (v * 100).toFixed(1).replace(/\.0$/, '');
+    $('imp-est').textContent = `粗估：每道题约 ${cents(per)} 美分，一整套 98 题约 $${(per * 98 + 0.002 * 60).toFixed(1)}。跑完会显示实际花费。`;
+  }
+  $('imp-en').addEventListener('change', showEstimate);
+  $('imp-batch').addEventListener('change', showEstimate);
+  showEstimate();
   $('imp-stop').addEventListener('click', () => { impStop = true; $('imp-stop').disabled = true; $('pdf-status').textContent = '正在停止，等手上这几个请求做完…'; });
   $('imp-ai').addEventListener('click', async () => {
     if (impBusy || !imp.pages.length) return;
@@ -758,31 +768,35 @@
       target.questions.push(...qs);
       renderModule(); touch();
 
-      // 第 2 步：每 2 道题一批，做题、分类、写解析（同时 3 批）
-      const batches = [];
-      for (let k = 0; k < qs.length; k += 2) batches.push(qs.slice(k, k + 2));
-      let solved = 0;
-      prog.max = total + batches.length; prog.value = total;
-      st.textContent = `第 2 步：识别出 ${qs.length} 道题，Claude 正在做题和写解析（0 / ${qs.length}），每批大约 1 分钟…`;
-      if (!fatal) await pool(batches, 3, async (batch) => {
-        if (fatal) return;
+      // 第 2 步：每 3 道题一组，做题、分类、写解析
+      const english = $('imp-en').checked, useBatch = $('imp-batch').checked;
+      const groups = [];
+      for (let k = 0; k < qs.length; k += 3) groups.push(qs.slice(k, k + 3));
+      let batchNote = '';
+      if (!fatal && !impStop && useBatch) {
+        // 批量模式：提交后不用等，结果到了自动填进来（见下面 pollBatches）
+        st.textContent = `第 2 步：识别出 ${qs.length} 道题，正在提交给 Claude 批量处理…`;
         try {
-          const d = await callImport({
-            mode: 'solve', section,
-            questions: batch.map((q) => ({
-              id: q.id, type: q.type, passage: q.passage, question: q.question, choices: q.choices,
-              source_answer: q._ai.source_answer, source_explanation: q._ai.srcExpl,
-              figure: q.figure ? { data: b64(q.figure), media_type: q.figure.startsWith('data:image/png') ? 'image/png' : 'image/jpeg' } : undefined,
-            })),
-          });
-          spend(d);
-          for (const r of d.results || []) applySolve(batch.find((q) => q.id === r.id), r);
-        } catch (err) { if (err.fatal) { fatal = true; impStop = true; } errMsg = err.message; for (const q of batch) q._ai.notesList.push('Claude 没做完这道题：' + err.message); }
-        solved += batch.length; prog.value++;
-        st.textContent = `第 2 步：Claude 正在做题和写解析（${solved} / ${qs.length}）…`;
-        if (target === mod()) renderModule();
-        touch();
-      });
+          const n = await submitBatches(groups, section, english);
+          batchNote = `做题和写解析已经提交批量处理（${n} 批），通常几分钟，偶尔要 1 小时以上。结果到了会自动填进来，可以先做别的，但别关这个页面（关了的话，下次打开这套模考会接着取）。`;
+        } catch (err) { errMsg = err.message; if (err.fatal) fatal = true; for (const q of qs) q._ai.notesList.push('没提交成功：' + err.message); }
+      } else if (!fatal && !impStop) {
+        let solved = 0;
+        prog.max = total + groups.length; prog.value = total;
+        st.textContent = `第 2 步：识别出 ${qs.length} 道题，Claude 正在做题和写解析（0 / ${qs.length}），每组大约 1 分钟…`;
+        await pool(groups, 3, async (group) => {
+          if (fatal) return;
+          try {
+            const d = await callImport({ mode: 'solve', section, english, questions: group.map(solvePayload) });
+            spend(d);
+            for (const r of d.results || []) applySolve(group.find((q) => q.id === r.id), r);
+          } catch (err) { if (err.fatal) { fatal = true; impStop = true; } errMsg = err.message; for (const q of group) q._ai.notesList.push('Claude 没做完这道题：' + err.message); }
+          solved += group.length; prog.value++;
+          st.textContent = `第 2 步：Claude 正在做题和写解析（${solved} / ${qs.length}）…`;
+          if (target === mod()) renderModule();
+          touch();
+        });
+      }
       if (target === mod()) renderModule();
       touch();
 
@@ -794,7 +808,7 @@
         `${bad ? `${bad} 道 Claude 的答案和原文不一样（标红）。` : ''}${filled ? `${filled} 道原文没给答案，填的是 Claude 算的。` : ''}` +
         `${failedPages.length ? `${failedPages.length} 页没识别成功（${failedPages.join('、')}）：${errMsg} ` : ''}` +
         `${impStop && !fatal ? '已停止，后面的题没有做。' : ''}${fatal ? errMsg + ' ' : ''}` +
-        `${spent ? `这次大约花了 $${spent.toFixed(spent < 0.1 ? 3 : 2)}（${model}）。` : ''}请逐题核对后保存。`;
+        `${spent ? `这次大约花了 $${spent.toFixed(spent < 0.1 ? 3 : 2)}（${model}）。` : ''}${batchNote || '请逐题核对后保存。'}`;
       $('qlist').children[firstNew]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       st.textContent = '出错了：' + err.message;
@@ -804,6 +818,83 @@
       prog.hidden = true;
     }
   });
+
+  const solvePayload = (q) => ({
+    id: q.id, type: q.type, passage: q.passage, question: q.question, choices: q.choices,
+    source_answer: q._ai?.source_answer || '', source_explanation: q._ai?.srcExpl || '',
+    figure: q.figure ? { data: b64(q.figure), media_type: q.figure.startsWith('data:image/png') ? 'image/png' : 'image/jpeg' } : undefined,
+  });
+
+  // ---------- 批量模式（Message Batches，便宜一半，要等） ----------
+  // 提交过、还没取回的批次存在本机，关掉页面再打开同一套模考会接着取
+  const BATCH_KEY = 'sat-admin-batches-v1';
+  const readPending = () => { try { return JSON.parse(localStorage.getItem(BATCH_KEY)) || []; } catch { return []; } };
+  const writePending = (list) => { try { localStorage.setItem(BATCH_KEY, JSON.stringify(list)); } catch {} };
+  const findQ = (id) => { for (const s of T?.sections || []) for (const k of MOD_KEYS) { const q = s.modules[k].questions.find((x) => x.id === id); if (q) return q; } return null; };
+  async function submitBatches(groups, section, english) {
+    // 一次请求别太大（配图是图片数据）：每次最多 40 组、大约 4 MB
+    const chunks = [[]]; let size = 0;
+    groups.forEach((g, i) => {
+      const payload = { custom_id: `g${i}`, questions: g.map(solvePayload) };
+      const bytes = JSON.stringify(payload).length;
+      const last = chunks[chunks.length - 1];
+      if (last.length && (last.length >= 40 || size + bytes > 4e6)) { chunks.push([]); size = 0; }
+      chunks[chunks.length - 1].push(payload); size += bytes;
+    });
+    for (const c of chunks) {
+      const d = await callImport({ mode: 'solve_submit', section, english, groups: c });
+      writePending([...readPending(), { batch_id: d.batch_id, test: T.id, at: Date.now(), qids: c.flatMap((g) => g.questions.map((q) => q.id)) }]);
+    }
+    pollBatches();
+    return chunks.length;
+  }
+  let pollTimer = null, polling = false, batchSpent = 0;
+  async function pollBatches() {
+    clearTimeout(pollTimer);
+    if (polling || $('v-edit').hidden || !T) return;
+    const mine = readPending().filter((b) => b.test === T.id);
+    $('batch-cancel').hidden = !mine.length;
+    if (!mine.length) return;
+    polling = true;
+    let waiting = 0, done = 0, msg = '';
+    for (const b of mine) {
+      let d;
+      try { d = await callImport({ mode: 'solve_poll', batch_id: b.batch_id }); }
+      catch (err) {
+        if (err.fatal || /not_found/.test(err.code || '')) { writePending(readPending().filter((x) => x.batch_id !== b.batch_id)); msg = err.message; }
+        else waiting++;
+        continue;
+      }
+      if (d.status !== 'ended') { waiting++; continue; }
+      for (const g of d.groups || []) {
+        batchSpent += (cost(g.model, g.usage || {}) || 0) / 2; // 批量价格是一半
+        if (g.error) { msg = g.error === 'refused' ? 'Claude 拒绝做其中几道题。' : `有一组没做完（${g.error}），这几道需要自己补答案和解析。`; continue; }
+        for (const r of g.results || []) {
+          const q = findQ(r.id); if (!q) continue;
+          q._ai ||= { by: 'import', corrections: [], source_answer: q.type === 'multiple_choice' ? q.answer : (q.acceptable_answers || [])[0] || '' };
+          q._ai.notesList ||= [];
+          applySolve(q, r); done++;
+        }
+      }
+      writePending(readPending().filter((x) => x.batch_id !== b.batch_id));
+    }
+    polling = false;
+    if (done) { renderModule(); touch(); }
+    $('ai-status').textContent = waiting
+      ? `Claude 正在批量做题（还有 ${waiting} 批没好），每 20 秒自动查一次，结果会自动填进来。${done ? `已经填好 ${done} 道。` : ''}${msg}`
+      : `Claude 批量做完了${done ? `，填好了 ${done} 道题的答案和解析` : ''}。${batchSpent ? `做题和解析大约花了 $${batchSpent.toFixed(batchSpent < 0.1 ? 3 : 2)}。` : ''}${msg}请逐题核对后保存。`;
+    $('batch-cancel').hidden = !waiting;
+    if (waiting) pollTimer = setTimeout(pollBatches, window.SAT_BATCH_POLL_MS || 20000);
+  }
+  async function cancelBatches() {
+    const mine = readPending().filter((b) => b.test === T?.id);
+    clearTimeout(pollTimer);
+    for (const b of mine) { try { await callImport({ mode: 'solve_cancel', batch_id: b.batch_id }); } catch {} }
+    writePending(readPending().filter((b) => b.test !== T?.id));
+    $('batch-cancel').hidden = true;
+    $('ai-status').textContent = '已取消批量做题。没做完的题需要自己补答案和解析。';
+  }
+  $('batch-cancel').addEventListener('click', cancelBatches);
 
   function applySolve(q, r) {
     if (!q || !r) return;
