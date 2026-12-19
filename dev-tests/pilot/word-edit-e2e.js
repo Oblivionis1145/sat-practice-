@@ -59,6 +59,14 @@ const book = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('sat-wordbo
   await a.evaluate(() => WordKit.add({ word: 'abate', pos: 'v.', en: 'to become less intense', zh: '减弱；减少' }));
   await a.evaluate(() => WordKit.update('abate', { zh: '（风暴）减弱' }));
   check('查词结果优先用单词本里改过的释义', (await a.evaluate(() => WordKit.lookup('abate'))).zh === '（风暴）减弱');
+  // 同义词和分类：在编辑表单里填，换设备也要同步
+  await a.click('.wacts [data-edit="ubiquitous"]');
+  await a.fill('.wedit [name="syn"]', 'omnipresent, everywhere');
+  await a.selectOption('.wedit [name="cat"]', '评价描述');
+  await a.click('.wedit button[type=submit]');
+  const ls = (await book(a)).find((w) => w.word === 'ubiquitous');
+  check('同义词和分类保存到本机', ls?.syn === 'omnipresent, everywhere' && ls.cat === '评价描述', JSON.stringify(ls));
+  check('表格里显示同义词和分类', (await a.textContent('.witem[data-w="ubiquitous"] .c-syn')).includes('omnipresent') && (await a.textContent('.witem[data-w="ubiquitous"] .c-cat')).includes('评价描述'));
   await a.waitForTimeout(1500);
   await a.evaluate(() => Pilot.flush());
 
@@ -69,6 +77,8 @@ const book = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('sat-wordbo
   await b.waitForTimeout(1500);
   const bw = await book(b);
   check('换设备后拉回改过的中文释义和例句', bw.find((w) => w.word === 'ubiquitous')?.zh === '无处不在的' && bw.find((w) => w.word === 'ubiquitous')?.example === 'Phones are ubiquitous.', JSON.stringify(bw));
+  const bu = bw.find((w) => w.word === 'ubiquitous');
+  check('换设备后同义词和分类也拉回来', bu?.syn === 'omnipresent, everywhere' && bu?.cat === '评价描述', JSON.stringify(bu));
   check('换设备后高频词的自定义释义也在', bw.find((w) => w.word === 'abate')?.zh === '（风暴）减弱');
   check('页面没有报错', !errors.length, errors.join(' | '));
   await browser.close();

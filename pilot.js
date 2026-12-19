@@ -222,7 +222,7 @@ window.Pilot = (() => {
   const REPORT_FIELDS = ['id', 'question_id', 'attempt_id', 'reason', 'source', 'created_at'];
   const LANG_FIELDS = ['id', 'event', 'language', 'trigger', 'question_id', 'word', 'source', 'created_at'];
   const MOCK_FIELDS = ['id', 'test_file', 'test_title', 'kind', 'sections', 'items', 'question_count', 'correct_count', 'started_at', 'created_at'];
-  const VOCAB_FIELDS = ['id', 'action', 'word', 'pos', 'en', 'zh', 'example', 'question_id', 'source', 'created_at'];
+  const VOCAB_FIELDS = ['id', 'action', 'word', 'pos', 'en', 'zh', 'syn', 'cat', 'example', 'question_id', 'source', 'created_at'];
   const TABLES = [
     { key: MOCK_KEY, table: 'pilot_mock_results', fields: MOCK_FIELDS },
     { key: QUEUE_KEY, table: 'pilot_attempts', fields: FIELDS },
@@ -285,12 +285,12 @@ window.Pilot = (() => {
 
   // 记一次单词本变化：add（加词或改释义，带完整释义）、remove（删词）、link / unlink（单词和错题的关联）
   const VOCAB_ACTIONS = ['add', 'remove', 'link', 'unlink'];
-  function recordVocab({ action, word, pos, en, zh, example, question_id, source = 'vocab', at } = {}) {
+  function recordVocab({ action, word, pos, en, zh, syn, cat, example, question_id, source = 'vocab', at } = {}) {
     const u = state.user || early;
     const w = String(word || '').trim().toLowerCase().slice(0, 48);
     if (!canRecord(u) || !VOCAB_ACTIONS.includes(action) || !w) return null;
     const row = { id: uuid(), _u: u.id, action, word: w, source: clip(source, 30) || 'vocab', created_at: new Date(at || Date.now()).toISOString() };
-    if (action === 'add') Object.assign(row, { pos: clip(pos || '', 20), en: clip(en || '', 500), zh: clip(zh || '', 200), example: clip(example || '', 500) });
+    if (action === 'add') Object.assign(row, { pos: clip(pos || '', 20), en: clip(en || '', 500), zh: clip(zh || '', 200), syn: clip(syn || '', 200), cat: clip(cat || '', 20), example: clip(example || '', 500) });
     if (action === 'link' || action === 'unlink') row.question_id = clip(question_id, 80);
     return enqueue(VOCAB_KEY, row) ? row.id : null;
   }
@@ -543,7 +543,7 @@ window.Pilot = (() => {
   // 单词本：按时间重放云端记录，每个词（和每个「词 ↔ 题」关联）以最后一条为准。
   // 本地比云端新的不覆盖：还在上传队列里的词跳过；本地加词时间晚于云端那条记录的也跳过
   async function pullVocab() {
-    const ev = await fetchAll('pilot_vocab_events', 'action,word,pos,en,zh,example,question_id,source,created_at');
+    const ev = await fetchAll('pilot_vocab_events', 'action,word,pos,en,zh,syn,cat,example,question_id,source,created_at');
     if (!ev || !ev.length) return;
     const pending = new Set(mineIn(VOCAB_KEY).map((r) => r.word));
     const words = new Map(), links = new Map();
@@ -558,10 +558,13 @@ window.Pilot = (() => {
       if (pending.has(w)) continue;
       const t = Date.parse(e.created_at), cur = byWord.get(w);
       if (e.action === 'add') {
-        if (!cur) { byWord.set(w, { word: w, pos: e.pos || '', en: e.en || '', zh: e.zh || '', example: e.example || '', added: t }); changed = true; }
+        if (!cur) { byWord.set(w, { word: w, pos: e.pos || '', en: e.en || '', zh: e.zh || '', syn: e.syn || '', cat: e.cat || '', example: e.example || '', added: t }); changed = true; }
         else if ((cur.added || 0) <= t) {
           // 每条 add 记录都带这个词的完整释义（words.js），所以空的也照搬：另一台设备清空的字段这里也清空
-          for (const k of ['pos', 'en', 'zh', 'example']) if ((cur[k] || '') !== (e[k] || '')) { cur[k] = e[k] || ''; changed = true; }
+          for (const k of ['pos', 'en', 'zh', 'syn', 'cat', 'example']) {
+            if (e[k] == null && (k === 'syn' || k === 'cat')) continue; // 加这两列（2026-12）之前的记录没有同义词、分类：保留本机的
+            if ((cur[k] || '') !== (e[k] || '')) { cur[k] = e[k] || ''; changed = true; }
+          }
         }
       } else if (cur && (cur.added || 0) <= t) { byWord.delete(w); changed = true; }
     }

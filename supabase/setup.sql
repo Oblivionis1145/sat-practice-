@@ -359,6 +359,11 @@ drop trigger if exists pilot_vocab_events_stamp on public.pilot_vocab_events;
 create trigger pilot_vocab_events_stamp before insert on public.pilot_vocab_events
   for each row execute function public.stamp_pilot_attempt();
 
+-- 12c-2. 单词本记录加同义词、分类（2026-12-19，Gary 同意）。学生自己填的同义词和分类也能跨设备同步
+alter table public.pilot_vocab_events
+  add column if not exists syn text check (length(syn) <= 200),
+  add column if not exists cat text check (length(cat) <= 20);
+
 -- 12d. 学习设置：每人一行（考试日期、目标分、学习目标、自己填的正式成绩）。
 -- 和 user_preferences 一样：以修改时间（浏览器时间，不能超过服务器时间）较新的一边为准。
 create table if not exists public.user_study_settings (
