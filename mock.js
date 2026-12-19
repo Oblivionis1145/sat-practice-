@@ -380,7 +380,8 @@
     if (st.mod === 'm1') {
       const s = section();
       const ratio = correctCount(st.sec, 'm1') / Math.max(1, s.modules.m1.questions.length);
-      st.mod = ratio >= (s.route_threshold ?? 0.6) && s.modules.m2_harder ? 'm2_harder' : 'm2_easier';
+      // 只有一个第 2 模块（后台现在这样存，按「难」算）时，所有人都进它；两个都有时按第 1 模块的正确率分
+      st.mod = s.modules.m2_harder && (!s.modules.m2_easier || ratio >= (s.route_threshold ?? 0.6)) ? 'm2_harder' : 'm2_easier';
       st.routes[st.sec] = st.mod;
       // 和 Bluebook 一样：Module 1 时间到或提前交卷后，直接开始 Module 2，中间没有确认页
       startModule();

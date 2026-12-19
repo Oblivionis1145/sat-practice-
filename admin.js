@@ -7,8 +7,9 @@
   const PREVIEW_KEY = 'sat-mock-preview-v1';
 
   const SECTION_NAMES = { reading_writing: '阅读和写作', math: '数学' };
-  const MODULE_NAMES = { m1: '第 1 模块', m2_easier: '第 2 模块（简单）', m2_harder: '第 2 模块（难）' };
-  const MOD_KEYS = ['m1', 'm2_easier', 'm2_harder'];
+  // 每科只有两个模块。第 2 模块存成 m2_harder（学生做完第 1 模块后都进这个，按「难」的第 2 模块算分）
+  const MODULE_NAMES = { m1: '第 1 模块', m2_harder: '第 2 模块' };
+  const MOD_KEYS = ['m1', 'm2_harder'];
   // 正式 SAT：阅读和写作每模块 27 题 32 分钟；数学每模块 22 题 35 分钟
   const OFFICIAL = { reading_writing: { n: 27, time: 1920 }, math: { n: 22, time: 2100 } };
   const DOMAINS = {
@@ -131,7 +132,7 @@
   function blankTest(id) {
     return {
       id, title: 'Practice Test', summary: '', break_seconds: 600, allow_early_submit: true, source: 'original',
-      sections: ['reading_writing', 'math'].map((s) => ({ section: s, route_threshold: 0.6, modules: { m1: blankModule(s), m2_easier: blankModule(s), m2_harder: blankModule(s) } })),
+      sections: ['reading_writing', 'math'].map((s) => ({ section: s, modules: { m1: blankModule(s), m2_harder: blankModule(s) } })),
     };
   }
   function normalize(d) {
@@ -139,8 +140,9 @@
     Object.assign(t, { title: d.title || t.title, summary: d.summary || '', break_seconds: d.break_seconds ?? 600, allow_early_submit: d.allow_early_submit !== false, source: d.source === 'licensed' ? 'licensed' : 'original' });
     for (const s of d.sections || []) {
       const tgt = t.sections.find((x) => x.section === s.section); if (!tgt) continue;
-      tgt.route_threshold = s.route_threshold ?? 0.6;
-      for (const k of MOD_KEYS) if (s.modules?.[k]) tgt.modules[k] = { time: s.modules[k].time || OFFICIAL[s.section].time, questions: (s.modules[k].questions || []).map((q) => fixQ(q, s.section)) };
+      // 以前的模考有简单、难两个第 2 模块：用难的；难的是空的就用简单的
+      const mods = { ...s.modules, m2_harder: s.modules?.m2_harder?.questions?.length ? s.modules.m2_harder : s.modules?.m2_easier || s.modules?.m2_harder };
+      for (const k of MOD_KEYS) if (mods[k]) tgt.modules[k] = { time: mods[k].time || OFFICIAL[s.section].time, questions: (mods[k].questions || []).map((q) => fixQ(q, s.section)) };
     }
     return t;
   }
@@ -212,8 +214,6 @@
   function renderModule() {
     const s = sec(), m = mod();
     $('mod-time').value = Math.round(m.time / 60);
-    $('thr-wrap').hidden = cur.m !== 'm1';
-    $('mod-threshold').value = Math.round((s.route_threshold ?? 0.6) * 100);
     $('mod-count').innerHTML = `正式考试：${OFFICIAL[s.section].n} 题，${OFFICIAL[s.section].time / 60} 分钟。现在 <b>${m.questions.length}</b> 题。`;
     $('qlist').innerHTML = m.questions.map((q, i) => qCard(q, i, s.section)).join('');
   }
@@ -435,7 +435,6 @@
   $('m-source').addEventListener('change', (e) => { T.source = e.target.value; touch(); });
   $('m-confirm').addEventListener('change', renderIssues);
   $('mod-time').addEventListener('input', (e) => { mod().time = Math.max(1, Number(e.target.value) || 1) * 60; touch(); });
-  $('mod-threshold').addEventListener('input', (e) => { sec().route_threshold = Math.min(100, Math.max(0, Number(e.target.value) || 0)) / 100; touch(); });
 
   // ---------- 检查 ----------
   function check() {
