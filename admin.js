@@ -1,4 +1,4 @@
-// 管理员后台：登录、模考列表、整套模考编辑（含 PDF 导入）
+// 管理员后台：登录、模考列表、整套模考编辑（含 PDF / Word / 截图导入和 Claude 识别）
 // 数据存在 Supabase 的 mock_tests 表，权限由数据库的 RLS 控制（见 supabase/setup.sql）
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -153,6 +153,12 @@
       passage: q.passage || '', question: q.question || '', ...(choices ? { choices } : {}),
       answer: q.answer || '', ...(type === 'student_produced_response' ? { acceptable_answers: q.acceptable_answers || (q.answer ? [q.answer] : []) } : {}),
       explanation: q.explanation || '', source: q.source === 'licensed' ? 'licensed' : 'original', status: q.status || 'reviewed',
+      // 可选字段：配图、英文解析、每个错误选项为什么错（Claude 导入会填）
+      ...(q.figure ? { figure: q.figure, figure_alt: q.figure_alt || '' } : {}),
+      ...(q.explanation_en ? { explanation_en: q.explanation_en } : {}),
+      ...(type === 'multiple_choice' && q.choice_explanations && Object.keys(q.choice_explanations).length ? { choice_explanations: q.choice_explanations } : {}),
+      ...(type === 'multiple_choice' && q.choice_explanations_en && Object.keys(q.choice_explanations_en).length ? { choice_explanations_en: q.choice_explanations_en } : {}),
+      ...(q._ai ? { _ai: q._ai } : {}), ...(q._auto ? { _auto: q._auto } : {}),
     };
   }
 
@@ -227,12 +233,24 @@
         <button type="button" class="icon danger" data-act="del" title="删除" aria-label="删除">✕</button>
       </div>
       <label>${section === 'math' ? '题干前的材料（可留空）' : '文章'}<textarea data-f="passage" rows="${section === 'math' ? 2 : 5}">${esc(q.passage)}</textarea></label>
+      ${q.figure ? `<div class="qfig-edit"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || '配图')}"><div class="fig-acts"><span class="muted small">配图（学生看到的图）</span><label class="small">换一张图 <input type="file" accept="image/png,image/jpeg,image/webp" data-f="figure-file"></label><button type="button" class="linkish small" data-act="fig-del">删除配图</button></div></div>`
+        : `<label class="small muted">配图（可选，表格、图表、几何图）<input type="file" accept="image/png,image/jpeg,image/webp" data-f="figure-file"></label>`}
       <label>问题<textarea data-f="question" rows="2">${esc(q.question)}</textarea></label>
       ${mc ? `<div class="choices-edit">${q.choices.map((c, ci) => `<label class="ch"><span class="L">${c.label}</span><input type="text" data-c="${ci}" value="${esc(c.text)}"><input type="radio" name="ans-${i}" value="${c.label}"${q.answer === c.label ? ' checked' : ''} title="正确答案" aria-label="${c.label} 是正确答案"></label>`).join('')}<p class="muted small">右边的圆点选正确答案。</p></div>`
       : `<label>正确答案（多个写法用逗号分开，比如 <code>3/4, .75, 0.75</code>）<input type="text" data-f="acceptable" value="${esc((q.acceptable_answers || []).join(', '))}"></label>`}
-      <label>解析（学生交卷后看到，中文也可以）<textarea data-f="explanation" rows="2">${esc(q.explanation)}</textarea></label>
+      <label>中文解析（学生交卷后看到）<textarea data-f="explanation" rows="${q.explanation ? 3 : 2}">${esc(q.explanation)}</textarea></label>
+      <label>英文解析（可留空；学生可以在设置里选看哪种）<textarea data-f="explanation_en" rows="${q.explanation_en ? 3 : 2}">${esc(q.explanation_en || '')}</textarea></label>
+      ${mc ? ceEdit(q) : ''}
       ${q._ai ? aiBox(q) : ''}
     </li>`;
+  }
+  // 每个错误选项为什么错（中文 / 英文）
+  function ceEdit(q) {
+    const zh = q.choice_explanations || {}, en = q.choice_explanations_en || {};
+    const n = new Set([...Object.keys(zh), ...Object.keys(en)]).size;
+    return `<details class="ce-edit"><summary>每个错误选项为什么错${n ? `（已写 ${n} 个）` : '（可留空）'}</summary>
+      ${['A', 'B', 'C', 'D'].map((L) => `<div class="ce-row"><b>${L}</b><input type="text" data-ce="${L}" data-lang="zh" placeholder="${L === q.answer ? '正确答案，不用写' : '中文'}" value="${esc(zh[L] || '')}"${L === q.answer ? ' disabled' : ''}><input type="text" data-ce="${L}" data-lang="en" placeholder="${L === q.answer ? 'Correct answer' : 'English'}" value="${esc(en[L] || '')}"${L === q.answer ? ' disabled' : ''}></div>`).join('')}
+    </details>`;
   }
   const CONF = { high: '高', medium: '中', low: '低' };
   const FIELD_NAMES = { passage: '文章', question: '问题', choice_A: '选项 A', choice_B: '选项 B', choice_C: '选项 C', choice_D: '选项 D', explanation: '解析' };
@@ -248,14 +266,20 @@
       disagrees: `<li class="bad">答案核对：Claude 算出来是 <b>${esc(ac.correct_answer)}</b>，和填的不一样。${esc(ac.reason)} ${ac.correct_answer && (q.type !== 'multiple_choice' || /^[A-D]$/.test(ac.correct_answer)) ? '<button type="button" class="linkish" data-act="ai-answer">改成这个答案</button>' : ''}</li>`,
       no_answer: `<li class="warn">还没填答案。Claude 算出来是 <b>${esc(ac.correct_answer || '?')}</b>。${esc(ac.reason)} ${ac.correct_answer && (q.type !== 'multiple_choice' || /^[A-D]$/.test(ac.correct_answer)) ? '<button type="button" class="linkish" data-act="ai-answer">填上这个答案</button>' : ''}</li>`,
       unsure: `<li class="warn">答案核对：Claude 没法确定。${esc(ac.reason)}</li>`,
+      // Claude 导入时：原文没给答案，已经填了 Claude 算的
+      ai_filled: `<li class="warn">原文没有给答案，已经填上 Claude 算的 <b>${esc(ac.correct_answer)}</b>，请核对。${esc(ac.reason)}</li>`,
+      // Claude 导入时：和原文的答案不一样（先保留原文的答案）
+      src_disagrees: `<li class="bad">原文的答案是 <b>${esc(ac.source_answer)}</b>，Claude 算出来是 <b>${esc(ac.correct_answer)}</b>。${esc(ac.reason)} 现在填的是原文的答案；解析是按 Claude 的答案写的，请核对。 ${ac.correct_answer && (q.type !== 'multiple_choice' || /^[A-D]$/.test(ac.correct_answer)) ? '<button type="button" class="linkish" data-act="ai-answer">改成 Claude 的答案</button>' : ''}</li>`,
     }[ac.status] || '';
     const sug = a.suggest ? `<li>Claude 建议的分类：${esc(domainName(a.suggest.domain))} · ${esc(skillName(a.suggest.skill))} · ${esc(DIFFS[a.suggest.difficulty] || '')}（和现在的不一样）<button type="button" class="linkish" data-act="ai-suggest">采用</button></li>` : '';
     const fixes = (a.fixes || []).map((f, fi) => {
       const ok = getField(q, f.field).includes(f.find);
       return `<li>${esc(FIELD_NAMES[f.field] || f.field)}：<del>${esc(f.find)}</del> → <ins>${esc(f.replace)}</ins>${f.reason ? `（${esc(f.reason)}）` : ''} ${ok ? `<button type="button" class="linkish" data-act="ai-fix" data-fix="${fi}">采用</button>` : '<span class="muted">已改过</span>'}</li>`;
     }).join('');
-    return `<div class="ai-box"><div class="ai-head"><b>Claude 校对</b><button type="button" class="linkish small" data-act="ai-close">收起</button></div>
-      <ul>${ansLine}${sug}${fixes || '<li class="muted">没发现识别错字。</li>'}${a.notes ? `<li>${esc(a.notes)}</li>` : ''}</ul></div>`;
+    const corr = (a.corrections || []).length ? `<li>识别时改了：${a.corrections.map(esc).join('；')}</li>` : '';
+    const imported = a.by === 'import';
+    return `<div class="ai-box"><div class="ai-head"><b>${imported ? 'Claude 识别' : 'Claude 校对'}</b><button type="button" class="linkish small" data-act="ai-close">收起</button></div>
+      <ul>${ansLine}${sug}${fixes || (imported ? '' : '<li class="muted">没发现识别错字。</li>')}${corr}${(a.notesList || (a.notes ? [a.notes] : [])).map((n) => `<li>${esc(n)}</li>`).join('')}${a.srcExpl ? `<li><details><summary>原文的解析</summary><p class="imp-text">${esc(a.srcExpl)}</p></details></li>` : ''}</ul></div>`;
   }
   // 自动识别：只改空的或者还没确认的题，管理员确认过的不动
   function autoClassify(qs, section) {
@@ -340,7 +364,13 @@
     const li = e.target.closest('.qcard'); if (!li) return;
     const q = mod().questions[li.dataset.i];
     const el = e.target;
-    if (el.dataset.c != null) q.choices[el.dataset.c].text = el.value;
+    if (el.dataset.f === 'figure-file') return; // 在 change 里处理
+    if (el.dataset.ce) {
+      const k = el.dataset.lang === 'en' ? 'choice_explanations_en' : 'choice_explanations';
+      q[k] = { ...(q[k] || {}) };
+      if (el.value.trim()) q[k][el.dataset.ce] = el.value; else delete q[k][el.dataset.ce];
+      if (!Object.keys(q[k]).length) delete q[k];
+    } else if (el.dataset.c != null) q.choices[el.dataset.c].text = el.value;
     else if (el.type === 'radio') q.answer = el.value;
     else if (el.dataset.f === 'acceptable') { q.acceptable_answers = el.value.split(',').map((x) => x.trim()).filter(Boolean); q.answer = q.acceptable_answers[0] || ''; }
     else if (el.dataset.f === 'type') {
@@ -356,6 +386,7 @@
     const list = mod().questions, i = Number(b.closest('.qcard').dataset.i);
     const q = list[i], act = b.dataset.act;
     if (act === 'auto-ok') { delete q._auto; renderModule(); touch(); return; }
+    if (act === 'fig-del') { delete q.figure; delete q.figure_alt; renderModule(); touch(); return; }
     if (act === 'ai-close') { delete q._ai; renderModule(); touch(); return; }
     if (act === 'ai-suggest') { Object.assign(q, q._ai.suggest); q._ai.suggest = null; delete q._auto; renderModule(); touch(); return; }
     if (act === 'ai-answer') {
@@ -376,6 +407,17 @@
       list.splice(i, 1);
     }
     renderModule(); touch();
+  });
+  // 上传或替换配图：缩到最宽 1000 像素，存成图片数据放在题目里
+  $('qlist').addEventListener('change', async (e) => {
+    const el = e.target; if (el.dataset.f !== 'figure-file' || !el.files[0]) return;
+    const q = mod().questions[el.closest('.qcard').dataset.i];
+    try {
+      const img = await loadImage(el.files[0]);
+      q.figure = toDataUrl(drawScaled(img, 1000, 1e9), el.files[0].type === 'image/png' ? 'image/png' : 'image/jpeg');
+      q.figure_alt = q.figure_alt || '';
+      renderModule(); touch();
+    } catch { el.value = ''; setStatus('这张图片读不了'); }
   });
   $('add-q').addEventListener('click', () => {
     mod().questions.push(fixQ({ type: 'multiple_choice' }, sec().section));
@@ -484,71 +526,319 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
-  // ---------- PDF 导入 ----------
-  $('pdf-file').addEventListener('change', (e) => { if (e.target.files[0]) readPdf(e.target.files[0]); });
+  // ---------- 导入题目（PDF、Word、截图） ----------
+  // imp.pages：每页一项 { label, text, canvas?（原图，用来截配图）, pdfPage?, ocr? }
+  let imp = { pages: [], names: '' };
+  $('pdf-file').addEventListener('change', (e) => { if (e.target.files.length) readFiles([...e.target.files]); });
   const drop = $('pdf-drop');
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) readPdf(f); });
-  $('pdf-close').addEventListener('click', () => { $('pdf-box').hidden = true; $('pdf-file').value = ''; $('pdf-status').textContent = ''; });
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
+  $('pdf-close').addEventListener('click', () => { if (impBusy) return; $('pdf-box').hidden = true; $('pdf-file').value = ''; $('pdf-status').textContent = ''; imp = { pages: [], names: '' }; });
 
-  async function readPdf(file) {
+  // Claude 看图的上限（Opus 5.5 等新模型：长边 2576 像素、4784 个视觉 token）。我们自己缩到 3200 个 token 以内，
+  // 这样 Claude 不会再缩放，它给的配图坐标就是我们这张图上的像素位置。
+  const VIS_TOKENS = 3200, VIS_EDGE = 2576;
+  function fitSize(w, h) {
+    const ok = (a, b) => Math.ceil(a / 28) * 28 <= VIS_EDGE && Math.ceil(b / 28) * 28 <= VIS_EDGE && Math.ceil(a / 28) * Math.ceil(b / 28) <= VIS_TOKENS;
+    if (ok(w, h)) return [w, h];
+    let lo = 0.01, hi = 1;
+    for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (ok(Math.floor(w * m), Math.floor(h * m))) lo = m; else hi = m; }
+    return [Math.max(1, Math.floor(w * lo)), Math.max(1, Math.floor(h * lo))];
+  }
+  function loadImage(blob) {
+    return new Promise((ok, fail) => {
+      const url = URL.createObjectURL(blob), img = new Image();
+      img.onload = () => { ok(img); setTimeout(() => URL.revokeObjectURL(url), 0); };
+      img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('图片读不了')); };
+      img.src = url;
+    });
+  }
+  function drawScaled(src, maxW, maxH) {
+    const w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height;
+    const k = Math.min(1, maxW / w0, maxH / h0);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  const toDataUrl = (canvas, type = 'image/jpeg') => canvas.toDataURL(type, 0.88);
+  const b64 = (dataUrl) => dataUrl.slice(dataUrl.indexOf(',') + 1);
+  function imageToCanvas(img) { const [w, h] = fitSize(img.naturalWidth, img.naturalHeight); return drawScaled(img, w, h); }
+
+  const kindOf = (f) => (/\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? 'pdf'
+    : /\.docx$/i.test(f.name) ? 'docx' : /^image\/(png|jpe?g|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name) ? 'image' : '');
+
+  async function readFiles(files) {
+    if (impBusy) return;
     const st = $('pdf-status');
-    if (!window.pdfjsLib) { st.textContent = 'PDF 组件加载失败，请刷新页面再试。'; return; }
-    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { st.textContent = '请选择 PDF 文件。'; return; }
+    const bad = files.filter((f) => !kindOf(f));
+    if (bad.length) { st.textContent = `${bad.map((f) => f.name).join('、')} 不是 PDF、Word（.docx）或图片。旧的 .doc 请先另存为 .docx。`; return; }
+    const pages = [];
     try {
-      st.textContent = `正在读取 ${file.name}…`;
-      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), cMapUrl: 'vendor/cmaps/', cMapPacked: true }).promise;
-      const pages = [], scanned = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const tc = await page.getTextContent();
-        const text = tc.items.map((it) => it.str + (it.hasEOL ? '\n' : '')).join('').replace(/[ \t]+\n/g, '\n').trim();
-        if (text.replace(/\s/g, '').length < 20) scanned.push(i);
-        pages.push({ page, text });
-        st.textContent = `正在读取第 ${i} / ${pdf.numPages} 页…`;
+      for (const f of files) {
+        st.textContent = `正在读取 ${f.name}…`;
+        const kind = kindOf(f);
+        if (kind === 'pdf') await readPdfPages(f, pages);
+        else if (kind === 'docx') await readDocxPages(f, pages);
+        else pages.push({ label: f.name, text: '', canvas: imageToCanvas(await loadImage(f)) });
       }
-      if (scanned.length) {
-        st.textContent = `第 ${scanned.join(', ')} 页是扫描图片，正在做文字识别，第一次要下载识别模型，请稍等…`;
-        try { await ocrPages(pages, scanned); } catch { st.textContent = '扫描页的文字识别失败（需要联网），可以手动把题目打进文本框。'; }
-      }
-      $('pdf-text').value = pages.map((p) => p.text).join('\n\n');
-      $('pdf-box').hidden = false;
-      await renderPreviews(pages.map((p) => p.page));
-      if (!st.textContent.includes('失败')) st.textContent = `读取完成，共 ${pdf.numPages} 页。请对照右边的原文核对文字，再按题号拆分。`;
-    } catch (err) { st.textContent = '这个 PDF 读不了：' + err.message; }
+    } catch (err) { st.textContent = '这个文件读不了：' + err.message; return; }
+    if (!pages.length) { st.textContent = '文件里没有找到文字或图片。'; return; }
+    imp = { pages, names: files.map((f) => f.name).join('、') };
+    $('pdf-text').value = pages.map((p) => p.text).filter(Boolean).join('\n\n');
+    renderPreviews();
+    $('pdf-box').hidden = false;
+    $('imp-prog').hidden = true;
+    const imgs = pages.filter((p) => p.canvas).length;
+    $('imp-cost').textContent = `一共 ${pages.length} 页${imgs ? `（${imgs} 页是图片）` : ''}，粗估每道题 5–10 美分，跑完会显示实际花费。`;
+    st.textContent = `读取完成：${imp.names}。确认是「${SECTION_NAMES[sec().section]} ${MODULE_NAMES[cur.m]}」的题，再点下面的按钮。`;
   }
-  function loadScript(src) {
-    return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
-  }
-  async function ocrPages(pages, nums) {
-    if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-    const worker = await Tesseract.createWorker('eng');
-    try {
-      for (const n of nums) {
-        const page = pages[n - 1].page;
-        const viewport = page.getViewport({ scale: 2 });
-        const canvas = document.createElement('canvas');
-        canvas.width = viewport.width; canvas.height = viewport.height;
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-        pages[n - 1].text = (await worker.recognize(canvas)).data.text.trim();
-        $('pdf-status').textContent = `已识别第 ${n} 页…`;
-      }
-    } finally { await worker.terminate(); }
-  }
-  async function renderPreviews(pdfPages) {
-    const box = $('pdf-preview'); box.innerHTML = '';
-    for (let i = 0; i < pdfPages.length; i++) {
-      const viewport = pdfPages[i].getViewport({ scale: 1.4 });
+
+  async function readPdfPages(file, out) {
+    if (!window.pdfjsLib) throw new Error('PDF 组件没加载，请刷新页面');
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), cMapUrl: 'vendor/cmaps/', cMapPacked: true }).promise;
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      const text = tc.items.map((it) => it.str + (it.hasEOL ? '\n' : '')).join('').replace(/[ \t]+\n/g, '\n').trim();
+      const v1 = page.getViewport({ scale: 1 });
+      const [w] = fitSize(v1.width * 3, v1.height * 3);
+      const viewport = page.getViewport({ scale: w / v1.width });
       const canvas = document.createElement('canvas');
-      canvas.width = viewport.width; canvas.height = viewport.height;
-      await pdfPages[i].render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      const fig = document.createElement('figure'), cap = document.createElement('figcaption');
-      cap.textContent = `第 ${i + 1} 页`; fig.append(canvas, cap); box.appendChild(fig);
+      canvas.width = Math.floor(viewport.width); canvas.height = Math.floor(viewport.height);
+      const g = canvas.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: g, viewport }).promise;
+      out.push({ label: `${file.name} 第 ${i} 页`, text: text.replace(/\s/g, '').length < 20 ? '' : text, canvas });
+      $('pdf-status').textContent = `正在读取 ${file.name} 第 ${i} / ${pdf.numPages} 页…`;
     }
   }
 
-  $('pdf-parse').addEventListener('click', () => {
+  // Word：每张图片单独一页（截图文档通常一张图一道题），连续的文字每 3000 字左右一页
+  async function readDocxPages(file, out) {
+    if (!window.DocxRead) throw new Error('Word 组件没加载，请刷新页面');
+    const items = await DocxRead.read(file);
+    let n = 0, buf = '';
+    const label = () => `${file.name} 第 ${++n} 段`;
+    const flush = () => { if (buf.trim()) out.push({ label: label(), text: buf.trim() }); buf = ''; };
+    for (const it of items) {
+      if (it.type === 'text') {
+        for (const para of it.text.split('\n')) { if (buf.length + para.length > 3000) flush(); buf += para + '\n'; }
+      } else {
+        let img; try { img = await loadImage(it.blob); } catch { continue; }
+        if (img.naturalWidth < 40 || img.naturalHeight < 40) continue; // 小图标
+        flush();
+        out.push({ label: label(), text: '', canvas: imageToCanvas(img) });
+      }
+    }
+    flush();
+  }
+
+  function renderPreviews() {
+    const box = $('pdf-preview'); box.innerHTML = '';
+    for (const p of imp.pages) {
+      const fig = document.createElement('figure'), cap = document.createElement('figcaption');
+      cap.textContent = p.label;
+      if (p.canvas) { const im = new Image(); im.src = p.canvas.toDataURL('image/jpeg', 0.7); im.alt = p.label; im.style.maxWidth = '100%'; fig.append(im); }
+      else { const pre = document.createElement('p'); pre.className = 'imp-text'; pre.textContent = p.text.slice(0, 600) + (p.text.length > 600 ? '…' : ''); fig.append(pre); }
+      fig.append(cap); box.appendChild(fig);
+    }
+  }
+
+  function loadScript(src) {
+    return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+  }
+  // 免费拆分用：没有文字的图片页先做文字识别（Tesseract，需要联网）
+  async function ocrImagePages() {
+    const todo = imp.pages.filter((p) => p.canvas && !p.text && !p.ocr);
+    if (!todo.length) return;
+    if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const worker = await Tesseract.createWorker('eng');
+    try {
+      for (const [k, p] of todo.entries()) {
+        $('pdf-status').textContent = `正在识别图片里的文字（${k + 1} / ${todo.length}）…第一次要下载识别模型。`;
+        p.ocr = (await worker.recognize(p.canvas)).data.text.trim();
+      }
+    } finally { await worker.terminate(); }
+    $('pdf-text').value = imp.pages.map((p) => p.text || p.ocr || '').filter(Boolean).join('\n\n');
+  }
+
+  // ---------- Claude 识别（Supabase 云函数 import-questions） ----------
+  let impBusy = false, impStop = false;
+  const IMP_ERRORS = { ...AI_ERRORS, refused: 'Claude 拒绝处理这一页。', too_long: '这一页内容太多，Claude 的回答被截断了。' };
+  async function callImport(body) {
+    const { data, error } = await sb.functions.invoke('import-questions', { body });
+    if (!error) return data;
+    let code = '', detail = '';
+    try { const j = await error.context.json(); code = j.error; detail = j.message; } catch {}
+    const status = error.context?.status;
+    const msg = IMP_ERRORS[code] || (status === 404 ? '还没部署 import-questions 云函数（步骤见 README「Claude 识别题目」）。' : `出错了：${detail || error.message}`);
+    const fatal = ['not_admin', 'no_key', 'bad_key'].includes(code) || status === 404;
+    throw Object.assign(new Error(msg), { fatal });
+  }
+  // 同时最多跑 n 个请求
+  async function pool(items, n, fn) {
+    let next = 0;
+    const run = async () => { while (next < items.length && !impStop) { const i = next++; await fn(items[i], i); } };
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, run));
+  }
+  const pageImage = (p) => (p.canvas ? { data: b64(toDataUrl(p.canvas)), media_type: 'image/jpeg' } : undefined);
+  function cropFigure(canvas, box) {
+    if (!canvas || !box) return null;
+    const pad = 8;
+    const x0 = Math.max(0, Math.floor(Math.min(box.x0, box.x1) - pad)), y0 = Math.max(0, Math.floor(Math.min(box.y0, box.y1) - pad));
+    const x1 = Math.min(canvas.width, Math.ceil(Math.max(box.x0, box.x1) + pad)), y1 = Math.min(canvas.height, Math.ceil(Math.max(box.y0, box.y1) + pad));
+    if (x1 - x0 < 24 || y1 - y0 < 24) return null;
+    const c = document.createElement('canvas'); c.width = x1 - x0; c.height = y1 - y0;
+    c.getContext('2d').drawImage(canvas, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    return toDataUrl(drawScaled(c, 1000, 1e9));
+  }
+  const normAns = (a) => String(a || '').trim().replace(/^\(?([A-Da-d])\)?\.?$/, (m, L) => L.toUpperCase());
+
+  $('imp-stop').addEventListener('click', () => { impStop = true; $('imp-stop').disabled = true; $('pdf-status').textContent = '正在停止，等手上这几个请求做完…'; });
+  $('imp-ai').addEventListener('click', async () => {
+    if (impBusy || !imp.pages.length) return;
+    const section = sec().section, target = mod();
+    const st = $('pdf-status'), prog = $('imp-prog');
+    impBusy = true; impStop = false;
+    $('imp-ai').disabled = true; $('imp-stop').hidden = false; $('imp-stop').disabled = false; $('pdf-close').disabled = true;
+    let spent = 0, model = '', errMsg = '', fatal = false;
+    const spend = (d) => { model = d.model || model; spent += cost(d.model, d.usage || {}) || 0; };
+    const pages = imp.pages;
+    const found = Array.from({ length: pages.length }, () => []);
+    const total = pages.length;
+    let pagesDone = 0, failedPages = [];
+    prog.hidden = false; prog.max = total * 2; prog.value = 0;
+    try {
+      // 第 1 步：逐页拆题（同时 3 页）
+      st.textContent = `第 1 步：Claude 正在逐页找题目（0 / ${total} 页）…`;
+      await pool(pages, 3, async (p, i) => {
+        if (fatal) return;
+        const nx = pages[i + 1];
+        const next = nx ? (nx.text ? { text: nx.text.slice(0, 6000) } : { image: pageImage(nx) }) : null;
+        try {
+          const d = await callImport({ mode: 'extract', section, page: { text: p.text, image: pageImage(p) }, next });
+          spend(d);
+          found[i] = (d.questions || []).map((x) => ({ ...x, _page: i }));
+        } catch (err) { if (err.fatal) { fatal = true; errMsg = err.message; impStop = true; } else { failedPages.push(p.label); errMsg = err.message; } }
+        pagesDone++; prog.value = pagesDone;
+        st.textContent = `第 1 步：Claude 正在逐页找题目（${pagesDone} / ${total} 页）…`;
+      });
+      // 去重：跨页的题可能在两页都被识别（同题号、同问题开头）
+      const seen = new Set(), list = [];
+      for (const x of found.flat()) {
+        const key = `${x.number}|${String(x.question).slice(0, 60).toLowerCase()}`;
+        if ((x.number || x.question) && seen.has(key)) continue;
+        seen.add(key);
+        if (!String(x.question || x.passage).trim()) continue;
+        list.push(x);
+      }
+      if (!list.length) {
+        st.textContent = fatal ? errMsg : `没有识别出题目。${failedPages.length ? `${failedPages.length} 页出错：${errMsg}` : '请确认文件里是 SAT 题目。'}`;
+        return;
+      }
+      // 变成后台的题目格式，加到本模块
+      const qs = list.map((x) => {
+        const mc = x.type === 'multiple_choice' && (x.choices || []).length >= 2;
+        const src = normAns(x.source_answer);
+        const q = fixQ({
+          type: mc ? 'multiple_choice' : 'student_produced_response',
+          passage: x.passage, question: x.question,
+          choices: mc ? ['A', 'B', 'C', 'D'].map((L, k) => ({ label: L, text: x.choices[k] || '' })) : undefined,
+          answer: mc ? (/^[A-D]$/.test(src) ? src : '') : src,
+          acceptable_answers: !mc && src ? [src] : [],
+          figure: cropFigure(pages[x._page].canvas, x.figure) || undefined,
+          figure_alt: x.figure_alt,
+        }, section);
+        q._ai = { by: 'import', source_answer: src, corrections: x.corrections || [], notesList: x.notes ? [x.notes] : [], srcExpl: x.source_explanation || '', answer_check: {} };
+        return q;
+      });
+      const firstNew = target.questions.length;
+      target.questions.push(...qs);
+      renderModule(); touch();
+
+      // 第 2 步：每 2 道题一批，做题、分类、写解析（同时 3 批）
+      const batches = [];
+      for (let k = 0; k < qs.length; k += 2) batches.push(qs.slice(k, k + 2));
+      let solved = 0;
+      prog.max = total + batches.length; prog.value = total;
+      st.textContent = `第 2 步：识别出 ${qs.length} 道题，Claude 正在做题和写解析（0 / ${qs.length}），每批大约 1 分钟…`;
+      if (!fatal) await pool(batches, 3, async (batch) => {
+        if (fatal) return;
+        try {
+          const d = await callImport({
+            mode: 'solve', section,
+            questions: batch.map((q) => ({
+              id: q.id, type: q.type, passage: q.passage, question: q.question, choices: q.choices,
+              source_answer: q._ai.source_answer, source_explanation: q._ai.srcExpl,
+              figure: q.figure ? { data: b64(q.figure), media_type: q.figure.startsWith('data:image/png') ? 'image/png' : 'image/jpeg' } : undefined,
+            })),
+          });
+          spend(d);
+          for (const r of d.results || []) applySolve(batch.find((q) => q.id === r.id), r);
+        } catch (err) { if (err.fatal) { fatal = true; impStop = true; } errMsg = err.message; for (const q of batch) q._ai.notesList.push('Claude 没做完这道题：' + err.message); }
+        solved += batch.length; prog.value++;
+        st.textContent = `第 2 步：Claude 正在做题和写解析（${solved} / ${qs.length}）…`;
+        if (target === mod()) renderModule();
+        touch();
+      });
+      if (target === mod()) renderModule();
+      touch();
+
+      const bad = qs.filter((q) => q._ai.answer_check?.status === 'src_disagrees').length;
+      const filled = qs.filter((q) => q._ai.answer_check?.status === 'ai_filled').length;
+      const figs = qs.filter((q) => q.figure).length;
+      st.textContent = `加了 ${qs.length} 道题到「${SECTION_NAMES[section]} ${MODULE_NAMES[cur.m]}」` +
+        `${figs ? `，${figs} 道截了配图` : ''}。` +
+        `${bad ? `${bad} 道 Claude 的答案和原文不一样（标红）。` : ''}${filled ? `${filled} 道原文没给答案，填的是 Claude 算的。` : ''}` +
+        `${failedPages.length ? `${failedPages.length} 页没识别成功（${failedPages.join('、')}）：${errMsg} ` : ''}` +
+        `${impStop && !fatal ? '已停止，后面的题没有做。' : ''}${fatal ? errMsg + ' ' : ''}` +
+        `${spent ? `这次大约花了 $${spent.toFixed(spent < 0.1 ? 3 : 2)}（${model}）。` : ''}请逐题核对后保存。`;
+      $('qlist').children[firstNew]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      st.textContent = '出错了：' + err.message;
+    } finally {
+      impBusy = false; impStop = false;
+      $('imp-ai').disabled = false; $('imp-stop').hidden = true; $('pdf-close').disabled = false;
+      prog.hidden = true;
+    }
+  });
+
+  function applySolve(q, r) {
+    if (!q || !r) return;
+    const mc = q.type === 'multiple_choice';
+    const answers = (r.answers || []).map((a) => String(a).trim()).filter(Boolean);
+    const mine = mc ? normAns(answers[0]) : answers[0] || '';
+    const src = q._ai.source_answer;
+    let status = 'unsure';
+    if (r.answer_status === 'unsure' || !mine) status = 'unsure';
+    else if (!src) {
+      status = 'ai_filled';
+      if (mc && /^[A-D]$/.test(mine)) q.answer = mine;
+      if (!mc) { q.acceptable_answers = answers; q.answer = answers[0]; }
+    } else if (r.answer_status === 'disagrees' && (mc ? mine !== src : !answers.includes(src))) status = 'src_disagrees';
+    else {
+      status = 'agrees';
+      if (!mc) { q.acceptable_answers = [...new Set([src, ...answers])]; q.answer = src; } // 原文的写法放第一个，再加上其他等价写法
+    }
+    q._ai.answer_check = { status, correct_answer: mc ? mine : answers.join(', '), source_answer: src, reason: r.answer_reason || '' };
+    Object.assign(q, { domain: r.domain, skill: r.skill, difficulty: r.difficulty });
+    q._auto = { by: 'claude', conf: r.confidence, why: 'Claude 做题后分类' };
+    if (r.explanation_zh) q.explanation = r.explanation_zh;
+    if (r.explanation_en) q.explanation_en = r.explanation_en;
+    if (mc) {
+      const ce = (arr) => { const o = {}; for (const x of arr || []) if (x.text && x.choice !== q.answer) o[x.choice] = x.text; return Object.keys(o).length ? o : undefined; };
+      q.choice_explanations = ce(r.choice_explanations_zh); q.choice_explanations_en = ce(r.choice_explanations_en);
+      if (!q.choice_explanations) delete q.choice_explanations;
+      if (!q.choice_explanations_en) delete q.choice_explanations_en;
+    }
+    if (r.notes) q._ai.notesList.push(r.notes);
+  }
+
+  $('pdf-parse').addEventListener('click', async () => {
+    if (impBusy) return;
+    try { await ocrImagePages(); } catch { $('pdf-status').textContent = '图片的文字识别失败（需要联网），可以手动把题目打进文本框。'; }
     const found = parseQuestions($('pdf-text').value, sec().section);
     if (!found.length) { $('pdf-status').textContent = '没找到题号。题号要在一行的开头，比如「1.」或单独一行的「1」。'; return; }
     const auto = autoClassify(found, sec().section);

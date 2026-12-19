@@ -5,9 +5,11 @@
 - `index.html`：首页（导航）
 - `section.html`：练习页，阅读和写作、数学两个科目在同一页，网址后加 `#reading-writing` 或 `#math` 跳到对应位置
 - `mock.html`、`mock.js`、`mock.css`：模考（规则见下面「模考格式」）
-- `admin.html`、`admin.js`、`admin.css`：管理员后台（登录、新建和编辑整套模考、从 PDF 导入题目、自动识别考点和难度、Claude 校对、试做、发布）
+- `admin.html`、`admin.js`、`admin.css`：管理员后台（登录、新建和编辑整套模考、从 PDF / Word / 截图导入题目、Claude 识别题目并给答案和解析、自动识别考点和难度、Claude 校对、试做、发布）
+- `docxread.js`：后台读 Word（.docx）文件的代码（段落、表格、图片按顺序取出，下划线写成 `__词__`），不需要第三方库
 - `classify.js`：后台用的免费自动分类（按题干说法和关键词）
 - `supabase/functions/classify-questions/index.ts`：Claude 校对用的 Supabase 云函数（见下面「Claude 校对和分类」）
+- `supabase/functions/import-questions/index.ts`：Claude 识别题目用的 Supabase 云函数（见下面「Claude 识别题目」）
 - `login.html`、`pilot.js`：试点账号登录、退出，作答记录上传到 Supabase（见下面「试点账号」）
 - `supabase-config.js`：Supabase 网址和 publishable key（可以公开）。数据库设置脚本在 `supabase/setup.sql`
 - `exam-tools.js`：做题页和模考共用的 Desmos 计算器、公式表、左右分栏拖动
@@ -109,6 +111,26 @@
 4. 回到后台点「Claude 校对和分类」试一下。
 
 API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要提交到 GitHub，也不要发到聊天里。云函数会先检查登录的账号是不是管理员（`is_admin()`），别人拿不到也用不了。
+
+### Claude 识别题目（PDF、Word、截图，需要设置，按用量付费）
+
+后台编辑模考时，打开「导入题目到本模块」，选 PDF、Word（.docx）或截图（可以一次选多个；Google 文档先「文件 → 下载 → Microsoft Word (.docx)」），点「Claude 识别题目、答案和解析」：
+
+1. 第 1 步，每页（Word 里每张图片算一页，文字约 3000 字一页）发给 Claude：看原图拆出题目，改掉识别错字（改了什么会列出来），数学写成 LaTeX，下划线写成 `__词__`，有图表、表格、几何图的题会截下配图。原文标了正确答案或解析的也会读出来。
+2. 第 2 步，每 2 道题一批：Claude 自己做一遍，给出答案、考点、技能、难度、中文和英文解析、每个错误选项为什么错。
+   - 原文有答案、和 Claude 一致：直接用。
+   - 原文有答案、和 Claude 不一样：先保留原文的答案并标红，可以点「改成 Claude 的答案」。
+   - 原文没有答案：填上 Claude 的答案，标黄提醒核对。
+3. 题目加到当前模块，分类标「Claude 识别」，逐题看完点「确认」，再保存。配图可以删掉或换一张，解析和错误选项解析都可以改。
+
+费用（粗估）：默认 claude-opus-5-5，每道题大约 5–10 美分（主要是写中英文解析），一整套 98 题大约 5–10 美元；跑完会显示这次实际大约花了多少。可以随时点「停止」。不想花钱可以展开「不用 AI：按题号拆分」，和以前一样按题号拆。
+
+设置步骤（和「Claude 校对和分类」用同一个 key）：
+1. 如果还没有 Anthropic API key：按上面「Claude 校对和分类」第 1 步创建。
+2. Supabase 控制台 → Edge Functions → Deploy a new function → Via Editor，函数名填 `import-questions`，把 `supabase/functions/import-questions/index.ts` 的内容整个粘贴进去，点 Deploy function。保留默认的 JWT 验证。
+3. Edge Functions → Secrets 里要有 `ANTHROPIC_API_KEY`。
+
+测试（不联网、不花钱，用假的云函数）：在网站目录运行 `python3 -m http.server 8000`，再运行 `node dev-tests/import/ai-import-e2e.js <文件夹>`，文件夹用 `sh dev-tests/import/make-fixtures.sh /tmp/impt` 生成。
 
 ## 试点账号（Phase 0 验证）
 
