@@ -5,8 +5,7 @@
 //   Annotate.attach({ roots: { passage: el, stem: el, question: el }, key: '题目的唯一 id', store: { get(key), set(key, list) } })
 // 页面里需要一个 id="ann-btn" 的按钮。
 window.Annotate = (() => {
-  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const { esc, t } = Kit;
   const COLORS = [
     { id: 'yellow', name: '黄色' },
     { id: 'blue', name: '蓝色' },

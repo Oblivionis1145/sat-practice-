@@ -1,21 +1,17 @@
 // 管理员后台：登录、模考列表、整套模考编辑（含 PDF / Word / 截图导入和 Claude 识别）
 // 数据存在 Supabase 的 mock_tests 表，权限由数据库的 RLS 控制（见 supabase/setup.sql）
 (() => {
-  const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const DRAFT_KEY = 'sat-admin-draft-v1';
-  const PREVIEW_KEY = 'sat-mock-preview-v1';
+  const { $, esc } = Kit;
+  const { KEYS } = Store;
+  const DRAFT_KEY = KEYS.adminDraft;
+  const PREVIEW_KEY = KEYS.mockPreview;
 
-  const SECTION_NAMES = { reading_writing: '阅读和写作', math: '数学' };
   // 每科只有两个模块。第 2 模块存成 m2_harder（学生做完第 1 模块后都进这个，按「难」的第 2 模块算分）
   const MODULE_NAMES = { m1: '第 1 模块', m2_harder: '第 2 模块' };
   const MOD_KEYS = ['m1', 'm2_harder'];
   // 正式 SAT：阅读和写作每模块 27 题 32 分钟；数学每模块 22 题 35 分钟
   const OFFICIAL = { reading_writing: { n: 27, time: 1920 }, math: { n: 22, time: 2100 } };
-  const DOMAINS = {
-    reading_writing: { information_and_ideas: '信息与观点', craft_and_structure: '写作手法与结构', expression_of_ideas: '观点表达', standard_english_conventions: '标准英语规范' },
-    math: { algebra: '代数', advanced_math: '高级数学', problem_solving_data_analysis: '问题解决与数据分析', geometry_trigonometry: '几何与三角' },
-  };
+  const { SECTION_NAMES, BY_SECTION: DOMAINS } = Catalog;
   const DIFFS = { easy: '简单', medium: '中等', hard: '难' };
 
   const views = ['v-login', 'v-noadmin', 'v-list', 'v-edit', 'v-words', 'v-pilots'];
@@ -111,7 +107,7 @@
       if (!Array.isArray(data.sections)) throw new Error('没有 sections');
       // 只写了题目 id 的（引用 questions.json），换成完整题目
       if (data.sections.some((s) => Object.values(s.modules).some((m) => m.questions.some((q) => typeof q === 'string')))) {
-        const bank = {}; ((await fetch('questions.json').then((r) => r.json())).questions || []).forEach((q) => (bank[q.id] = q));
+        const bank = {}; (await Content.questions()).forEach((q) => (bank[q.id] = q));
         data.sections.forEach((s) => Object.values(s.modules).forEach((m) => (m.questions = m.questions.map((q) => (typeof q === 'string' ? structuredClone(bank[q]) : q)).filter(Boolean))));
       }
       data.id = uniqueId(String(data.id || f.name.replace(/\.json$/i, '')).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, '') || 'imported');
@@ -177,12 +173,12 @@
     renderAll();
     pollBatches();
   }
-  const readDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return null; } };
+  const readDraft = () => Store.read(DRAFT_KEY, null);
   $('restore').addEventListener('click', () => { const d = readDraft(); T = normalize(d.T); dirty = true; $('restore-note').hidden = true; renderAll(); setStatus('已恢复，记得保存'); pollBatches(); });
-  $('drop-draft').addEventListener('click', () => { localStorage.removeItem(DRAFT_KEY); $('restore-note').hidden = true; });
+  $('drop-draft').addEventListener('click', () => { Store.remove(DRAFT_KEY); $('restore-note').hidden = true; });
   function touch() {
     dirty = true;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ rowId, T, at: Date.now() })); } catch {}
+    Store.write(DRAFT_KEY, { rowId, T, at: Date.now() });
     setStatus('有修改还没保存');
     renderTabs(); renderIssues();
   }
@@ -225,7 +221,7 @@
         <b>第 ${i + 1} 题</b>
         <select data-f="type"><option value="multiple_choice"${mc ? ' selected' : ''}>选择题</option><option value="student_produced_response"${mc ? '' : ' selected'}>填空题</option></select>
         <select data-f="domain"><option value="">考点…</option>${doms}</select>
-        <select data-f="skill"><option value="">技能…</option>${(window.SAT_SKILLS || []).filter((k) => k.domain === q.domain).map((k) => `<option value="${k.code}"${q.skill === k.code ? ' selected' : ''}>${k.name}</option>`).join('')}</select>
+        <select data-f="skill"><option value="">技能…</option>${SAT_SKILLS.filter((k) => k.domain === q.domain).map((k) => `<option value="${k.code}"${q.skill === k.code ? ' selected' : ''}>${k.name}</option>`).join('')}</select>
         <select data-f="difficulty">${Object.entries(DIFFS).map(([k, v]) => `<option value="${k}"${q.difficulty === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
         ${q._auto ? `<span class="auto-tag conf-${q._auto.conf}" title="${esc(q._auto.why || '')}">${q._auto.by === 'claude' ? 'Claude' : '自动'}识别 · 把握${CONF[q._auto.conf] || '低'}</span><button type="button" class="linkish small" data-act="auto-ok">确认</button>` : ''}
         <span class="spacer"></span>
@@ -255,7 +251,7 @@
   }
   const CONF = { high: '高', medium: '中', low: '低' };
   const FIELD_NAMES = { passage: '文章', question: '问题', choice_A: '选项 A', choice_B: '选项 B', choice_C: '选项 C', choice_D: '选项 D', explanation: '解析' };
-  const skillName = (code) => (window.SAT_SKILLS || []).find((k) => k.code === code)?.name || code;
+  const skillName = (code) => SAT_SKILLS.find((k) => k.code === code)?.name || code;
   const domainName = (code) => DOMAINS.reading_writing[code] || DOMAINS.math[code] || code;
   // 读写题目里的某个字段（选项用 choice_A 这种名字）
   const getField = (q, f) => (f.startsWith('choice_') ? q.choices?.find((c) => c.label === f.slice(7))?.text ?? '' : q[f] ?? '');
@@ -287,7 +283,7 @@
     let n = 0;
     for (const q of qs) {
       if (q.domain && !q._auto) continue;
-      const r = window.SATClassify.classify(q, section);
+      const r = SATClassify.classify(q, section);
       if (!r.domain) continue;
       Object.assign(q, { domain: r.domain, skill: r.skill, difficulty: r.difficulty });
       q._auto = { by: 'rules', conf: r.conf, why: `考点：${r.why}。难度（粗估）：${r.diffWhy}` };
@@ -500,7 +496,7 @@
     if (error) { setStatus('保存失败：' + error.message); return false; }
     rowId = T.id; published = pub; dirty = false;
     if (!rows.some((r) => r.id === T.id)) rows.push({ id: T.id });
-    localStorage.removeItem(DRAFT_KEY);
+    Store.remove(DRAFT_KEY);
     setStatus(`已保存 ${new Date().toLocaleTimeString()}`);
     renderAll();
     return true;
@@ -509,13 +505,13 @@
   $('publish').addEventListener('click', () => save(!published));
   $('back').addEventListener('click', () => {
     if (dirty && $('back').dataset.armed !== '1') { $('back').dataset.armed = '1'; setStatus('有修改还没保存，再点一次「返回列表」就放弃修改。'); setTimeout(() => ($('back').dataset.armed = ''), 5000); return; }
-    $('back').dataset.armed = ''; dirty = false; localStorage.removeItem(DRAFT_KEY);
+    $('back').dataset.armed = ''; dirty = false; Store.remove(DRAFT_KEY);
     showList();
   });
   $('preview').addEventListener('click', () => {
     const d = cleanData();
     if (!d.sections.every((s) => MOD_KEYS.every((k) => s.modules[k].questions.length))) { setStatus('每个模块至少要有 1 道题才能试做。'); return; }
-    localStorage.setItem(PREVIEW_KEY, JSON.stringify(d));
+    if (!Store.write(PREVIEW_KEY, d)) { setStatus('浏览器存储空间满了，没法试做。'); return; }
     window.open('mock.html#preview', '_blank');
   });
   $('export').addEventListener('click', () => {
@@ -826,9 +822,9 @@
 
   // ---------- 批量模式（Message Batches，便宜一半，要等） ----------
   // 提交过、还没取回的批次存在本机，关掉页面再打开同一套模考会接着取
-  const BATCH_KEY = 'sat-admin-batches-v1';
-  const readPending = () => { try { return JSON.parse(localStorage.getItem(BATCH_KEY)) || []; } catch { return []; } };
-  const writePending = (list) => { try { localStorage.setItem(BATCH_KEY, JSON.stringify(list)); } catch {} };
+  const BATCH_KEY = KEYS.adminBatches;
+  const readPending = () => Store.read(BATCH_KEY, []) || [];
+  const writePending = (list) => Store.write(BATCH_KEY, list);
   const findQ = (id) => { for (const s of T?.sections || []) for (const k of MOD_KEYS) { const q = s.modules[k].questions.find((x) => x.id === id); if (q) return q; } return null; };
   async function submitBatches(groups, section, english) {
     // 一次请求别太大（配图是图片数据）：每次最多 40 组、大约 4 MB
@@ -1052,7 +1048,7 @@
   async function renderSeed() {
     const box = $('w-seed');
     if (vw.length) { box.hidden = true; return; }
-    const local = await fetch('words.json').then((r) => r.json()).then((d) => d.words || []).catch(() => []);
+    const local = await Content.words().then((d) => d.words || []).catch(() => []);
     box.hidden = false;
     box.innerHTML = local.length
       ? `数据库里还没有高频词，学生现在看到的是网站自带的 ${local.length} 个词。<button type="button" class="linkish" id="w-seed-btn">把这 ${local.length} 个词放进数据库</button>，以后就在这里增删改。`

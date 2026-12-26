@@ -2,11 +2,11 @@
 // 读取都在浏览器里做：文字版 PDF 用 pdf.js；照片和扫描页用 Tesseract.js 做文字识别（OCR），
 // 识别程序和英文模型第一次从 cdn.jsdelivr.net 下载，文件本身不会发给任何服务器。
 // 识别结果先给学生核对、修改，确认后才保存到 sat-mymistakes-v1（只在这个浏览器里）。
-// 对外：window.Uploads = { load, save, openEditor, exportWord, copyAll, remove }，列表和复盘在 review.js。
+// 对外：window.Uploads = { load, save, openEditor, exportWord, copyAll, remove, connect }。列表和复盘在 review.js，用 Uploads.connect 接上，这里不反过来调用它。
 window.Uploads = (() => {
-  const $ = (id) => document.getElementById(id);
-  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
-  const KEY = 'sat-mymistakes-v1';
+  const { $, t } = Kit;
+  const { KEYS } = Store;
+  const KEY = KEYS.myMistakes;
   const SECTION_NAMES = { reading_writing: '阅读和写作', math: '数学', '': '其他' };
   const status = (s) => { $('status').textContent = s; };
 
@@ -14,12 +14,16 @@ window.Uploads = (() => {
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
   // ---------- 存取 ----------
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const load = () => Store.read(KEY, []) || [];
   const save = (list) => {
-    try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
-    catch { status(t('浏览器存储空间满了，请先导出并删除一些旧的错题。')); return false; }
+    if (Store.write(KEY, list)) return true;
+    status(t('浏览器存储空间满了，请先导出并删除一些旧的错题。'));
+    return false;
   };
-  const changed = () => window.MistakeReview?.refresh();
+  // 错题本的列表（review.js）接进来的回调：列表要重画、打开了编辑框、保存了一道题
+  let hooks = { onChange() {}, onEdit() {}, onSaved() {} };
+  const connect = (h) => { hooks = { ...hooks, ...h }; };
+  const changed = () => hooks.onChange();
 
   // ---------- 读 PDF ----------
   let editing = null; // 正在编辑的条目 { id?, fileName }
@@ -136,7 +140,7 @@ window.Uploads = (() => {
     $('e-mine').value = item.myAnswer || '';
     $('e-answer').value = item.correctAnswer || '';
     $('e-note').value = item.note || '';
-    window.MistakeReview?.showTab('uploads');
+    hooks.onEdit();
     $('editor').hidden = false;
     $('editor').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     $('e-title').focus({ preventScroll: true });
@@ -172,8 +176,8 @@ window.Uploads = (() => {
     e.preventDefault();
     const list = load();
     const v = editorValue();
-    // 自动分类：一级科目、二级考点（按题干猜，见 review.js 的 MistakeCats）
-    const cat = window.MistakeCats ? MistakeCats.catOf({ passage: v.text, question: v.text, section: v.section }) : null;
+    // 自动分类：一级科目、二级考点（按题干猜，见 mistake-cats.js）
+    const cat = MistakeCats.catOf({ passage: v.text, question: v.text, section: v.section });
     let id = editing.id;
     if (id) {
       const i = list.findIndex((x) => x.id === id);
@@ -186,7 +190,7 @@ window.Uploads = (() => {
       status(t('已保存到「我上传的题」。'));
       closeEditor();
       changed();
-      window.MistakeReview?.open('u:' + id);
+      hooks.onSaved(id);
     }
   });
   $('e-cancel').addEventListener('click', () => { closeEditor(); status(''); });
@@ -222,7 +226,6 @@ window.Uploads = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     msg(t('已生成 Word 文件。如果没有开始下载，可以用“复制全部文字”。'));
   }
-  window.MistakeExport = exportWord;
   function exportAll() {
     const list = load();
     if (!list.length) { msg(t('还没有上传过错题。')); return; }
@@ -269,7 +272,7 @@ window.Uploads = (() => {
       gToken = await gAuth();
       const view = new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/pdf,image/png,image/jpeg,image/webp,image/heic');
       const picker = new google.picker.PickerBuilder()
-        .addView(view).setOAuthToken(gToken).setDeveloperKey(G.apiKey).setLocale(window.I18N?.lang?.() === 'zh' ? 'zh-CN' : 'en')
+        .addView(view).setOAuthToken(gToken).setDeveloperKey(G.apiKey).setLocale(I18N.lang() === 'zh' ? 'zh-CN' : 'en')
         .setCallback(async (d) => {
           if (d.action === google.picker.Action.CANCEL) { status(''); return; }
           if (d.action !== google.picker.Action.PICKED) return;
@@ -288,5 +291,5 @@ window.Uploads = (() => {
     }
   });
 
-  return { load, save, openEditor, exportWord, exportAll, copyAll, remove };
+  return { load, save, openEditor, exportWord, exportAll, copyAll, remove, connect };
 })();

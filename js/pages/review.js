@@ -9,14 +9,11 @@
 //   sat-word-sources-v1  [{ word, qid, at, created, sentence? }]  「单词 ↔ 来源题目」关联和原句
 //   sat-mymistakes-v1    上传的题（uploads.js）；复盘字段 status、reason、reviewedAt、due 也存在每一项里
 // 错因的值和试点数据库 pilot_error_reports.reason 一致（time_pressure 需要 setup.sql 第 11 部分）。
-// 自动分类：一级 英语（阅读和写作）/ 数学，二级 SAT 考点（domain）。题目自带 domain 就直接用，
-// 没有的（比如学生上传的错题）用 classify.js 按题干猜，并标「自动」。
+// 自动分类（英语 / 数学 → 考点 → 技能）在 mistake-cats.js。
 (() => {
-  const $ = (id) => document.getElementById(id);
-  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const { $, esc, t } = Kit;
+  const { read, write, KEYS } = Store;
+  const { SECTION, catOf, catLabel, domainName, skillNameOf } = MistakeCats;
   const DAY = 86400000;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -28,66 +25,9 @@
   ];
   const LEGACY = { other_unsure: '说不清' }; // 以前的选项：旧记录照常显示，不再提供
   const reasonLabel = (k) => t(REASONS.find((r) => r.key === k)?.label || LEGACY[k] || '');
-  const SECTION = { reading_writing: '英语', math: '数学' };
-  const DOMAINS = {
-    reading_writing: { information_and_ideas: '信息与观点', craft_and_structure: '写作手法与结构', expression_of_ideas: '观点表达', standard_english_conventions: '标准英语规范' },
-    math: { algebra: '代数', advanced_math: '高级数学', problem_solving_data_analysis: '问题解决与数据分析', geometry_trigonometry: '几何与三角' },
-  };
+  const DOMAINS = Catalog.BY_SECTION;
   const DIFF = { easy: '简单', medium: '中等', hard: '困难' };
   const PACE = { reading_writing: 71, math: 95 }; // 正式考试平均每题秒数：阅读和写作 64 分钟 54 题，数学 70 分钟 44 题
-  const domainName = (d) => { for (const sec of Object.values(DOMAINS)) if (sec[d]) return t(sec[d]); return ''; };
-  function skillNameOf(code) {
-    const sk = (window.SAT_SKILLS || []).find((x) => x.code === code);
-    return sk ? t(sk.name) : '';
-  }
-
-  // 一道题属于哪一类：{ section, domain, skill, auto }
-  function catOf(q) {
-    let section = q.section || '', domain = q.domain || '', skill = q.skill || '', auto = false;
-    if (!domain && window.SATClassify) {
-      if (!section) {
-        const rw = SATClassify.classify(q, 'reading_writing');
-        const body = `${q.passage || ''} ${q.question || ''}`;
-        if (rw.domain && rw.conf === 'high') section = 'reading_writing';
-        else if (/\$|[=<>≤≥^√]|\d\s*[a-z]\b|\b(solve|equation|function|graph)\b/i.test(body)) section = 'math';
-      }
-      if (section) {
-        const c = SATClassify.classify(q, section);
-        domain = c.domain || ''; skill = c.skill || ''; auto = !!domain;
-      }
-    }
-    if (!section && domain) section = Object.keys(DOMAINS).find((k) => DOMAINS[k][domain]) || '';
-    return { section, domain, skill, auto };
-  }
-  const catLabel = (c) => [t(SECTION[c.section] || ''), domainName(c.domain), skillNameOf(c.skill)].filter(Boolean).join(' · ');
-
-  // 旧的两级胶囊筛选，留给别的页面用（错题本自己改用下拉菜单）
-  function catFilter(box, items, state, { untagged = null, onChange } = {}) {
-    const inSec = (x, sec) => sec === 'all' ? true : sec === 'untagged' ? untagged(x) : x.cat.section === sec;
-    if (!['all', 'reading_writing', 'math', 'untagged'].includes(state.sec)) state.sec = 'all';
-    const lv1 = [['all', '全部'], ['reading_writing', '英语'], ['math', '数学']];
-    if (untagged) lv1.push(['untagged', '未标错因']);
-    const pills = (level, opts, cur) => `<div class="pill-group" role="group" data-level="${level}">${opts.map(([k, l, n]) => `<button type="button" data-k="${k}" aria-pressed="${cur === k}">${esc(t(l))}<span class="n">${n}</span></button>`).join('')}</div>`;
-    let html = pills(1, lv1.map(([k, l]) => [k, l, items.filter((x) => inSec(x, k)).length]), state.sec);
-    const secItems = items.filter((x) => inSec(x, state.sec));
-    if (state.sec === 'reading_writing' || state.sec === 'math') {
-      const doms = Object.entries(DOMAINS[state.sec]).map(([k, l]) => [k, l, secItems.filter((x) => x.cat.domain === k).length]).filter(([, , n]) => n);
-      if (!doms.some(([k]) => k === state.dom)) state.dom = '';
-      html += pills(2, [['', '全部', secItems.length], ...doms], state.dom);
-    } else state.dom = '';
-    box.innerHTML = html;
-    if (!box.dataset.bound) {
-      box.dataset.bound = '1';
-      box.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-k]'); if (!b) return;
-        if (b.closest('[data-level]').dataset.level === '1') { state.sec = b.dataset.k; state.dom = ''; } else state.dom = b.dataset.k;
-        onChange();
-      });
-    }
-    return secItems.filter((x) => !state.dom || x.cat.domain === state.dom);
-  }
-  window.MistakeCats = { catOf, catFilter, catLabel };
-
   // ---------- 状态 ----------
   const STATUS = {
     unreviewed: { label: '待复盘', cls: 'un' },
@@ -96,9 +36,9 @@
     mastered: { label: '已掌握', cls: 'ms' },
   };
   const STATUS_ORDER = { needs: 0, unreviewed: 1, reviewed: 2, mastered: 3 };
-  const reasons = () => read('sat-reasons-v1', {});
-  const reviews = () => read('sat-review-v1', {});
-  const links = () => read('sat-word-sources-v1', []);
+  const reasons = () => read(KEYS.reasons, {});
+  const reviews = () => read(KEYS.review, {});
+  const links = () => read(KEYS.wordSources, []);
   const wordsOf = (qid) => links().filter((l) => l.qid === qid);
 
   const ui = { tab: 'practice', status: 'all', sec: '', skill: '', q: '', sort: 'new', open: null };
@@ -109,13 +49,13 @@
 
   // ---------- 练习错题：从作答记录整理 ----------
   function buildPractice(pool) {
-    const answers = read('sat-answers-v1', []);
-    const mocks = read('sat-mock-attempts-v1', []);
-    const progress = read('sat-progress-v1', {});
+    const answers = read(KEYS.answers, []);
+    const mocks = read(KEYS.mockAttempts, []);
+    const progress = read(KEYS.progress, {});
     const att = new Map();
     const add = (id, r) => { if (!id) return; if (!att.has(id)) att.set(id, []); att.get(id).push(r); };
-    // 空白作答（模考里没答的题）不算做错，不进错题本：口径在 stats.js
-    const blank = (r) => (window.Stats ? Stats.blankRec(r, 'ans') : false);
+    // 空白作答（模考里没答的题）不算做错，不进错题本：口径在 attempts.js
+    const blank = (r) => Attempts.blankRec(r, 'ans');
     const seen = new Set(); // 有作答记录的题（含空白）：这些题不再看 sat-progress-v1
     for (const a of answers) { if (a.id) seen.add(a.id); if (!blank(a)) add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, sec: a.sec }); }
     for (const m of mocks) for (const d of m.detail || []) { if (d.q?.id) seen.add(d.q.id); if (!blank(d)) add(d.q?.id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, sec: d.time }); }
@@ -149,7 +89,7 @@
     return out;
   }
   function uploadsItems() {
-    return (window.Uploads ? Uploads.load() : []).map((m) => {
+    return Uploads.load().map((m) => {
       const cat = m.cat || catOf({ passage: m.text, question: m.text, section: m.section });
       return {
         kind: 'upload', id: 'u:' + m.id, raw: m, cat, title: m.title || t('未命名错题'), date: m.created || 0, diff: '',
@@ -187,7 +127,7 @@
   const items = () => (ui.tab === 'practice' ? practice : uploadsItems()).map((it) => ({ ...it, status: statusOf(it) }));
 
   // ---------- 列表 ----------
-  const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString(window.I18N?.lang?.() === 'en' ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric' }) : '');
+  const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString(I18N.lang() === 'en' ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric' }) : '');
   const tag = (s) => `<span class="mr-tag s-${STATUS[s].cls}">${esc(t(STATUS[s].label))}</span>`;
 
   function filtered(all, { ignoreStatus = false } = {}) {
@@ -254,7 +194,7 @@
   function render() {
     const all = items();
     $('n-practice').textContent = practice.length || '';
-    $('n-uploads').textContent = (window.Uploads ? Uploads.load().length : 0) || '';
+    $('n-uploads').textContent = Uploads.load().length || '';
     renderOverview(all);
     renderChips(all);
     renderSkillMenu(all);
@@ -327,7 +267,7 @@
     if (!(q.explanation || q.explanation_en)) return `<p>${esc(t('这道题暂时没有解析。'))}</p>`;
     const first = r === 'english_comprehension' && q.explanation_en ? 'en' : undefined;
     const tip = r === 'english_comprehension' ? `<p class="mr-fine">${esc(t('先用英文解析再读一遍原文；还不清楚再切到中文。目标是慢慢能独立读懂。'))}</p>` : '';
-    const body = window.Prefs ? Prefs.explain(q, { source: 'mistakes', lang: first }) : `<p>${esc(q.explanation)}</p>`;
+    const body = Explain.explain(q, { source: 'mistakes', lang: first });
     return `${tip}<details class="rv-expl mr-expl"${explOpened.has(it.id) ? ' open' : ''}><summary>${esc(t('看正确思路'))}</summary>${body}</details>`;
   }
 
@@ -411,8 +351,8 @@
       <section class="mr-step" id="st-3" aria-labelledby="h-st-3"><h3 id="h-st-3">${esc(t('正确思路'))}</h3>${explainHtml(it, r)}</section>
       ${r ? `<section class="mr-step mr-next" id="st-4" aria-live="polite">${nextHtml(it, r)}</section>` : `<section class="mr-step" id="st-4"><h3>${esc(t('下一步'))}</h3><p class="mr-fine">${esc(t('选了错因，这里会给出对应的建议。不选也可以直接保存复盘。'))}</p>${it.kind === 'practice' ? `<div class="row-actions"><a class="btn small" href="practice.html#q-${encodeURIComponent(it.id)}">${esc(t('重做这道题'))}</a></div>` : ''}</section>`}
       ${saveBarHtml(it, st)}`;
-    window.ExamTools?.renderMath?.(pane);
-    pane.querySelectorAll('details.mr-expl[open] .xl').forEach((el) => Prefs?.markShown?.(el.parentElement));
+    QuestionView.renderMath(pane);
+    pane.querySelectorAll('details.mr-expl[open] .xl').forEach((el) => Explain.markShown(el.parentElement));
   }
 
   // ---------- 动作 ----------
@@ -433,9 +373,9 @@
     if (it.kind === 'upload') { patchUpload(it.raw.id, { reason: reason || null }); return; }
     const all = reasons();
     if (reason) all[it.id] = { reason, at: Date.now() }; else delete all[it.id];
-    write('sat-reasons-v1', all);
+    write(KEYS.reasons, all);
     // 试点学生登录时上传自报错因（追加记录，不改作答）；没登录时什么都不做
-    window.Pilot?.recordReason?.({ question_id: it.id, reason: reason || null });
+    Pilot.recordReason({ question_id: it.id, reason: reason || null });
   }
   function patchUpload(id, patch) {
     const list = Uploads.load();
@@ -457,8 +397,8 @@
       const all = reviews();
       const before = all[it.id];
       all[it.id] = { status, at: Date.now(), ...(due ? { due } : {}) };
-      write('sat-review-v1', all);
-      undo = () => { const a = reviews(); if (before) a[it.id] = before; else delete a[it.id]; write('sat-review-v1', a); render(); };
+      write(KEYS.review, all);
+      undo = () => { const a = reviews(); if (before) a[it.id] = before; else delete a[it.id]; write(KEYS.review, a); render(); };
     }
     render();
     toast(status === 'mastered' ? t('已标为已掌握（自己确认）。') : status === 'needs' ? t('已标为需要再练。') : due ? t('已保存复盘。3 天后会提醒你重做。') : t('已保存复盘。'), undo);
@@ -475,10 +415,10 @@
   async function saveWord(word, qid, sentence) {
     const all = links();
     if (all.some((l) => l.word === word && l.qid === qid)) return false;
-    const created = !!window.WordKit && !WordKit.has(word);
+    const created = !WordKit.has(word);
     all.push({ word, qid, at: Date.now(), created, ...(sentence ? { sentence } : {}) });
-    write('sat-word-sources-v1', all);
-    window.Pilot?.recordVocab?.({ action: 'link', word, question_id: qid, source: created ? 'mistakes:created' : 'mistakes' });
+    write(KEYS.wordSources, all);
+    Pilot.recordVocab({ action: 'link', word, question_id: qid, source: created ? 'mistakes:created' : 'mistakes' });
     if (created) {
       const hit = await WordKit.lookup(word).catch(() => null);
       // 查词期间学生又取消了，就不再加进单词本
@@ -492,10 +432,10 @@
     const all = links();
     const mine = all.find((l) => l.word === word && l.qid === qid);
     const rest = all.filter((l) => l !== mine);
-    write('sat-word-sources-v1', rest);
-    if (mine) window.Pilot?.recordVocab?.({ action: 'unlink', word, question_id: qid, source: 'mistakes' });
+    write(KEYS.wordSources, rest);
+    if (mine) Pilot.recordVocab({ action: 'unlink', word, question_id: qid, source: 'mistakes' });
     // 这个词是从这道题存进单词本的，而且没有别的题再用到它，就一起从单词本里拿掉
-    if (mine?.created && !rest.some((l) => l.word === word) && window.WordKit) WordKit.remove(word);
+    if (mine?.created && !rest.some((l) => l.word === word)) WordKit.remove(word);
   }
 
   function current() { return items().find((x) => x.id === ui.open) || null; }
@@ -643,7 +583,7 @@
     if (!practice.length) { $('export-msg').textContent = t('还没有练习错题。'); return; }
     const r = reasons();
     const list = sorted(filtered(items()));
-    window.MistakeExport(list.map((it) => {
+    Uploads.exportWord(list.map((it) => {
       const q = it.q;
       return {
         title: `${it.title} · ${q.id}`,
@@ -672,7 +612,12 @@
     if (history.replaceState) history.replaceState(null, '', '#' + tab);
     if (!silent) render();
   }
-  window.MistakeReview = { refresh: () => render(), showTab, open: (id) => open(id) };
+  // 上传（uploads.js）不知道错题本的存在，只在这几个时刻通知一声
+  Uploads.connect({
+    onChange: () => render(),
+    onEdit: () => showTab('uploads'),
+    onSaved: (id) => open('u:' + id),
+  });
 
   document.querySelector('.mr-tabs').addEventListener('click', (e) => { const b = e.target.closest('[role=tab]'); if (b) showTab(b.dataset.tab); });
   document.querySelector('.mr-tabs').addEventListener('keydown', (e) => {
@@ -695,9 +640,9 @@
   // 错题来源：题库里的题 + 模考里的题（模考题不一定在题库里，题目内容从模考记录里取）
   function loadQuestions({ quiet = false } = {}) {
     if (!quiet) { loadState = 'loading'; render(); }
-    fetch('questions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
-      const pool = new Map((d.questions || []).map((q) => [q.id, q]));
-      for (const a of read('sat-mock-attempts-v1', [])) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
+    Content.questions().then((bank) => {
+      const pool = new Map(bank.map((q) => [q.id, q]));
+      for (const a of read(KEYS.mockAttempts, [])) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
       practice = buildPractice(pool);
       loadState = 'ok';
       render();

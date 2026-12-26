@@ -21,7 +21,7 @@
   const MOON = svg('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>');
   const MENU = svg('<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>');
   const CLOSE = svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
-  const t = (s) => (window.I18N ? I18N.t(s) : s);
+  const { t } = Kit;
   const page = (a) => (a.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop();
 
   // 图标和文字包在 .nav-face 里：链接本身固定成一个图标大小，展开的是这层浮层
@@ -54,7 +54,7 @@
     if (!badge) return;
     const signIn = badge.querySelector('.pilot-in:not(.nav-item)');
     if (signIn) {
-      signIn.textContent = window.I18N ? I18N.t('登录') : '登录';
+      signIn.textContent = t('登录');
       const guest = badge.querySelector('.pilot-guest');
       if (guest) signIn.title = guest.title;
       decorate(signIn);
@@ -74,7 +74,7 @@
     b.appendChild(face('', text));
     b.insertAdjacentHTML('beforeend', '<span class="nav-switch" aria-hidden="true"></span>');
     const sync = () => {
-      const dark = window.Theme ? Theme.current() === 'dark' : false;
+      const dark = Theme.current() === 'dark';
       b.setAttribute('aria-pressed', String(dark));
       b.title = t(dark ? '切换到浅色模式' : '切换到深色模式');
       const f = b.querySelector('.nav-face');
@@ -82,8 +82,8 @@
       f.insertAdjacentHTML('afterbegin', dark ? SUN : MOON);
     };
     sync();
-    b.addEventListener('click', () => window.Theme?.toggle());
-    window.Theme?.onChange(sync);
+    b.addEventListener('click', () => Theme.toggle());
+    Theme.onChange(sync);
     nav.appendChild(b);
   }
 

@@ -5,12 +5,10 @@
 //   sat-mock-attempts-v1  网站模考成绩（mock.js 写入）
 //   sat-answers-v1        网站练习的每次作答（app.js 写入）
 (() => {
-  const $ = (id) => document.getElementById(id);
-  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => v?.[k] ?? m));
-  const en = () => window.I18N && I18N.lang() === 'en';
-  const KEY = 'sat-dashboard-v1';
-  const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const { $, t } = Kit;
+  const { read, write, KEYS } = Store;
+  const en = () => I18N.lang() === 'en';
+  const KEY = KEYS.dashboard;
   const SVGNS = 'http://www.w3.org/2000/svg';
   // 两个页面共用这个文件：dashboard.html（#home，每天看的决策页）和 performance.html（#perf，详细数据）
   const on = (id, ev, fn) => $(id)?.addEventListener(ev, fn);
@@ -34,7 +32,7 @@
   ];
 
   // 考点：名称和在考试里的占比（College Board 公布的大约比例）
-  const DOMAINS = Stats.DOMAINS; // 题型列表在 stats.js，首页和看板共用
+  const { DOMAINS } = Catalog; // 题型列表在 catalog.js，首页和看板共用
   // w：占这一科的比例，qs：每次考试大约几道题（College Board 公布的考试结构）
   const DOMAIN_LINK = (code) => 'practice.html#' + code.replace(/_/g, '-');
   const KIND_NAMES = { official: 'SAT 正式考试', bluebook: 'Bluebook 官方模考', psat: 'PSAT', other: '其他模考', site: '网站模考', diagnostic: '诊断测试' };
@@ -51,7 +49,7 @@
   let cfg = read(KEY, {});
   cfg.scores ||= [];
   // 考试日期、目标分、自己填的成绩：试点学生登录时同步到云端（pilot.js 的学习设置）
-  const save = () => { const ok = write(KEY, cfg); window.Pilot?.touchSettings?.(); return ok; };
+  const save = () => { const ok = write(KEY, cfg); dispatchEvent(new CustomEvent('sat:settings-changed')); return ok; };
 
   // ---------- 倒计时 ----------
   const nextOfficial = () => OFFICIAL.find((o) => parse(o.d) >= today());
@@ -119,7 +117,7 @@
     const inc = incDemo();
     const mine = cfg.scores.map((s) => ({ ...s, total: s.rw + s.math, official: s.kind === 'official' || s.kind === 'psat' }));
     if (!SHOW_EST) return mine.sort((a, b) => a.date.localeCompare(b.date));
-    const attempts = read('sat-mock-attempts-v1', []).filter((a) => a.scores && (inc || a.file !== 'demo.json'));
+    const attempts = read(KEYS.mockAttempts, []).filter((a) => a.scores && (inc || a.file !== 'demo.json'));
     const site = attempts.filter((a) => a.scores.reading_writing != null && a.scores.math != null)
       .map((a, i) => ({ id: 'site-' + a.at, date: ymd(new Date(a.at)), at: a.at, kind: a.diagnostic ? 'diagnostic' : 'site', note: a.title, rw: a.scores.reading_writing, math: a.scores.math, total: a.total, official: false, site: true, idx: i }));
     // 分科诊断（只有一科分数）：两科都做过时，用各自最近一次合成一个预测总分
@@ -136,17 +134,17 @@
   function answerRecords() {
     const inc = incDemo();
     // 以前的练习记录没有存技能和难度，用题库补上
-    // 空白作答（模考里没答的题）不算：口径在 stats.js
-    const recs = (window.Stats ? Stats.realAnswers() : read('sat-answers-v1', [])).map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
-    read('sat-mock-attempts-v1', []).forEach((a) => {
+    // 空白作答（模考里没答的题）不算：口径在 attempts.js
+    const recs = Stats.realAnswers().map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
+    read(KEYS.mockAttempts, []).forEach((a) => {
       if (!inc && a.file === 'demo.json') return;
-      (a.detail || []).forEach((d) => (window.Stats && Stats.blankRec(d, 'ans')) || recs.push({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, t: a.at, src: 'mock', at: a.at, sec: d.time ?? null }));
+      (a.detail || []).forEach((d) => Attempts.blankRec(d, 'ans') || recs.push({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, t: a.at, src: 'mock', at: a.at, sec: d.time ?? null }));
     });
     return recs.filter((r) => r.domain).map((r) => ({ ...r, section: SEC_OF[r.domain] }));
   }
   const SEC_OF = Object.fromEntries(DOMAINS.map((d) => [d.code, d.sec]));
   let BANK = {};
-  const SKILLS = window.SAT_SKILLS || [];
+  const SKILLS = SAT_SKILLS;
 
   // ---------- 等级：和目标分需要的水平比（参考 Leetify 的 5 档颜色） ----------
   // 每科目标 = 目标总分 ÷ 2；需要的能力分 ≈ (每科目标 − 200) ÷ 6，比如每科 700 分需要约 83
@@ -211,11 +209,10 @@
       }).join('')).join('');
   }
 
-
   // 能力分：按题目难度加权（Rasch 模型）。难题做对加分多，简单题做错扣分多。
   // 题目难度：简单 -1、中等 0、难 +1。用 MAP 估计（先验 N(0,1)），题少时分数会往 50 收一点，不会因为做对 2 道就显示满分。
   // 能力分 = 答对一道中等难度题的把握，0–100。
-  const abilityOf = Stats.abilityOf; // 公式在 stats.js
+  const abilityOf = Stats.abilityOf; // 公式在 scoring.js
   function accuracy(recs) {
     const out = {};
     for (const d of DOMAINS) out[d.code] = statOf(recs.filter((r) => r.domain === d.code));
@@ -546,7 +543,7 @@
     opts.push({ id: 'p-14', name: t('最近 14 天的练习'), recs: pr.filter((r) => r.t >= cut) });
     opts.push({ id: 'p-old', name: t('14 天以前的练习'), recs: pr.filter((r) => r.t < cut) });
     const inc = incDemo();
-    read('sat-mock-attempts-v1', []).filter((a) => inc || a.file !== 'demo.json').slice().reverse().forEach((a) => {
+    read(KEYS.mockAttempts, []).filter((a) => inc || a.file !== 'demo.json').slice().reverse().forEach((a) => {
       opts.push({ id: 'm-' + a.at, name: t('模考：{n}', { n: `${a.title} · ${fmtDate(ymd(new Date(a.at)), { month: 'short', day: 'numeric' })}` }), recs: recs.filter((r) => r.src === 'mock' && r.at === a.at) });
     });
     return opts;
@@ -588,7 +585,7 @@
   };
   function attemptsList() {
     const inc = incDemo();
-    return read('sat-mock-attempts-v1', []).filter((a) => a.detail && (inc || a.file !== 'demo.json')).sort((a, b) => a.at - b.at);
+    return read(KEYS.mockAttempts, []).filter((a) => a.detail && (inc || a.file !== 'demo.json')).sort((a, b) => a.at - b.at);
   }
   const recsOfAttempt = (a) => (a.detail || []).map((d) => ({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, sec: d.time ?? null, section: d.sec, mod: d.mod, n: d.n, ans: d.ans }));
   // 这次考了哪几科：看逐题记录（换设备拉回的模考没有估分）
@@ -809,7 +806,7 @@
     $('apply-goals').textContent = t('按建议设置每日目标（每天 {n} 题、复习 {r} 道错题）', { n: a.daily, r: a.reviews });
   }
   on('apply-goals', 'click', () => {
-    if (!window.Goals || !plan) return;
+    if (!plan) return;
     const c = Goals.config();
     const setTarget = (list, id, v) => { const g = list.find((x) => x.id === id); if (g) g.target = v; else list.push({ id, target: v }); };
     setTarget(c.daily, 'questions', plan.daily);
@@ -840,20 +837,20 @@
 
   // 还没重做对的错题（做题页和模考都会写 sat-progress-v1）
   function openMistakes() {
-    const progress = read('sat-progress-v1', {});
+    const progress = read(KEYS.progress, {});
     const fromMock = {};
-    read('sat-mock-attempts-v1', []).forEach((a) => (a.detail || []).forEach((d) => { if (d.q?.id) fromMock[d.q.id] = d.q; }));
-    const ids = window.Stats ? Stats.summary().review : Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false);
+    read(KEYS.mockAttempts, []).forEach((a) => (a.detail || []).forEach((d) => { if (d.q?.id) fromMock[d.q.id] = d.q; }));
+    const ids = Stats.summary().review;
     return ids.map((id) => { const q = BANK[id] || fromMock[id] || {}; return { id, domain: q.domain, skill: q.skill }; });
   }
   // 从错题里存进单词本、现在还在单词本里的词
   function mistakeWords() {
-    const book = new Set(read('sat-wordbook-v1', []).map((w) => w.word));
-    return [...new Set(read('sat-word-sources-v1', []).map((l) => l.word))].filter((w) => book.has(w));
+    const book = new Set(read(KEYS.wordbook, []).map((w) => w.word));
+    return [...new Set(read(KEYS.wordSources, []).map((l) => l.word))].filter((w) => book.has(w));
   }
   function diagState() {
-    const attempts = read('sat-mock-attempts-v1', []);
-    const answered = window.Stats ? Stats.summary().answers : read('sat-answers-v1', []).length + attempts.reduce((n, a) => n + (a.detail || []).length, 0);
+    const attempts = read(KEYS.mockAttempts, []);
+    const answered = Stats.summary().answers;
     const diags = attempts.filter((a) => a.diagnostic);
     const done = (k) => diags.some((a) => secsOf(a).includes(k));
     const dm = done('math'), dr = done('reading_writing');
@@ -884,7 +881,7 @@
   function estimate() {
     const pts = allScores();
     const latest = pts[pts.length - 1];
-    const attempts = read('sat-mock-attempts-v1', []);
+    const attempts = read(KEYS.mockAttempts, []);
     // 只做了一科诊断，而且比最近的总分记录新
     const one = SHOW_EST ? attempts.filter((a) => a.diagnostic && a.total == null && a.scores).pop() : null;
     if (one && (!latest || one.at > (latest.at || parse(latest.date).getTime() + 86399999))) {
@@ -992,7 +989,7 @@
     if (words.length) tasks.push({ title: t('复习 {n} 个单词', { n: Math.min(8, words.length) }), why: t('从你的错题里存的生词'), min: 5, href: 'vocab.html#mine' });
     // 不够 3 个时：第二个弱项
     if (prio[1]) tasks.push(practiceTask(prio[1], recs, t('第二大提分机会（{s}）', { s: shareText(prio[1]) })));
-    return tasks.slice(0, 3).map((x) => ({ ...x, done: !!(x.metric && window.Goals && Goals.today(x.metric) >= x.n) }));
+    return tasks.slice(0, 3).map((x) => ({ ...x, done: !!(x.metric && Goals.today(x.metric) >= x.n) }));
   }
   function renderPriorities() {
     const tasks = buildTasks();
@@ -1068,7 +1065,7 @@
   function renderInsights() {
     const out = [];
     const cut = Date.now() - 30 * 86400000;
-    const allReasons = read('sat-reasons-v1', {});
+    const allReasons = read(KEYS.reasons, {});
     const rs = Object.values(allReasons).filter((r) => r && r.reason && (r.at || 0) >= cut);
     const mis = openMistakes();
     const tagged = new Set(Object.entries(allReasons).filter(([, r]) => r && r.reason).map(([id]) => id));
@@ -1147,7 +1144,7 @@
   if (hm && !PERF) { location.replace('performance.html' + location.hash); return; }
   if (hm) {
     repAt = Number(hm[1]);
-    const a = read('sat-mock-attempts-v1', []).find((x) => x.at === repAt);
+    const a = read(KEYS.mockAttempts, []).find((x) => x.at === repAt);
     if (a && a.file === 'demo.json') $('inc-demo').checked = true;
   }
   // #add-score：直接打开添加成绩表格；#exam：展开修改考试日期
@@ -1159,5 +1156,5 @@
   if (hm) requestAnimationFrame(() => $('report-card').scrollIntoView({ block: 'start' }));
   if (openDom) requestAnimationFrame(() => $('dom-' + openDom)?.scrollIntoView({ block: 'start' }));
   // 题库加载后再算一次（补上以前练习记录的技能和难度）
-  fetch('questions.json').then((r) => r.json()).then((d) => { (d.questions || []).forEach((q) => (BANK[q.id] = q)); renderAll(); }).catch(() => {});
+  Content.questions().then((bank) => { bank.forEach((q) => (BANK[q.id] = q)); renderAll(); }).catch(() => {});
 })();

@@ -78,12 +78,12 @@ async function answerFirst(page) {
   // 没有英文解析的题：选英文时显示中文并提示
   const fallback = await page.evaluate(() => {
     const d = document.createElement('div');
-    d.innerHTML = Prefs.explain({ id: 'x', explanation: '只有中文' }, { source: 'practice' });
+    d.innerHTML = Explain.explain({ id: 'x', explanation: '只有中文' }, { source: 'practice' });
     return { note: d.querySelector('.xl-note')?.textContent || '', disabled: d.querySelectorAll('.xl-seg button:disabled').length };
   });
   check('没有英文解析时显示中文并提示，切换按钮不可用', /只有中文解析|English explanation coming soon/.test(fallback.note) && fallback.disabled === 3, JSON.stringify(fallback));
   // 单词：偏好「中文意思 + 英文例句」
-  const word = await page.evaluate(() => Prefs.wordHtml({ word: 'expansive', zh: '宽敞的', en: 'covering a wide area', example: 'an expansive room' }));
+  const word = await page.evaluate(() => Explain.wordHtml({ word: 'expansive', zh: '宽敞的', en: 'covering a wide area', example: 'an expansive room' }));
   check('单词按偏好显示中文意思 + 英文例句，不显示英文释义', /宽敞的/.test(word) && /an expansive room/.test(word) && !/covering a wide area/.test(word));
   check('访客的语言使用不记录', (await page.evaluate(() => localStorage.getItem('sat-sync-lang-v1'))) === null);
 

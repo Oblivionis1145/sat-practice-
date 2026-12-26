@@ -2,8 +2,9 @@
 // 记录：Goals.log('questions')  每天的数据按日期存，比如 { "2026-12-07": { questions: 12, reviews: 3 } }
 // 目标：Goals.config() 返回 { daily: [...], weekly: [...] }
 window.Goals = (() => {
-  const LOG_KEY = 'sat-activity-v1';
-  const CFG_KEY = 'sat-goals-v1';
+  const { read, write, KEYS } = Store;
+  const LOG_KEY = KEYS.activity;
+  const CFG_KEY = KEYS.goals;
 
   // 自动统计的项目。mocks（模考）需要手动记录，因为模考在 Bluebook 里做
   const METRICS = {
@@ -39,13 +40,6 @@ window.Goals = (() => {
   }
 
   // ---------- 读写 ----------
-  function read(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
-  }
-  function write(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 不能存储时忽略 */ }
-  }
-
   // 记录一次学习行为。metric 是 questions / reviews / words / minutes / mocks 或自定义目标的 id
   function log(metric, n = 1) {
     const all = read(LOG_KEY, {});
@@ -69,8 +63,8 @@ window.Goals = (() => {
     const c = read(CFG_KEY, null);
     return c && c.daily && c.weekly ? c : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
   }
-  // 试点学生登录时，学习目标跟着学习设置一起同步到云端（pilot.js）
-  const touch = () => { try { window.Pilot?.touchSettings?.(); } catch { /* 忽略 */ } };
+  // 学习目标改了就发 sat:settings-changed：试点学生登录时，pilot.js 听到后同步到云端
+  const touch = () => dispatchEvent(new CustomEvent('sat:settings-changed'));
   function saveConfig(c) { write(CFG_KEY, c); touch(); }
   function resetConfig() { write(CFG_KEY, DEFAULT_CONFIG); touch(); }
 
@@ -92,6 +86,9 @@ window.Goals = (() => {
     while (dayDone(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
+
+  // 单词本加了新词（words.js 发的事件）：学习目标「新单词」+n
+  addEventListener('sat:words-added', (e) => log('words', e.detail.n));
 
   return { METRICS, log, sum, today, thisWeek, dayKey, weekKeys, config, saveConfig, resetConfig, info, dayDone, streak };
 })();

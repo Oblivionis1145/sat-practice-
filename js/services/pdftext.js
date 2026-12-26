@@ -2,7 +2,7 @@
 // 用法：const { text, pages, scanned, ocrFailed } = await PdfText.read(file, (msg) => 显示进度, { langs: 'eng+chi_sim' })
 // 需要先加载 vendor/pdf.min.js。
 window.PdfText = (() => {
-  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m)));
+  const { t } = Kit;
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
   function loadScript(src) {

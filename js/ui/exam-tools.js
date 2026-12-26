@@ -6,18 +6,8 @@ window.ExamTools = (() => {
   const DESMOS_API_KEY = '86c3c406bf5d46a1afe909f59bfe600a';
   const DESMOS_VERSION = 'v1.12';
 
-  const $ = (id) => document.getElementById(id);
-  const t = (s, v) => I18N.t(s, v);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  function renderMath(el) {
-    if (window.renderMathInElement) {
-      renderMathInElement(el, {
-        delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }],
-        throwOnError: false,
-      });
-    }
-  }
-
+  const { $, esc, t } = Kit;
+  const { renderMath } = QuestionView;
   // ---------- 公式表（按考试公式表的排版：图形 + 公式，图形是本站自己画的 SVG） ----------
   const L = (x, y, s, extra = '') => `<text x="${x}" y="${y}" ${extra}>${s}</text>`;
   const SQ = (x, y, dx = 9, dy = -9) => `<path d="M${x + dx} ${y} v${dy} h${-dx}" fill="none" stroke-width="1.5"/>`; // 直角符号
@@ -132,9 +122,8 @@ window.ExamTools = (() => {
     });
   }
 
-
   let inited = false;
   function init() { if (inited) return; inited = true; initCalc(); initDivider(); }
   // 换题时如果公式表需要重新渲染（比如语言变了）可以调用 resetRef
-  return { init, renderRef, closeCalc, openCalc, renderMath, resetRef: () => { delete $('ref-body').dataset.done; } };
+  return { init, renderRef, closeCalc, openCalc, resetRef: () => { delete $('ref-body').dataset.done; } };
 })();

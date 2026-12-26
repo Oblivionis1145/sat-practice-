@@ -1,5 +1,7 @@
-// 试点账号（Phase 0 验证）：登录检查、顶栏显示代号和退出、作答记录上传到 Supabase。
-// 放在每个学生页面的 <head> 里，顺序：vendor/supabase.js → supabase-config.js → pilot.js。
+// 试点账号（Phase 0 验证）：登录检查、换人时收起 / 放回本地数据、作答记录上传到 Supabase。
+// 顶栏的代号、待上传条数和联网提示在 account-status.js：这里状态变了只发 pilot:status 事件，不画界面
+// （例外：存储满、不能安全换人时的整页遮罩在这里，因为要赶在页面脚本之前盖住）。
+// 放在每个学生页面的 <head> 里，顺序：vendor/supabase.js → supabase-config.js → attempts.js → pilot.js。
 //
 // - 没登录的人是访客：可以浏览和做题，记录只存在这台电脑的浏览器里，不上传；顶栏有「Sign in」入口。
 // - supabase-config.js 里 requireLogin 为 true 时，不允许访客，没登录的人会被带到 login.html。
@@ -12,21 +14,14 @@ window.Pilot = (() => {
   const cfg = window.SAT_SUPABASE || {};
   const enabled = !!(cfg.url && cfg.key && window.supabase);
   const onLoginPage = /(^|\/)login\.html$/.test(location.pathname);
-  const QUEUE_KEY = 'sat-sync-queue-v1';
-  const OWNER_KEY = 'sat-owner-v1';
-  const STASH_PREFIX = 'sat-stash-v1:';
-  // 属于某个学生的本地数据。换人登录时整体收起、放回
-  const PERSONAL_KEYS = ['sat-answers-v1', 'sat-progress-v1', 'sat-flags-v1', 'sat-notes-v1', 'sat-mock-attempts-v1', 'sat-mock-state-v1',
-    'sat-dashboard-v1', 'sat-activity-v1', 'sat-goals-v1', 'sat-wordbook-v1', 'sat-mymistakes-v1', 'sat-reasons-v1', 'sat-review-v1', 'sat-word-sources-v1', 'sat-prefs-v1',
-    'sat-settings-meta-v1', 'sat-backfill-v1',
-    'sat-tour-v1', 'sat-tips-v1']; // 导览和第一次提示看没看过，也是每个人自己的
+  const { KEYS, PERSONAL_KEYS, stashKey, read: readJSON, write: writeJSON } = Store;
+  const QUEUE_KEY = KEYS.syncQueue;
+  const OWNER_KEY = KEYS.owner;
   // other_unsure 是以前的选项，旧数据里还有；time_pressure 需要 setup.sql 第 11 部分
   const REASONS = ['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'];
 
   const sb = enabled ? window.supabase.createClient(cfg.url, cfg.key) : null;
   const storageKey = enabled ? `sb-${new URL(cfg.url).hostname.split('.')[0]}-auth-token` : '';
-  const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
   // 浏览器里存着的登录信息（不用联网就能读到，页面脚本运行前就要知道是谁）
   function storedUser() {
@@ -47,13 +42,13 @@ window.Pilot = (() => {
     if (owner) {
       const stash = {};
       for (const k of PERSONAL_KEYS) { const v = localStorage.getItem(k); if (v != null) stash[k] = v; }
-      try { localStorage.setItem(STASH_PREFIX + owner, JSON.stringify(stash)); } catch { return false; } // 存不下就不换，免得丢数据
+      try { localStorage.setItem(stashKey(owner), JSON.stringify(stash)); } catch { return false; } // 存不下就不换，免得丢数据
       PERSONAL_KEYS.forEach((k) => localStorage.removeItem(k));
     }
-    const mine = readJSON(STASH_PREFIX + uid, null);
+    const mine = readJSON(stashKey(uid), null);
     if (mine) {
       for (const [k, v] of Object.entries(mine)) { try { localStorage.setItem(k, v); } catch { /* 忽略 */ } }
-      localStorage.removeItem(STASH_PREFIX + uid);
+      localStorage.removeItem(stashKey(uid));
     }
     localStorage.setItem(OWNER_KEY, uid);
     return true;
@@ -125,7 +120,7 @@ window.Pilot = (() => {
     if (!user) {
       if (gate) return goLogin();
       if (early) { if (adoptOwner(GUEST)) location.reload(); else blockForStorage(); return; } // 存着的登录已经失效：换回访客数据重新打开
-      reveal(); addBadge(); return readyResolve(state);
+      reveal(); return readyResolve(state);
     }
     state.user = user;
     try {
@@ -138,61 +133,20 @@ window.Pilot = (() => {
     }
     if (!adoptOwner(user.id)) return blockForStorage();
     reveal();
-    addBadge();
     readyResolve(state);
     if (syncsRecords()) { backfill(); flush(); pull().catch(() => {}); }
     if (state.role) syncSettings().catch(() => {});
   }
 
-  // ---------- 顶栏：代号、待上传条数、退出 ----------
-  function addBadge() {
-    // pilot.js 在 <head> 里加载，没登录时很快就走到这里：等页面主体出来再放
-    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', addBadge, { once: true }); return; }
-    if (document.getElementById('pilot-badge')) return;
-    const box = document.createElement('span');
-    box.id = 'pilot-badge';
-    box.className = 'pilot-badge';
-    box.setAttribute('data-no-i18n', '');
-    if (state.user) {
-      const label = state.pilotId || (state.role === 'admin' ? 'Admin' : state.user.email);
-      box.innerHTML = '<b class="pilot-id"></b> <span class="pilot-sync muted"></span> <button type="button" class="pilot-out">Sign out</button>';
-      box.querySelector('.pilot-id').textContent = label;
-      box.querySelector('.pilot-out').addEventListener('click', signOut);
-    } else {
-      // 访客：做题记录只存在这台电脑上
-      const next = location.pathname.split('/').pop() + location.search + location.hash;
-      box.innerHTML = '<span class="pilot-guest muted" title="Your answers are saved on this device only.">Guest</span> <a class="pilot-in" href=""></a>';
-      const a = box.querySelector('.pilot-in');
-      a.href = `login.html?next=${encodeURIComponent(next || 'index.html')}`;
-      a.textContent = 'Pilot sign in';
-    }
-    const top = document.querySelector('.top .topnav') || document.querySelector('.top');
-    const menu = document.getElementById('more-menu');
-    if (top) top.appendChild(box);
-    else if (menu) menu.appendChild(box);
-    else { box.classList.add('floating'); document.body.appendChild(box); }
-    showPending();
-  }
-  function showPending() {
-    const el = document.querySelector('#pilot-badge .pilot-sync');
-    if (!el) return;
-    // 待上传：作答、错因、模考成绩、单词本（语言使用记录在后台上传，不算进去）
-    const n = mineIn(QUEUE_KEY).length + mineIn(REPORT_KEY).length + mineIn(MOCK_KEY).length + mineIn(VOCAB_KEY).length;
-    const bad = mineIn(REJECTED_KEY).length;
-    const parts = [];
-    if (n) parts.push(`${n} to upload`);
-    if (bad) parts.push(`${bad} not accepted`);
-    if (state.storageFull) parts.push('storage full');
-    if (state.blocked === 'inactive') parts.push('uploads paused');
-    el.textContent = parts.length ? '· ' + parts.join(' · ') : '';
-    el.classList.toggle('bad', !!(bad || state.storageFull || state.blocked));
-    el.title = [
-      n ? 'These records are saved on this device and will upload when you are online.' : '',
-      bad ? 'Some records were refused by the server. They are kept on this device for your teacher to check.' : '',
-      state.storageFull ? 'This browser is out of storage space. New answers may not be saved. Free some space.' : '',
-      state.blocked === 'inactive' ? 'This account cannot upload right now. Records stay on this device.' : '',
-    ].filter(Boolean).join(' ');
-  }
+  // ---------- 上传状态 ----------
+  // 给顶栏用：几条待上传、几条被拒收、存储满没满、账号能不能上传（语言使用记录在后台上传，不算进待上传）
+  const status = () => ({
+    pending: [QUEUE_KEY, REPORT_KEY, MOCK_KEY, VOCAB_KEY].reduce((n, k) => n + mineIn(k).length, 0),
+    rejected: mineIn(REJECTED_KEY).length,
+    storageFull: !!state.storageFull,
+    blocked: state.blocked || null,
+  });
+  const statusChanged = () => dispatchEvent(new CustomEvent('pilot:status'));
 
   async function signOut() {
     await flush().catch(() => {});
@@ -205,11 +159,11 @@ window.Pilot = (() => {
   // ---------- 上传队列 ----------
   // 每种记录一个队列，都只追加，靠唯一 id 防重复（数据库 on conflict do nothing）。
   // 服务器确认收到以后才从队列里删。队列不设上限（以前超过 5000 条会悄悄删掉最早的）；存不下时在顶栏提示。
-  const REPORT_KEY = 'sat-sync-reports-v1';
-  const LANG_KEY = 'sat-sync-lang-v1';
-  const MOCK_KEY = 'sat-sync-mock-v1';
-  const VOCAB_KEY = 'sat-sync-vocab-v1';
-  const REJECTED_KEY = 'sat-sync-rejected-v1'; // 服务器拒收的记录（数据不合格）。带着主人 id 留在本机，不删，顶栏显示条数
+  const REPORT_KEY = KEYS.syncReports;
+  const LANG_KEY = KEYS.syncLang;
+  const MOCK_KEY = KEYS.syncMock;
+  const VOCAB_KEY = KEYS.syncVocab;
+  const REJECTED_KEY = KEYS.syncRejected; // 服务器拒收的记录（数据不合格）。带着主人 id 留在本机，不删，顶栏显示条数
   const queue = (key = QUEUE_KEY) => readJSON(key, []);
   const mineIn = (key) => { const u = state.user?.id || early?.id; return queue(key).filter((r) => r._u === u); };
   const mine = () => [QUEUE_KEY, REPORT_KEY, LANG_KEY, MOCK_KEY, VOCAB_KEY].flatMap(mineIn);
@@ -234,13 +188,13 @@ window.Pilot = (() => {
   const syncsRecords = () => state.role === 'pilot';
   const canRecord = (u) => enabled && u && (syncsRecords() || (!state.role && pilotIdOf(u)));
   // 浏览器存储满了：记下来，顶栏提示（页面脚本存不下自己的本地记录时也调用）
-  function noteStorageFull(full = true) { if (state.storageFull !== full) { state.storageFull = full; showPending(); } }
+  function noteStorageFull(full = true) { if (state.storageFull !== full) { state.storageFull = full; statusChanged(); } }
   function enqueue(key, row) {
     const q = queue(key);
     q.push(row);
     if (!writeJSON(key, q)) { noteStorageFull(); console.warn('[pilot] storage full, record not queued:', row); return false; }
     noteStorageFull(false);
-    showPending();
+    statusChanged();
     clearTimeout(enqueue.h);
     enqueue.h = setTimeout(flush, 800);
     return true;
@@ -322,9 +276,9 @@ window.Pilot = (() => {
   }
 
   function lastWrongAttempt(qid) {
-    const log = readJSON('sat-answers-v1', []);
+    const log = readJSON(KEYS.answers, []);
     for (let i = log.length - 1; i >= 0; i--) if (log[i].id === qid && !log[i].ok && log[i].uid) return log[i].uid;
-    const mocks = readJSON('sat-mock-attempts-v1', []);
+    const mocks = readJSON(KEYS.mockAttempts, []);
     for (let i = mocks.length - 1; i >= 0; i--) {
       const d = (mocks[i].detail || []).find((x) => x.q?.id === qid && !x.ok && x.uid);
       if (d) return d.uid;
@@ -338,7 +292,7 @@ window.Pilot = (() => {
   function backfill() {
     const u = state.user;
     if (!canRecord(u)) return;
-    const log = readJSON('sat-answers-v1', []);
+    const log = readJSON(KEYS.answers, []);
     let n = 0;
     for (const r of log) {
       if (r.uid || !r.id) continue;
@@ -348,8 +302,8 @@ window.Pilot = (() => {
       if (!uid) break; // 存不下：剩下的下次再补
       r.uid = uid; n++;
     }
-    if (n) writeJSON('sat-answers-v1', log);
-    const mocks = readJSON('sat-mock-attempts-v1', []);
+    if (n) writeJSON(KEYS.answers, log);
+    const mocks = readJSON(KEYS.mockAttempts, []);
     let m = 0;
     for (const a of mocks) {
       if (a.rid || a.pulled || !(a.detail || []).length) continue;
@@ -370,14 +324,14 @@ window.Pilot = (() => {
           created_at: new Date(d.at || a.at || Date.now()).toISOString() }) || undefined;
       }
     }
-    if (m) writeJSON('sat-mock-attempts-v1', mocks);
-    const done = readJSON('sat-backfill-v1', {});
+    if (m) writeJSON(KEYS.mockAttempts, mocks);
+    const done = readJSON(KEYS.backfill, {});
     if (!done.words) {
       let ok = true;
-      for (const w of readJSON('sat-wordbook-v1', [])) ok = recordVocab({ action: 'add', ...w, at: w.added }) && ok;
-      for (const l of readJSON('sat-word-sources-v1', [])) ok = recordVocab({ action: 'link', word: l.word, question_id: l.qid, source: l.created ? 'mistakes:created' : 'mistakes', at: l.at }) && ok;
-      for (const [qid, r] of Object.entries(readJSON('sat-reasons-v1', {}))) if (r?.reason) ok = recordReason({ question_id: qid, reason: r.reason, at: r.at }) && ok;
-      if (ok) writeJSON('sat-backfill-v1', { ...done, words: Date.now() }); // 有没存进队列的就下次整批再补（重复的记录按时间重放，不影响结果）
+      for (const w of readJSON(KEYS.wordbook, [])) ok = recordVocab({ action: 'add', ...w, at: w.added }) && ok;
+      for (const l of readJSON(KEYS.wordSources, [])) ok = recordVocab({ action: 'link', word: l.word, question_id: l.qid, source: l.created ? 'mistakes:created' : 'mistakes', at: l.at }) && ok;
+      for (const [qid, r] of Object.entries(readJSON(KEYS.reasons, {}))) if (r?.reason) ok = recordReason({ question_id: qid, reason: r.reason, at: r.at }) && ok;
+      if (ok) writeJSON(KEYS.backfill, { ...done, words: Date.now() }); // 有没存进队列的就下次整批再补（重复的记录按时间重放，不影响结果）
     }
   }
 
@@ -396,7 +350,7 @@ window.Pilot = (() => {
         let sent = new Set(batch.map((r) => r.id));
         if (error) {
           // 42501：没有写入权限（比如账号被停用）。记录留在本机，顶栏提示，不再重试这一轮
-          if (error.code === '42501') { state.blocked = 'inactive'; showPending(); return; }
+          if (error.code === '42501') { state.blocked = 'inactive'; statusChanged(); return; }
           // 22xxx / 23xxx：数据本身不合格。逐条重传，把不合格的挪到 sat-sync-rejected-v1（带主人 id，不删），别让它卡住后面的记录
           if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', T.table, error.message); failed = true; break; }
           const bad = [];
@@ -417,7 +371,7 @@ window.Pilot = (() => {
         uploaded += sent.size;
         // 存了两分钟以上才传上去的，算「离线时保存的」，传完告诉学生一声；刚做的题照常静默上传
         backlog += batch.filter((r) => sent.has(r.id) && Date.now() - Date.parse(r.created_at || 0) > 120000).length;
-        showPending();
+        statusChanged();
       }
     })().catch(() => { failed = true; }).finally(() => {
       flushing = null;
@@ -450,7 +404,6 @@ window.Pilot = (() => {
     flush(); pull().catch(() => {});
     syncSettings().catch(() => {});
   });
-  const notMockOnly = (id) => !/^(demo-|q-)/.test(id || ''); // 和 mock.js 一样：模考专用题不进错题本
   async function pull(force) {
     if (!state.user) return;
     const PULLED = 'sat-pulled-v1:' + state.user.id;
@@ -466,7 +419,7 @@ window.Pilot = (() => {
     await pullVocab().catch(() => {});
 
     // 1. 练习和错题重做 → sat-answers-v1
-    const log = readJSON('sat-answers-v1', []);
+    const log = readJSON(KEYS.answers, []);
     const have = new Set(log.map((r) => r.uid).filter(Boolean));
     const add = atts.filter((r) => r.source !== 'mock' && !have.has(r.id)).map((r) => {
       const o = { uid: r.id, id: r.question_id, domain: r.domain, skill: r.skill, diff: r.difficulty, ans: r.selected_answer, ok: r.is_correct, t: Date.parse(r.created_at), sec: r.time_spent_seconds };
@@ -474,10 +427,10 @@ window.Pilot = (() => {
       return o;
     });
     const merged = add.length ? log.concat(add).sort((a, b) => (a.t || 0) - (b.t || 0)) : log;
-    if (add.length && !writeJSON('sat-answers-v1', merged)) noteStorageFull();
+    if (add.length && !writeJSON(KEYS.answers, merged)) noteStorageFull();
 
     // 2. 模考 → sat-mock-attempts-v1。只合并逐题作答已经全部到齐的成绩（没到齐的下次再拉，不拿缺的题当答错）
-    const attempts = readJSON('sat-mock-attempts-v1', []);
+    const attempts = readJSON(KEYS.mockAttempts, []);
     const haveR = new Set(attempts.map((a) => a.rid).filter(Boolean));
     const bySet = {};
     for (const r of atts) if (r.source === 'mock' && r.set_id) (bySet[r.set_id] ||= new Map()).set(r.question_id, r);
@@ -502,23 +455,23 @@ window.Pilot = (() => {
       newA.push(a);
     }
     const allAttempts = newA.length ? attempts.concat(newA).sort((a, b) => a.at - b.at) : attempts;
-    if (newA.length && !writeJSON('sat-mock-attempts-v1', allAttempts)) noteStorageFull();
+    if (newA.length && !writeJSON(KEYS.mockAttempts, allAttempts)) noteStorageFull();
 
     // 3. 错题本和做题页用的「每道题做过几次、最后一次对不对」：按合并后的全部记录（练习 + 模考）重新算
-    const ids = new Set([...add.map((r) => r.id), ...newA.flatMap((a) => a.detail.map((d) => d.q.id))].filter(notMockOnly));
+    const ids = new Set([...add.map((r) => r.id), ...newA.flatMap((a) => a.detail.map((d) => d.q.id))].filter((id) => !Attempts.isMockOnly(id)));
     if (ids.size) {
       const recs = {};
-      // 空白作答（模考里没答的题）不算做过、也不算做错：和 stats.js 的口径一样，不写进 sat-progress-v1
-      const blank = (r) => Object.prototype.hasOwnProperty.call(r, 'ans') && (r.ans == null || String(r.ans).trim() === '');
+      // 空白作答（模考里没答的题）不算做过、也不算做错：口径在 attempts.js，不写进 sat-progress-v1
+      const blank = (r) => Attempts.blankRec(r, 'ans');
       for (const r of merged) if (ids.has(r.id) && !blank(r)) (recs[r.id] ||= []).push({ ok: r.ok, t: r.t || 0 });
       for (const a of allAttempts) for (const d of a.detail || []) if (ids.has(d.q?.id) && !blank(d)) (recs[d.q.id] ||= []).push({ ok: d.ok, t: d.at || a.at || 0 });
-      const progress = readJSON('sat-progress-v1', {});
+      const progress = readJSON(KEYS.progress, {});
       for (const id of ids) {
         const rs = (recs[id] || []).sort((a, b) => a.t - b.t);
         if (!rs.length) continue;
         progress[id] = { tries: Math.max(progress[id]?.tries || 0, rs.length), lastCorrect: !!rs[rs.length - 1].ok };
       }
-      writeJSON('sat-progress-v1', progress);
+      writeJSON(KEYS.progress, progress);
     }
     if (add.length || newA.length) dispatchEvent(new CustomEvent('sat:synced'));
   }
@@ -529,7 +482,7 @@ window.Pilot = (() => {
     if (!rows) return;
     const latest = {};
     for (const r of rows) latest[r.question_id] = r;
-    const local = readJSON('sat-reasons-v1', {});
+    const local = readJSON(KEYS.reasons, {});
     let changed = false;
     for (const [qid, r] of Object.entries(latest)) {
       const at = Date.parse(r.created_at);
@@ -537,7 +490,7 @@ window.Pilot = (() => {
       if (r.reason) local[qid] = { reason: r.reason, at }; else delete local[qid];
       changed = true;
     }
-    if (changed) writeJSON('sat-reasons-v1', local);
+    if (changed) writeJSON(KEYS.reasons, local);
   }
 
   // 单词本：按时间重放云端记录，每个词（和每个「词 ↔ 题」关联）以最后一条为准。
@@ -551,7 +504,7 @@ window.Pilot = (() => {
       if (e.action === 'add' || e.action === 'remove') words.set(e.word, e);
       else links.set(e.word + '\n' + e.question_id, e);
     }
-    const book = readJSON('sat-wordbook-v1', []);
+    const book = readJSON(KEYS.wordbook, []);
     const byWord = new Map(book.map((w) => [w.word, w]));
     let changed = false;
     for (const [w, e] of words) {
@@ -568,8 +521,8 @@ window.Pilot = (() => {
         }
       } else if (cur && (cur.added || 0) <= t) { byWord.delete(w); changed = true; }
     }
-    if (changed) writeJSON('sat-wordbook-v1', [...byWord.values()].sort((a, b) => (b.added || 0) - (a.added || 0)));
-    const src = readJSON('sat-word-sources-v1', []);
+    if (changed) writeJSON(KEYS.wordbook, [...byWord.values()].sort((a, b) => (b.added || 0) - (a.added || 0)));
+    const src = readJSON(KEYS.wordSources, []);
     let lchanged = false;
     for (const e of links.values()) {
       if (pending.has(e.word)) continue;
@@ -578,14 +531,14 @@ window.Pilot = (() => {
       if (e.action === 'link' && i < 0) { src.push({ word: e.word, qid: e.question_id, at: t, created: e.source === 'mistakes:created' }); lchanged = true; }
       if (e.action === 'unlink' && i >= 0 && (src[i].at || 0) <= t) { src.splice(i, 1); lchanged = true; }
     }
-    if (lchanged) writeJSON('sat-word-sources-v1', src);
+    if (lchanged) writeJSON(KEYS.wordSources, src);
     if (changed || lchanged) dispatchEvent(new CustomEvent('sat:synced'));
   }
 
   // ---------- 学习设置（考试日期、目标分、学习目标、自己填的成绩）跨设备同步 ----------
   // 本地数据在 sat-dashboard-v1 和 sat-goals-v1；sat-settings-meta-v1 记本地最后修改时间和「待上传」。
   // 和学习偏好（prefs.js）一样：两边以修改时间较新的为准。
-  const SETTINGS_META = 'sat-settings-meta-v1';
+  const SETTINGS_META = KEYS.settingsMeta;
   const settingsUser = () => (enabled && state.user && state.role ? state.user : null);
   function touchSettings() {
     writeJSON(SETTINGS_META, { updatedAt: Date.now(), dirty: true });
@@ -593,8 +546,8 @@ window.Pilot = (() => {
     touchSettings.h = setTimeout(() => pushSettings().catch(() => {}), 800);
   }
   function settingsRow() {
-    const d = readJSON('sat-dashboard-v1', {}) || {};
-    const g = readJSON('sat-goals-v1', null);
+    const d = readJSON(KEYS.dashboard, {}) || {};
+    const g = readJSON(KEYS.goals, null);
     const tg = Number(d.target);
     return {
       exam_date: /^\d{4}-\d{2}-\d{2}$/.test(d.examDate || '') ? d.examDate : null,
@@ -626,13 +579,13 @@ window.Pilot = (() => {
       const rt = Date.parse(row.updated_at);
       if (meta.dirty && (meta.updatedAt || 0) > rt) { await pushSettings(); return 'pushed'; }
       if (!meta.dirty && meta.updatedAt === rt) return 'same';
-      const d = readJSON('sat-dashboard-v1', {}) || {};
+      const d = readJSON(KEYS.dashboard, {}) || {};
       if (row.exam_date) d.examDate = row.exam_date; else delete d.examDate;
       if (row.target_score) d.target = row.target_score; else delete d.target;
       d.scores = Array.isArray(row.scores) ? row.scores : [];
       if (row.hide_onboard) d.hideOnboard = true; else delete d.hideOnboard;
-      writeJSON('sat-dashboard-v1', d);
-      if (row.goals) writeJSON('sat-goals-v1', row.goals); else localStorage.removeItem('sat-goals-v1');
+      writeJSON(KEYS.dashboard, d);
+      if (row.goals) writeJSON(KEYS.goals, row.goals); else localStorage.removeItem(KEYS.goals);
       writeJSON(SETTINGS_META, { updatedAt: rt, dirty: false });
       dispatchEvent(new CustomEvent('sat:synced'));
       return 'pulled';
@@ -647,6 +600,15 @@ window.Pilot = (() => {
     return 'none';
   }
 
+  // ---------- 听本地数据的变化 ----------
+  // 数据层（goals.js、words.js）不知道账号的存在，只发事件；登录的试点学生在这里记进上传队列
+  addEventListener('sat:settings-changed', touchSettings);
+  addEventListener('sat:wordbook', (e) => recordVocab(e.detail));
+
+  // 登录时要先做完的事（prefs.js 用它先同步学习偏好）
+  const loginHooks = [];
+  const onLogin = (fn) => loginHooks.push(fn);
+
   // 登录页登录成功后调用：确认身份、换好本地数据主人、拉回云端记录，再跳转
   async function completeLogin(user) {
     const r = await resolveRole(user);
@@ -654,13 +616,13 @@ window.Pilot = (() => {
     Object.assign(state, { user, role: r.role, pilotId: r.pilotId });
     if (!adoptOwner(user.id)) { await sb.auth.signOut().catch(() => {}); Object.assign(state, { user: null, role: null, pilotId: null }); return { role: null, reason: 'storage' }; }
     // 学习偏好：云端有就用云端的；没有就把这台设备上访客选好的带上去（prefs.js）
-    await window.Prefs?.sync().catch(() => {});
+    for (const fn of loginHooks) await fn().catch(() => {});
     if (syncsRecords()) { backfill(); await flush().catch(() => {}); await pull(true).catch(() => {}); }
     await syncSettings().catch(() => {});
     return r;
   }
 
   boot();
-  return { GUEST, completeLogin, ready, state, recordAttempt, recordReason, recordLanguageEvent, recordMockResult, recordVocab, touchSettings, syncSettings,
+  return { GUEST, completeLogin, onLogin, onLoginPage, status, ready, state, recordAttempt, recordReason, recordLanguageEvent, recordMockResult, recordVocab, touchSettings, syncSettings,
     noteStorageFull, REASONS, flush, pull, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
 })();
