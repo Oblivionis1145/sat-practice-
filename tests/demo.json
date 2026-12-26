@@ -201,24 +201,24 @@
               "skill": "boundaries",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "The researchers, who had spent three summers studying the coral reef______ that rising water temperatures were the main cause of the bleaching they observed.",
+              "passage": "The researchers, who had spent three summers studying the coral ______ that rising water temperatures were the main cause of the bleaching they observed.",
               "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
               "choices": [
                 {
                   "label": "A",
-                  "text": "concluded"
+                  "text": "reef concluded"
                 },
                 {
                   "label": "B",
-                  "text": ", concluded"
+                  "text": "reef, concluded"
                 },
                 {
                   "label": "C",
-                  "text": "; concluded"
+                  "text": "reef; concluded"
                 },
                 {
                   "label": "D",
-                  "text": "concluding"
+                  "text": "reef, concluding"
                 }
               ],
               "answer": "B",

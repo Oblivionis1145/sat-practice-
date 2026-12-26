@@ -56,24 +56,24 @@
       "skill": "boundaries",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "The volunteers planted more than two hundred trees along the riverbank______ by the end of the summer, the first saplings had already grown several inches.",
+      "passage": "The volunteers planted more than two hundred trees along the ______ by the end of the summer, the first saplings had already grown several inches.",
       "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
       "choices": [
         {
           "label": "A",
-          "text": ","
+          "text": "riverbank,"
         },
         {
           "label": "B",
-          "text": ";"
+          "text": "riverbank;"
         },
         {
           "label": "C",
-          "text": ""
+          "text": "riverbank"
         },
         {
           "label": "D",
-          "text": ", which"
+          "text": "riverbank, which"
         }
       ],
       "answer": "B",
@@ -252,7 +252,7 @@
       "skill": "boundaries",
       "difficulty": "hard",
       "type": "multiple_choice",
-      "passage": "The quaking aspen (Populus tremuloides) known as Pando, located in the United States, is one of the oldest known trees in the world, at 14,000 to 80,000 years old. With up to eighty millennia of climate data in its tree ____ single tree like this, claims dendrochronologist Valerie Trouet, can tell the history of the world.",
+      "passage": "The quaking aspen (Populus tremuloides) known as Pando, located in the United States, is one of the oldest known trees in the world, at 14,000 to 80,000 years old. With up to eighty millennia of climate data in its tree ______ single tree like this, claims dendrochronologist Valerie Trouet, can tell the history of the world.",
       "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
       "choices": [
         {
@@ -766,16 +766,17 @@
           "text": "Robin\"—a technique that,"
         }
       ],
-      "answer": "A",
-      "explanation": "主句到 \"Rockin' Robin\" 结束；后面 \"a technique that…creates…and subverts…\" 是对整个做法的同位语，用逗号连接。中间 \"by inserting…framework\" 是插入成分，它前后的逗号已经有了，所以 technique that 后面不再加逗号。",
-      "explanation_en": "The main clause ends at \"Rockin' Robin.\" What follows, \"a technique that…creates…and subverts…,\" is an appositive describing the whole practice, joined with a comma. \"By inserting…framework\" is an interrupting phrase that already has commas around it, so no comma is added after \"technique that.\"",
+      "answer": "D",
+      "explanation": "主句到 \"Rockin' Robin\" 结束，后面 \"a technique that…creates…and subverts…\" 是对整个做法的补充说明，可以用破折号引出。中间的 \"by inserting…framework\" 是插入成分，它后面（framework 之后）已经有逗号，所以前面（that 之后）也要有逗号，前后成对，选 D。A 和 B 的 that 后面都少了这个逗号，而且 B 把补充说明断成了单独一句。C 的分号后面必须是完整的句子，但 \"a technique that…\" 只是名词短语。",
+      "explanation_en": "The main clause ends at \"Rockin' Robin.\" What follows, \"a technique that…creates…and subverts…,\" is an appositive describing the whole practice, and a dash can introduce it. \"By inserting…framework\" is an interrupting phrase that already has a comma after \"framework,\" so it also needs one before it, after \"that.\" Only D has both. A and B leave out the comma after \"that,\" and B also turns the appositive into a separate fragment. C is wrong because a semicolon must be followed by a complete sentence, but \"a technique that…\" is only a noun phrase.",
       "tags": [
         "错题本",
         "语法错题"
       ],
       "source": "third_party",
       "author": "Gary",
-      "status": "draft"
+      "status": "draft",
+      "note": "原题网站给的答案是 A。framework 后面有逗号，that 后面也必须有逗号，所以改成 D。"
     },
     {
       "id": "rw-sec-0014",
@@ -805,8 +806,8 @@
         }
       ],
       "answer": "B",
-      "explanation": "开头 \"Originating during the Cretaceous period\" 的逻辑主语必须是起源于白垩纪的东西，也就是琥珀化石。A 的昆虫学家、C 的发掘工作都不可能起源于白垩纪。D 的节肢动物虽然时代对，但按原题答案选 B（琥珀标本）。",
-      "explanation_en": "The opening phrase \"Originating during the Cretaceous period\" must describe something that comes from the Cretaceous period, which is the amber fossil. An entomologist (A) or an excavation (C) could not originate in the Cretaceous. The arthropods in D fit the time period, but the original answer key gives B (the amber specimen).",
+      "explanation": "开头 \"Originating during the Cretaceous period\" 的逻辑主语必须是起源于白垩纪的东西，也就是琥珀化石。A 的昆虫学家、C 的发掘工作都不可能起源于白垩纪。D 的节肢动物也不对：节肢动物早在白垩纪之前就存在了，在白垩纪只是被树脂困住，并不是那时才起源。",
+      "explanation_en": "The opening phrase \"Originating during the Cretaceous period\" must describe something that comes from the Cretaceous period, which is the amber fossil. An entomologist (A) or an excavation (C) could not originate in the Cretaceous. D does not work either: arthropods existed long before the Cretaceous. They were trapped in resin then, but they did not originate then.",
       "tags": [
         "错题本",
         "语法错题"
@@ -1088,8 +1089,8 @@
       "skill": "words_in_context",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "The following text is from Tobias Smollett's 1753 novel The Adventures of Ferdinand Count Fathom.\nBy these prescriptions, which for some time produced no sensible effect, the embers were, in all probability, kept glowing, and the vital power revived, for, after a considerable pause, respiration was gradually renewed at long intervals, __a languid motion was perceived at the heart__, a few feeble and irregular pulsations were felt at the wrist, the clay-coloured livery of death began to vanish from his face, the circulation acquired new force, and he opened his eyes with a sigh, which proclaimed his return from the shades of death.",
-      "question": "As used in the text, what does the phrase “a languid motion was perceived at the heart” most nearly mean?",
+      "passage": "The following text is from Tobias Smollett's 1753 novel The Adventures of Ferdinand Count Fathom.\nBy these prescriptions, which for some time produced no sensible effect, the embers were, in all probability, kept glowing, and the vital power revived, for, after a considerable pause, respiration was gradually renewed at long intervals, a __languid__ motion was perceived at the heart, a few feeble and irregular pulsations were felt at the wrist, the clay-coloured livery of death began to vanish from his face, the circulation acquired new force, and he opened his eyes with a sigh, which proclaimed his return from the shades of death.",
+      "question": "As used in the text, what does the word “languid” most nearly mean?",
       "choices": [
         {
           "label": "A",
@@ -1317,7 +1318,7 @@
       "skill": "words_in_context",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "______ the source of a malfunction in a complex electrical system can be a painstaking time-consuming process: a repair technician may need to test each individual component one by one until the specific part causing the problematic behavior is identified.",
+      "passage": "______ the source of a malfunction in a complex electrical system can be a painstaking, time-consuming process: a repair technician may need to test each individual component one by one until the specific part causing the problematic behavior is identified.",
       "question": "Which choice completes the text with the most logical and precise word or phrase?",
       "choices": [
         {
@@ -2154,7 +2155,7 @@
       "skill": "inferences",
       "difficulty": "hard",
       "type": "multiple_choice",
-      "passage": "The subscription economy has rapidly expanded to include a wide range of products—from books to cloud storage—in part because consumers appreciate the convenience of automatic payments. But as a study by Ben Klopack and team shows, consumers are typically inattentive to automatic payments and remain subscribed to services long after their value has worn off. The study also found that subscribers were much more likely to discontinue a service when they had to make an active renewal decision (for example, when they need to update payment information to remain subscribed) than at other times. The researchers therefore concluded that a regulation requiring all subscribers to complete payments manually would likely ______.",
+      "passage": "The subscription economy has rapidly expanded to include a wide range of products—from books to cloud storage—in part because consumers appreciate the convenience of automatic payments. But as a study by Ben Klopack and team shows, consumers are typically inattentive to automatic payments and remain subscribed to services long after their value has worn off. The study also found that subscribers were much more likely to discontinue a service when they had to make an active renewal decision (for example, when they need to update payment information to remain subscribed) than at other times. The researchers therefore concluded that a regulation requiring all subscribers to complete payments manually would likely ______",
       "question": "Which choice most logically completes the text?",
       "choices": [
         {
@@ -2171,7 +2172,7 @@
         },
         {
           "label": "D",
-          "text": "result in reduced average subscription durations, but the overall experience of the longest-subscribing consumers would improve"
+          "text": "result in reduced average subscription durations, but the overall experience of the longest-subscribing consumers would improve."
         }
       ],
       "answer": "C",
@@ -2754,7 +2755,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/prac-mice.png"
+      "figure": "img/practice/prac-mice.png",
+      "figure_alt": "Line graph titled Number of Infrared Beam Breaks by Mice Treated with CNO or Saline, by Sex, from 4 minutes before treatment to 150 minutes after. Females with CNO rise from about 500 to a peak of about 1,400 at 38 minutes, then fall to about 350. Males with CNO stay near 450 to 600 until about 108 minutes, then fall to about 200. Females with saline and males with saline both fall below about 150 at 52 minutes and stay below about 500 afterward."
     },
     {
       "id": "rw-ei-0008",
@@ -2763,7 +2765,7 @@
       "skill": "rhetorical_synthesis",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "While researching a topic, a student has taken the following notes:\n• Uzbek is a language in the Turkic language family.\n• In Uzbek, a noun takes a different form when that noun functions as a location in a sentence.\n• The Uzbek noun xona (room) is combined with the locative suffix -da to become the locative noun xonada (in the room).\n• Danish is a language in the Germanic language family.\n• In Danish, nouns do not change form to indicate location.\n• In Danish, nouns used as a location must be indicated by prepositions such as i (in) or pa (on).",
+      "passage": "While researching a topic, a student has taken the following notes:\n• Uzbek is a language in the Turkic language family.\n• In Uzbek, a noun takes a different form when that noun functions as a location in a sentence.\n• The Uzbek noun xona (room) is combined with the locative suffix -da to become the locative noun xonada (in the room).\n• Danish is a language in the Germanic language family.\n• In Danish, nouns do not change form to indicate location.\n• In Danish, nouns used as a location must be indicated by prepositions such as i (in) or på (on).",
       "question": "The student wants to emphasize a difference between Uzbek and Danish nouns. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
       "choices": [
         {
@@ -2818,7 +2820,7 @@
         },
         {
           "label": "D",
-          "text": "Although the number of leaf pairs showing same- side orientation is fairly high in the July grape, it is much lower in both the summer grape and Amur grape."
+          "text": "Although the number of leaf pairs showing same-side orientation is fairly high in the July grape, it is much lower in both the summer grape and Amur grape."
         }
       ],
       "answer": "B",
@@ -2831,7 +2833,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/prac-grape.png"
+      "figure": "img/practice/prac-grape.png",
+      "figure_alt": "Bar graph titled Orientation of Leaf Pairs in Grapevines, showing number of pairs. Opposite side: July grape 200, Amur grape 150, summer grape about 70. Same side: July grape 100, Amur grape about 60, summer grape about 25."
     },
     {
       "id": "rw-ii-0023",
@@ -3061,7 +3064,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-sys-graph.png"
+      "figure": "img/practice/p-sys-graph.png",
+      "figure_alt": "Graph of two lines in the xy-plane. One is the horizontal line y = 2. The other slopes down through (−4, 5), (0, 4), and (8, 2). The lines intersect at (8, 2)."
     },
     {
       "id": "m-adv-0001",
@@ -3286,8 +3290,8 @@
         "50.5",
         "101/2"
       ],
-      "explanation": "r、s 和 q 围成一个三角形。b 的补角 \\(180 - 122 = 58^\\circ\\) 是三角形在 r 与 q 交点处的内角；顶角 a 与三角形顶角是对顶角，也是 \\(43^\\circ\\)。所以三角形在 s 与 q 交点处的内角是 \\(180 - 43 - 58 = 79^\\circ\\)。q ∥ t，s 与 t 相交处的同位角也是 \\(79^\\circ\\)，它和两个 \\(w^\\circ\\) 组成平角：\\(2w + 79 = 180\\)，\\(w = 50.5\\)。",
-      "explanation_en": "Lines \\(r\\), \\(s\\) and \\(q\\) form a triangle. Its angle where \\(r\\) meets \\(q\\) is \\(180 - 122 = 58^\\circ\\), and its top angle equals \\(a = 43^\\circ\\) (vertical angles). So its angle where \\(s\\) meets \\(q\\) is \\(180 - 43 - 58 = 79^\\circ\\). Because \\(q \\parallel t\\), the corresponding angle where \\(s\\) meets \\(t\\) is also \\(79^\\circ\\), and with the two angles \\(w^\\circ\\) it forms a straight angle: \\(2w + 79 = 180\\), so \\(w = 50.5\\).",
+      "explanation": "r、s 和 q 围成一个三角形。b 的补角 \\(180 - 122 = 58^\\circ\\) 是三角形在 s 与 q 交点处的内角；顶角 a 与三角形顶角是对顶角，也是 \\(43^\\circ\\)。所以三角形在 r 与 q 交点处的内角是 \\(180 - 43 - 58 = 79^\\circ\\)。q ∥ t，r 与 t 相交处的同位角也是 \\(79^\\circ\\)，它和两个 \\(w^\\circ\\) 组成平角：\\(2w + 79 = 180\\)，\\(w = 50.5\\)。",
+      "explanation_en": "Lines \\(r\\), \\(s\\) and \\(q\\) form a triangle. Its angle where \\(s\\) meets \\(q\\) is \\(180 - 122 = 58^\\circ\\), and its top angle equals \\(a = 43^\\circ\\) (vertical angles). So its angle where \\(r\\) meets \\(q\\) is \\(180 - 43 - 58 = 79^\\circ\\). Because \\(q \\parallel t\\), the corresponding angle where \\(r\\) meets \\(t\\) is also \\(79^\\circ\\), and with the two angles \\(w^\\circ\\) it forms a straight angle: \\(2w + 79 = 180\\), so \\(w = 50.5\\).",
       "tags": [
         "数学样题",
         "lightentest"
@@ -3295,7 +3299,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-parallel.png"
+      "figure": "img/practice/p-parallel.png",
+      "figure_alt": "Parallel horizontal lines q (top) and t (bottom) are crossed by lines r and s, which intersect above q. The angle above that intersection, between r and s, is a°. The angle above q and to the left of s is b°. Below t, where r meets t, a segment splits the angle between t and r into two angles of w° each. Note: Figure not drawn to scale."
     },
     {
       "id": "m-geo-0003",
@@ -3486,7 +3491,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-circle.png"
+      "figure": "img/practice/p-circle.png",
+      "figure_alt": "Circle with center O and diameters PR and QS. Going clockwise from the upper left, the points on the circle are S, R, Q, and P."
     },
     {
       "id": "m-adv-0005",
@@ -3807,7 +3813,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-k-table.png"
+      "figure": "img/practice/p-k-table.png",
+      "figure_alt": "Table of x and y values: x = k, y = 13; x = k + 7, y = −15."
     },
     {
       "id": "m-alg-0014",
@@ -3910,7 +3917,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-age-table.png"
+      "figure": "img/practice/p-age-table.png",
+      "figure_alt": "Table of participants by age (0–9 years, 10–19 years, 20+ years, total). Group A: 7, 14, 9, 30. Group B: 6, 4, 20, 30. Group C: 17, 12, 1, 30. Total: 30, 30, 30, 90."
     },
     {
       "id": "m-adv-0009",
@@ -4004,7 +4012,7 @@
       ],
       "answer": "B",
       "explanation": "样本里 Cruz 领先 \\(483 - 320 = 163\\) 票。实际投票人数是样本的 \\(6{,}424 \\div 803 = 8\\) 倍，所以预计领先 \\(163 \\times 8 = 1{,}304\\) 票。A 是样本里的差距；C 是 Cruz 的预计票数。",
-      "explanation_en": "In the poll, Cruz leads by \\(483 - 320 = 163\\). The election has \\(6{,}424 \\div 803 = 8\\) times as many voters, so the expected margin is \\(163 \\times 8 = 1{,}304\\). Choice A is the margin in the sample; C is Cruz\\'s expected vote total.",
+      "explanation_en": "In the poll, Cruz leads by \\(483 - 320 = 163\\). The election has \\(6{,}424 \\div 803 = 8\\) times as many voters, so the expected margin is \\(163 \\times 8 = 1{,}304\\). Choice A is the margin in the sample; C is Cruz's expected vote total.",
       "tags": [
         "数学样题",
         "lightentest"
@@ -4012,7 +4020,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-poll.png"
+      "figure": "img/practice/p-poll.png",
+      "figure_alt": "Table titled Poll Results. Angel Cruz: 483 votes. Terry Smith: 320 votes."
     },
     {
       "id": "m-adv-0011",
@@ -4137,7 +4146,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-rational.png"
+      "figure": "img/practice/p-rational.png",
+      "figure_alt": "Partial graph of y = f(x) for x from −10 to about −4.6. The curve falls from left to right through (−10, −1), (−7, −2), (−6, −3), and (−5, −6), dropping steeply as x approaches −4."
     },
     {
       "id": "m-psda-0006",
@@ -4162,7 +4172,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-bird.png"
+      "figure": "img/practice/p-bird.png",
+      "figure_alt": "Scatterplot of length of time in hours versus days after January 11. Points: (1, 14), (2, 6), (3, 10), (4, 15), (5, about 14.2), (6, 7), (7, 11), (8, 14), (9, 13.5), (10, about 13.2)."
     },
     {
       "id": "m-psda-0007",
@@ -4201,7 +4212,8 @@
       "source": "third_party",
       "author": "Gary",
       "status": "draft",
-      "figure": "img/practice/p-trivia.png"
+      "figure": "img/practice/p-trivia.png",
+      "figure_alt": "Table of teams by hours practiced and points per round (6 to 13 points, 14 or more points, total). 3 to 5 hours: 6, 4, 10. More than 5 hours: 4, 26, 30. Total: 10, 30, 40."
     },
     {
       "id": "m-adv-0015",
@@ -4287,7 +4299,7 @@
       "difficulty": "easy",
       "type": "student_produced_response",
       "passage": "",
-      "question": "The length of a rectangle\\'s diagonal is \\(3\\sqrt{17}\\), and the length of the rectangle\\'s shorter side is 3. What is the length of the rectangle\\'s longer side?",
+      "question": "The length of a rectangle's diagonal is \\(3\\sqrt{17}\\), and the length of the rectangle's shorter side is 3. What is the length of the rectangle's longer side?",
       "answer": "12",
       "acceptable_answers": [
         "12"
@@ -4974,7 +4986,7 @@
       "skill": "form_structure_sense",
       "difficulty": "medium",
       "type": "multiple_choice",
-      "passage": "Set in the Ottoman Empire in the 1500s, Orhan Pamuk’s 1998 novel My Name Is Red shifts between the perspectives of no fewer than twenty-one different first person narrators. Each one—including the color red; artists nicknamed Black, Butterfly, and Stork; and drawings of animals and objects—______ to the novel’s complex portrayal of the nature of art.",
+      "passage": "Set in the Ottoman Empire in the 1500s, Orhan Pamuk’s 1998 novel My Name Is Red shifts between the perspectives of no fewer than twenty-one different first-person narrators. Each one—including the color red; artists nicknamed Black, Butterfly, and Stork; and drawings of animals and objects—______ to the novel’s complex portrayal of the nature of art.",
       "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
       "choices": [
         {

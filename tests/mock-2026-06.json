@@ -191,13 +191,13 @@
                 },
                 {
                   "label": "D",
-                  "text": "（原截图里这个选项没有显示）"
+                  "text": "It lists the specific problems that Anderson’s and Cochrane’s inventions were designed to solve."
                 }
               ],
               "answer": "B",
               "explanation": "划线部分紧跟 \"both inventors exemplified important traits that continue to drive innovation\"，列出的是两位发明家共有、并且仍在推动创新的品质，选 B。A 说的是发明的影响，对应前两句；C 的\"研究中经常提到\"原文没说。",
               "explanation_en": "The underlined list follows \"both inventors exemplified important traits that continue to drive innovation,\" so it lists qualities the two inventors shared and that inventors still rely on. A describes the inventions' effects, which the first sentences cover; C's \"studies of modern inventors\" is never mentioned.",
-              "note": "原截图里 D 选项被截掉了，没有显示。",
+              "note": "原截图里 D 选项没有显示，这个错误选项是后来补写的。",
               "tags": [
                 "2026/6月",
                 "模考AI",
@@ -370,7 +370,7 @@
               "skill": "central_ideas",
               "difficulty": "easy",
               "type": "multiple_choice",
-              "passage": "The following text is adapted from Beatrix Potter’s 1913 story Winter at Pine Hollow.\n\nThe Mole has just been found by a companion after wandering in the forest. Snow is beginning to fall. The Mole looked at the wood that had seemed so frightening to him and saw it in a very different way. Holes, dips, puddles, traps, and other dangers to a traveler were quickly disappearing, and a bright blanket was spreading everywhere, looking too delicate for heavy feet to step on.",
+              "passage": "The following text is adapted from Beatrix Potter’s 1913 story Winter at Pine Hollow. The Mole has just been found by a companion after wandering in the forest. Snow is beginning to fall.\n\nThe Mole looked at the wood that had seemed so frightening to him and saw it in a very different way. Holes, dips, puddles, traps, and other dangers to a traveler were quickly disappearing, and a bright blanket was spreading everywhere, looking too delicate for heavy feet to step on.",
               "question": "Which choice most accurately expresses the main idea of the text?",
               "choices": [
                 {
@@ -840,7 +840,7 @@
               "skill": "transitions",
               "difficulty": "medium",
               "type": "multiple_choice",
-              "passage": "While most animals prefer the safety of nighttime migration, many poisonous amphibians—a category that includes the red-bellied newt and the fire salamander— safely engage in migratory behavior during the day. ______ with the sun in the sky, the amphibians’ striking color patterns deter visually oriented daytime predators by serving as a warning of toxicity.",
+              "passage": "While most animals prefer the safety of nighttime migration, many poisonous amphibians—a category that includes the red-bellied newt and the fire salamander—safely engage in migratory behavior during the day. ______ with the sun in the sky, the amphibians’ striking color patterns deter visually oriented daytime predators by serving as a warning of toxicity.",
               "question": "Which choice completes the text with the most logical transition?",
               "choices": [
                 {
@@ -1252,13 +1252,13 @@
                 },
                 {
                   "label": "D",
-                  "text": "（原截图里这个选项没有显示）"
+                  "text": "Inhales"
                 }
               ],
               "answer": "A",
               "explanation": "丈夫的名字把勇气、生命力和胆量\"带给\"称他为首领的部落，breathes 在这里是\"传递、赋予\"，选 Imparts。",
               "explanation_en": "The husband's name gives bravery, life and courage to the tribe that calls him chief. Here \"breathes\" means gives or passes on: imparts.",
-              "note": "原截图里 D 选项被截掉了，没有显示。",
+              "note": "原截图里 D 选项没有显示，这个错误选项是后来补写的。",
               "tags": [
                 "2026/6月",
                 "模考AI",
@@ -2315,13 +2315,13 @@
                 },
                 {
                   "label": "D",
-                  "text": "（原截图里这个选项没有显示）"
+                  "text": "Inhales"
                 }
               ],
               "answer": "A",
               "explanation": "丈夫的名字把勇气、生命力和胆量\"带给\"称他为首领的部落，breathes 在这里是\"传递、赋予\"，选 Imparts。",
               "explanation_en": "The husband's name gives bravery, life and courage to the tribe that calls him chief. Here \"breathes\" means gives or passes on: imparts.",
-              "note": "原截图里 D 选项被截掉了，没有显示。",
+              "note": "原截图里 D 选项没有显示，这个错误选项是后来补写的。",
               "tags": [
                 "2026/6月",
                 "模考AI",
@@ -3437,13 +3437,13 @@
                 },
                 {
                   "label": "D",
-                  "text": "（原截图里这个选项没有显示）"
+                  "text": "\\(p^{\\frac{4}{17}}\\)"
                 }
               ],
               "answer": "B",
               "explanation": "\\(\\sqrt[4]{p^{17}}=p^{\\frac{17}{4}}\\)，再取 \\(-1\\) 次方：\\(p^{-\\frac{17}{4}}=\\dfrac{1}{p^{\\frac{17}{4}}}\\)。",
               "explanation_en": "\\(\\sqrt[4]{p^{17}}=p^{\\frac{17}{4}}\\). Raising to the \\(-1\\) power gives \\(p^{-\\frac{17}{4}}=\\dfrac{1}{p^{\\frac{17}{4}}}\\).",
-              "note": "原截图里 D 选项的公式没有加载出来。",
+              "note": "原截图里 D 选项没有显示，这个错误选项是后来补写的。",
               "tags": [
                 "2026/6月",
                 "模考AI",
@@ -3555,13 +3555,13 @@
                 },
                 {
                   "label": "D",
-                  "text": "（原截图里这个选项没有显示）"
+                  "text": "\\(v=\\dfrac{w-t}{t}-95\\)"
                 }
               ],
               "answer": "A",
               "explanation": "两边除以 \\(t\\)：\\(v-95+1=\\dfrac{w}{t}\\)，即 \\(v-94=\\dfrac{w}{t}\\)，所以 \\(v=\\dfrac{w}{t}+94\\)。",
               "explanation_en": "Divide both sides by \\(t\\): \\(v-95+1=\\dfrac{w}{t}\\), so \\(v-94=\\dfrac{w}{t}\\) and \\(v=\\dfrac{w}{t}+94\\).",
-              "note": "原截图里 D 选项被截掉了，没有显示。",
+              "note": "原截图里 D 选项没有显示，这个错误选项是后来补写的。",
               "tags": [
                 "2026/6月",
                 "模考AI",
@@ -4246,7 +4246,7 @@
               "choices": [
                 {
                   "label": "A",
-                  "text": "（原截图里这个选项没有显示）"
+                  "text": "\\(-\\dfrac{7}{11}\\)"
                 },
                 {
                   "label": "B",
@@ -4264,7 +4264,7 @@
               "answer": "D",
               "explanation": "\\(p\\) 的斜率是 \\(\\frac75\\)，垂直线 \\(r\\) 的斜率是 \\(-\\frac57\\)。\\(ax+by=1\\) 的斜率是 \\(-\\frac{a}{b}\\)，所以 \\(a=\\frac{5}{7}b\\)。代入点 \\((12,7)\\)：\\(12\\cdot\\frac57b+7b=\\frac{109}{7}b=1\\)，\\(b=\\frac{7}{109}\\)。",
               "explanation_en": "Line \\(p\\) has slope \\(\\frac75\\), so \\(r\\) has slope \\(-\\frac57\\). The slope of \\(ax+by=1\\) is \\(-\\frac{a}{b}\\), so \\(a=\\frac57b\\). Plug in \\((12,7)\\): \\(\\frac{60}{7}b+7b=\\frac{109}{7}b=1\\), so \\(b=\\frac{7}{109}\\).",
-              "note": "原截图里 A 选项的公式没有加载出来。",
+              "note": "原截图里 A 选项没有显示，这个错误选项是后来补写的。",
               "tags": [
                 "2026/6月",
                 "模考AI",
@@ -5031,7 +5031,7 @@
               "choices": [
                 {
                   "label": "A",
-                  "text": "（原截图里这个选项没有显示）"
+                  "text": "\\(-\\dfrac{7}{11}\\)"
                 },
                 {
                   "label": "B",
@@ -5049,7 +5049,7 @@
               "answer": "D",
               "explanation": "\\(p\\) 的斜率是 \\(\\frac75\\)，垂直线 \\(r\\) 的斜率是 \\(-\\frac57\\)。\\(ax+by=1\\) 的斜率是 \\(-\\frac{a}{b}\\)，所以 \\(a=\\frac{5}{7}b\\)。代入点 \\((12,7)\\)：\\(12\\cdot\\frac57b+7b=\\frac{109}{7}b=1\\)，\\(b=\\frac{7}{109}\\)。",
               "explanation_en": "Line \\(p\\) has slope \\(\\frac75\\), so \\(r\\) has slope \\(-\\frac57\\). The slope of \\(ax+by=1\\) is \\(-\\frac{a}{b}\\), so \\(a=\\frac57b\\). Plug in \\((12,7)\\): \\(\\frac{60}{7}b+7b=\\frac{109}{7}b=1\\), so \\(b=\\frac{7}{109}\\).",
-              "note": "原截图里 A 选项的公式没有加载出来。",
+              "note": "原截图里 A 选项没有显示，这个错误选项是后来补写的。",
               "tags": [
                 "2026/6月",
                 "模考AI",
