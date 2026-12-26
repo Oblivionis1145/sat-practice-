@@ -1,0 +1,34 @@
+# 防止 Supabase 免费版因为没人用而自动暂停（暂停后登录和同步都用不了）。
+# 官方说明：过去 7 天里每天有几次数据库请求才算在用，每周一次不够，所以每天跑两次，每次读几次。
+# https://supabase.com/docs/guides/platform/free-project-pausing
+# 只读公开的单词表和已发布的模考，用网站本来就公开的 key，不读学生数据，也不写任何东西。
+# 失败时 GitHub 会显示红叉并发邮件，多半说明数据库已经暂停，要去 Supabase 后台点 Resume project。
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: '17 3,15 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/keep-database-awake.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read public tables
+        run: |
+          config=js/config/supabase-config.js
+          url=$(grep -oE "https://[a-z0-9]+\.supabase\.co" "$config" | head -1)
+          key=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" "$config" | head -1)
+          [ -n "$url" ] && [ -n "$key" ] || { echo "::error::$config 里找不到 Supabase 地址或 publishable key"; exit 1; }
+          for path in "vocab_words?select=word&limit=1" "mock_tests?select=id&limit=1" "vocab_words?select=updated_at&limit=1"; do
+            curl --fail --silent --show-error --max-time 30 --retry 4 --retry-delay 20 --retry-all-errors \
+              -H "apikey: $key" "$url/rest/v1/$path" -o /dev/null -w "%{http_code} $path\n" \
+              || { echo "::error::数据库没有响应，请到 Supabase 后台看项目是不是暂停了"; exit 1; }
+          done
