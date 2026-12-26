@@ -6,22 +6,28 @@
 <title>KnowPath SAT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Roboto:wght@400;500;700&display=swap">
-<script src="theme.js?v=20261215c"></script>
+<script src="js/core/store.js?v=20261226"></script>
+<script src="js/core/theme.js?v=20261226"></script>
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css?v=20261216w">
 <link rel="stylesheet" href="ui.css?v=20261215c">
-<script src="i18n-en.js?v=20261216w"></script>
-<script src="i18n.js?v=20261215c"></script>
-<script src="ui.js?v=20261215c"></script>
-<script src="nav.js?v=20261215c"></script>
-<script src="tour.js?v=20261215c" defer></script>
+<script src="js/core/i18n-en.js?v=20261226"></script>
+<script src="js/core/i18n.js?v=20261226"></script>
+<script src="js/core/kit.js?v=20261226"></script>
+<script src="js/ui/ui.js?v=20261226"></script>
+<script src="js/ui/nav.js?v=20261226"></script>
+<script src="js/ui/tour.js?v=20261226" defer></script>
 <script src="vendor/supabase.js?v=20261215c"></script>
-<script src="supabase-config.js?v=20261215c"></script>
-<script src="pilot.js?v=20261219"></script>
-<script src="prefs.js?v=20261215c"></script>
-<script src="stats.js?v=20261215c"></script>
+<script src="js/config/supabase-config.js?v=20261226"></script>
+<script src="js/data/catalog.js?v=20261226"></script>
+<script src="js/data/attempts.js?v=20261226"></script>
+<script src="js/data/scoring.js?v=20261226"></script>
+<script src="js/services/pilot.js?v=20261226"></script>
+<script src="js/services/prefs.js?v=20261226"></script>
+<script src="js/ui/account-status.js?v=20261226"></script>
+<script src="js/ui/prefs-ui.js?v=20261226"></script>
 </head>
 <body>
 <header class="top">
@@ -151,102 +157,9 @@
   <p>本站与 College Board 无关。SAT 是 College Board 的注册商标。</p>
 </footer>
 
-<script src="goals.js?v=20261215c"></script>
-<script src="skills.js?v=20261215c"></script>
-<script>
-{
-  const $ = (id) => document.getElementById(id);
-  const t = (s, v) => I18N.t(s, v);
-  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const en = I18N.lang() === 'en';
-
-  // 「为什么错」那句跟着界面语言
-  if (en) $('why-text').textContent = '“Although … modest in size” signals a contrast, so the second half must mean the opposite of small. Cramped doesn’t fit.';
-
-  // 做过题的人：首屏换成居中的「欢迎回来」、三个数字和今日目标，故事照常在下面。
-  // 数字来自 stats.js（空白作答不算、首次正确率、待复习看最近一次作答），和看板、错题本是同一个口径。
-  const HERO = { title: $('hero-title').innerHTML, main: [$('cta-main').textContent, $('cta-main').getAttribute('href')], second: [$('cta-second').textContent, $('cta-second').getAttribute('href')] };
-  function renderHome() {
-    const S = Stats.summary();
-    const on = S.answered > 0;
-    document.body.classList.toggle('returning', on);
-    $('hero-sub').hidden = $('hero-tag').hidden = $('hero-note').hidden = on;
-    $('hero-stats').hidden = !on;
-    $('today').hidden = true;
-    if (!on) {
-      $('hero-title').innerHTML = HERO.title;
-      [$('cta-main').textContent] = HERO.main; $('cta-main').href = HERO.main[1];
-      [$('cta-second').textContent] = HERO.second; $('cta-second').href = HERO.second[1];
-      return;
-    }
-    const acc = S.firstTry.pct;
-    $('hero-title').textContent = t('欢迎回来');
-    $('hero-stats').innerHTML = [
-      [S.answered, t('已做题数')], [acc == null ? '—' : acc + '%', t('首次正确率')], [S.toReview, t('待复习错题')],
-    ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
-    if (acc == null) $('hero-stats').title = t('做够 {m} 道题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n });
-    else $('hero-stats').removeAttribute('title');
-    $('cta-main').textContent = t('继续练习');
-    $('cta-main').href = 'practice.html';
-    if (S.toReview) { $('cta-second').textContent = t('重做 {n} 道错题', { n: S.toReview }); $('cta-second').href = 'practice.html#wrong'; }
-    else { $('cta-second').textContent = t('做一套模考'); $('cta-second').href = 'mock.html'; }
-
-    const daily = Goals.config().daily;
-    if (daily.length) {
-      const rows = daily.map((g) => {
-        const info = Goals.info(g), n = Goals.today(g.id), pct = Math.min(100, Math.round((n / g.target) * 100));
-        return { done: n >= g.target, html: `<div class="trow${n >= g.target ? ' done' : ''}"><span>${esc(t(info.name))}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="gnum">${Math.round(n)}/${g.target}</span></div>` };
-      });
-      const done = rows.filter((r) => r.done).length;
-      const card = $('today');
-      card.hidden = false;
-      card.innerHTML = `<div class="today-head"><span>${esc(t('今日目标'))}</span><span class="muted">${esc(t('完成 {d}/{n}', { d: done, n: rows.length }))}</span></div>`
-        + rows.map((r) => r.html).join('')
-        + `<span class="today-more">${esc(t('调整目标'))} →</span>`;
-    }
-  }
-  renderHome();
-  // 试点账号在新设备上：云端记录拉回来以后重画（不用刷新页面）
-  addEventListener('sat:synced', renderHome);
-
-  // 真实界面：三张截图用分段标签切换（左右方向键也能切）
-  const SHOTS = {
-    practice: { src: en ? 'img/home/practice-en.webp' : 'img/home/practice-zh.webp', alt: '练习页：做错一道阅读题后显示的中文解析，可以切换英文解析，还可以再做一道同类题。' },
-    mock: { src: 'img/home/mock.webp', alt: '模考页：和 Bluebook 一样的计时、标记和题目导航。' },
-    vocab: { src: en ? 'img/home/vocab-en.webp' : 'img/home/vocab-zh.webp', alt: '单词页：查单词，加入自己的单词本。' },
-  };
-  const tabs = [...document.querySelectorAll('.st-tabs [role=tab]')];
-  const show = (b) => {
-    tabs.forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-    const s = SHOTS[b.dataset.shot];
-    $('shot-img').src = s.src; $('shot-img').alt = t(s.alt);
-    $('shot').setAttribute('aria-labelledby', b.id);
-  };
-  tabs.forEach((b) => b.addEventListener('click', () => show(b)));
-  document.querySelector('.st-tabs').addEventListener('keydown', (e) => {
-    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
-    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
-    e.preventDefault(); const b = tabs[(i + d + tabs.length) % tabs.length]; show(b); b.focus();
-  });
-  show(tabs[0]);
-
-  // 滚动显现：每块第一次进入视野时淡入并上移 12px，只播一次；不劫持滚动；系统要求减少动效时直接显示
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const els = [...document.querySelectorAll('.rv-story')];
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        io.unobserve(e.target);
-        const sibs = [...e.target.parentElement.children].filter((x) => x.classList.contains('rv-story'));
-        e.target.style.setProperty('--st-d', `${Math.min(sibs.indexOf(e.target), 5) * 70}ms`);
-        e.target.classList.add('st-in');
-      }
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
-    document.documentElement.classList.add('st-anim');
-    els.forEach((el) => io.observe(el));
-  }
-}
-</script>
+<script src="js/data/goals.js?v=20261226"></script>
+<script src="js/data/skills.js?v=20261226"></script>
+<script src="js/data/stats.js?v=20261226"></script>
+<script src="js/pages/home.js?v=20261226"></script>
 </body>
 </html>

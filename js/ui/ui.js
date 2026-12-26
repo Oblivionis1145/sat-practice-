@@ -7,7 +7,7 @@
 //   UI.modal    居中对话框，只在必须专心做决定时用（退出没做完的模考、核对识别出来的 PDF 文字）。
 // 所有文字由调用方先翻译好再传进来；按钮的默认文字（取消、确定、关闭、撤销）这里自己翻译。
 window.UI = (() => {
-  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
+  const { t } = Kit;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let seq = 0;
   const uid = (p) => `ui-${p}-${++seq}`;
@@ -496,8 +496,8 @@ window.UI = (() => {
 
   // 第一次用到某个控件时的小提示（每个提示每个账号只出现一次，记在 sat-tips-v1，换人登录时跟着 pilot.js 一起收起）。
   // UI.hint(target, { key, text }) → 关掉后 resolve。已经看过、或目标不在页面上时直接 resolve(false)
-  const TIPS_KEY = 'sat-tips-v1';
-  const seenTips = () => { try { return JSON.parse(localStorage.getItem(TIPS_KEY)) || {}; } catch { return {}; } };
+  const TIPS_KEY = Store.KEYS.tips;
+  const seenTips = () => Store.read(TIPS_KEY, {}) || {};
   function hint(target, { key, text, title = '' } = {}) {
     return new Promise((resolve) => {
       if (!target || !visible(target) || seenTips()[key] || document.querySelector('.ui-hint, .tour-layer')) { resolve(false); return; }
@@ -515,7 +515,7 @@ window.UI = (() => {
       requestAnimationFrame(() => { place(pop, target, 10); pop.classList.add('on'); });
       const close = () => {
         const s = seenTips(); s[key] = Date.now();
-        try { localStorage.setItem(TIPS_KEY, JSON.stringify(s)); } catch { /* 存不下就下次再提示 */ }
+        Store.write(TIPS_KEY, s); // 存不下就下次再提示
         removeEventListener('resize', move); document.removeEventListener('keydown', esc, true);
         pop.remove(); resolve(true);
       };
@@ -538,36 +538,6 @@ window.UI = (() => {
     first?.focus();
     return !first;
   }
-
-  // ---------------- 联网状态 ----------------
-  // 断网时页面顶部常驻提示；恢复后收起。做题记录本来就先存在本机，所以说清楚「没丢」
-  ready(() => {
-    const ALERT = 'offline';
-    const signedIn = () => !!window.Pilot?.state?.role;
-    const update = () => {
-      if (navigator.onLine) { clearAlert(ALERT); return; }
-      alert(signedIn()
-        ? t('网络已断开。做题记录会先保存在这台设备上，联网后自动上传。')
-        : t('网络已断开。做题记录会保存在这台设备上；查词和扫描版 PDF 识别需要联网。'), { tone: 'warning', id: ALERT, closable: true });
-    };
-    addEventListener('online', update);
-    addEventListener('offline', update);
-    update();
-
-    // 试点账号的上传结果（pilot.js 在服务器确认后发 pilot:sync）
-    const SYNC = 'sync-failed';
-    let fails = 0;
-    addEventListener('pilot:sync', (e) => {
-      const { uploaded, backlog, failed, pending } = e.detail || {};
-      if (failed && navigator.onLine) {
-        // 连续三次都传不上去才提示，偶尔一次网络抖动不打扰
-        if (++fails >= 3) alert(t('有 {n} 条学习记录还没上传。它们保存在这台设备上，网站会自动重试。', { n: pending }), { tone: 'error', id: SYNC });
-        return;
-      }
-      if (uploaded || !pending) { fails = 0; clearAlert(SYNC); }
-      if (backlog) toast(t('已上传 {n} 条离线时保存的学习记录。', { n: backlog }));
-    });
-  });
 
   return { tip, toast, undo, alert, clearAlert, confirm, modal, field, validate, segment, autocomplete, dropzone, hint, fieldOf: (input) => fields.get(input) };
 })();

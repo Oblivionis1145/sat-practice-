@@ -2,6 +2,8 @@
 
 纯前端网站，没有服务器，也没有数据库。
 
+脚本都在 `js/` 文件夹，分成 `config`、`core`、`data`、`services`、`ui`、`pages` 六个子文件夹，下面只写文件名。每个文件在哪一层、谁可以用谁，见 [ARCHITECTURE.md](ARCHITECTURE.md)；改完代码运行 `node dev-tests/arch/check-layers.js` 检查。
+
 - `index.html`：首页（导航）
 - `section.html`：练习页，阅读和写作、数学两个科目在同一页，网址后加 `#reading-writing` 或 `#math` 跳到对应位置
 - `mock.html`、`mock.js`、`mock.css`：模考（规则见下面「模考格式」）
@@ -65,7 +67,7 @@
 - 估分：这一科的能力分（Rasch 模型，和看板一样）换算成 200 + 6 × 能力分，取整到 10 分，误差大约 ±40。成绩里 `total` 是 null；两科都做过时，看板用各自最近一次合成一个预测总分
 - 题目要原创或有授权，不能用真题，也不能改编真题
 
-看板的题型占比（`dashboard.js` 里 `DOMAINS` 的 `w` 和 `qs`）来自 College Board 公布的考试结构。建议和每周计划按「离目标的差距 × 占比」排先练哪个题型，技能详情里会标出「先练第 1/2/3」。
+看板的题型占比（`catalog.js` 里 `DOMAINS` 的 `w` 和 `qs`）来自 College Board 公布的考试结构。建议和每周计划按「离目标的差距 × 占比」排先练哪个题型，技能详情里会标出「先练第 1/2/3」。
 
 ## 管理员后台（Supabase）
 

@@ -7,14 +7,15 @@
 // - 手机（窄屏）：打开顶栏抽屉，说明卡片放在屏幕底部，不挡住圈出的入口。
 // 放在有顶栏导航的页面（首页、看板、练习选择、错题本、目标、单词、学习表现、设置），在 nav.js、ui.js 之后加载。
 window.Tour = (() => {
-  const KEY = 'sat-tour-v1';
+  const { KEYS } = Store;
+  const KEY = KEYS.tour;
   const VERSION = 1;
-  const t = (s, v) => (window.I18N ? I18N.t(s, v) : s);
+  const { t } = Kit;
   // 和 nav.js 的抽屉断点一致：抽屉布局时先打开抽屉再圈入口
   const MOBILE = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px)');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  const mark = (status) => { try { localStorage.setItem(KEY, JSON.stringify({ version: VERSION, status, at: new Date().toISOString() })); } catch { /* 存不下就下次再问 */ } };
+  const read = () => Store.read(KEY, null);
+  const mark = (status) => Store.write(KEY, { version: VERSION, status, at: new Date().toISOString() }); // 存不下就下次再问
   const seen = () => (read()?.version || 0) >= VERSION;
 
   const STEPS = [
@@ -167,17 +168,13 @@ window.Tour = (() => {
     document.documentElement.classList.remove('tour-on');
     setTimeout(() => layer.remove(), reduced() ? 0 : 200);
     if (before?.isConnected && !openedDrawer) before.focus({ preventScroll: true });
-    if (status === 'finished') UI?.toast(t('导览结束。随时可以点「帮助」再看一遍。'), { tone: 'info' });
+    if (status === 'finished') UI.toast(t('导览结束。随时可以点「帮助」再看一遍。'), { tone: 'info' });
   }
 
   // ---------- 什么时候自动出现 ----------
   // 等语言设置（prefs.js 的第一次弹窗）关掉、登录状态确认之后；老用户只给一条可以点开的提示
   function hasHistory() {
-    try {
-      const p = JSON.parse(localStorage.getItem('sat-progress-v1')) || {};
-      const a = JSON.parse(localStorage.getItem('sat-answers-v1')) || [];
-      return Object.keys(p).length > 0 || a.length > 0;
-    } catch { return false; }
+    return Object.keys(Store.read(KEYS.progress, {})).length > 0 || Store.read(KEYS.answers, []).length > 0;
   }
   function whenQuiet(fn) {
     const busy = () => document.querySelector('.pf-dialog, .ui-modal-bg') || document.documentElement.classList.contains('nav-open');
@@ -190,7 +187,7 @@ window.Tour = (() => {
       if (seen() || state) return;
       if (hasHistory()) {
         mark('offered');
-        UI?.toast(t('新功能：用一分钟认识 KnowPath 的主要功能。'), { tone: 'info', action: { label: t('开始导览'), onClick: () => start({ replay: true }) } });
+        UI.toast(t('新功能：用一分钟认识 KnowPath 的主要功能。'), { tone: 'info', action: { label: t('开始导览'), onClick: () => start({ replay: true }) } });
         return;
       }
       start();
@@ -202,8 +199,7 @@ window.Tour = (() => {
     addHelp();
     // 顶栏是 nav.js 和 pilot.js 后加的，有变化时把「帮助」补回来
     new MutationObserver(addHelp).observe(nav(), { childList: true });
-    const ready = window.Pilot?.ready || Promise.resolve();
-    ready.then(() => setTimeout(auto, 300));
+    Pilot.ready.then(() => setTimeout(auto, 300));
   }
   // nav.js 在 DOMContentLoaded 时才装好顶栏，排在它后面
   if (document.readyState === 'complete') run();

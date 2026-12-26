@@ -3,19 +3,13 @@
 // 两科之间休息；模块内可以前后翻题、标记、排除选项；时间到自动交卷；进入下一模块后不能返回。
 // 模考题目在 tests/ 文件夹里，格式见 README。
 {
-  const $ = (id) => document.getElementById(id);
-  const t = (s, v) => I18N.t(s, v);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // 文章里写 __文字__ 会显示成下划线；figure 是题目配图（图片路径）
-  // 同词同义题（“most nearly mean”）：文中考的词下划线并加粗，和 Bluebook 一致
-  const wic = (q) => (/most nearly mean/i.test(q.question || '') ? ' wic' : '');
-  const rich = (s) => esc(s).replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>');
-  const fig = (q) => (q && q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '');
-  const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
-  const STATE_KEY = 'sat-mock-state-v1';
-  const ATTEMPTS_KEY = 'sat-mock-attempts-v1';
-  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 忽略 */ } };
+  const { $, esc, t } = Kit;
+  const { read, write, KEYS } = Store;
+  const { rich, wic, fig, renderMath } = QuestionView;
+  const { isCorrect } = Scoring;
+  const { isMockOnly } = Attempts;
+  const STATE_KEY = KEYS.mockState;
+  const ATTEMPTS_KEY = KEYS.mockAttempts;
 
   const SECTION_TITLES = { reading_writing: 'Reading and Writing', math: 'Math' };
   const MODULE_NAMES = { m1: 'Module 1', m2_easier: 'Module 2', m2_harder: 'Module 2' };
@@ -43,14 +37,12 @@
   const markAnswered = (id) => { st.answeredAt ||= {}; (st.answeredAt[`${st.sec}.${st.mod}`] ||= {})[id] = Date.now(); };
 
   // ---------- 读取题目 ----------
-  const PREVIEW_KEY = 'sat-mock-preview-v1';
-  const SB = window.SAT_SUPABASE || null;
-  const sbFetch = (q) => fetch(`${SB.url}/rest/v1/${q}`, { headers: { apikey: SB.key } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const PREVIEW_KEY = KEYS.mockPreview;
   async function loadTest(entry) {
     let data;
-    if (entry.file === 'preview') data = JSON.parse(localStorage.getItem(PREVIEW_KEY));
-    else if (entry.file.startsWith('remote:')) data = (await sbFetch(`mock_tests?select=data&id=eq.${encodeURIComponent(entry.id)}`))[0]?.data;
-    else data = await fetch('tests/' + entry.file).then((r) => r.json());
+    if (entry.file === 'preview') data = read(PREVIEW_KEY, null);
+    else if (entry.file.startsWith('remote:')) data = await Content.remoteTest(entry.id);
+    else data = await Content.testFile(entry.file);
     if (!data) throw new Error('test not found');
     // 题目可以直接写在模考文件里，也可以只写 id，从 questions.json 里找。
     // 诊断测试用「题位」：{ slot, domain, skill, difficulty, question }。question 空着时，自动从题库挑一道符合条件的题
@@ -59,8 +51,7 @@
     const needIds = items.some((q) => typeof q === 'string' || (q && q.slot && (q.question == null || typeof q.question === 'string')));
     let bank = {};
     if (needIds) {
-      const qb = await fetch('questions.json').then((r) => r.json());
-      for (const q of qb.questions || []) bank[q.id] = q;
+      for (const q of await Content.questions()) bank[q.id] = q;
     }
     const empty = items.some((q) => q && q.slot && !q.question);
     const pool = empty ? await questionPool(bank) : [];
@@ -101,7 +92,7 @@
   async function questionPool(bank) {
     const pool = Object.values(bank).filter((q) => q.status !== 'retired');
     try {
-      const demo = await fetch('tests/demo.json').then((r) => r.json());
+      const demo = await Content.testFile('demo.json');
       demo.sections.forEach((s) => Object.values(s.modules).forEach((m) => m.questions.forEach((q) => { if (typeof q === 'object' && q.id && !bank[q.id]) pool.push(q); })));
     } catch {}
     return pool;
@@ -169,7 +160,7 @@
       catch { b.disabled = false; toast('Could not load this test. Check your connection and try again.', 'error'); }
     }));
     $('resume')?.addEventListener('click', resume);
-    $('discard')?.addEventListener('click', () => ask('Discard the test in progress? Your answers will be lost.', () => { localStorage.removeItem(STATE_KEY); showList(); }, { ok: 'Discard', danger: true }));
+    $('discard')?.addEventListener('click', () => ask('Discard the test in progress? Your answers will be lost.', () => { Store.remove(STATE_KEY); showList(); }, { ok: 'Discard', danger: true }));
     $('screen').querySelectorAll('[data-att]').forEach((b) => b.addEventListener('click', () => showResults(read(ATTEMPTS_KEY, [])[Number(b.dataset.att)])));
   }
 
@@ -239,7 +230,7 @@
     const tm = (st.times[clk.key] ||= {});
     tm[clk.id] = Math.min(3600, Math.round(((tm[clk.id] || 0) + add) * 10) / 10);
     // 学习时间目标：管理员试做不算
-    if (window.Goals && test && test.file !== 'preview' && add > 0) Goals.log('minutes', Math.min(add, 3600) / 60);
+    if (test && test.file !== 'preview' && add > 0) Goals.log('minutes', Math.min(add, 3600) / 60);
     clk = null;
   }
   document.addEventListener('visibilitychange', () => {
@@ -287,8 +278,8 @@
         <p class="preview-label">Answer Preview: <span id="spr-preview">${esc(a || '')}</span></p>`;
     }
     $('card').innerHTML = html;
-    ExamTools.renderMath($('card'));
-    ExamTools.renderMath($('passage'));
+    renderMath($('card'));
+    renderMath($('passage'));
     $('pane-right').scrollTop = 0; $('pane-left').scrollTop = 0;
     Annotate.attach({
       roots: { passage: $('passage').querySelector('.passage'), stem: $('card').querySelector('.stem'), question: $('card').querySelector('.question') },
@@ -356,13 +347,6 @@
     const m = test.sections[secIdx].modules[modKey];
     const a = st.answers[`${secIdx}.${modKey}`] || {};
     return m.questions.filter((q) => isCorrect(q, a[q.id])).length;
-  }
-  function isCorrect(q, ans) {
-    if (ans == null || ans === '') return false;
-    if (q.type === 'multiple_choice') return ans === q.answer;
-    const okList = q.acceptable_answers || [q.answer];
-    const toNum = (x) => { const s = norm(x); if (/^-?\d+\/\d+$/.test(s)) { const [n, d] = s.split('/'); return Number(n) / Number(d); } return Number(s); };
-    return okList.some((x) => norm(x) === norm(ans) || (!isNaN(toNum(x)) && Math.abs(toNum(x) - toNum(ans)) < 1e-4));
   }
   function submitModule() {
     flushTime();
@@ -462,13 +446,12 @@
   // 试点账号登录时上传：先记这次模考的成绩（pilot_mock_results，不含估分），再记每道题的作答（pilot_attempts，source: mock，set_id = 成绩的 id）
   // seen：交卷前已经做过的题（sat-progress-v1），这些题记成 retry
   function recordPilot(result, seen) {
-    if (!window.Pilot) return;
     const sections = {};
     for (const k of ['reading_writing', 'math']) {
       const c = result['count_' + k];
       if (c) sections[k] = { route: result['route_' + k] || null, c1: c.c1, n1: c.n1, c2: c.c2, n2: c.n2 };
     }
-    const rid = window.Pilot.recordMockResult?.({
+    const rid = Pilot.recordMockResult({
       test_file: result.file, test_title: result.title, kind: result.diagnostic ? 'diagnostic' : 'full', sections,
       items: result.detail.map((d) => ({ q: d.q.id, sec: d.sec, mod: d.mod, n: d.n })),
       question_count: result.detail.length, correct_count: result.detail.filter((d) => d.ok).length,
@@ -476,7 +459,7 @@
     }) || null;
     if (rid) result.rid = rid; // 本地成绩也记下 id：换设备拉回时靠它判断是不是同一次
     for (const d of result.detail) {
-      d.uid = window.Pilot.recordAttempt({
+      d.uid = Pilot.recordAttempt({
         question_id: d.q.id, source: 'mock', section: d.sec, domain: d.q.domain, skill: d.q.skill, difficulty: d.q.difficulty,
         selected_answer: d.ans == null ? null : String(d.ans), is_correct: d.ok, time_spent_seconds: d.time,
         // 模考不量查词次数：不传，存 null
@@ -493,10 +476,10 @@
       ...a, slim: true, detail: (a.detail || []).map((d) => ({ ...d, q: Object.fromEntries(SLIM_KEYS.filter((k) => d.q?.[k] != null).map((k) => [k, d.q[k]])) })),
     }));
   }
-  const blankAns = (a) => a == null || String(a).trim() === '';
+  const blankAns = Attempts.isBlank;
   // 学习目标「做题数」：模考里真正作答的题也算（空白不算；演示模考不算）
   function logAnswered(result) {
-    if (!window.Goals || result.file === 'demo.json') return;
+    if (result.file === 'demo.json') return;
     const n = result.detail.filter((d) => !blankAns(d.ans)).length;
     if (n) Goals.log('questions', n);
   }
@@ -524,32 +507,23 @@
     if (test.file !== 'preview') { // 管理员试做不算成绩
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
-      recordPilot(result, read('sat-progress-v1', {})); // 先记上传，detail 里才有 uid
+      recordPilot(result, read(KEYS.progress, {})); // 先记上传，detail 里才有 uid
       write(ATTEMPTS_KEY, slimOld(attempts));
-      if (window.Goals) Goals.log('mocks');
+      Goals.log('mocks');
       // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
-      const progress = read('sat-progress-v1', {});
+      const progress = read(KEYS.progress, {});
       // 没作答的题不算做过、也不算做错（stats.js 的口径），不进错题本
-      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id) && !blankAns(d.ans)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
-      write('sat-progress-v1', progress);
+      for (const d of result.detail) if (!isMockOnly(d.q.id) && !blankAns(d.ans)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
+      write(KEYS.progress, progress);
       logAnswered(result);
     }
-    localStorage.removeItem(STATE_KEY);
+    Store.remove(STATE_KEY);
     st = null;
     showResults(result);
   }
   // ---------- 诊断测试 ----------
   // 每科一个模块，不分难易路线。用能力分（按难度加权）估分：每科分数 ≈ 200 + 6 × 能力分
-  const DIFF_B = { easy: -1, medium: 0, hard: 1 };
-  function ability(rs) {
-    let th = 0;
-    for (let k = 0; k < 30; k++) {
-      let g = -th, h = -1;
-      for (const r of rs) { const p = 1 / (1 + Math.exp(-(th - (DIFF_B[r.q.difficulty] ?? 0)))); g += (r.ok ? 1 : 0) - p; h -= p * (1 - p); }
-      const step = g / h; th -= step; if (Math.abs(step) < 1e-6) break;
-    }
-    return 100 / (1 + Math.exp(-th));
-  }
+  const ability = (rs) => Scoring.ability(rs.map((r) => ({ ok: r.ok, diff: r.q.difficulty })));
   function showDiagIntro() {
     const n = test.sections.reduce((a, s) => a + s.modules.m1.questions.length, 0);
     const rows = test.sections.map((s) => `<tr><td>${SECTION_TITLES[s.section]}</td><td>${s.modules.m1.questions.length}</td><td>${fmt(s.modules.m1.time)}</td></tr>`).join('');
@@ -590,15 +564,15 @@
     if (test.file !== 'preview') {
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
-      recordPilot(result, read('sat-progress-v1', {})); // 先记上传，detail 里才有 uid
+      recordPilot(result, read(KEYS.progress, {})); // 先记上传，detail 里才有 uid
       write(ATTEMPTS_KEY, slimOld(attempts));
-      const progress = read('sat-progress-v1', {});
+      const progress = read(KEYS.progress, {});
       // 没作答的题不算做过、也不算做错（stats.js 的口径），不进错题本
-      for (const d of result.detail) if (!/^(demo-|q-)/.test(d.q.id) && !blankAns(d.ans)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
-      write('sat-progress-v1', progress);
+      for (const d of result.detail) if (!isMockOnly(d.q.id) && !blankAns(d.ans)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
+      write(KEYS.progress, progress);
       logAnswered(result);
     }
-    localStorage.removeItem(STATE_KEY);
+    Store.remove(STATE_KEY);
     st = null;
     showResults(result);
   }
@@ -610,8 +584,7 @@
     return e ? `<p>${SHOW_EST ? 'Take the other section too, and the dashboard will combine both into a predicted total score.' : 'Take the other section too, so your skill levels cover both sections.'} <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
   }
   // 交卷后的逐题解析：按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。考试本身始终是英文
-  const expl = (q) => (window.Prefs ? Prefs.explain(q, { source: 'mock' })
-    : `<div class="expl">${esc(q.explanation || '')}</div>${q.choice_explanations ? `<dl class="expl">${Object.entries(q.choice_explanations).map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}`);
+  const expl = (q) => Explain.explain(q, { source: 'mock' });
 
   function showDiagResults(r) {
     chrome('screen');
@@ -638,7 +611,7 @@
           ${expl(d.q)}
         </details>`).join('')}</div>`).join('')}
     </div>`;
-    ExamTools.renderMath($('screen'));
+    renderMath($('screen'));
     $('to-list').addEventListener('click', showList);
   }
 
@@ -667,7 +640,7 @@
         </details>`).join('')}</div>`).join('')}
       <div class="row-actions"><button type="button" class="blue" id="to-list">Back to practice tests</button>${r.file !== 'preview' && r.at ? `<a class="pill big" href="dashboard.html#report-${r.at}">Detailed report</a>` : ''}<a class="pill big" href="mistakes.html">Mistakes</a></div>
     </div>`;
-    ExamTools.renderMath($('screen'));
+    renderMath($('screen'));
     $('to-list').addEventListener('click', showList);
   }
 
@@ -676,7 +649,7 @@
     st = read(STATE_KEY, null);
     if (!st) return showList();
     const entry = index.tests.find((e) => e.file === st.testFile);
-    if (!entry) { localStorage.removeItem(STATE_KEY); return showList(); }
+    if (!entry) { Store.remove(STATE_KEY); return showList(); }
     test = await loadTest(entry);
     if (st.phase === 'break') return showBreak();
     if (st.phase === 'transition') return startModule(); // 旧版本存下的“确认页”进度：直接开始下一模块
@@ -731,18 +704,18 @@
   ExamTools.init();
   // 网站自带的模考 + 管理员在后台发布的模考（Supabase）+ 管理员试做
   async function loadIndex() {
-    const d = await fetch('tests/index.json').then((r) => r.json());
-    if (SB?.url && SB?.key) {
+    const d = await Content.testFile('index.json');
+    if (Content.remote()) {
       try {
         const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
-        const remote = await fetch(`${SB.url}/rest/v1/mock_tests?select=id,title,summary&published=eq.true&order=updated_at.desc`, { headers: { apikey: SB.key }, signal: ctl.signal }).then((r) => (r.ok ? r.json() : []));
+        const remote = await Content.publishedTests({ signal: ctl.signal });
         clearTimeout(tm);
         d.tests = [...remote.map((r) => ({ id: r.id, title: r.title, summary: r.summary, file: 'remote:' + r.id })), ...d.tests];
       } catch { /* 连不上数据库时只显示自带的模考 */ }
     }
-    if (location.hash === '#preview' && localStorage.getItem(PREVIEW_KEY)) {
+    if (location.hash === '#preview' && Store.raw(PREVIEW_KEY)) {
       try {
-        const p = JSON.parse(localStorage.getItem(PREVIEW_KEY));
+        const p = JSON.parse(Store.raw(PREVIEW_KEY));
         d.tests.unshift({ id: 'preview', title: (p.title || 'Untitled') + ' (admin preview)', summary: 'Preview of the version in the admin editor. Results are not saved to your progress.', file: 'preview', preview: true });
       } catch {}
     }

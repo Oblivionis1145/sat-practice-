@@ -4,30 +4,16 @@
   // 题库没审完之前先显示草稿题，正式上线时改成 false
   const SHOW_DRAFTS = true;
 
-
-  const DOMAINS = {
-    reading_writing: {
-      information_and_ideas: '信息与观点',
-      craft_and_structure: '写作手法与结构',
-      expression_of_ideas: '观点表达',
-      standard_english_conventions: '标准英语规范',
-    },
-    math: {
-      algebra: '代数',
-      advanced_math: '高级数学',
-      problem_solving_data_analysis: '问题解决与数据分析',
-      geometry_trigonometry: '几何与三角',
-    },
-  };
-  const SECTION_NAMES = { reading_writing: '阅读和写作', math: '数学' };
+  const DOMAINS = Catalog.BY_SECTION;
   const DIFF_NAMES = { easy: '简单', medium: '中等', hard: '困难' };
 
-  const $ = (id) => document.getElementById(id);
-  const t = (s, v) => I18N.t(s, v);
+  const { $, esc, t } = Kit;
+  const { read, write, KEYS } = Store;
+  const { rich, wic, fig, renderMath } = QuestionView;
   const card = $('card');
   const fSection = $('f-section'), fDomain = $('f-domain'), fDiff = $('f-diff'), fWrong = $('f-wrong'), fFlag = $('f-flag');
   // 科目（3 项）和难度（4 项）选项少，用分段按钮；大类跟着科目变，仍用下拉
-  if (window.UI) { UI.segment(fSection); UI.segment(fDiff); }
+  UI.segment(fSection); UI.segment(fDiff);
 
   let allQuestions = [];
   let list = [];
@@ -37,53 +23,34 @@
   let strikeMode = false;       // ABC 排除模式
 
   // ---------- 本地存储 ----------
-  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 忽略 */ } };
-  let progress = read('sat-progress-v1', {});   // { id: { tries, lastCorrect } }
-  let flags = read('sat-flags-v1', {});         // { id: true } 标记复查
+  let progress = read(KEYS.progress, {});   // { id: { tries, lastCorrect } }
+  let flags = read(KEYS.flags, {});         // { id: true } 标记复查
   // 试点数据：这次打开做题页算「一组练习」；答题前双击查词的次数按题目记
   const SET_ID = 's-' + Date.now().toString(36);
   const lookups = {};           // { 题目id: 答题前查词次数 }
   let submittedId = null;       // 当前这道题已经提交过（之后的查词不算答题前）
 
   // 待复习的题（最近一次非空白作答是错的）：口径在 stats.js，每次作答后重算
-  let review = window.Stats ? Stats.reviewSet() : new Set(Object.keys(progress).filter((id) => progress[id] && progress[id].lastCorrect === false));
+  let review = Stats.reviewSet();
   const isReview = (id) => review.has(id);
   function updateStats() {
-    if (window.Stats) review = Stats.reviewSet();
-    const s = window.Stats ? Stats.summary() : null;
-    if (!s || !s.answered) { $('stats').textContent = t('还没有做题记录'); return; }
+    review = Stats.reviewSet();
+    const s = Stats.summary();
+    if (!s.answered) { $('stats').textContent = t('还没有做题记录'); return; }
     $('stats').textContent = t('已做 {a} 题 · 答对 {b} 题 · 错题 {c} 道', { a: s.answered, b: s.answered - s.toReview, c: s.toReview });
   }
 
   // ---------- 工具 ----------
-  function esc(s) {
-    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-  // 文章里写 __文字__ 会显示成下划线；figure 是题目配图（图片路径）
-  // 同词同义题（“most nearly mean”）：文中考的词下划线并加粗，和 Bluebook 一致
-  const wic = (q) => (/most nearly mean/i.test(q.question || '') ? ' wic' : '');
-  const rich = (s) => esc(s).replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>');
-  const fig = (q) => (q && q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '');
   // 高亮和笔记：按题目 id 存在这台电脑的浏览器里
-  const NOTES_KEY = 'sat-notes-v1';
+  const allNotes = () => read(KEYS.notes, {}) || {};
   const NOTES = {
-    get: (k) => { try { return (JSON.parse(localStorage.getItem(NOTES_KEY)) || {})[k]; } catch { return null; } },
+    get: (k) => allNotes()[k],
     set: (k, v) => {
-      let all = {}; try { all = JSON.parse(localStorage.getItem(NOTES_KEY)) || {}; } catch { /* 忽略 */ }
+      const all = allNotes();
       if (v.length) all[k] = v; else delete all[k];
-      try { localStorage.setItem(NOTES_KEY, JSON.stringify(all)); } catch { /* 忽略 */ }
+      write(KEYS.notes, all);
     },
   };
-  function renderMath(el) {
-    if (window.renderMathInElement) {
-      renderMathInElement(el, {
-        delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }],
-        throwOnError: false,
-      });
-    }
-  }
-  const norm = (s) => String(s).replace(/\s+/g, '').toLowerCase();
 
   // ---------- 计时器（正计时，可以隐藏） ----------
   const started = Date.now();
@@ -143,7 +110,7 @@
   function mockWrongQuestions() {
     const have = new Set(allQuestions.map((q) => q.id));
     const out = new Map();
-    for (const a of read('sat-mock-attempts-v1', [])) {
+    for (const a of read(KEYS.mockAttempts, [])) {
       for (const d of a.detail || []) {
         const q = d.q;
         if (!q?.id || have.has(q.id) || /^(demo-|q-)/.test(q.id) || !q.section) continue;
@@ -268,7 +235,7 @@
     $('abc')?.addEventListener('click', () => { strikeMode = !strikeMode; showQuestionKeepState(); });
     $('flag').addEventListener('click', () => {
       if (flags[q.id]) delete flags[q.id]; else flags[q.id] = true;
-      write('sat-flags-v1', flags);
+      write(KEYS.flags, flags);
       const f = $('flag'); f.classList.toggle('on', !!flags[q.id]); f.setAttribute('aria-pressed', String(!!flags[q.id]));
     });
     const input = $('spr-input');
@@ -303,25 +270,23 @@
   // ---------- 检查答案 ----------
   function submit() {
     const q = list[index];
-    const correct = q.type === 'multiple_choice'
-      ? picked === q.answer
-      : (q.acceptable_answers || [q.answer]).some((a) => norm(a) === norm(picked));
+    const correct = Scoring.isCorrect(q, picked, { numeric: false });
 
     const wasWrong = isReview(q.id);
     const sec = takeClock();
     const vl = lookups[q.id] || 0;
     delete lookups[q.id];
     submittedId = q.id;
-    if (window.Goals) { Goals.log('questions'); if (wasWrong) Goals.log('reviews'); if (sec) Goals.log('minutes', sec / 60); }
+    Goals.log('questions'); if (wasWrong) Goals.log('reviews'); if (sec) Goals.log('minutes', sec / 60);
 
     const rec = progress[q.id] || { tries: 0 };
     rec.tries += 1;
     rec.lastCorrect = correct;
     progress[q.id] = rec;
-    write('sat-progress-v1', progress);
+    write(KEYS.progress, progress);
     // 试点账号登录时，同一条作答也放进上传队列（uid 是这条记录的唯一编号，防止重复上传）
     const now = Date.now();
-    const uid = window.Pilot?.recordAttempt({
+    const uid = Pilot.recordAttempt({
       // 重做一道还没做对的错题记成 review（错题复习记录）
       question_id: q.id, source: wasWrong ? 'review' : 'practice', section: q.section, domain: q.domain, skill: q.skill, difficulty: q.difficulty,
       selected_answer: picked == null ? null : String(picked).slice(0, 40), is_correct: correct, time_spent_seconds: sec,
@@ -329,10 +294,10 @@
     }) || undefined;
     // 每次作答都记下来，学习看板用它算各题型正确率的变化
     try {
-      const log = JSON.parse(localStorage.getItem('sat-answers-v1') || '[]');
+      const log = JSON.parse(Store.raw(KEYS.answers) || '[]');
       log.push({ uid, id: q.id, domain: q.domain, skill: q.skill, diff: q.difficulty, ans: picked, ok: correct, t: now, sec, vl });
-      localStorage.setItem('sat-answers-v1', JSON.stringify(log)); // 不再只留最近 3000 条：旧记录悄悄删掉会让统计少算
-    } catch { window.Pilot?.noteStorageFull?.(); console.warn('[practice] could not save this answer locally (storage full)'); }
+      if (!write(KEYS.answers, log)) throw new Error('storage full'); // 不再只留最近 3000 条：旧记录悄悄删掉会让统计少算
+    } catch { Pilot.noteStorageFull(); console.warn('[practice] could not save this answer locally (storage full)'); }
     updateStats();
 
     $('submit').disabled = true;
@@ -347,11 +312,11 @@
     let html = `<div class="result ${correct ? 'ok' : 'bad'}">
       <h3>${correct ? esc(t('答对了')) : t('答错了，正确答案是 {x}', { x: esc(q.answer) })}</h3>`;
     // 解析按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。题目本身始终是英文
-    html += window.Prefs ? Prefs.explain(q, { source: 'practice' }) : `<p>${esc(q.explanation)}</p>`;
+    html += Explain.explain(q, { source: 'practice' });
     if (!correct) html += `<button type="button" class="pill similar" data-similar="${esc(q.id)}">${esc(t('再来一道同类题'))}</button>`;
     $('result').innerHTML = html + '</div>';
     renderMath($('result'));
-    window.Prefs?.markShown($('result'));
+    Explain.markShown($('result'));
   }
 
   // 做错以后再来一道同技能的题（没有同技能的就找同题型的），优先选还没做对过的
@@ -418,7 +383,7 @@
       const saved = WordKit.has(w.word);
       pop.innerHTML = `<button type="button" class="x" aria-label="${esc(t('关闭'))}">×</button>
         <span class="wword">${esc(w.word)}</span> <span class="pos">${esc(w.pos)}</span>
-        ${window.Prefs ? Prefs.wordHtml(w, { source: 'practice', question_id: cur?.id }) : `${w.zh ? `<p class="zh">${esc(w.zh)}</p>` : ''}<p class="en">${esc(w.en)}</p>`}
+        ${Explain.wordHtml(w, { source: 'practice', question_id: cur?.id })}
         <button type="button" class="primary" ${saved ? 'disabled' : ''}>${esc(t(saved ? '已在单词本' : '加入单词本'))}</button>`;
       const addBtn = pop.querySelector('.primary');
       addBtn.addEventListener('click', () => { WordKit.add(w); addBtn.disabled = true; addBtn.textContent = t('已在单词本'); });
@@ -439,7 +404,7 @@
   let skillFilter = '';
   let jumpTo = ''; // #q-题目id：从错题本「重做这道题」跳过来，直接打开这道题
   function setSkill(code) {
-    const sk = (window.SAT_SKILLS || []).find((x) => x.code === code);
+    const sk = SAT_SKILLS.find((x) => x.code === code);
     skillFilter = sk ? code : '';
     $('f-skill-note').hidden = !skillFilter;
     $('f-skill-name').textContent = sk ? t(sk.name) : '';
@@ -454,7 +419,7 @@
       return;
     }
     if (h.startsWith('skill-')) {
-      const sk = (window.SAT_SKILLS || []).find((x) => x.code === h.slice(6).replace(/-/g, '_'));
+      const sk = SAT_SKILLS.find((x) => x.code === h.slice(6).replace(/-/g, '_'));
       setSkill(sk ? sk.code : '');
       const sec = sk && Object.keys(DOMAINS).find((g) => DOMAINS[g][sk.domain]);
       fSection.value = sec || ''; fWrong.checked = false; fFlag.checked = false;
@@ -474,10 +439,22 @@
 
   applyHash();
   updateStats();
-  fetch('questions.json')
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((data) => { allQuestions = data.questions || []; applyFilters(); })
+  Content.questions()
+    .then((bank) => { allQuestions = bank; applyFilters(); })
     .catch(() => {
       card.innerHTML = `<p class="empty">${esc(t('题库加载失败。如果是直接双击打开的 index.html，请看 README 里的本地预览方法。'))}</p>`;
     });
 }
+
+// 第一次做题时的两条小提示（每个账号各一次）：先说高亮和查词，关掉后再说在哪里换题目范围
+addEventListener('load', () => {
+  const t = (s) => I18N.t(s);
+  const go = () => {
+    if (document.querySelector('.pf-dialog')) { setTimeout(go, 500); return; } // 等语言设置关掉
+    UI.hint(document.getElementById('ann-btn'), { key: 'practice-annotate', title: t('高亮、笔记和查词'),
+      text: t('选中文章或题目里的文字，可以高亮、加下划线或写笔记。双击英文单词可以直接查意思。') })
+      .then(() => UI.hint(document.getElementById('more-btn'), { key: 'practice-filters', title: t('换题目范围'),
+        text: t('在「更多」里可以选科目、大类、难度，或者只做错题。') }));
+  };
+  setTimeout(go, 800);
+});

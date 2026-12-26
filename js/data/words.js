@@ -4,21 +4,19 @@
 // 管理员在后台改过的释义存在 Supabase 的 vocab_words 表，读出来后按单词盖在 words.json 上（list、序号、同义词、分类仍以 words.json 为准）。
 // 我的单词本：现在存在浏览器 localStorage（sat-wordbook-v1）；以后有学生账号后同步到 user_words 表。
 window.WordKit = (() => {
-  const BOOK_KEY = 'sat-wordbook-v1';
+  const { KEYS } = Store;
+  const BOOK_KEY = KEYS.wordbook;
   let wordsPromise = null;
   let wordsSource = 'local';
 
   // 从 Supabase 读高频词（超过 1000 个时分页读）
   async function remoteWords() {
-    const cfg = window.SAT_SUPABASE;
-    if (!cfg || !cfg.url || !cfg.key) return null;
+    if (!Content.remote()) return null;
     const out = [];
     for (let offset = 0; offset < 20000; offset += 1000) {
       const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 6000);
       try {
-        const r = await fetch(`${cfg.url}/rest/v1/vocab_words?select=word,pos,en,zh,example&order=word.asc&limit=1000&offset=${offset}`, { headers: { apikey: cfg.key }, signal: ctrl.signal });
-        if (!r.ok) return null;
-        const rows = await r.json();
+        const rows = await Content.rest(`vocab_words?select=word,pos,en,zh,example&order=word.asc&limit=1000&offset=${offset}`, { signal: ctrl.signal });
         out.push(...rows);
         if (rows.length < 1000) break;
       } catch { return null; } finally { clearTimeout(tm); }
@@ -27,7 +25,7 @@ window.WordKit = (() => {
   }
   // 网站自带的高频词表
   let meta = { lists: 0, categories: [] };
-  const localWords = () => fetch('words.json?v=20261218').then((r) => r.json()).then((d) => {
+  const localWords = () => Content.words().then((d) => {
     meta = { lists: d.lists || 0, categories: d.categories || [] };
     return d.words || [];
   }).catch(() => []);
@@ -149,16 +147,18 @@ window.WordKit = (() => {
   const FIELDS = ['pos', 'en', 'zh', 'syn', 'cat', 'example'];
   const pick = (e) => Object.fromEntries(FIELDS.map((k) => [k, String(e[k] || '')]));
   function book() {
-    try { return JSON.parse(localStorage.getItem(BOOK_KEY)) || []; } catch { return []; }
+    return Store.read(BOOK_KEY, []) || [];
   }
   function save(list) {
-    try { localStorage.setItem(BOOK_KEY, JSON.stringify(list)); } catch { /* 不能存储时忽略 */ }
+    Store.write(BOOK_KEY, list); // 不能存储时忽略
   }
   function has(word) { return book().some((x) => x.word === word); }
-  // 试点学生登录时，单词本的每次变化也记一条上传（pilot.js，换设备时用它恢复单词本）
-  const sync = (e) => { try { window.Pilot?.recordVocab?.(e); } catch { /* 忽略 */ } };
+  // 单词本的每次变化都发 sat:wordbook 事件：试点学生登录时，pilot.js 听到后记一条上传（换设备时用它恢复单词本）
+  const sync = (e) => dispatchEvent(new CustomEvent('sat:wordbook', { detail: e }));
+  // 新加了几个词：学习目标「新单词」由 goals.js 自己记
+  const countNew = (n) => dispatchEvent(new CustomEvent('sat:words-added', { detail: { n } }));
   function add(entry) {
-    if (!has(entry.word) && window.Goals) Goals.log('words'); // 学习目标：新单词 +1
+    if (!has(entry.word)) countNew(1);
     const list = book().filter((x) => x.word !== entry.word);
     const w = { word: entry.word, ...pick(entry), added: Date.now() };
     list.unshift(w);
@@ -191,7 +191,7 @@ window.WordKit = (() => {
     }
     save(list);
     for (const w of changed) sync({ action: 'add', ...w, at: Date.now() });
-    if (added && window.Goals) Goals.log('words', added);
+    if (added) countNew(added);
     return added;
   }
   function update(word, patch) {
