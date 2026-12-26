@@ -2,7 +2,7 @@
 
 纯前端网站，没有服务器，也没有数据库。
 
-脚本都在 `js/` 文件夹，分成 `config`、`core`、`data`、`services`、`ui`、`pages` 六个子文件夹，下面只写文件名。每个文件在哪一层、谁可以用谁，见 [ARCHITECTURE.md](ARCHITECTURE.md)；改完代码运行 `node dev-tests/arch/check-layers.js` 检查。
+脚本都在 `js/` 文件夹，分成 `config`、`core`、`data`、`services`、`ui`、`pages` 六个子文件夹，下面只写文件名。每个文件在哪一层、谁可以用谁，见 [ARCHITECTURE.md](ARCHITECTURE.md)；改完代码运行 `node dev-tests/arch/check-layers.js` 检查。改完题库或模考的 JSON 运行 `node dev-tests/content/check-questions.js` 检查。
 
 - `index.html`：首页（导航）
 - `section.html`：练习页，阅读和写作、数学两个科目在同一页，网址后加 `#reading-writing` 或 `#math` 跳到对应位置

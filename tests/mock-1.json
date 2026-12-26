@@ -174,7 +174,7 @@
               "skill": "text_structure_purpose",
               "difficulty": "medium",
               "type": "multiple_choice",
-              "passage": "The following text is from José Rizal's 1891 novel The Reign of Greed (translated by Charles Derbyshire in 1912). A lady accompanied by her husband entered at that moment and took her place in one of the two vacant boxes. She had the air of a queen and gazed disdainfully at the whole house, as if to say, __“I've come later than all of you, you crowd of upstarts and provincials, I've come later than you!”__ There are persons who go to the theater like the contestants in a mule-race: the last one in, wins, and we know very sensible men who would ascend the scaffold rather than enter a theater before the first act.",
+              "passage": "The following text is from José Rizal's 1891 novel The Reign of Greed (translated by Charles Derbyshire in 1912).\n\nA lady accompanied by her husband entered at that moment and took her place in one of the two vacant boxes. She had the air of a queen and gazed disdainfully at the whole house, as if to say, __“I've come later than all of you, you crowd of upstarts and provincials, I've come later than you!”__ There are persons who go to the theater like the contestants in a mule-race: the last one in, wins, and we know very sensible men who would ascend the scaffold rather than enter a theater before the first act.",
               "question": "Which choice best describes the function of the underlined sentence in the text as a whole?",
               "choices": [
                 {
@@ -226,7 +226,7 @@
                 },
                 {
                   "label": "C",
-                  "text": "It describes a similarity between two artists, then notes a difference between them."
+                  "text": "It introduces a debate about Mitchell's artwork, then offers evidence that settles the debate."
                 },
                 {
                   "label": "D",
@@ -244,7 +244,7 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "note": "原截图里 B 和 C 的文字一样，照原样保留。"
+              "note": "原截图里 B 和 C 的文字一样，C 是后来补写的错误选项。"
             },
             {
               "id": "mock1-rw1-07",
@@ -370,7 +370,7 @@
               "skill": "command_of_evidence_quantitative",
               "difficulty": "easy",
               "type": "multiple_choice",
-              "passage": "A student is researching rotating radio transients (RRATs), a subclass of pulsar stars characterized by short pulses of radio waves. The time between consecutive pulses of an RRAT is referred to as a period. Looking at the table, the student determines that ______.",
+              "passage": "A student is researching rotating radio transients (RRATs), a subclass of pulsar stars characterized by short pulses of radio waves. The time between consecutive pulses of an RRAT is referred to as a period. Looking at the table, the student determines that ______",
               "question": "Which choice most effectively uses data from the table to complete the statement?",
               "choices": [
                 {
@@ -401,7 +401,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/rw1-10.png"
+              "figure": "img/mock1/rw1-10.png",
+              "figure_alt": "Table titled Properties of Select Rotating Radio Transients, listing right ascension (hours), period (seconds), and frequency (hertz). J0545-03: 5:45, 1.074, 0.931. J1654-2335: 16:54:03, 0.545, 1.834. J0103+54: 1:03:37, 0.354, 2.822. J0121+53: 1:21, 2.725, 0.367. J0614-03: 6:15, 0.136, 7.353."
             },
             {
               "id": "mock1-rw1-11",
@@ -493,7 +494,7 @@
               "choices": [
                 {
                   "label": "A",
-                  "text": "The speaker treats summer rain brought on by the southwest wind as a metaphor for personal renewal."
+                  "text": "The speaker delights in the southwest wind, even when it brings sudden rain."
                 },
                 {
                   "label": "B",
@@ -509,8 +510,8 @@
                 }
               ],
               "answer": "A",
-              "explanation": "说话人喜欢西南风，雨点落在脸上也\"不减喜爱\"，雨让大地复苏、唤起和谐的声音。按原题答案选 A（雨象征焕新）。C 说雨要结束了，和 \"Threatening soft showers again\" 相反；D 的比较诗里没有。",
-              "explanation_en": "The speaker loves the southwest wind, and raindrops on the face do not lessen that love; the rain revives the land and brings out harmonious sounds. The original answer key gives A (rain stands for renewal). C says the rain is ending, the opposite of \"Threatening soft showers again\"; D's comparison is not in the poem.",
+              "explanation": "说话人开头就说 \"I love the south-west wind\"，突然的雨点落在脸上也 \"not the less\"（喜爱不减），所以主旨是喜爱西南风，即使它带来阵雨，选 A。B 说雨象征个人的新生，诗里没有这层意思。C 说雨快要结束了，和 \"Threatening soft showers again\" 相反。D 的比较诗里没有。",
+              "explanation_en": "The speaker opens with \"I love the south-west wind\" and loves it \"not the less\" when sudden drops of rain fall, so the main idea is that the speaker enjoys this wind even when it brings rain. B is wrong because the poem never makes the rain a symbol of personal renewal. C says the rain is ending, the opposite of \"Threatening soft showers again.\" D's comparison is not in the poem.",
               "tags": [
                 "模考 1",
                 "lightentest",
@@ -519,7 +520,7 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "note": "原截图里 A 和 B 的文字一样，照原样保留。"
+              "note": "原截图里 A 和 B 的文字一样，正确选项 A 是按诗的内容补写的。"
             },
             {
               "id": "mock1-rw1-14",
@@ -567,7 +568,7 @@
               "skill": "command_of_evidence_quantitative",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "The ability of honey bee populations to tolerate disease, predation, and environmental changes, which is important given bees' crucial role in pollination, is supported by healthy genetic diversity in those populations. Mohamed Alburaki, Yanping Chen, and colleagues analyzed a large sample of honey bees (Apis mellifera L.) collected from most US states, assessing mitochondrial DNA markers to identify three maternal evolutionary lineages—North Mediterranean, West Mediterranean, and African—and the distinct haplotypes (inherited DNA variants) associated with each. A student asserts that if the data in the table are broadly representative, the researchers' findings suggest that ______.",
+              "passage": "The ability of honey bee populations to tolerate disease, predation, and environmental changes, which is important given bees' crucial role in pollination, is supported by healthy genetic diversity in those populations. Mohamed Alburaki, Yanping Chen, and colleagues analyzed a large sample of honey bees (Apis mellifera L.) collected from most US states, assessing mitochondrial DNA markers to identify three maternal evolutionary lineages—North Mediterranean, West Mediterranean, and African—and the distinct haplotypes (inherited DNA variants) associated with each. A student asserts that if the data in the table are broadly representative, the researchers' findings suggest that ______",
               "question": "Which choice most effectively uses data from the table to complete the student's conclusion?",
               "choices": [
                 {
@@ -598,7 +599,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/rw1-15.png"
+              "figure": "img/mock1/rw1-15.png",
+              "figure_alt": "Table titled US Honey Bee Specimen Lineages and Haplotypes, listing African, North Mediterranean, and West Mediterranean lineage percentages and known haplotypes. Maryland: 9.5, 90.5, 0; C1, C2j, C2c, C2d. Michigan: 0, 91.7, 8.3; C1, C2j, C2c, C2d, C3. Kansas: 4.8, 90.5, 4.8; C1, C2j. Kentucky: 4.8, 95.2, 0; C1, C2j, C2c, A1e."
             },
             {
               "id": "mock1-rw1-16",
@@ -802,7 +804,7 @@
               "skill": "form_structure_sense",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "To monitor production batches, medical manufacturers often equip pharmaceutical vials with radio frequency identification (RFID) tags, which contain information accessible only when the tags are scanned by RFID readers. An RFID tag _____ an internal power source that would enable autonomous transmission of information relies on an electromagnetic signal emitted by an RFID reader to power the data exchange.",
+              "passage": "To monitor production batches, medical manufacturers often equip pharmaceutical vials with radio frequency identification (RFID) tags, which contain information accessible only when the tags are scanned by RFID readers. An RFID tag ______ an internal power source that would enable autonomous transmission of information relies on an electromagnetic signal emitted by an RFID reader to power the data exchange.",
               "question": "Which choice completes the text so that it conforms to the conventions of Standard English?",
               "choices": [
                 {
@@ -1275,7 +1277,7 @@
               "skill": "cross_text_connections",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Text 1\nThe island of Grande Terre split from the former supercontinent Gondwana around 80 million years ago, carrying __Gondwanan species__ from a variety of clades with it. The island was periodically submerged until 37 million years ago, but some researchers suggest that its current biota includes species from clades predating the split that took refuge on islands near Grande Terre during submergence events and then returned.\n\nText 2\nThomas R. Buckley et al. found that the crown age—the age of the most recent common ancestor of all species in the clade (i.e., the clade's founder)—of Grande Terre's clade of stick insects is 41.1 million years, which is among the oldest clade crown ages of species inhabiting the island today. Nearly all of Grande Terre's living species belong to clades that originated much more recently; for example, the …",
+              "passage": "Text 1\nThe island of Grande Terre split from the former supercontinent Gondwana around 80 million years ago, carrying __Gondwanan species__ from a variety of clades with it. The island was periodically submerged until 37 million years ago, but some researchers suggest that its current biota includes species from clades predating the split that took refuge on islands near Grande Terre during submergence events and then returned.\n\nText 2\nThomas R. Buckley et al. found that the crown age—the age of the most recent common ancestor of all species in the clade (i.e., the clade's founder)—of Grande Terre's clade of stick insects is 41.1 million years, which is among the oldest clade crown ages of species inhabiting the island today. Nearly all of Grande Terre's living species belong to clades that originated much more recently; for example, the crown age of the island's clade of Goodeniaceae plants is only around 2.0 million years.",
               "question": "Based on the texts, the author of Text 2 would most likely agree with which statement about the \"Gondwanan species\" discussed in Text 1?",
               "choices": [
                 {
@@ -1306,7 +1308,7 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "note": "原截图 Text 2 的结尾没有截全。"
+              "note": "原截图 Text 2 的最后一句没有截全，按选项 A、D 里的信息补完。"
             },
             {
               "id": "mock1-rw2-07",
@@ -1315,7 +1317,7 @@
               "skill": "text_structure_purpose",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Can artificial intelligence (AI) truly capture human consciousness? Louisa Hall’s novel Speak pursues this inquiry by weaving together five stories across different centuries, from a Puritan woman’s diary to an Al’s confessions. These narratives reveal unexpected connections, suggesting that our drive to preserve human expression through technology stems from fear that without such mediation, our voices might be lost to time. Hall ultimately posits that AI represents not merely a technological achievement but the latest manifestation of an existential attempt to transcend mortality.",
+              "passage": "Can artificial intelligence (AI) truly capture human consciousness? Louisa Hall’s novel Speak pursues this inquiry by weaving together five stories across different centuries, from a Puritan woman’s diary to an AI's confessions. These narratives reveal unexpected connections, suggesting that our drive to preserve human expression through technology stems from fear that without such mediation, our voices might be lost to time. Hall ultimately posits that AI represents not merely a technological achievement but the latest manifestation of an existential attempt to transcend mortality.",
               "question": "Which choice best describes the overall structure of the text?",
               "choices": [
                 {
@@ -1393,7 +1395,7 @@
               "skill": "command_of_evidence_quantitative",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Alessandro Nai et al. presented study participants with vignettes about fictive political candidates, portraying them as embodying a personality trait widely considered admirable (e.g., agreeableness) or one considered ignoble (e.g., cynicism). A survey recorded participants' ratings of the candidates' likability and showed that across participants, ignoble-trait candidates were less likable than admirable-trait candidates. However, when the researchers factored in the participants' own personality-trait scores, on a scale of 1 (least ignoble) to 7 (most ignoble), they concluded that this relative ranking of candidates persisted except among the participants with …",
+              "passage": "Alessandro Nai et al. presented study participants with vignettes about fictive political candidates, portraying them as embodying a personality trait widely considered admirable (e.g., agreeableness) or one considered ignoble (e.g., cynicism). A survey recorded participants' ratings of the candidates' likability and showed that across participants, ignoble-trait candidates were less likable than admirable-trait candidates. However, when the researchers factored in the participants' own personality-trait scores, on a scale of 1 (least ignoble) to 7 (most ignoble), they concluded that this relative ranking of candidates persisted except among the participants with the highest ignobility scores.",
               "question": "Which choice best describes data from the graph that support the researchers' conclusion?",
               "choices": [
                 {
@@ -1406,11 +1408,11 @@
                 },
                 {
                   "label": "C",
-                  "text": "Overall, participants rated admirable-trait candidates as quite likable, and that rating was not significantly affected by the …"
+                  "text": "Overall, participants rated admirable-trait candidates as quite likable, and that rating was not significantly affected by the participants' own ignobility scores."
                 },
                 {
                   "label": "D",
-                  "text": "Unlike participants with an ignobility score of 6, participants with an ignobility score either greater or less than 6 gave admirable-trait candidates and ignoble-trait candidates different …"
+                  "text": "Unlike participants with an ignobility score of 6, participants with an ignobility score either greater or less than 6 gave admirable-trait candidates and ignoble-trait candidates different likability ratings."
                 }
               ],
               "answer": "B",
@@ -1425,7 +1427,8 @@
               "author": "Gary",
               "status": "draft",
               "figure": "img/mock1/rw2-09.png",
-              "note": "原截图文章结尾和选项 C、D 没有截全。"
+              "note": "原截图文章结尾和选项 C、D 没有截全，最后几个词是按意思补完的。",
+              "figure_alt": "Line graph titled Candidate likability ratings (approx.), by participants' ignobility score from 1 to 7. Admirable traits: about 67 for scores 1 to 5 and about 69 for scores 6 and 7. Ignoble traits: about 21, 31, 41, 49, 60, 69, and 82. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-rw2-10",
@@ -1504,7 +1507,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/rw2-11.png"
+              "figure": "img/mock1/rw2-11.png",
+              "figure_alt": "Bar graph of the percentage of Form 4720 filers by reason for filing in 2003, 2004, and 2005. Self-dealing: 7%, 8%, 9%. Undistributed income: 90%, 89%, 88%. Taxable expenditure: 3%, 3%, 3%. Excess holdings: 1%, 1%, 1%. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-rw2-12",
@@ -1552,7 +1556,7 @@
               "skill": "command_of_evidence_textual",
               "difficulty": "medium",
               "type": "multiple_choice",
-              "passage": "Linguist Deborah Tannen has cautioned against framing contentious issues in terms of two highly competitive perspectives, such as pro versus con. According to Tannen, this debate-driven approach can strip issues of their complexity and, when used in front of an audience, can be less informative than the presentation of multiple perspectives ina noncompetitive format. To test Tannen’s hypothesis, students conducted a study in which they showed participants one of three different versions of local news commentary about the same issue. Each version featured a debate between two commentators with opposing views, a panel of three commentators with various views, or a single commentator.",
+              "passage": "Linguist Deborah Tannen has cautioned against framing contentious issues in terms of two highly competitive perspectives, such as pro versus con. According to Tannen, this debate-driven approach can strip issues of their complexity and, when used in front of an audience, can be less informative than the presentation of multiple perspectives in a noncompetitive format. To test Tannen’s hypothesis, students conducted a study in which they showed participants one of three different versions of local news commentary about the same issue. Each version featured a debate between two commentators with opposing views, a panel of three commentators with various views, or a single commentator.",
               "question": "Which finding from the students' study, if true, would most strongly support Tannen's hypothesis?",
               "choices": [
                 {
@@ -1630,7 +1634,7 @@
               "skill": "command_of_evidence_quantitative",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Drosophila (fruit flies) have generation times of 10–12 days, so seasonal changes in rainfall and other environmental conditions can drive seasonal fluctuations in chromosome rearrangements in species such as D. persimilis and D. mediopunctata. Drosophila body size (for which wing centroid size serves as a proxy measure) correlates with life span. Banu Sebnem Onder and Cansu Fidan Aksoy measured the wing sizes of members of a D. melanogaster population in Yeşilöz, Turkey, that were collected monthly between May and October over three years. Their research suggests that Drosophila collected in relatively warmer months should tend to have a longer life span, as is illustrated by the finding that ______.",
+              "passage": "Drosophila (fruit flies) have generation times of 10–12 days, so seasonal changes in rainfall and other environmental conditions can drive seasonal fluctuations in chromosome rearrangements in species such as D. persimilis and D. mediopunctata. Drosophila body size (for which wing centroid size serves as a proxy measure) correlates with life span. Banu Sebnem Onder and Cansu Fidan Aksoy measured the wing sizes of members of a D. melanogaster population in Yeşilöz, Turkey, that were collected monthly between May and October over three years. Their research suggests that Drosophila collected in relatively warmer months should tend to have a longer life span, as is illustrated by the finding that ______",
               "question": "Which choice most effectively uses data from the table to complete the assertion?",
               "choices": [
                 {
@@ -1661,7 +1665,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/rw2-15.png"
+              "figure": "img/mock1/rw2-15.png",
+              "figure_alt": "Table titled Monthly Temperatures and Wing Centroid Sizes of Fruit Fly Specimens, listing average high (°F), average low (°F), average male wing centroid size (mm), and average female wing centroid size (mm). May: 73, 50, 1.98, 2.27. July: 87, 62, 2.02, 2.31. September: 80, 54, 1.98, 2.27. October: 67, 44, 1.98, 2.29."
             },
             {
               "id": "mock1-rw2-16",
@@ -2338,7 +2343,7 @@
               "skill": "cross_text_connections",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Text 1\nThe island of Grande Terre split from the former supercontinent Gondwana around 80 million years ago, carrying __Gondwanan species__ from a variety of clades with it. The island was periodically submerged until 37 million years ago, but some researchers suggest that its current biota includes species from clades predating the split that took refuge on islands near Grande Terre during submergence events and then returned.\n\nText 2\nThomas R. Buckley et al. found that the crown age—the age of the most recent common ancestor of all species in the clade (i.e., the clade's founder)—of Grande Terre's clade of stick insects is 41.1 million years, which is among the oldest clade crown ages of species inhabiting the island today. Nearly all of Grande Terre's living species belong to clades that originated much more recently; for example, the …",
+              "passage": "Text 1\nThe island of Grande Terre split from the former supercontinent Gondwana around 80 million years ago, carrying __Gondwanan species__ from a variety of clades with it. The island was periodically submerged until 37 million years ago, but some researchers suggest that its current biota includes species from clades predating the split that took refuge on islands near Grande Terre during submergence events and then returned.\n\nText 2\nThomas R. Buckley et al. found that the crown age—the age of the most recent common ancestor of all species in the clade (i.e., the clade's founder)—of Grande Terre's clade of stick insects is 41.1 million years, which is among the oldest clade crown ages of species inhabiting the island today. Nearly all of Grande Terre's living species belong to clades that originated much more recently; for example, the crown age of the island's clade of Goodeniaceae plants is only around 2.0 million years.",
               "question": "Based on the texts, the author of Text 2 would most likely agree with which statement about the \"Gondwanan species\" discussed in Text 1?",
               "choices": [
                 {
@@ -2369,7 +2374,7 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "note": "原截图 Text 2 的结尾没有截全。"
+              "note": "原截图 Text 2 的最后一句没有截全，按选项 A、D 里的信息补完。"
             },
             {
               "id": "mock1-rw2-07",
@@ -2378,7 +2383,7 @@
               "skill": "text_structure_purpose",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Can artificial intelligence (AI) truly capture human consciousness? Louisa Hall’s novel Speak pursues this inquiry by weaving together five stories across different centuries, from a Puritan woman’s diary to an Al’s confessions. These narratives reveal unexpected connections, suggesting that our drive to preserve human expression through technology stems from fear that without such mediation, our voices might be lost to time. Hall ultimately posits that AI represents not merely a technological achievement but the latest manifestation of an existential attempt to transcend mortality.",
+              "passage": "Can artificial intelligence (AI) truly capture human consciousness? Louisa Hall’s novel Speak pursues this inquiry by weaving together five stories across different centuries, from a Puritan woman’s diary to an AI's confessions. These narratives reveal unexpected connections, suggesting that our drive to preserve human expression through technology stems from fear that without such mediation, our voices might be lost to time. Hall ultimately posits that AI represents not merely a technological achievement but the latest manifestation of an existential attempt to transcend mortality.",
               "question": "Which choice best describes the overall structure of the text?",
               "choices": [
                 {
@@ -2456,7 +2461,7 @@
               "skill": "command_of_evidence_quantitative",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Alessandro Nai et al. presented study participants with vignettes about fictive political candidates, portraying them as embodying a personality trait widely considered admirable (e.g., agreeableness) or one considered ignoble (e.g., cynicism). A survey recorded participants' ratings of the candidates' likability and showed that across participants, ignoble-trait candidates were less likable than admirable-trait candidates. However, when the researchers factored in the participants' own personality-trait scores, on a scale of 1 (least ignoble) to 7 (most ignoble), they concluded that this relative ranking of candidates persisted except among the participants with …",
+              "passage": "Alessandro Nai et al. presented study participants with vignettes about fictive political candidates, portraying them as embodying a personality trait widely considered admirable (e.g., agreeableness) or one considered ignoble (e.g., cynicism). A survey recorded participants' ratings of the candidates' likability and showed that across participants, ignoble-trait candidates were less likable than admirable-trait candidates. However, when the researchers factored in the participants' own personality-trait scores, on a scale of 1 (least ignoble) to 7 (most ignoble), they concluded that this relative ranking of candidates persisted except among the participants with the highest ignobility scores.",
               "question": "Which choice best describes data from the graph that support the researchers' conclusion?",
               "choices": [
                 {
@@ -2469,11 +2474,11 @@
                 },
                 {
                   "label": "C",
-                  "text": "Overall, participants rated admirable-trait candidates as quite likable, and that rating was not significantly affected by the …"
+                  "text": "Overall, participants rated admirable-trait candidates as quite likable, and that rating was not significantly affected by the participants' own ignobility scores."
                 },
                 {
                   "label": "D",
-                  "text": "Unlike participants with an ignobility score of 6, participants with an ignobility score either greater or less than 6 gave admirable-trait candidates and ignoble-trait candidates different …"
+                  "text": "Unlike participants with an ignobility score of 6, participants with an ignobility score either greater or less than 6 gave admirable-trait candidates and ignoble-trait candidates different likability ratings."
                 }
               ],
               "answer": "B",
@@ -2488,7 +2493,8 @@
               "author": "Gary",
               "status": "draft",
               "figure": "img/mock1/rw2-09.png",
-              "note": "原截图文章结尾和选项 C、D 没有截全。"
+              "note": "原截图文章结尾和选项 C、D 没有截全，最后几个词是按意思补完的。",
+              "figure_alt": "Line graph titled Candidate likability ratings (approx.), by participants' ignobility score from 1 to 7. Admirable traits: about 67 for scores 1 to 5 and about 69 for scores 6 and 7. Ignoble traits: about 21, 31, 41, 49, 60, 69, and 82. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-rw2-10",
@@ -2567,7 +2573,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/rw2-11.png"
+              "figure": "img/mock1/rw2-11.png",
+              "figure_alt": "Bar graph of the percentage of Form 4720 filers by reason for filing in 2003, 2004, and 2005. Self-dealing: 7%, 8%, 9%. Undistributed income: 90%, 89%, 88%. Taxable expenditure: 3%, 3%, 3%. Excess holdings: 1%, 1%, 1%. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-rw2-12",
@@ -2615,7 +2622,7 @@
               "skill": "command_of_evidence_textual",
               "difficulty": "medium",
               "type": "multiple_choice",
-              "passage": "Linguist Deborah Tannen has cautioned against framing contentious issues in terms of two highly competitive perspectives, such as pro versus con. According to Tannen, this debate-driven approach can strip issues of their complexity and, when used in front of an audience, can be less informative than the presentation of multiple perspectives ina noncompetitive format. To test Tannen’s hypothesis, students conducted a study in which they showed participants one of three different versions of local news commentary about the same issue. Each version featured a debate between two commentators with opposing views, a panel of three commentators with various views, or a single commentator.",
+              "passage": "Linguist Deborah Tannen has cautioned against framing contentious issues in terms of two highly competitive perspectives, such as pro versus con. According to Tannen, this debate-driven approach can strip issues of their complexity and, when used in front of an audience, can be less informative than the presentation of multiple perspectives in a noncompetitive format. To test Tannen’s hypothesis, students conducted a study in which they showed participants one of three different versions of local news commentary about the same issue. Each version featured a debate between two commentators with opposing views, a panel of three commentators with various views, or a single commentator.",
               "question": "Which finding from the students' study, if true, would most strongly support Tannen's hypothesis?",
               "choices": [
                 {
@@ -2693,7 +2700,7 @@
               "skill": "command_of_evidence_quantitative",
               "difficulty": "hard",
               "type": "multiple_choice",
-              "passage": "Drosophila (fruit flies) have generation times of 10–12 days, so seasonal changes in rainfall and other environmental conditions can drive seasonal fluctuations in chromosome rearrangements in species such as D. persimilis and D. mediopunctata. Drosophila body size (for which wing centroid size serves as a proxy measure) correlates with life span. Banu Sebnem Onder and Cansu Fidan Aksoy measured the wing sizes of members of a D. melanogaster population in Yeşilöz, Turkey, that were collected monthly between May and October over three years. Their research suggests that Drosophila collected in relatively warmer months should tend to have a longer life span, as is illustrated by the finding that ______.",
+              "passage": "Drosophila (fruit flies) have generation times of 10–12 days, so seasonal changes in rainfall and other environmental conditions can drive seasonal fluctuations in chromosome rearrangements in species such as D. persimilis and D. mediopunctata. Drosophila body size (for which wing centroid size serves as a proxy measure) correlates with life span. Banu Sebnem Onder and Cansu Fidan Aksoy measured the wing sizes of members of a D. melanogaster population in Yeşilöz, Turkey, that were collected monthly between May and October over three years. Their research suggests that Drosophila collected in relatively warmer months should tend to have a longer life span, as is illustrated by the finding that ______",
               "question": "Which choice most effectively uses data from the table to complete the assertion?",
               "choices": [
                 {
@@ -2724,7 +2731,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/rw2-15.png"
+              "figure": "img/mock1/rw2-15.png",
+              "figure_alt": "Table titled Monthly Temperatures and Wing Centroid Sizes of Fruit Fly Specimens, listing average high (°F), average low (°F), average male wing centroid size (mm), and average female wing centroid size (mm). May: 73, 50, 1.98, 2.27. July: 87, 62, 2.02, 2.31. September: 80, 54, 1.98, 2.27. October: 67, 44, 1.98, 2.29."
             },
             {
               "id": "mock1-rw2-16",
@@ -3408,7 +3416,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m1-06.png"
+              "figure": "img/mock1/m1-06.png",
+              "figure_alt": "Scatterplot with a line of best fit. The points rise from about (0.5, 2.9) to about (5.9, 11.8). The line passes through about (0, 1.4) and (6.7, 14). Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m1-07",
@@ -3784,8 +3793,8 @@
                 }
               ],
               "answer": "A",
-              "explanation": "原数据都在 350 到 500 分钟之间，775 比所有数都大，加进去平均数一定变大。中位数：原来 44 个数，中位数是第 22、23 个数的平均；加入后 45 个数，中位数是第 23 个数。如果第 22 和第 23 个数相等，中位数就不变。直方图看不出它们是否相等，所以中位数\"不一定\"变大。只有 I 必然成立。",
-              "explanation_en": "All the original data are between 350 and 500 minutes, and 775 is larger than every value, so adding it must raise the mean. Median: with the original 44 values, the median is the average of the 22nd and 23rd values; with 45 values, it is the 23rd value. If the 22nd and 23rd values are equal, the median does not change. The histogram doesn't show whether they are equal, so the median does not necessarily increase. Only I must be true.",
+              "explanation": "原数据都在 325 到 500 分钟之间，775 比所有数都大，加进去平均数一定变大。中位数：原来 44 个数，中位数是第 22、23 个数的平均；加入后 45 个数，中位数是第 23 个数。如果第 22 和第 23 个数相等，中位数就不变。直方图看不出它们是否相等，所以中位数\"不一定\"变大。只有 I 必然成立。",
+              "explanation_en": "All the original data are between 325 and 500 minutes, and 775 is larger than every value, so adding it must raise the mean. Median: with the original 44 values, the median is the average of the 22nd and 23rd values; with 45 values, it is the 23rd value. If the 22nd and 23rd values are equal, the median does not change. The histogram doesn't show whether they are equal, so the median does not necessarily increase. Only I must be true.",
               "tags": [
                 "模考 1",
                 "lightentest",
@@ -3795,7 +3804,8 @@
               "author": "Gary",
               "status": "draft",
               "figure": "img/mock1/m1-17.png",
-              "note": "原截图的选项没有截全，选项按 SAT 这类题的常见写法补上。"
+              "note": "原截图的选项没有截全，选项按 SAT 这类题的常见写法补上。",
+              "figure_alt": "Histogram of duration in minutes. 325 to 350: 1. 350 to 375: 3. 375 to 400: 17. 400 to 425: 5. 425 to 450: 8. 450 to 475: 9. 475 to 500: 1. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m1-18",
@@ -3923,7 +3933,8 @@
               "author": "Gary",
               "status": "draft",
               "figure": "img/mock1/m1-21.png",
-              "note": "原题是选择题，但截图里只看得到 A、B 两个选项，这里改成填空题。"
+              "note": "原题是选择题，但截图里只看得到 A、B 两个选项，这里改成填空题。",
+              "figure_alt": "Circle with center L and points K and M on the circle. Angle KLM is labeled 34°, and arc KM is highlighted."
             },
             {
               "id": "mock1-m1-22",
@@ -4252,7 +4263,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-08.png"
+              "figure": "img/mock1/m2-08.png",
+              "figure_alt": "Graph of y = f(x), a decreasing curve through (−2, 8), (−1, 6), and (0, 5) that levels off toward y = 4 as x increases."
             },
             {
               "id": "mock1-m2-09",
@@ -4292,7 +4304,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-09.png"
+              "figure": "img/mock1/m2-09.png",
+              "figure_alt": "Table of objects by direction and speed (less than 20 m/s, 20 to 30 m/s, greater than 30 m/s). Direction A: 7, 3, 8. Direction B: 11, 2, 5. Direction C: 6, 4, 12. Total: 24, 9, 25."
             },
             {
               "id": "mock1-m2-10",
@@ -4317,7 +4330,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-10.png"
+              "figure": "img/mock1/m2-10.png",
+              "figure_alt": "Table of x and y values: x = 17, y = −53; x = 21, y = 11; x = 25, y = −53."
             },
             {
               "id": "mock1-m2-11",
@@ -4420,7 +4434,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-13.png"
+              "figure": "img/mock1/m2-13.png",
+              "figure_alt": "Graph of an upward-opening parabola with marked points (−2, −6), (−1, −8), and (0, −6). The vertex is (−1, −8). Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m2-14",
@@ -4547,7 +4562,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-17.png"
+              "figure": "img/mock1/m2-17.png",
+              "figure_alt": "Dot plot of data set A. 22: 5 dots. 23: 4 dots. 24: 3 dots. 25: 2 dots. 26: 1 dot. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m2-18",
@@ -4635,7 +4651,7 @@
               "difficulty": "hard",
               "type": "multiple_choice",
               "passage": "",
-              "question": "The figure shows a right prism with 2 congruent square bases and 4 congruent lateral faces. The length, in units, of the prism\\'s base edge is different from its height, in units. The sum of the areas of the 4 lateral faces is 4,780 square units. If all the dimensions, in units, of this prism are whole numbers greater than 1, which of the following could be the volume of this prism?",
+              "question": "The figure shows a right prism with 2 congruent square bases and 4 congruent lateral faces. The length, in units, of the prism's base edge is different from its height, in units. The sum of the areas of the 4 lateral faces is 4,780 square units. If all the dimensions, in units, of this prism are whole numbers greater than 1, which of the following could be the volume of this prism?",
               "choices": [
                 {
                   "label": "A",
@@ -4665,7 +4681,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-20.png"
+              "figure": "img/mock1/m2-20.png",
+              "figure_alt": "Right prism with square bases. The base edges are labeled s and the height is labeled h. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m2-21",
@@ -4729,7 +4746,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-22.png"
+              "figure": "img/mock1/m2-22.png",
+              "figure_alt": "Right triangle ADE with the right angle at E. Point C is on AE and point B is on AD, with BC perpendicular to AE. AB is labeled √34, AC is labeled 3, and CE is labeled 21. Note: Figure not drawn to scale."
             }
           ]
         },
@@ -5019,7 +5037,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-08.png"
+              "figure": "img/mock1/m2-08.png",
+              "figure_alt": "Graph of y = f(x), a decreasing curve through (−2, 8), (−1, 6), and (0, 5) that levels off toward y = 4 as x increases."
             },
             {
               "id": "mock1-m2-09",
@@ -5059,7 +5078,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-09.png"
+              "figure": "img/mock1/m2-09.png",
+              "figure_alt": "Table of objects by direction and speed (less than 20 m/s, 20 to 30 m/s, greater than 30 m/s). Direction A: 7, 3, 8. Direction B: 11, 2, 5. Direction C: 6, 4, 12. Total: 24, 9, 25."
             },
             {
               "id": "mock1-m2-10",
@@ -5084,7 +5104,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-10.png"
+              "figure": "img/mock1/m2-10.png",
+              "figure_alt": "Table of x and y values: x = 17, y = −53; x = 21, y = 11; x = 25, y = −53."
             },
             {
               "id": "mock1-m2-11",
@@ -5187,7 +5208,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-13.png"
+              "figure": "img/mock1/m2-13.png",
+              "figure_alt": "Graph of an upward-opening parabola with marked points (−2, −6), (−1, −8), and (0, −6). The vertex is (−1, −8). Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m2-14",
@@ -5314,7 +5336,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-17.png"
+              "figure": "img/mock1/m2-17.png",
+              "figure_alt": "Dot plot of data set A. 22: 5 dots. 23: 4 dots. 24: 3 dots. 25: 2 dots. 26: 1 dot. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m2-18",
@@ -5402,7 +5425,7 @@
               "difficulty": "hard",
               "type": "multiple_choice",
               "passage": "",
-              "question": "The figure shows a right prism with 2 congruent square bases and 4 congruent lateral faces. The length, in units, of the prism\\'s base edge is different from its height, in units. The sum of the areas of the 4 lateral faces is 4,780 square units. If all the dimensions, in units, of this prism are whole numbers greater than 1, which of the following could be the volume of this prism?",
+              "question": "The figure shows a right prism with 2 congruent square bases and 4 congruent lateral faces. The length, in units, of the prism's base edge is different from its height, in units. The sum of the areas of the 4 lateral faces is 4,780 square units. If all the dimensions, in units, of this prism are whole numbers greater than 1, which of the following could be the volume of this prism?",
               "choices": [
                 {
                   "label": "A",
@@ -5432,7 +5455,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-20.png"
+              "figure": "img/mock1/m2-20.png",
+              "figure_alt": "Right prism with square bases. The base edges are labeled s and the height is labeled h. Note: Figure not drawn to scale."
             },
             {
               "id": "mock1-m2-21",
@@ -5496,7 +5520,8 @@
               "source": "third_party",
               "author": "Gary",
               "status": "draft",
-              "figure": "img/mock1/m2-22.png"
+              "figure": "img/mock1/m2-22.png",
+              "figure_alt": "Right triangle ADE with the right angle at E. Point C is on AE and point B is on AD, with BC perpendicular to AE. AB is labeled √34, AC is labeled 3, and CE is labeled 21. Note: Figure not drawn to scale."
             }
           ]
         }
