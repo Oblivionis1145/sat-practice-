@@ -21,7 +21,8 @@
   let strikeMode = false;
   const struck = {};
 
-  const save = () => write(STATE_KEY, st);
+  // 存进度。存不下（浏览器存储满了）时顶栏会提示
+  const save = () => { if (!write(STATE_KEY, st)) Pilot.noteStorageFull(); };
   // 高亮和笔记只在这次模考里有效（和进度一起保存，交卷或放弃后清掉）
   const ANN = {
     get: (k) => st?.ann?.[k],
@@ -186,15 +187,23 @@
         <li>Once you move to the next module, you can't go back.</li>
         <li>There is a ${fmt(test.break_seconds ?? 600)} break between the two sections.</li>
         <li>Math: the Desmos calculator and the reference sheet are available for every question. There is no penalty for wrong answers.</li>
-        <li>Answers are not shown during the test. You'll see your estimated score and a full review at the end.</li>
+        <li>Answers are not shown during the test. You'll see ${SHOW_EST ? 'your estimated score' : 'how many you got right'} and a full review at the end.</li>
       </ul>
       <div class="row-actions"><button type="button" class="blue" id="begin">Begin test</button><button type="button" class="pill big" id="back-list">Back</button></div>
     </div>`;
-    $('begin').addEventListener('click', () => {
+    $('begin').addEventListener('click', begin);
+    $('back-list').addEventListener('click', showList);
+  }
+  // 开始考试。只能存一份进度：已经有一套没做完时，先问清楚再覆盖
+  function begin() {
+    const start = () => {
+      for (const k of Object.keys(struck)) delete struck[k]; // 上一次考试划掉的选项不带过来
       st = { testFile: test.file, title: test.title, phase: 'module', sec: 0, mod: 'm1', q: 0, answers: {}, flags: {}, routes: {}, startedAt: Date.now() };
       startModule();
-    });
-    $('back-list').addEventListener('click', showList);
+    };
+    const old = read(STATE_KEY, null);
+    if (old?.phase && old.phase !== 'done') ask(`You have a test in progress: ${old.title || 'Untitled'}. Starting a new test discards it, and its answers will be lost.`, start, { ok: 'Discard and start', danger: true });
+    else start();
   }
 
   // ---------- 3. 做一个模块 ----------
@@ -300,7 +309,7 @@
     $('flag').addEventListener('click', () => {
       if (flags()[q.id]) delete flags()[q.id]; else flags()[q.id] = true;
       save();
-      $('flag').classList.toggle('on', !!flags()[q.id]);
+      $('flag').classList.toggle('on', !!flags()[q.id]); $('flag').setAttribute('aria-pressed', String(!!flags()[q.id]));
     });
     const inp = $('spr-input');
     if (inp) inp.addEventListener('input', () => {
@@ -397,10 +406,11 @@
       if ($('bclock')) $('bclock').textContent = fmt(Math.max(0, left));
       if (left <= 0) endBreak();
     };
-    upd();
+    $('resume-test').addEventListener('click', endBreak);
+    // 先装好计时器再算第一次：休息已经结束时 upd 会直接开始下一科，后装的计时器会把下一科的计时顶掉
     stopTimer();
     tick = setInterval(upd, 500);
-    $('resume-test').addEventListener('click', endBreak);
+    upd();
   }
   function endBreak() {
     stopTimer();
@@ -423,8 +433,8 @@
       $('timer').classList.toggle('low', left <= 300 && mod().time > 300);
       if (left <= 0) { toast('Time is up. This module has been submitted.'); submitModule(); }
     };
+    tick = setInterval(upd, 500); // 先装计时器再算第一次，原因同 showBreak
     upd();
-    tick = setInterval(upd, 500);
   }
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
   $('timer-btn').addEventListener('click', () => {
@@ -508,7 +518,7 @@
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
       recordPilot(result, read(KEYS.progress, {})); // 先记上传，detail 里才有 uid
-      write(ATTEMPTS_KEY, slimOld(attempts));
+      if (!write(ATTEMPTS_KEY, slimOld(attempts))) { Pilot.noteStorageFull(); toast('This browser is out of storage space, so this result could not be saved on this device.', 'error'); }
       Goals.log('mocks');
       // 做错的题记进错题本（只记题库 questions.json 里有的题，这样可以在做题页重做）
       const progress = read(KEYS.progress, {});
@@ -530,23 +540,20 @@
     const info = test.slotInfo;
     $('screen').innerHTML = `<div class="sc-wrap">
       <h2 class="sc-title">${esc(test.title)}</h2>
-      <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so we can estimate your score and find what to practice first.')}</p>
+      <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so you can see your level in each skill and what to practice first.')}</p>
       ${test.sections.length === 1 ? '<p>It works like Module 1 of the real test: the same number of questions, the same time limit, and questions from easy to hard. Question types appear in about the same proportions as on the real test.</p>' : ''}
-      ${info && info.filled < info.slots ? `<p class="note">The question bank is still growing: ${info.filled} of ${info.slots} questions are available right now, so the estimate will be rough.</p>` : ''}
+      ${info && info.filled < info.slots ? `<p class="note">The question bank is still growing: ${info.filled} of ${info.slots} questions are available right now, so the results will be rough.</p>` : ''}
       <table class="att"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
       <ul class="rules">
         <li>${n} questions in total, from easy to hard, covering all ${test.sections.length === 1 ? 4 : 8} question types${test.sections.length === 1 ? ' in this section' : ''}.</li>
         <li>Each section is timed. You can move between questions, mark them for review, and cross out choices.</li>
-        <li>Answers are shown at the end, with an estimated score, your level in each skill, and a study plan on the dashboard.</li>
+        <li>Answers are shown at the end, with ${SHOW_EST ? 'an estimated score' : 'the number you got right'}, your level in each skill, and a study plan on the dashboard.</li>
         ${test.sections.some((s) => s.section === 'math') ? '<li>Math: the Desmos calculator and the reference sheet are available.</li>' : ''}
       </ul>
       <div class="row-actions"><button type="button" class="blue" id="begin"${n ? '' : ' disabled'}>Begin</button><button type="button" class="pill big" id="back-list">Back</button></div>
       ${n ? '' : '<p class="note">Not enough questions in the bank yet.</p>'}
     </div>`;
-    $('begin').addEventListener('click', () => {
-      st = { testFile: test.file, title: test.title, phase: 'module', sec: 0, mod: 'm1', q: 0, answers: {}, flags: {}, routes: {}, startedAt: Date.now() };
-      startModule();
-    });
+    $('begin').addEventListener('click', begin);
     $('back-list').addEventListener('click', showList);
   }
   function finishDiagnostic(result) {
@@ -565,7 +572,7 @@
       const attempts = read(ATTEMPTS_KEY, []);
       attempts.push(result);
       recordPilot(result, read(KEYS.progress, {})); // 先记上传，detail 里才有 uid
-      write(ATTEMPTS_KEY, slimOld(attempts));
+      if (!write(ATTEMPTS_KEY, slimOld(attempts))) { Pilot.noteStorageFull(); toast('This browser is out of storage space, so this result could not be saved on this device.', 'error'); }
       const progress = read(KEYS.progress, {});
       // 没作答的题不算做过、也不算做错（stats.js 的口径），不进错题本
       for (const d of result.detail) if (!isMockOnly(d.q.id) && !blankAns(d.ans)) progress[d.q.id] = { tries: (progress[d.q.id]?.tries || 0) + 1, lastCorrect: d.ok };
@@ -615,8 +622,13 @@
     $('to-list').addEventListener('click', showList);
   }
 
-  function showResults(r) {
+  async function showResults(r) {
     stopTimer();
+    // 换设备拉回的、较早的模考没存题目内容：先从模考文件补回来
+    if (r.slim) {
+      [r] = await Content.fillQuestions([r], await Content.questions().catch(() => []));
+      r.slim = r.detail.some((d) => !d.q?.question); // 还有读不到的才显示「没有保留题目」
+    }
     if (r.diagnostic) return showDiagResults(r);
     chrome('screen');
     $('x-title').textContent = 'Your Results';
@@ -648,9 +660,17 @@
   async function resume() {
     st = read(STATE_KEY, null);
     if (!st) return showList();
-    const entry = index.tests.find((e) => e.file === st.testFile);
-    if (!entry) { Store.remove(STATE_KEY); return showList(); }
-    test = await loadTest(entry);
+    // 后台发布的模考：连不上数据库时列表里没有它，不能因此把进度删掉
+    const file = st.testFile || '';
+    const entry = index.tests.find((e) => e.file === file)
+      || (file.startsWith('remote:') ? { id: file.slice(7), file } : null);
+    if (!entry) { Store.remove(STATE_KEY); st = null; return showList(); }
+    try { test = await loadTest(entry); }
+    catch {
+      st = null; showList();
+      toast('Could not load this test. Your progress is still saved. Check your connection and try again.', 'error');
+      return;
+    }
     if (st.phase === 'break') return showBreak();
     if (st.phase === 'transition') return startModule(); // 旧版本存下的“确认页”进度：直接开始下一模块
     if (Date.now() >= st.deadline) return submitModule(); // 离开期间时间已经用完
@@ -688,7 +708,11 @@
     if (e.target.closest('[data-go=exit]')) {
       $('more-menu').hidden = true;
       if (!st) return showList();
-      ask('Exit the test? Your progress is saved and you can resume later, but the timer keeps running.', () => { stopTimer(); showList(); }, { ok: 'Exit test' });
+      ask('Exit the test? Your progress is saved and you can resume later, but the timer keeps running.', () => {
+        // 放开进度：不然离开页面时会再存一次，把刚丢弃的考试又写回来，在列表上停留的时间也会算进做题用时
+        if (st) { flushTime(); save(); st = null; }
+        showList();
+      }, { ok: 'Exit test' });
     }
   });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) e.target.closest('.pop-panel').hidden = true; });

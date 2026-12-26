@@ -175,6 +175,8 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 
 ### 测试
 
+`dev-tests/system/system-e2e.js` 检查模考进度、换设备拉回的模考、错题本公式和做题页。不用假的 Supabase，在网站目录运行 `python3 -m http.server 8000` 后直接运行它。
+
 `dev-tests/pilot/` 里有两套测试：
 
 - `rls.sql`：在本地 PostgreSQL 上检查权限（学生只能写读自己的、不能改删、停用后不能写、重复上传被忽略、匿名用户读不到）。用法见文件开头。第 12 部分的新表用断言写，全部通过时最后打印 `ALL INTEGRITY RLS CHECKS PASSED`。

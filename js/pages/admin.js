@@ -1327,9 +1327,9 @@
     if (error) { $('p-recent').innerHTML = `<tr><td colspan="8" class="bad">读取失败：${esc(error.message)}</td></tr>`; return; }
     $('p-recent').innerHTML = data.length ? data.map((a) => `<tr>
       <td class="muted small">${fmtTime(a.created_at)}</td><td>${esc(pilotName(a.user_id))}</td><td>${esc(a.question_id)}</td>
-      <td>${a.source === 'mock' ? '模考' : '练习'}</td><td>${esc(a.selected_answer ?? '—')}</td>
+      <td>${{ mock: '模考', review: '重做错题' }[a.source] || '练习'}</td><td>${esc(a.selected_answer ?? '—')}</td>
       <td>${a.is_correct ? '<span class="tag ok">对</span>' : a.selected_answer == null || String(a.selected_answer).trim() === '' ? '<span class="tag">未作答</span>' : '<span class="tag">错</span>'}</td>
-      <td>${a.time_spent_seconds != null ? a.time_spent_seconds + ' 秒' : '—'}</td><td>${a.vocabulary_lookup_count}</td></tr>`).join('')
+      <td>${a.time_spent_seconds != null ? a.time_spent_seconds + ' 秒' : '—'}</td><td>${a.vocabulary_lookup_count ?? '—'}</td></tr>`).join('')
       : '<tr><td colspan="8" class="muted">还没有作答记录。</td></tr>';
   }
   $('go-pilots').addEventListener('click', showPilots);
