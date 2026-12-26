@@ -971,7 +971,7 @@ body:not(.exam) .pill-group button[aria-pressed=true], body:not(.exam) .pf-opt:h
 body:not(.exam) .xl-seg { border: 0; padding: 2px; gap: 2px; background: var(--fill); border-radius: 9px; }
 body:not(.exam) .xl-seg button { border-radius: 7px; }
 body:not(.exam) .xl-seg button + button { border-left: 0; }
-body:not(.exam) .xl-seg button[aria-pressed=true] { background: var(--paper); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+body:not(.exam) .xl-seg button[aria-pressed=true] { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 body:not(.exam) :is(.choice, .rv-choices li) { border-color: transparent; background: var(--field); }
 body:not(.exam) :is(.choice.right, .rv-choices li.right) { background: var(--ok-bg); }
 body:not(.exam) :is(.choice.wrong, .rv-choices li.wrong) { background: var(--bad-bg); }

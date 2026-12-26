@@ -270,7 +270,7 @@
   // ---------- 检查答案 ----------
   function submit() {
     const q = list[index];
-    const correct = Scoring.isCorrect(q, picked, { numeric: false });
+    const correct = Scoring.isCorrect(q, picked);
 
     const wasWrong = isReview(q.id);
     const sec = takeClock();

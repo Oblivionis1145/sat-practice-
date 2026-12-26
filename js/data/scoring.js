@@ -3,13 +3,12 @@ window.Scoring = (() => {
   const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
   const toNum = (x) => { const s = norm(x); if (/^-?\d+\/\d+$/.test(s)) { const [n, d] = s.split('/'); return Number(n) / Number(d); } return Number(s); };
 
-  // 答案对不对。numeric：填空题数值相等也算对（1/2 和 0.5）。
-  // 现在模考用 true，做题页用 false（只认题库 acceptable_answers 里列出的写法）
-  function isCorrect(q, ans, { numeric = true } = {}) {
-    if (ans == null || ans === '') return false;
+  // 答案对不对。做题页和模考用同一条规则：填空题数值相等就算对（1/2、2/4 和 0.5）
+  function isCorrect(q, ans) {
+    if (norm(ans) === '') return false; // 只有空格也算没答，不能当成 0
     if (q.type === 'multiple_choice') return ans === q.answer;
     return (q.acceptable_answers || [q.answer]).some((x) => norm(x) === norm(ans)
-      || (numeric && !isNaN(toNum(x)) && Math.abs(toNum(x) - toNum(ans)) < 1e-4));
+      || (!isNaN(toNum(x)) && Math.abs(toNum(x) - toNum(ans)) < 1e-4));
   }
 
   // 能力分：答对一道中等难度题的把握，0–100（没有取整）。rs：[{ ok, diff }]，至少一条
