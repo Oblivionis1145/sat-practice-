@@ -58,7 +58,8 @@
     const blank = (r) => Attempts.blankRec(r, 'ans');
     const seen = new Set(); // 有作答记录的题（含空白）：这些题不再看 sat-progress-v1
     for (const a of answers) { if (a.id) seen.add(a.id); if (!blank(a)) add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, sec: a.sec }); }
-    for (const m of mocks) for (const d of m.detail || []) { if (d.q?.id) seen.add(d.q.id); if (!blank(d)) add(d.q?.id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, sec: d.time }); }
+    // 演示模考的题不进错题本（和 stats.js、做题页的口径一样）
+    for (const m of mocks) if (!Attempts.isDemo('', m.file)) for (const d of m.detail || []) { if (d.q?.id) seen.add(d.q.id); if (!blank(d)) add(d.q?.id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, sec: d.time }); }
     correctLog = [];
     for (const [id, list] of att) {
       list.sort((a, b) => a.t - b.t);
@@ -175,8 +176,20 @@
     if (![...sel.options].some((o) => o.value === ui.skill)) ui.skill = '';
     sel.value = ui.skill;
   }
-  // 列表里的一行摘要：去掉公式标记和下划线标记
-  const plain = (s) => String(s || '').replace(/\\[()[\]]/g, '').replace(/\\(frac|sqrt|cdot|times|le|ge|pi|text)\b/g, (m, c) => ({ frac: '', sqrt: '√', cdot: '·', times: '×', le: '≤', ge: '≥', pi: 'π', text: '' }[c])).replace(/\}\{/g, '/').replace(/[{}]|__/g, '').replace(/\s+/g, ' ').trim();
+  // 把公式写成普通文字：列表摘要和导出 Word 用（那里不能渲染 LaTeX）。去掉公式标记和下划线标记
+  const SYM = { cdot: '·', times: '×', div: '÷', pm: '±', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', pi: 'π', theta: 'θ', circ: '°', angle: '∠', triangle: '△', infty: '∞', to: '→' };
+  const wrap = (x) => (/^[\w.√π]*$/.test(x.trim()) ? x.trim() : `(${x.trim()})`); // 多项的分子、分母、指数加括号，意思才不变
+  const plain = (s) => {
+    let x = String(s || '').replace(/\\[()[\]]/g, '').replace(/\\(left|right|displaystyle)(?![a-zA-Z])/g, '').replace(/\\(text|mathrm|overline)(?![a-zA-Z])/g, '');
+    for (let i = 0, was; i < 6 && was !== x; i++) { // 从里往外拆嵌套
+      was = x;
+      x = x.replace(/\\sqrt\{([^{}]*)\}/g, (m, a) => '√' + wrap(a))
+        .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, a, b) => `${wrap(a)}/${wrap(b)}`)
+        .replace(/\^\{([^{}]*)\}/g, (m, a) => (a.trim() === '\\circ' ? '°' : '^' + wrap(a)));
+    }
+    return x.replace(/\^\\circ/g, '°').replace(/\\([a-zA-Z]+)/g, (m, c) => SYM[c] ?? c).replace(/\\([%$,;! ])/g, (m, c) => (/[%$]/.test(c) ? c : ' ')).replace(/[{}]|__/g, '').replace(/\s+/g, ' ').trim();
+  };
+  const plainLines = (s) => String(s || '').split('\n').map(plain).join('\n');
   function rowHtml(it) {
     const meta = [t(SECTION[it.cat.section] || '') || t('未分类'), DIFF[it.diff] ? t(DIFF[it.diff]) : '', fmtDate(it.date)].filter(Boolean).join(' · ');
     const snip = it.kind === 'practice' ? (it.q.passage || it.q.question || '') : (it.raw.text || '');
@@ -223,8 +236,8 @@
   const wide = () => matchMedia('(min-width: 1024px)').matches;
   function tokens(text, qid) {
     const saved = new Set(wordsOf(qid).map((l) => l.word));
-    return String(text ?? '').split(/(\$[^$]*\$)/).map((part) => {
-      if (part.startsWith('$')) return esc(part);
+    return String(text ?? '').split(/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/).map((part) => {
+      if (/^\\[([]/.test(part)) return esc(part); // 公式 \( \) 保持原样，交给 KaTeX
       return esc(part).replace(/[A-Za-z][A-Za-z'’-]*[A-Za-z]/g, (w) => {
         const key = w.toLowerCase().replace(/’/g, "'");
         return `<span class="wtok${saved.has(key) ? ' saved' : ''}" data-w="${key}">${w}</span>`;
@@ -247,6 +260,7 @@
       return `<div class="mr-utext" lang="en">${tokens(m.text, qkey(it))}</div>${ans ? `<p class="mr-anss">${ans}</p>` : ''}${m.note ? `<p class="mnote" data-no-i18n>${esc(m.note)}</p>` : ''}`;
     }
     const q = it.q, mine = it.mine;
+    if (!q.question) return `<p>${esc(t('这道题的内容没有加载出来，可能是网络问题。刷新页面再试。'))}</p>`;
     const choices = (q.choices || []).map((c) => {
       const right = c.label === q.answer, picked = mine === c.label;
       return `<li class="${right ? 'right' : picked ? 'wrong' : ''}"><b>${esc(c.label)}</b><span>${tokens(c.text, q.id)}</span>${right ? `<span class="who">${esc(t('正确答案'))}</span>` : picked ? `<span class="who">${esc(t('你的答案'))}</span>` : ''}</li>`;
@@ -588,8 +602,8 @@
       return {
         title: `${it.title} · ${q.id}`,
         section: q.section,
-        text: [q.passage, q.question, ...(q.choices || []).map((c) => `${c.label}. ${c.text}`), '', `${t('正确答案')}：${q.answer}${it.mine ? `    ${t('你的答案')}：${it.mine}` : ''}`].filter((x) => x != null).join('\n'),
-        note: [r[q.id] ? `${t('错因（自己标记）')}：${reasonLabel(r[q.id].reason)}` : '', `${t('复盘状态')}：${t(STATUS[it.status].label)}`, q.explanation].filter(Boolean).join('\n'),
+        text: [plainLines(q.passage), plainLines(q.question), ...(q.choices || []).map((c) => `${c.label}. ${plain(c.text)}`), '', `${t('正确答案')}：${q.answer ?? ''}${it.mine ? `    ${t('你的答案')}：${it.mine}` : ''}`].filter((x) => x != null).join('\n'),
+        note: [r[q.id] ? `${t('错因（自己标记）')}：${reasonLabel(r[q.id].reason)}` : '', `${t('复盘状态')}：${t(STATUS[it.status].label)}`, plainLines(q.explanation)].filter(Boolean).join('\n'),
       };
     }), t('练习错题'));
   }
@@ -640,9 +654,10 @@
   // 错题来源：题库里的题 + 模考里的题（模考题不一定在题库里，题目内容从模考记录里取）
   function loadQuestions({ quiet = false } = {}) {
     if (!quiet) { loadState = 'loading'; render(); }
-    Content.questions().then((bank) => {
+    Content.questions().then(async (bank) => {
       const pool = new Map(bank.map((q) => [q.id, q]));
-      for (const a of read(KEYS.mockAttempts, [])) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
+      // 换设备拉回来的模考只有题目 id，先从模考文件补上题目内容
+      for (const a of await Content.fillQuestions(read(KEYS.mockAttempts, []), bank)) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
       practice = buildPractice(pool);
       loadState = 'ok';
       render();

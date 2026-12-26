@@ -107,14 +107,17 @@
   }
   // 模考里做错、题库里没有的题（比如 Practice Test 1 的题）：只在「只看错题」时加进来，可以在这里重做；
   // 平时练习不显示，免得还没做模考的同学提前看到模考题
+  let attempts = []; // 模考记录，题目内容已经补齐（见 loadAttempts）
+  // 换设备拉回来的模考只有题目 id：从模考文件补上题目内容，不然这里会是空题
+  async function loadAttempts() { attempts = await Content.fillQuestions(read(KEYS.mockAttempts, []), allQuestions); }
   function mockWrongQuestions() {
     const have = new Set(allQuestions.map((q) => q.id));
     const out = new Map();
-    for (const a of read(KEYS.mockAttempts, [])) {
+    for (const a of attempts) {
       for (const d of a.detail || []) {
         const q = d.q;
-        if (!q?.id || have.has(q.id) || /^(demo-|q-)/.test(q.id) || !q.section) continue;
-        if (isReview(q.id)) out.set(q.id, { ...q, fromMock: true });
+        if (!q?.id || have.has(q.id) || Attempts.isDemo(q.id, a.file) || !q.section || !q.question) continue;
+        if (isReview(q.id) || q.id === jumpTo) out.set(q.id, { ...q, fromMock: true });
       }
     }
     return [...out.values()];
@@ -126,14 +129,14 @@
       (!fSection.value || q.section === fSection.value) &&
       (!fDomain.value || q.domain === fDomain.value) &&
       (!fDiff.value || q.difficulty === fDiff.value) &&
-      (!fWrong.checked || isReview(q.id)) &&
+      (!fWrong.checked || isReview(q.id) || q.id === jumpTo) &&
       (!fFlag.checked || flags[q.id]) &&
       (!skillFilter || q.skill === skillFilter)
     );
     index = 0;
     if (jumpTo && allQuestions.length) {
       const i = list.findIndex((q) => q.id === jumpTo);
-      // 已经重做对的题不在「只看错题」里：放宽到全部题再找
+      // 万一「只看错题」里没有：放宽到全部题再找
       if (i < 0 && fWrong.checked) { fWrong.checked = false; applyFilters(); return; }
       jumpTo = '';
       if (i >= 0) index = i;
@@ -232,8 +235,9 @@
       if (picked === l) picked = null;
       showQuestionKeepState();
     }));
-    $('abc')?.addEventListener('click', () => { strikeMode = !strikeMode; showQuestionKeepState(); });
+    $('abc')?.addEventListener('click', () => { if (submittedId === q.id) return; strikeMode = !strikeMode; showQuestionKeepState(); });
     $('flag').addEventListener('click', () => {
+      flags = read(KEYS.flags, {});
       if (flags[q.id]) delete flags[q.id]; else flags[q.id] = true;
       write(KEYS.flags, flags);
       const f = $('flag'); f.classList.toggle('on', !!flags[q.id]); f.setAttribute('aria-pressed', String(!!flags[q.id]));
@@ -279,6 +283,7 @@
     submittedId = q.id;
     Goals.log('questions'); if (wasWrong) Goals.log('reviews'); if (sec) Goals.log('minutes', sec / 60);
 
+    progress = read(KEYS.progress, {}); // 打开页面以后可能从云端拉回了新记录，重新读，免得用旧的盖掉
     const rec = progress[q.id] || { tries: 0 };
     rec.tries += 1;
     rec.lastCorrect = correct;
@@ -301,6 +306,8 @@
     updateStats();
 
     $('submit').disabled = true;
+    // 看过答案后不能再排除选项：重画题目会收起解析，还能把同一道题再交一次
+    card.querySelectorAll('#abc, .strike').forEach((b) => { b.disabled = true; });
     card.querySelectorAll('.choice').forEach((b) => {
       b.disabled = true;
       if (b.dataset.label === q.answer) b.classList.add('right');
@@ -435,12 +442,20 @@
     fillDomainOptions();
     fDomain.value = domainSection ? code : '';
   }
+  // 云端记录拉回来了：更新统计；正停在「没有题」的空页面时重新筛选（不打断正在做的题）
+  addEventListener('sat:synced', async () => {
+    progress = read(KEYS.progress, {});
+    updateStats();
+    if (!allQuestions.length) return;
+    await loadAttempts();
+    if (!list.length) applyFilters();
+  });
   window.addEventListener('hashchange', () => { applyHash(); applyFilters(); });
 
   applyHash();
   updateStats();
   Content.questions()
-    .then((bank) => { allQuestions = bank; applyFilters(); })
+    .then(async (bank) => { allQuestions = bank; await loadAttempts(); applyFilters(); })
     .catch(() => {
       card.innerHTML = `<p class="empty">${esc(t('题库加载失败。如果是直接双击打开的 index.html，请看 README 里的本地预览方法。'))}</p>`;
     });

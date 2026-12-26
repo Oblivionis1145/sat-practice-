@@ -1169,4 +1169,8 @@ window.I18N_EN = {
   '文学艺术': 'Arts',
   '真假隐显': 'Truth',
   '评价描述': 'Qualities',
+  // ---------- 2026-12-26 系统检查 ----------
+  '22 题 · 找出最该先练的技能': '22 questions · find the skills to work on first',
+  '27 题 · 找出最该先练的技能': '27 questions · find the skills to work on first',
+  '这道题的内容没有加载出来，可能是网络问题。刷新页面再试。': 'This question did not load. It may be a network problem. Refresh the page to try again.',
 };

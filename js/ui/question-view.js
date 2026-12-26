@@ -7,7 +7,7 @@ window.QuestionView = (() => {
   const rich = (s) => esc(s).replace(/(?<!_)__([^_\n][^_]*?)__(?!_)/g, '<u>$1</u>');
   // 题目配图（图片路径）
   const fig = (q) => (q && q.figure ? `<figure class="qfig"><img src="${esc(q.figure)}" alt="${esc(q.figure_alt || 'Figure')}" loading="lazy"></figure>` : '');
-  // LaTeX 公式。没有加载 KaTeX 的页面（错题本）什么都不做
+  // LaTeX 公式。KaTeX 没加载出来（断网）时什么都不做
   function renderMath(el) {
     if (!window.renderMathInElement) return;
     renderMathInElement(el, {

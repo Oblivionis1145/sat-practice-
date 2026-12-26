@@ -961,8 +961,8 @@
     const tasks = [];
     const dg = diagState();
     if (dg.show) {
-      if (!dg.dm) tasks.push({ title: t('做数学诊断'), why: t('22 题 · 估分并找出最该先练的技能'), min: 35, href: 'mock.html#diagnostic-math', diag: true });
-      if (!dg.dr) tasks.push({ title: t('做阅读写作诊断'), why: t('27 题 · 估分并找出最该先练的技能'), min: 32, href: 'mock.html#diagnostic-rw', diag: true });
+      if (!dg.dm) tasks.push({ title: t('做数学诊断'), why: t(SHOW_EST ? '22 题 · 估分并找出最该先练的技能' : '22 题 · 找出最该先练的技能'), min: 35, href: 'mock.html#diagnostic-math', diag: true });
+      if (!dg.dr) tasks.push({ title: t('做阅读写作诊断'), why: t(SHOW_EST ? '27 题 · 估分并找出最该先练的技能' : '27 题 · 找出最该先练的技能'), min: 32, href: 'mock.html#diagnostic-rw', diag: true });
     }
     // 1. 错题：先重做几道。原因写清楚：一共几道没做对、哪个题型最多
     const mis = openMistakes();

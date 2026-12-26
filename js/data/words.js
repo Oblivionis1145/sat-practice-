@@ -63,6 +63,8 @@ window.WordKit = (() => {
     if (w.endsWith('ied')) list.push(w.slice(0, -3) + 'y');
     if (w.endsWith('ed')) list.push(w.slice(0, -2), w.slice(0, -1));
     if (w.endsWith('ing')) list.push(w.slice(0, -3), w.slice(0, -3) + 'e');
+    const dbl = w.match(/^(.*([b-df-hj-np-tv-z]))\2(?:ed|ing)$/); // 双写结尾：running → run、stopped → stop
+    if (dbl) list.push(dbl[1]);
     return list;
   }
 
