@@ -136,6 +136,10 @@ API key 只放在 Supabase 的 Secrets 里：不要写进网站代码、不要�
 
 测试（不联网、不花钱，用假的云函数）：在网站目录运行 `python3 -m http.server 8000`，再运行 `node dev-tests/import/ai-import-e2e.js /tmp/impt`，文件夹用 `sh dev-tests/import/make-fixtures.sh /tmp/impt` 生成。
 
+### 防止数据库自动暂停
+
+Supabase 免费版一周内用得太少会自动暂停，暂停后登录和同步都用不了。`.github/workflows/keep-database-awake.yml` 每天自动读两次数据库来避免。失败时 GitHub 会发邮件，这时去 Supabase 后台点 Resume project。仓库连续 60 天没有任何改动时，GitHub 会停掉定时任务，要到 Actions 页面重新打开。官方只保证付费版不会暂停。
+
 ## 试点账号（Phase 0 验证）
 
 网站有两种用法：**访客**不用登录，可以浏览和做题，记录只存在自己的浏览器里，不上传；**试点学生**用代号（P01–P99）和密码登录，作答会上传到 Supabase。每个试点学生一个独立账号。网站**不开放注册**，账号只能由管理员在后台新建；管理员后台仍然要登录。
