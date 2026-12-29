@@ -99,12 +99,6 @@
     });
   }
 
-  // 做对过同技能（没有技能就看同考点）的另一道题，而且是在 since 之后
-  function transferOk(it, since) {
-    const key = it.q.skill ? 'skill' : it.q.domain ? 'domain' : '';
-    if (!key) return true;
-    return correctLog.some((r) => r.id !== it.id && r[key] === it.q[key] && r.t > since);
-  }
   function statusOf(it) {
     if (it.kind === 'upload') {
       const m = it.raw;
@@ -112,17 +106,10 @@
       if (m.status === 'needs' || (m.status === 'reviewed' && m.due && m.due <= Date.now())) return 'needs';
       return m.status === 'reviewed' ? 'reviewed' : 'unreviewed';
     }
-    const rv = reviews()[it.id];
-    const fresh = rv && rv.at >= it.lastWrongAt; // 最近一次做错之后保存过复盘
-    it.redoneOk = false;
-    if (it.lastOk) {
-      if (transferOk(it, Math.max(it.lastWrongAt, rv?.at || 0))) return 'mastered';
-      it.redoneOk = true;
-    }
-    if (!rv) return 'unreviewed';
-    if (!fresh && !it.lastOk) return 'needs'; // 复盘之后又做错了
-    if (rv.status === 'needs' || (rv.due && rv.due <= Date.now() && !it.lastOk)) return 'needs';
-    return 'reviewed';
+    // 练习错题的规则在 plan.js，和首页、看板的任务推荐用同一套
+    const r = Plan.judge({ id: it.id, skill: it.q.skill, domain: it.q.domain, lastOk: it.lastOk, lastWrongAt: it.lastWrongAt }, reviews()[it.id], correctLog);
+    it.redoneOk = r.redoneOk;
+    return r.status;
   }
 
   const items = () => (ui.tab === 'practice' ? practice : uploadsItems()).map((it) => ({ ...it, status: statusOf(it) }));

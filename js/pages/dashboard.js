@@ -848,17 +848,6 @@
     const book = new Set(read(KEYS.wordbook, []).map((w) => w.word));
     return [...new Set(read(KEYS.wordSources, []).map((l) => l.word))].filter((w) => book.has(w));
   }
-  function diagState() {
-    const attempts = read(KEYS.mockAttempts, []);
-    const answered = Stats.summary().answers;
-    const diags = attempts.filter((a) => a.diagnostic);
-    const done = (k) => diags.some((a) => secsOf(a).includes(k));
-    const dm = done('math'), dr = done('reading_writing');
-    // 和原来的「第一次来」提示一样：两科都做过、填过成绩、或者已经做了很多题（没做过诊断）就不再推荐
-    const show = !cfg.hideOnboard && !cfg.scores.length && !(dm && dr) && !(!diags.length && answered >= 20);
-    return { show, dm, dr };
-  }
-
   // ---------- 首屏：日期和倒计时 ----------
   function renderTopline() {
     const ex = examInfo();
@@ -945,54 +934,9 @@
     list.sort((a, b) => a.v.ability - b.v.ability);
     return list[0]?.k || null;
   }
-  function practiceTask(d, recs, why) {
-    const sk = weakestSkillIn(d.code, recs);
-    return {
-      title: t('练 5 道题：{s}', { s: t(sk ? sk.name : d.name) }),
-      why: sk ? `${t(d.name)} · ${why}` : why,
-      min: Math.max(10, Math.ceil((5 * PACE[d.sec] * 1.5) / 60 / 5) * 5),
-      href: sk ? skillLink(sk.code) : DOMAIN_LINK(d.code), metric: 'questions', n: 5,
-    };
-  }
-  function buildTasks() {
-    const recs = answerRecords();
-    const acc = accuracy(recs);
-    const prio = priorityList(acc);
-    const tasks = [];
-    const dg = diagState();
-    if (dg.show) {
-      if (!dg.dm) tasks.push({ title: t('做数学诊断'), why: t(SHOW_EST ? '22 题 · 估分并找出最该先练的技能' : '22 题 · 找出最该先练的技能'), min: 35, href: 'mock.html#diagnostic-math', diag: true });
-      if (!dg.dr) tasks.push({ title: t('做阅读写作诊断'), why: t(SHOW_EST ? '27 题 · 估分并找出最该先练的技能' : '27 题 · 找出最该先练的技能'), min: 32, href: 'mock.html#diagnostic-rw', diag: true });
-    }
-    // 1. 错题：先重做几道。原因写清楚：一共几道没做对、哪个题型最多
-    const mis = openMistakes();
-    if (mis.length) {
-      const n = Math.min(5, mis.length); // 一次复习 5 道，不要求一次做完
-      const cnt = {}; mis.forEach((m) => { if (m.domain) cnt[m.domain] = (cnt[m.domain] || 0) + 1; });
-      const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-      const d = DOMAINS.find((x) => x.code === top);
-      tasks.push({
-        title: t('复习 {n} 道错题', { n }),
-        why: d && mis.length > 1 ? t('{m} 道错题还没重做对，{d}最多', { m: mis.length, d: t(d.name) }) : t('{m} 道错题还没重做对', { m: mis.length }),
-        min: Math.max(5, Math.ceil((n * 3) / 5) * 5), href: 'mistakes.html#review', metric: 'reviews', n,
-      });
-    }
-    // 2. 弱项：离目标差距 × 考试占比最大的题型
-    if (prio[0]) tasks.push(practiceTask(prio[0], recs, t('提分空间最大（{s}）', { s: shareText(prio[0]) })));
-    else if (!dg.show) {
-      // 还看不出弱项：先在占比最大、还没做够 3 题的题型上做几道
-      const d = DOMAINS.filter((x) => acc[x.code].n < 3).sort((a, b) => b.w - a.w)[0];
-      if (d) tasks.push({ ...practiceTask(d, [], ''), title: t('练 5 道题：{s}', { s: t(d.name) }), why: t('这个题型还没做够 3 题，先看看水平') });
-    }
-    // 3. 错题里的生词
-    const words = mistakeWords();
-    if (words.length) tasks.push({ title: t('复习 {n} 个单词', { n: Math.min(8, words.length) }), why: t('从你的错题里存的生词'), min: 5, href: 'vocab.html#mine' });
-    // 不够 3 个时：第二个弱项
-    if (prio[1]) tasks.push(practiceTask(prio[1], recs, t('第二大提分机会（{s}）', { s: shareText(prio[1]) })));
-    return tasks.slice(0, 3).map((x) => ({ ...x, done: !!(x.metric && Goals.today(x.metric) >= x.n) }));
-  }
+  // 规则和理由在 plan.js，首页的「下一步」也从那里取
   function renderPriorities() {
-    const tasks = buildTasks();
+    const tasks = Plan.tasks(BANK);
     const list = $('tasks');
     if (!tasks.length) {
       list.innerHTML = `<li class="kp-empty">${escH(t('今天没有待办：没有错题，也还看不出弱项。随便练几道题，系统就会开始给你排任务。'))}</li>`;
@@ -1011,12 +955,12 @@
     const start = $('td-start');
     if (!tasks.length) title.textContent = t('先练几道题，看看你的水平');
     else if (!left.length) title.textContent = t('今天的任务都完成了');
-    else if (left.every((x) => x.diag)) title.textContent = t('先做诊断，约 {m} 分钟', { m: total });
+    else if (left.every((x) => x.kind === 'diagnostic')) title.textContent = t('先做诊断，约 {m} 分钟', { m: total });
     else title.textContent = t('今天先做这 {n} 件事，约 {m} 分钟', { n: left.length, m: total });
     start.href = left[0]?.href || 'section.html';
     const idx = left.length ? tasks.indexOf(left[0]) + 1 : 0;
     start.innerHTML = `<span>${escH(left.length ? t('开始第 {i} 项：{s}', { i: idx, s: left[0].title }) : t('再练几道题'))}</span>`;
-    const dg = diagState();
+    const dg = Stats.diagState();
     $('td-extra').innerHTML = dg.show ? `<button type="button" class="linkish small" id="skip-diag">${escH(t('不做诊断，直接练习'))}</button>` : '';
   }
   on('td-extra', 'click', (e) => { if (e.target.id === 'skip-diag') { cfg.hideOnboard = true; save(); renderAll(); } });

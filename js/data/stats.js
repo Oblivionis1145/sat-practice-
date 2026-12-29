@@ -155,40 +155,17 @@
       min: Math.max(10, Math.ceil((5 * PACE[d.sec] * 1.5) / 60 / 5) * 5) };
   }
 
-  // 下一步做什么：只用真实数据，一次只给一个。
-  //   1. 还该做诊断（和看板同一个条件）→ 诊断，数学优先
-  //   2. 有待复习的题 → 先复习最多 5 道（今天已经复习够这一批就跳到 3）
-  //   3. 有弱项（某题型至少 3 道真实作答）→ 在最弱的技能上练 5 道
-  //   4. 都没有 → 在占比最大、还没做够 3 题的题型上练 5 道
-  function nextAction(bank) {
-    const s = summary();
+  const priorityList = (acc) => DOMAINS.filter((d) => priorityOf(d, acc[d.code]) > 0).sort((a, b) => priorityOf(b, acc[b.code]) - priorityOf(a, acc[a.code]));
+
+  // 还要不要推荐诊断：两科都做过、填过成绩、学生点了「不做诊断」、或者没做诊断但已经做了 20 次题，就不再推荐
+  function diagState() {
     const cfg = read(KEYS.dashboard, {});
-    const attempts = read(KEYS.mockAttempts, []);
-    const diags = attempts.filter((a) => a && a.diagnostic);
+    const diags = read(KEYS.mockAttempts, []).filter((a) => a && a.diagnostic);
     const done = (k) => diags.some((a) => (a.detail || []).some((d) => d.sec === k) || a.scores?.[k] != null);
     const dm = done('math'), dr = done('reading_writing');
-    const showDiag = !cfg.hideOnboard && !(cfg.scores || []).length && !(dm && dr) && !(!diags.length && s.answers >= 20);
-    if (showDiag) return { kind: 'diagnostic', section: dm ? 'reading_writing' : 'math', href: dm ? 'mock.html#diagnostic-rw' : 'mock.html#diagnostic-math', n: dm ? 27 : 22, min: dm ? 32 : 35 };
-    const recs = records(bank);
-    if (s.toReview) {
-      const n = Math.min(5, s.toReview);
-      const reviewedToday = window.Goals ? Goals.today('reviews') : 0;
-      if (reviewedToday < n) {
-        const set = new Set(s.review), cnt = {};
-        const hist = history();
-        for (const id of set) { const dom = (hist.get(id) || []).find((r) => r.domain)?.domain || bank?.[id]?.domain; if (dom) cnt[dom] = (cnt[dom] || 0) + 1; }
-        const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-        return { kind: 'review', n, total: s.toReview, domain: DOMAINS.find((d) => d.code === top) || null, href: 'mistakes.html#review', min: Math.max(5, Math.ceil((n * 3) / 5) * 5) };
-      }
-    }
-    const acc = domainStats(recs);
-    const prio = DOMAINS.filter((d) => priorityOf(d, acc[d.code]) > 0).sort((a, b) => priorityOf(b, acc[b.code]) - priorityOf(a, acc[a.code]));
-    if (prio[0]) return { ...practiceStep(prio[0], recs), why: 'weak' };
-    const d = DOMAINS.filter((x) => acc[x.code].n < 3).sort((a, b) => b.w - a.w)[0];
-    if (d) return { ...practiceStep(d, []), skill: null, href: domainLink(d.code), why: 'sample' };
-    return { kind: 'practice', n: 5, domain: null, skill: null, href: 'section.html', min: 10, why: 'more' };
+    return { show: !cfg.hideOnboard && !(cfg.scores || []).length && !(dm && dr) && !(!diags.length && summary().answers >= 20), dm, dr };
   }
 
   window.Stats = { MIN_N, isBlank, blankRec, isDemo, history, questions, summary, reviewSet, blankTests, realAnswers,
-    DOMAINS, abilityOf, PACE, records, domainStats, nextAction };
+    DOMAINS, abilityOf, PACE, records, domainStats, priorityOf, priorityList, practiceStep, skillLink, domainLink, diagState };
 })();

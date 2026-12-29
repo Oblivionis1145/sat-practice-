@@ -8,18 +8,20 @@
 
   // 做过题的人：首屏换成居中的「欢迎回来」、三个数字和今日目标，故事照常在下面。
   // 数字来自 stats.js（空白作答不算、首次正确率、待复习看最近一次作答），和看板、错题本是同一个口径。
-  const HERO = { title: $('hero-title').innerHTML, main: [$('cta-main').textContent, $('cta-main').getAttribute('href')], second: [$('cta-second').textContent, $('cta-second').getAttribute('href')] };
+  const HERO = { title: $('hero-title').innerHTML, main: [$('cta-main').textContent, $('cta-main').getAttribute('href')], second: [$('cta-second').textContent, $('cta-second').getAttribute('href')], note: $('hero-note').textContent };
+  let bank = {}; // 题库：用来找同技能的新题；没读到也能推荐，只是链接到按技能练习
   function renderHome() {
     const S = Stats.summary();
     const on = S.answered > 0;
     document.body.classList.toggle('returning', on);
-    $('hero-sub').hidden = $('hero-tag').hidden = $('hero-note').hidden = on;
+    $('hero-sub').hidden = $('hero-tag').hidden = on;
     $('hero-stats').hidden = !on;
     $('today').hidden = true;
     if (!on) {
       $('hero-title').innerHTML = HERO.title;
       [$('cta-main').textContent] = HERO.main; $('cta-main').href = HERO.main[1];
       [$('cta-second').textContent] = HERO.second; $('cta-second').href = HERO.second[1];
+      $('hero-note').textContent = HERO.note;
       return;
     }
     const acc = S.firstTry.pct;
@@ -29,10 +31,13 @@
     ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
     if (acc == null) $('hero-stats').title = t('做够 {m} 道题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n });
     else $('hero-stats').removeAttribute('title');
-    $('cta-main').textContent = t('继续练习');
-    $('cta-main').href = 'practice.html';
-    if (S.toReview) { $('cta-second').textContent = t('重做 {n} 道错题', { n: S.toReview }); $('cta-second').href = 'practice.html#wrong'; }
-    else { $('cta-second').textContent = t('做一套模考'); $('cta-second').href = 'mock.html'; }
+    // 主按钮就是下一步，下面一行写理由；和看板的任务是同一套规则（plan.js）
+    const next = Plan.next(bank);
+    const set = (id, text, href) => { $(id).textContent = text; $(id).href = href; };
+    if (next) { set('cta-main', next.title, next.href); set('cta-second', t('继续练习'), 'practice.html'); }
+    else { set('cta-main', t('继续练习'), 'practice.html'); set('cta-second', t('做一套模考'), 'mock.html'); }
+    $('hero-note').hidden = false;
+    $('hero-note').textContent = next ? next.why : t('今天的任务都完成了');
 
     const daily = Goals.config().daily;
     if (daily.length) {
@@ -49,6 +54,7 @@
     }
   }
   renderHome();
+  if (Stats.summary().answered) Content.questions().then((qs) => { bank = Object.fromEntries(qs.map((q) => [q.id, q])); renderHome(); }).catch(() => {});
   // 试点账号在新设备上：云端记录拉回来以后重画（不用刷新页面）
   addEventListener('sat:synced', renderHome);
 

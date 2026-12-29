@@ -93,18 +93,18 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
     const many = Array.from({ length: 12 }, (_, i) => ({ id: 'w' + i, domain: 'algebra', ans: 'B', ok: false, t: T + i }));
     const ctx = await ctxWith(browser, { 'sat-answers-v1': many, 'sat-dashboard-v1': { hideOnboard: true, scores: [] } });
     const p = await ctx.newPage(); await p.goto(BASE + 'index.html');
-    const a = await p.evaluate(() => Stats.nextAction());
-    check('next step: 12 mistakes → review a batch of 5', a.kind === 'review' && a.n === 5 && a.total === 12 && a.domain?.code === 'algebra', JSON.stringify(a));
-    const hero = await p.evaluate(() => ({ title: document.getElementById('hero-title').textContent, nums: [...document.querySelectorAll('#hero-stats b')].map((x) => x.textContent), second: document.getElementById('cta-second').textContent, sub: document.getElementById('hero-sub').hidden }));
+    const a = await p.evaluate(() => Plan.next());
+    check('next step: 12 mistakes → review a batch of 5', a.kind === 'review' && /5/.test(a.title) && /12/.test(a.why) && a.href === 'mistakes.html#untagged', JSON.stringify(a));
+    const hero = await p.evaluate(() => ({ title: document.getElementById('hero-title').textContent, nums: [...document.querySelectorAll('#hero-stats b')].map((x) => x.textContent), main: document.getElementById('cta-main').textContent, note: document.getElementById('hero-note').textContent, sub: document.getElementById('hero-sub').hidden }));
     check('home hero: centered welcome back with stats.js numbers 12 / 0% / 12', hero.nums.join() === '12,0%,12' && hero.sub, JSON.stringify(hero));
-    check('home hero: redo button counts questions to review', /12/.test(hero.second), hero.second);
+    check('home hero: main button is the next step, with its reason', hero.main === a.title && hero.note === a.why, JSON.stringify(hero));
     await ctx.close();
   }
   {
     const ctx = await ctxWith(browser, {});
     const p = await ctx.newPage(); await p.goto(BASE + 'index.html');
-    const a = await p.evaluate(() => Stats.nextAction());
-    check('next step: no data → math diagnostic', a.kind === 'diagnostic' && a.section === 'math', JSON.stringify(a));
+    const a = await p.evaluate(() => Plan.next());
+    check('next step: no data → math diagnostic', a.kind === 'diagnostic' && a.href === 'mock.html#diagnostic-math', JSON.stringify(a));
     await ctx.close();
   }
 
