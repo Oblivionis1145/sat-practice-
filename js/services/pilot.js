@@ -141,7 +141,7 @@ window.Pilot = (() => {
   // ---------- 上传状态 ----------
   // 给顶栏用：几条待上传、几条被拒收、存储满没满、账号能不能上传（语言使用记录在后台上传，不算进待上传）
   const status = () => ({
-    pending: [QUEUE_KEY, REPORT_KEY, MOCK_KEY, VOCAB_KEY].reduce((n, k) => n + mineIn(k).length, 0),
+    pending: [QUEUE_KEY, REPORT_KEY, REVIEW_KEY, MOCK_KEY, VOCAB_KEY].reduce((n, k) => n + mineIn(k).length, 0),
     rejected: mineIn(REJECTED_KEY).length,
     storageFull: !!state.storageFull,
     blocked: state.blocked || null,
@@ -160,13 +160,14 @@ window.Pilot = (() => {
   // 每种记录一个队列，都只追加，靠唯一 id 防重复（数据库 on conflict do nothing）。
   // 服务器确认收到以后才从队列里删。队列不设上限（以前超过 5000 条会悄悄删掉最早的）；存不下时在顶栏提示。
   const REPORT_KEY = KEYS.syncReports;
+  const REVIEW_KEY = KEYS.syncReviews;
   const LANG_KEY = KEYS.syncLang;
   const MOCK_KEY = KEYS.syncMock;
   const VOCAB_KEY = KEYS.syncVocab;
   const REJECTED_KEY = KEYS.syncRejected; // 服务器拒收的记录（数据不合格）。带着主人 id 留在本机，不删，顶栏显示条数
   const queue = (key = QUEUE_KEY) => readJSON(key, []);
   const mineIn = (key) => { const u = state.user?.id || early?.id; return queue(key).filter((r) => r._u === u); };
-  const mine = () => [QUEUE_KEY, REPORT_KEY, LANG_KEY, MOCK_KEY, VOCAB_KEY].flatMap(mineIn);
+  const mine = () => [QUEUE_KEY, REPORT_KEY, REVIEW_KEY, LANG_KEY, MOCK_KEY, VOCAB_KEY].flatMap(mineIn);
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
     : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
   const clip = (v, n) => (v == null ? null : String(v).slice(0, n));
@@ -174,6 +175,7 @@ window.Pilot = (() => {
   const FIELDS = ['id', 'question_id', 'source', 'section', 'domain', 'skill', 'difficulty', 'selected_answer', 'is_correct', 'time_spent_seconds',
     'vocabulary_lookup_count', 'translation_support_used', 'simplified_question_result', 'attempt_kind', 'parallel_of', 'set_id', 'created_at'];
   const REPORT_FIELDS = ['id', 'question_id', 'attempt_id', 'reason', 'source', 'created_at'];
+  const REVIEW_FIELDS = ['id', 'question_id', 'action', 'status', 'due_at', 'undoes', 'created_at'];
   const LANG_FIELDS = ['id', 'event', 'language', 'trigger', 'question_id', 'word', 'source', 'created_at'];
   const MOCK_FIELDS = ['id', 'test_file', 'test_title', 'kind', 'sections', 'items', 'question_count', 'correct_count', 'started_at', 'created_at'];
   const VOCAB_FIELDS = ['id', 'action', 'word', 'pos', 'en', 'zh', 'syn', 'cat', 'example', 'question_id', 'source', 'created_at'];
@@ -181,6 +183,7 @@ window.Pilot = (() => {
     { key: MOCK_KEY, table: 'pilot_mock_results', fields: MOCK_FIELDS },
     { key: QUEUE_KEY, table: 'pilot_attempts', fields: FIELDS },
     { key: REPORT_KEY, table: 'pilot_error_reports', fields: REPORT_FIELDS },
+    { key: REVIEW_KEY, table: 'pilot_review_events', fields: REVIEW_FIELDS },
     { key: VOCAB_KEY, table: 'pilot_vocab_events', fields: VOCAB_FIELDS },
     { key: LANG_KEY, table: 'pilot_language_events', fields: LANG_FIELDS },
   ];
@@ -263,6 +266,18 @@ window.Pilot = (() => {
     };
     return enqueue(REPORT_KEY, row) ? row.id : null;
   }
+  // 记一条复盘事件（错题本调用），只追加：started 开始、finished 完成（status、due）、undone 撤销（undoes = 被撤销那条的 id）、verified 验证掌握。
+  // 返回这条事件的 id：finished 的 id 要存进 sat-review-v1 的 eid，撤销和换设备合并时靠它对上
+  function recordReview({ question_id, action, status, due, undoes, at } = {}) {
+    const u = state.user || early;
+    if (!canRecord(u) || !question_id) return null;
+    const row = { id: uuid(), _u: u.id, question_id: clip(question_id, 80), action, created_at: new Date(at || Date.now()).toISOString() };
+    if (action === 'finished') { row.status = status === 'needs' ? 'needs' : 'reviewed'; if (due) row.due_at = new Date(due).toISOString(); }
+    else if (action === 'undone') { if (!undoes) return null; row.undoes = undoes; }
+    else if (action !== 'started' && action !== 'verified') return null;
+    return enqueue(REVIEW_KEY, row) ? row.id : null;
+  }
+
   // 记一次语言使用（prefs.js 调用）：看解析用的语言、查词时显示的释义、设置偏好。
   // 只是辅助证据：选中文或点开中文解析不代表英语不好，不进入能力判断。
   const LANG_EVENTS = ['explanation_view', 'vocab_view', 'preferences_set'];
@@ -325,6 +340,16 @@ window.Pilot = (() => {
       }
     }
     if (m) writeJSON(KEYS.mockAttempts, mocks);
+    // 复盘状态：没有 eid 的是还没进过上传队列的（同步功能上线前复盘的、断网没认出账号的）
+    const reviews = readJSON(KEYS.review, {});
+    let v = 0;
+    for (const [qid, r] of Object.entries(reviews)) {
+      if (!r?.at || r.eid) continue;
+      const eid = recordReview({ question_id: qid, action: 'finished', status: r.status, due: r.due, at: r.at });
+      if (!eid) break;
+      r.eid = eid; v++;
+    }
+    if (v) writeJSON(KEYS.review, reviews);
     const done = readJSON(KEYS.backfill, {});
     if (!done.words) {
       let ok = true;
@@ -416,6 +441,7 @@ window.Pilot = (() => {
     if (!atts) return;
     sessionStorage.setItem(PULLED, String(Date.now()));
     await pullReasons().catch(() => {});
+    await pullReviews().catch(() => {});
     await pullVocab().catch(() => {});
 
     // 1. 练习和错题重做 → sat-answers-v1
@@ -491,6 +517,33 @@ window.Pilot = (() => {
       changed = true;
     }
     if (changed) writeJSON(KEYS.reasons, local);
+  }
+
+  // 复盘状态：每道题以没被撤销的 finished 里最新的一条为准，写回 sat-review-v1。
+  // 本机还没传上去的事件也一起算，免得刚点的「撤销」被云端的旧状态盖回来
+  async function pullReviews() {
+    const waiting = mineIn(REVIEW_KEY);
+    const rows = await fetchAll('pilot_review_events', 'id,question_id,action,status,due_at,undoes,created_at');
+    if (!rows) return;
+    const all = [...new Map([...rows, ...waiting, ...mineIn(REVIEW_KEY)].map((r) => [r.id, r])).values()];
+    const undone = new Set(all.filter((r) => r.action === 'undone').map((r) => r.undoes));
+    const last = {}, verified = {};
+    for (const r of all) {
+      const at = Date.parse(r.created_at), q = r.question_id;
+      if (r.action === 'verified') verified[q] = Math.max(verified[q] || 0, at);
+      if (r.action === 'finished' && !undone.has(r.id) && !(last[q]?.at > at)) last[q] = { status: r.status, at, ...(r.due_at ? { due: Date.parse(r.due_at) } : {}), eid: r.id };
+    }
+    const local = readJSON(KEYS.review, {});
+    const before = JSON.stringify(local);
+    for (const [q, cur] of Object.entries(local)) if (cur?.eid && undone.has(cur.eid)) delete local[q]; // 在另一台设备上撤销了
+    for (const [q, r] of Object.entries(last)) {
+      const cur = local[q];
+      if (!cur || (cur.eid !== r.eid && (cur.at || 0) <= r.at)) local[q] = r;
+    }
+    for (const [q, at] of Object.entries(verified)) if (local[q] && !(local[q].verified >= at)) local[q].verified = at;
+    if (JSON.stringify(local) === before) return;
+    if (!writeJSON(KEYS.review, local)) { noteStorageFull(); return; }
+    dispatchEvent(new CustomEvent('sat:synced'));
   }
 
   // 单词本：按时间重放云端记录，每个词（和每个「词 ↔ 题」关联）以最后一条为准。
@@ -623,6 +676,6 @@ window.Pilot = (() => {
   }
 
   boot();
-  return { GUEST, completeLogin, onLogin, onLoginPage, status, ready, state, recordAttempt, recordReason, recordLanguageEvent, recordMockResult, recordVocab, touchSettings, syncSettings,
+  return { GUEST, completeLogin, onLogin, onLoginPage, status, ready, state, recordAttempt, recordReason, recordReview, recordLanguageEvent, recordMockResult, recordVocab, touchSettings, syncSettings,
     noteStorageFull, REASONS, flush, pull, signOut, adoptOwner, client: sb, enabled, uuid, pilotIdOf };
 })();

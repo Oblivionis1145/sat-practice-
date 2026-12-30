@@ -396,3 +396,40 @@ create trigger user_study_settings_stamp before insert or update on public.user_
 alter function public.stamp_pilot_attempt() set search_path = public;
 alter function public.touch_mock_test() set search_path = public;
 alter function public.stamp_user_preferences() set search_path = public;
+
+-- =====================================================================
+-- 13. 错题复盘状态（2026-12-30，Gary 同意加表）：只追加，换设备时用它恢复「待复盘 / 已复盘 / 需要再练」。可以重复运行。
+--   started  开始复盘（学生打开一道还没复盘的错题）
+--   finished 完成复盘。status：reviewed 已复盘 / needs 学生标了「需要再练」；due_at：约好哪天重做
+--   undone   撤销一次 finished。undoes = 被撤销那条的 id；原来那条保留
+--   verified 验证掌握：原题重做对，并且同技能另做对一道新题。created_at 是做到的时间
+-- 一道题现在的状态 = 没被撤销的 finished 里最新的一条。「已掌握」由作答记录算，不靠 verified 这一条。
+-- undoes 不设外键：两条记录可能分批上传（和 pilot_error_reports.attempt_id 一样）。
+-- =====================================================================
+create table if not exists public.pilot_review_events (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  question_id text not null check (length(question_id) between 1 and 80),
+  action text not null check (action in ('started', 'finished', 'undone', 'verified')),
+  status text check (status in ('reviewed', 'needs')),
+  due_at timestamptz,
+  undoes uuid,
+  created_at timestamptz not null default now(),   -- 学生操作的时间（浏览器时间）
+  received_at timestamptz not null default now(),  -- 服务器收到的时间
+  constraint pilot_review_events_finished_check check ((action = 'finished') = (status is not null)),
+  constraint pilot_review_events_due_check check (due_at is null or action = 'finished'),
+  constraint pilot_review_events_undoes_check check ((action = 'undone') = (undoes is not null))
+);
+create index if not exists pilot_review_events_user_created on public.pilot_review_events (user_id, created_at);
+alter table public.pilot_review_events enable row level security;
+drop policy if exists "pilot inserts own review events" on public.pilot_review_events;
+create policy "pilot inserts own review events" on public.pilot_review_events
+  for insert to authenticated with check (user_id = auth.uid() and public.is_active_pilot());
+drop policy if exists "pilot reads own review events, admin reads all" on public.pilot_review_events;
+create policy "pilot reads own review events, admin reads all" on public.pilot_review_events
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+revoke update, delete, truncate on public.pilot_review_events from anon, authenticated;
+grant select, insert on public.pilot_review_events to authenticated;
+drop trigger if exists pilot_review_events_stamp on public.pilot_review_events;
+create trigger pilot_review_events_stamp before insert on public.pilot_review_events
+  for each row execute function public.stamp_pilot_attempt();

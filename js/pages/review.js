@@ -5,7 +5,7 @@
 //   - SAT 原题和选项始终是英文；界面、解析、单词释义跟学习偏好走。
 // 数据（都在浏览器 localStorage）：
 //   sat-reasons-v1       { 题目id: { reason, at } }   学生自报的错因（试点学生同步到 pilot_error_reports）
-//   sat-review-v1        { 题目id: { status: 'reviewed'|'needs', at, due? } }  复盘状态（只在这个浏览器）
+//   sat-review-v1        { 题目id: { status: 'reviewed'|'needs', at, due?, eid?, verified? } }  复盘状态（试点学生同步到 pilot_review_events，eid 是那条事件的 id）
 //   sat-word-sources-v1  [{ word, qid, at, created, sentence? }]  「单词 ↔ 来源题目」关联和原句
 //   sat-mymistakes-v1    上传的题（uploads.js）；复盘字段 status、reason、reviewedAt、due 也存在每一项里
 // 错因的值和试点数据库 pilot_error_reports.reason 一致（time_pressure 需要 setup.sql 第 11 部分）。
@@ -387,6 +387,27 @@
     Uploads.save(list);
     return before;
   }
+  // 开始复盘：点开一道还没复盘（或需要再练）的错题，或者在它上面做了操作。宽屏自动显示的第一道不算；每次打开页面每道题只记一次
+  const started = new Set();
+  function markStarted(it) {
+    if (!it || it.kind !== 'practice' || !['unreviewed', 'needs'].includes(it.status) || started.has(it.id)) return;
+    started.add(it.id);
+    Pilot.recordReview({ question_id: it.id, action: 'started' });
+  }
+  // 验证掌握：复盘过的题变成「已掌握」时记一条，时间是做到的那一刻。verified 存在复盘记录里，不重复记
+  function noteVerified() {
+    const all = reviews();
+    let n = 0;
+    for (const it of practice) {
+      const rv = all[it.id];
+      if (!rv?.eid) continue;
+      const r = Plan.judge({ id: it.id, skill: it.q.skill, domain: it.q.domain, lastOk: it.lastOk, lastWrongAt: it.lastWrongAt }, rv, correctLog);
+      if (r.status !== 'mastered' || rv.verified >= r.at) continue;
+      if (!Pilot.recordReview({ question_id: it.id, action: 'verified', at: r.at })) continue;
+      rv.verified = r.at; n++;
+    }
+    if (n) write(KEYS.review, all);
+  }
   function saveReview(it, status) {
     const r = reasonOf(it);
     const due = status === 'reviewed' && r === 'reasoning_mistake' ? Date.now() + 3 * DAY : null;
@@ -397,9 +418,19 @@
     } else {
       const all = reviews();
       const before = all[it.id];
-      all[it.id] = { status, at: Date.now(), ...(due ? { due } : {}) };
+      const at = Date.now();
+      // 试点学生：记一条「完成复盘」；撤销时再记一条「撤销」，不删原来的。没登录时 eid 是 null，只存本机
+      const eid = Pilot.recordReview({ question_id: it.id, action: 'finished', status, due, at });
+      all[it.id] = { status, at, ...(due ? { due } : {}), ...(eid ? { eid } : {}) };
       write(KEYS.review, all);
-      undo = () => { const a = reviews(); if (before) a[it.id] = before; else delete a[it.id]; write(KEYS.review, a); render(); };
+      undo = () => {
+        const a = reviews();
+        // 点撤销之前可能刚补传过，以现在存着的 eid 为准
+        const id = eid || (a[it.id]?.at === at ? a[it.id].eid : null);
+        if (id) Pilot.recordReview({ question_id: it.id, action: 'undone', undoes: id });
+        if (before) a[it.id] = before; else delete a[it.id];
+        write(KEYS.review, a); render();
+      };
     }
     render();
     toast(status === 'mastered' ? t('已标为已掌握（自己确认）。') : status === 'needs' ? t('已标为需要再练。') : due ? t('已保存复盘。3 天后会提醒你重做。') : t('已保存复盘。'), undo);
@@ -462,6 +493,7 @@
     const b = e.target.closest('.mr-row'); if (!b) return;
     lastRow = b.dataset.id;
     open(b.dataset.id);
+    markStarted(current());
   });
   // 上下方向键在列表里移动
   $('mr-list').addEventListener('keydown', (e) => {
@@ -479,6 +511,7 @@
     if (stepLink) { e.preventDefault(); $('st-' + stepLink.dataset.step)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); return; }
     const menuBtn = e.target.closest('[data-pane-menu]');
     if (menuBtn) { toggleMenu(menuBtn, menuBtn.nextElementSibling); return; }
+    if (e.target.closest('[data-reason], summary, .wtok, a, [data-act="save"], [data-act="needs"]')) markStarted(it);
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'close') { closePane(); return; }
     if (act === 'save') { saveReview(it, 'reviewed'); return; }
@@ -647,6 +680,7 @@
       for (const a of await Content.fillQuestions(read(KEYS.mockAttempts, []), bank)) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
       practice = buildPractice(pool);
       loadState = 'ok';
+      noteVerified();
       render();
     }).catch(() => { loadState = 'error'; render(); });
   }
