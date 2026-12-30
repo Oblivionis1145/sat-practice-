@@ -177,11 +177,32 @@ delete from public.user_study_settings;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 select pg_temp.expect((select target_score = 1450 from public.user_study_settings), 'P02 cannot change or delete P01 settings');
 
+-- 13. 复盘状态
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.pilot_review_events (id,question_id,action) values ('44444444-0000-0000-0000-000000000001','m-1','started');
+insert into public.pilot_review_events (id,question_id,action,status,due_at) values ('44444444-0000-0000-0000-000000000002','m-1','finished','reviewed','2027-01-03');
+insert into public.pilot_review_events (id,question_id,action,status) values ('44444444-0000-0000-0000-000000000002','m-1','finished','needs') on conflict (id) do nothing;
+insert into public.pilot_review_events (id,question_id,action,undoes) values (gen_random_uuid(),'m-1','undone','44444444-0000-0000-0000-000000000002');
+insert into public.pilot_review_events (id,question_id,action) values (gen_random_uuid(),'m-1','verified');
+select pg_temp.expect_fail($$insert into public.pilot_review_events (id,question_id,action) values (gen_random_uuid(),'m-1','mastered')$$, 'unknown review action');
+select pg_temp.expect_fail($$insert into public.pilot_review_events (id,question_id,action) values (gen_random_uuid(),'m-1','finished')$$, 'finished without status');
+select pg_temp.expect_fail($$insert into public.pilot_review_events (id,question_id,action,status) values (gen_random_uuid(),'m-1','started','reviewed')$$, 'started with status');
+select pg_temp.expect_fail($$insert into public.pilot_review_events (id,question_id,action) values (gen_random_uuid(),'m-1','undone')$$, 'undone without target');
+select pg_temp.expect_fail($$insert into public.pilot_review_events (id,user_id,question_id,action) values (gen_random_uuid(),'00000000-0000-0000-0000-000000000002','m-1','started')$$, 'P01 writes review as P02');
+update public.pilot_review_events set status = 'needs' where action = 'finished';
+delete from public.pilot_review_events;
+select pg_temp.expect((select count(*) = 4 from public.pilot_review_events) and (select status = 'reviewed' from public.pilot_review_events where id='44444444-0000-0000-0000-000000000002'), 'review events cannot be changed or deleted');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select pg_temp.expect((select count(*) = 0 from public.pilot_review_events), 'P02 cannot read P01 review events');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+select pg_temp.expect_fail($$insert into public.pilot_review_events (id,question_id,action) values (gen_random_uuid(),'m-1','started')$$, 'inactive pilot writes review event');
+
 -- 管理员能看到所有人的
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
-select pg_temp.expect((select count(*) = 1 from public.pilot_mock_results) and (select count(*) = 2 from public.pilot_vocab_events) and (select count(*) = 1 from public.user_study_settings), 'admin reads all');
+select pg_temp.expect((select count(*) = 4 from public.pilot_review_events) and (select count(*) = 1 from public.pilot_mock_results) and (select count(*) = 2 from public.pilot_vocab_events) and (select count(*) = 1 from public.user_study_settings), 'admin reads all');
 -- 没登录（anon）什么都读不到也写不了（Supabase 默认给 anon 表权限，靠 RLS 挡住）
 reset role; set role anon; set request.jwt.claim.sub = '';
-select pg_temp.expect((select count(*) = 0 from public.pilot_mock_results) and (select count(*) = 0 from public.pilot_vocab_events) and (select count(*) = 0 from public.user_study_settings), 'anon reads nothing');
+select pg_temp.expect((select count(*) = 0 from public.pilot_review_events) and (select count(*) = 0 from public.pilot_mock_results) and (select count(*) = 0 from public.pilot_vocab_events) and (select count(*) = 0 from public.user_study_settings), 'anon reads nothing');
 select pg_temp.expect_fail($$insert into public.pilot_vocab_events (id,action,word) values (gen_random_uuid(),'add','x')$$, 'anon writes vocab');
+select pg_temp.expect_fail($$insert into public.pilot_review_events (id,question_id,action) values (gen_random_uuid(),'m-1','started')$$, 'anon writes review event');
 \echo 'ALL INTEGRITY RLS CHECKS PASSED'

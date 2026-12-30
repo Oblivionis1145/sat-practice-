@@ -20,6 +20,7 @@ const db = {
   prefs: [],
   mocks: [],
   vocab: [],
+  reviews: [],
   settings: [],
   log: [],
 };
@@ -109,7 +110,7 @@ http.createServer(async (req, res) => {
     }
   }
   const T = { '/rest/v1/pilot_attempts': 'attempts', '/rest/v1/pilot_error_reports': 'reports', '/rest/v1/pilot_language_events': 'langEvents',
-    '/rest/v1/pilot_mock_results': 'mocks', '/rest/v1/pilot_vocab_events': 'vocab' }[p];
+    '/rest/v1/pilot_mock_results': 'mocks', '/rest/v1/pilot_vocab_events': 'vocab', '/rest/v1/pilot_review_events': 'reviews' }[p];
   if (T && req.method === 'POST') {
     const rows = Array.isArray(json) ? json : [json];
     for (const r of rows) { r.user_id ??= u?.id; if (!u || r.user_id !== u.id || !activePilot(u)) return send(res, 403, { code: '42501', message: 'new row violates row-level security policy for table "pilot_attempts"' }); }
@@ -120,6 +121,7 @@ http.createServer(async (req, res) => {
       if (T === 'attempts' && !['practice', 'mock', 'review', undefined].includes(r.source)) return send(res, 400, { code: '23514', message: 'check constraint source' });
       if (T === 'mocks' && (!Array.isArray(r.items) || !r.items.length || !(r.correct_count >= 0 && r.correct_count <= r.question_count))) return send(res, 400, { code: '23514', message: 'check constraint mock' });
       if (T === 'vocab' && (!['add', 'remove', 'link', 'unlink'].includes(r.action) || !r.word)) return send(res, 400, { code: '23514', message: 'check constraint vocab' });
+      if (T === 'reviews' && (!['started', 'finished', 'undone', 'verified'].includes(r.action) || (r.action === 'finished') !== ['reviewed', 'needs'].includes(r.status) || (r.action === 'undone') !== !!r.undoes || (r.due_at && r.action !== 'finished'))) return send(res, 400, { code: '23514', message: 'check constraint review' });
       if (T === 'reports' && r.reason != null && !['english_comprehension', 'knowledge_gap', 'reasoning_mistake', 'other_unsure', 'time_pressure'].includes(r.reason)) return send(res, 400, { code: '23514', message: 'check constraint' });
       if (db[T].some((a) => a.id === r.id)) { if (ignore) continue; return send(res, 409, { code: '23505', message: 'duplicate' }); }
       db[T].push({ ...r, received_at: new Date().toISOString() });

@@ -17,7 +17,7 @@ window.Store = (() => {
     wordbook: 'sat-wordbook-v1',             // 我的单词本
     myMistakes: 'sat-mymistakes-v1',         // 自己上传的题
     reasons: 'sat-reasons-v1',               // 自报的错因
-    review: 'sat-review-v1',                 // 复盘状态
+    review: 'sat-review-v1',                 // 复盘状态（试点学生同步到 pilot_review_events）
     wordSources: 'sat-word-sources-v1',      // 单词和错题的关联
     prefs: 'sat-prefs-v1',                   // 学习语言偏好
     settingsMeta: 'sat-settings-meta-v1',    // 学习设置的修改时间、待上传标记
@@ -31,6 +31,7 @@ window.Store = (() => {
     owner: 'sat-owner-v1',                   // 现在的本地数据属于谁
     syncQueue: 'sat-sync-queue-v1',          // 待上传：作答
     syncReports: 'sat-sync-reports-v1',      // 待上传：错因
+    syncReviews: 'sat-sync-reviews-v1',      // 待上传：复盘状态
     syncLang: 'sat-sync-lang-v1',            // 待上传：语言使用记录
     syncMock: 'sat-sync-mock-v1',            // 待上传：模考成绩
     syncVocab: 'sat-sync-vocab-v1',          // 待上传：单词本变化
