@@ -3,9 +3,6 @@
   const { $, esc, t } = Kit;
   const en = I18N.lang() === 'en';
 
-  // 「为什么错」那句跟着界面语言
-  if (en) $('why-text').textContent = '“Although … modest in size” signals a contrast, so the second half must mean the opposite of small. Cramped doesn’t fit.';
-
   // 诊断、模考里的题全部人工审核过才开放（eligibility.js）。没开放时首页不推荐
   if (Eligibility.anyOpen('full')) $('mock-closed').hidden = true;
   if (Eligibility.anyOpen('diagnostic')) { $('cta-second').textContent = t('先做一科诊断'); $('cta-second').href = 'mock.html'; }
