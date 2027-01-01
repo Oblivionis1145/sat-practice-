@@ -117,6 +117,7 @@ body:not(.exam) .mr-tools select { background-color: var(--paper); }
 .s-un { background: var(--warn-bg); color: var(--warn); }
 .s-rv { background: var(--field); color: var(--muted); }
 .s-np { background: var(--bad-bg); color: var(--bad); }
+.s-vp { background: var(--accent-bg); color: var(--accent); }
 .s-ms { background: var(--ok-bg); color: var(--ok); }
 .mr-empty { list-style: none; padding: 28px 20px; text-align: center; display: grid; gap: 8px; justify-items: center; }
 .mr-empty b { font-size: 16px; }

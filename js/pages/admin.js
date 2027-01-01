@@ -143,14 +143,36 @@
     return t;
   }
   const newId = () => 'q-' + Math.random().toString(36).slice(2, 10);
+  // 审核过以后又改了内容，就不再算审核过。approved_sig 是批准那一刻内容的指纹
+  const SIG = ['section', 'domain', 'skill', 'difficulty', 'type', 'passage', 'question', 'choices', 'answer', 'acceptable_answers', 'figure', 'figure_alt', 'explanation', 'explanation_en', 'choice_explanations', 'choice_explanations_en'];
+  function sigOf(q) {
+    const s = JSON.stringify(SIG.map((k) => q[k] || null));
+    let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(16) + '-' + s.length;
+  }
+  const approved = (q) => q.status === 'reviewed' && !!q.approved_at && q.approved_sig === sigOf(q);
+  function setApproved(q, on) {
+    if (on) Object.assign(q, { status: 'reviewed', approved_at: new Date().toISOString(), approved_sig: sigOf(q) });
+    else { q.status = 'draft'; delete q.approved_at; delete q.approved_sig; }
+  }
+  // 每次改动以后都查一遍，改过的退回草稿
+  function dropStaleApprovals() {
+    for (const s of T.sections) for (const m of Object.values(s.modules)) for (const q of m.questions) if (q.status === 'reviewed' && !approved(q)) setApproved(q, false);
+    document.querySelectorAll('#qlist [data-approve]').forEach((x) => { const q = mod().questions[x.closest('.qcard').dataset.i]; if (q) x.checked = q.status === 'reviewed'; });
+  }
   function fixQ(q, section) {
+    const o = fixFields(q, section);
+    if (approved({ ...o, status: q.status, approved_at: q.approved_at, approved_sig: q.approved_sig })) Object.assign(o, { status: 'reviewed', approved_at: q.approved_at, approved_sig: q.approved_sig });
+    return o;
+  }
+  function fixFields(q, section) {
     const type = q.type === 'student_produced_response' ? 'student_produced_response' : 'multiple_choice';
     const choices = type === 'multiple_choice' ? ['A', 'B', 'C', 'D'].map((L) => ({ label: L, text: q.choices?.find((c) => c.label === L)?.text || '' })) : undefined;
     return {
       id: q.id || newId(), section, domain: q.domain || '', skill: q.skill || '', difficulty: q.difficulty || 'medium', type,
       passage: q.passage || '', question: q.question || '', ...(choices ? { choices } : {}),
       answer: q.answer || '', ...(type === 'student_produced_response' ? { acceptable_answers: q.acceptable_answers || (q.answer ? [q.answer] : []) } : {}),
-      explanation: q.explanation || '', source: q.source === 'licensed' ? 'licensed' : 'original', status: q.status || 'reviewed',
+      explanation: q.explanation || '', source: q.source === 'licensed' ? 'licensed' : 'original',  status: 'draft', // 审核过的在 fixQ 里加回来：只认管理员勾的「我已人工审核」
       // 可选字段：配图、英文解析、每个错误选项为什么错（Claude 导入会填）
       ...(q.figure ? { figure: q.figure, figure_alt: q.figure_alt || '' } : {}),
       ...(q.explanation_en ? { explanation_en: q.explanation_en } : {}),
@@ -178,6 +200,7 @@
   $('drop-draft').addEventListener('click', () => { Store.remove(DRAFT_KEY); $('restore-note').hidden = true; });
   function touch() {
     dirty = true;
+    dropStaleApprovals();
     Store.write(DRAFT_KEY, { rowId, T, at: Date.now() });
     setStatus('有修改还没保存');
     renderTabs(); renderIssues();
@@ -224,6 +247,7 @@
         <select data-f="skill"><option value="">技能…</option>${SAT_SKILLS.filter((k) => k.domain === q.domain).map((k) => `<option value="${k.code}"${q.skill === k.code ? ' selected' : ''}>${k.name}</option>`).join('')}</select>
         <select data-f="difficulty">${Object.entries(DIFFS).map(([k, v]) => `<option value="${k}"${q.difficulty === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
         ${q._auto ? `<span class="auto-tag conf-${q._auto.conf}" title="${esc(q._auto.why || '')}">${q._auto.by === 'claude' ? 'Claude' : '自动'}识别 · 把握${CONF[q._auto.conf] || '低'}</span><button type="button" class="linkish small" data-act="auto-ok">确认</button>` : ''}
+        <label class="small"><input type="checkbox" data-approve${q.status === 'reviewed' ? ' checked' : ''}> 我已人工审核这道题</label>
         <span class="spacer"></span>
         <button type="button" class="icon" data-act="up" title="上移" aria-label="上移">↑</button>
         <button type="button" class="icon" data-act="down" title="下移" aria-label="下移">↓</button>
@@ -361,6 +385,7 @@
     const li = e.target.closest('.qcard'); if (!li) return;
     const q = mod().questions[li.dataset.i];
     const el = e.target;
+    if (el.dataset.approve != null) { setApproved(q, el.checked); touch(); return; }
     if (el.dataset.f === 'figure-file') return; // 在 change 里处理
     if (el.dataset.ce) {
       const k = el.dataset.lang === 'en' ? 'choice_explanations_en' : 'choice_explanations';
@@ -435,6 +460,7 @@
   // ---------- 检查 ----------
   function check() {
     const errors = [], warns = [];
+    let unreviewed = 0;
     if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(T.id)) errors.push('网址代号只能用小写字母、数字和 -，2 到 40 个字符。');
     if (rowId !== T.id && rows.some((r) => r.id === T.id)) errors.push(`网址代号「${T.id}」已经被另一套模考用了。`);
     if (!T.title.trim()) errors.push('标题不能空。');
@@ -447,6 +473,7 @@
       if (m.time !== OFFICIAL[s.section].time) warns.push(`${where}：${Math.round(m.time / 60)} 分钟，正式考试是 ${OFFICIAL[s.section].time / 60} 分钟。`);
       m.questions.forEach((q, i) => {
         const at = `${where} 第 ${i + 1} 题`;
+        if (q.status !== 'reviewed') unreviewed++;
         if (!q.question.trim()) errors.push(`${at}：问题是空的。`);
         if (q.type === 'multiple_choice') {
           const empty = q.choices.filter((c) => !c.text.trim()).length;
@@ -462,6 +489,7 @@
     const autoN = T.sections.reduce((n, s) => n + MOD_KEYS.reduce((m, k) => m + s.modules[k].questions.filter((q) => q._auto).length, 0), 0);
     if (autoN) warns.push(`${autoN} 道题的考点和难度是自动识别的，还没确认（改一下或点「确认」）。`);
     if (T.break_seconds !== 600) warns.push(`休息 ${Math.round(T.break_seconds / 60)} 分钟，正式考试是 10 分钟。`);
+    if (unreviewed) warns.unshift(`还有 ${unreviewed} 道题没有勾「我已人工审核」。可以发布，但学生要等全部审核完才能开始做。`);
     return { errors, warns };
   }
   function renderIssues() {
@@ -475,6 +503,7 @@
 
   // ---------- 保存 / 发布 ----------
   function cleanData() {
+    dropStaleApprovals();
     const d = structuredClone(T);
     d.sections.forEach((s) => Object.values(s.modules).forEach((m) => m.questions.forEach((q) => { q.source = T.source; if (!q.skill) delete q.skill; delete q._auto; delete q._ai; })));
     return d;

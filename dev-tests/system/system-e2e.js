@@ -31,6 +31,7 @@ const PULLED = attempt({ pulled: true, slim: true });
       const m = KATEX && r.request().url().match(/KaTeX\/[\d.]+\/(.+)$/);
       return m && fs.existsSync(path.join(KATEX, m[1])) ? r.fulfill({ path: path.join(KATEX, m[1]) }) : r.abort();
     });
+    await require('../fixtures/approve-all').install(ctx); // 当作全部题目都人工审核过
     await ctx.addInitScript((s) => { if (localStorage.getItem('seeded')) return; localStorage.setItem('seeded', '1'); for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); }, { ...SEED, ...seed });
     const p = await ctx.newPage();
     p.errors = [];

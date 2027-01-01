@@ -11,6 +11,7 @@ const CLAIM = /自适应|按表现变难|变难或变易|adaptive/i;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 } });
     await ctx.route(/supabase-config\.js/, (r) => r.fulfill({ contentType: 'application/javascript', body: 'window.SAT_SUPABASE={};window.SAT_FLAGS={showScoreEstimates:false};' }));
     await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr/, (r) => r.abort());
+    await require('../fixtures/approve-all').install(ctx); // 当作全部题目都人工审核过
     await ctx.addInitScript(([d, l]) => { if (localStorage.getItem('init')) return; localStorage.setItem('init', '1'); localStorage.setItem('sat-prefs-v1', JSON.stringify({ ui_language: l, explanation_language: l, vocabulary_language: l, onboarding_completed: true, updated_at: '2026-01-01T00:00:00Z' })); localStorage.setItem('sat-tour-v1', '{"version":1,"status":"finished"}'); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v)); }, [local, lang]);
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(BASE + url); return p;
   };

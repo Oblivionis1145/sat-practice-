@@ -603,7 +603,7 @@
     const box = $('report');
     if (!list.length) {
       $('rep-pick').hidden = true;
-      box.innerHTML = `<div class="empty">${escH(t('做完一次网站模考后，这里会出一份详细报告，并和上一次对比。'))} <a href="mock.html">${escH(t('去模考'))}</a></div>`;
+      box.innerHTML = `<div class="empty">${escH(t('做完一次网站模考后，这里会出一份详细报告，并和上一次对比。'))} ${Eligibility.anyOpen('full') ? `<a href="mock.html">${escH(t('去模考'))}</a>` : escH(t('网站模考还没开放：题目要先由人工审核完。'))}</div>`;
       return;
     }
     $('rep-pick').hidden = false;
@@ -711,7 +711,7 @@
     } else add(t('还没有考试日期，可以在本页最下面的「考试日期」里选一个，计划会按剩下的时间来安排。'));
 
     // 2. 成绩
-    if (!latest) add(t('还没有成绩记录。建议先做一次完整模考（网站模考或 Bluebook），拿到起点分数。') + ` <a href="mock.html">${t('去模考')}</a>`, 'warn');
+    if (!latest) add(Eligibility.anyOpen('full') ? t('还没有成绩记录。建议先做一次完整模考（网站模考或 Bluebook），拿到起点分数。') + ` <a href="mock.html">${t('去模考')}</a>` : t('还没有成绩记录。可以在 Bluebook 做一次官方模考，把成绩填进来。'), 'warn');
     else {
       const recent = pts.slice(-3);
       if (recent.length >= 2) {

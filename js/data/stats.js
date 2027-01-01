@@ -22,7 +22,7 @@
   const { read, KEYS } = Store;
   const { isBlank, blankRec, isDemo } = Attempts;
 
-  // 每道题的全部作答（含空白），按时间排好：Map<id, [{ t, ok, ans, blank, src, n }]>
+  // 每道题的全部作答（含空白），按时间排好：Map<id, [{ t, ok, ans, blank, src, n, elig }]>。elig：题人工审核过，能用来验证掌握和分析（eligibility.js）
   function history() {
     const map = new Map();
     let n = 0; // 同一时间的记录保持写入顺序
@@ -33,14 +33,14 @@
     };
     for (const a of read(KEYS.answers, [])) {
       if (!a || isDemo(a.id)) continue;
-      add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, blank: blankRec(a, 'ans'), src: 'practice', domain: a.domain, skill: a.skill });
+      add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, blank: blankRec(a, 'ans'), src: 'practice', domain: a.domain, skill: a.skill, elig: Eligibility.counts(a.id, a.t || 0) });
     }
     for (const m of read(KEYS.mockAttempts, [])) {
       if (!m || m.file === 'preview') continue;
       for (const d of m.detail || []) {
         const id = d?.q?.id;
         if (isDemo(id, m.file)) continue;
-        add(id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, blank: blankRec(d, 'ans'), src: 'mock', domain: d.q.domain, skill: d.q.skill });
+        add(id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, blank: blankRec(d, 'ans'), src: 'mock', domain: d.q.domain, skill: d.q.skill, elig: Eligibility.counts(id, d.at || m.at || 0, d.q, m.file) });
       }
     }
     for (const list of map.values()) list.sort((a, b) => a.t - b.t || a.n - b.n);

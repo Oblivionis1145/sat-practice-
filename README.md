@@ -184,6 +184,15 @@ Supabase 免费版一周内用得太少会自动暂停，暂停后登录和同�
 
 `dev-tests/system/adaptive-e2e.js`：第 2 模块不随表现变化的模考，首页、导览、开考说明、成绩页都不能说它会变难或变易。
 
+### 人工审核
+
+诊断、模考、掌握验证和能力分析只用人工审核过的题（规则在 `js/data/eligibility.js`）。没审核的题只出现在普通练习里，标「草稿」。
+
+- 审核名单是 `question-bank/reviews.json`。只有 Gary 明确批准的题才能加，AI 检查过不算：`node question-bank/approve.js --by Gary 题目id…`（审核时改过内容加 `--edited`，撤回用 `--revoke`）。它会改题目的 `status`、记下内容指纹、重新生成 `js/data/reviewed.js`。
+- 批准以后又改了题，`node dev-tests/content/check-questions.js` 会报错，要重新审核。
+- 一套诊断或模考里的题全部审核完才开放。后台发布的模考看每道题有没有勾「我已人工审核这道题」，勾了以后再改内容会自动取消。
+- 测试：`node dev-tests/stats/mastery.js`、`dev-tests/system/eligibility-e2e.js`。其他测试用 `dev-tests/fixtures/approve-all.js` 假装全部审核过。
+
 `node dev-tests/stats/plan.js` 检查今天的任务排序和「已掌握」的规则，不用浏览器，不到一秒。
 
 `dev-tests/pilot/` 里有两套测试：

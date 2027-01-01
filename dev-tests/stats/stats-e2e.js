@@ -11,6 +11,7 @@ const PREFS = { ui_language: 'en', explanation_language: 'en', vocabulary_langua
 async function ctxWith(browser, seed = {}) {
   const ctx = await browser.newContext();
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr|dictionaryapi|supabase\.co/, (r) => r.abort());
+  await require('../fixtures/approve-all').install(ctx); // 当作全部题目都人工审核过
   await ctx.addInitScript(([prefs, seed]) => {
     if (localStorage.getItem('_seeded')) return;
     localStorage.setItem('_seeded', '1');

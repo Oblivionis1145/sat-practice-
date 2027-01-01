@@ -590,10 +590,11 @@ window.Pilot = (() => {
     if (!rows) return;
     const all = [...new Map([...rows, ...waiting, ...mineIn(REVIEW_KEY)].map((r) => [r.id, r])).values()];
     const undone = new Set(all.filter((r) => r.action === 'undone').map((r) => r.undoes));
-    const last = {}, verified = {};
+    const last = {}, verified = {}, logs = {};
     for (const r of all) {
       const at = Date.parse(r.created_at), q = r.question_id;
       if (r.action === 'verified') verified[q] = Math.max(verified[q] || 0, at);
+      if (r.action === 'finished' && !undone.has(r.id)) (logs[q] ||= []).push({ at, status: r.status });
       if (r.action === 'finished' && !undone.has(r.id) && !(last[q]?.at > at)) last[q] = { status: r.status, at, ...(r.due_at ? { due: Date.parse(r.due_at) } : {}), eid: r.id };
     }
     const local = readJSON(KEYS.review, {});
@@ -602,6 +603,12 @@ window.Pilot = (() => {
     for (const [q, r] of Object.entries(last)) {
       const cur = local[q];
       if (!cur || (cur.eid !== r.eid && (cur.at || 0) <= r.at)) local[q] = r;
+    }
+    // 全部复盘的时间（plan.js 按它重放）。还没上传的那条只在本机，也留着
+    for (const [q, l] of Object.entries(logs)) {
+      const cur = local[q]; if (!cur) continue;
+      const own = cur.eid ? [] : (cur.log || [{ at: cur.at, status: cur.status }]);
+      cur.log = [...new Map([...l, ...own].map((x) => [x.at, x])).values()].sort((a, b) => a.at - b.at);
     }
     for (const [q, at] of Object.entries(verified)) if (local[q] && !(local[q].verified >= at)) local[q].verified = at;
     if (JSON.stringify(local) === before) return;

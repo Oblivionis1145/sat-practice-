@@ -85,6 +85,9 @@ for (const file of fs.readdirSync(path.join(root, 'tests')).filter((f) => f.ends
   }
 }
 
+// 审核名单、题目状态、js/data/reviewed.js 三处一致，而且批准以后内容没改过
+problems.push(...require(path.join(root, 'question-bank/approve.js')).verify());
+
 if (problems.length) {
   console.error(problems.join('\n'));
   console.error(`\n${problems.length} problem(s) in ${total} questions`);

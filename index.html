@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css?v=20261226b">
 <link rel="stylesheet" href="ui.css?v=20261215c">
-<script src="js/core/i18n-en.js?v=20270103"></script>
+<script src="js/core/i18n-en.js?v=20270104"></script>
 <script src="js/core/i18n.js?v=20261226"></script>
 <script src="js/core/kit.js?v=20261226"></script>
 <script src="js/ui/ui.js?v=20261226"></script>
@@ -25,7 +25,7 @@
 <script src="js/data/attempts.js?v=20261226"></script>
 <script src="js/data/scoring.js?v=20261226b"></script>
 <script src="js/data/scores.js?v=20270102"></script>
-<script src="js/services/pilot.js?v=20270102"></script>
+<script src="js/services/pilot.js?v=20270104"></script>
 <script src="js/services/prefs.js?v=20270101"></script>
 <script src="js/ui/account-status.js?v=20261226"></script>
 <script src="js/ui/prefs-ui.js?v=20261226"></script>
@@ -54,7 +54,7 @@
       <p class="hero-stats" id="hero-stats" hidden></p>
       <div class="st-actions">
         <a class="btn primary big" href="section.html" id="cta-main">开始练习</a>
-        <a class="btn big" href="mock.html" id="cta-second">先做一科诊断</a>
+        <a class="btn big" href="vocab.html" id="cta-second">背单词</a>
       </div>
       <p class="st-note" id="hero-note">不用注册就能做题。访客的做题记录只保存在这台设备上。</p>
       <!-- 做过题的人：今日目标 -->
@@ -119,7 +119,7 @@
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/></svg><h3>讲思路的解析</h3><p>说明为什么对、其他选项为什么错。解析可以看中文、英文或中英对照。</p></li>
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m14.5 7-5 5"/><path d="m9.5 7 5 5"/></svg><h3>按错因复盘</h3><p>错题自动收集，按你选的原因推荐下一步。</p></li>
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg><h3>题目里的单词</h3><p>做题时双击英文单词就能查，卡住你的词可以存进单词本。</p></li>
-        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><h3>计时模考</h3><p>按正式考试的时间和结构做，结束显示每部分答对多少题。第二模块是固定的，不随表现变化。</p></li>
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><h3>计时模考</h3><p>按正式考试的时间和结构做，结束显示每部分答对多少题。第二模块是固定的，不随表现变化。<span id="mock-closed">题目由人工审核完以后开放。</span></p></li>
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><h3>按你的节奏</h3><p>界面语言和解析语言分开设置，每天、每周的目标自己调。</p></li>
       </ul>
     </div>
@@ -147,8 +147,8 @@
   <section class="st st-end" aria-labelledby="h-cta">
     <div class="st-cta rv-story">
       <h2 id="h-cta">今天就做第一道题。</h2>
-      <p class="st-lead">先做一科诊断，看看从哪里开始最有效。</p>
-      <div class="st-actions"><a class="btn big st-cta-btn" href="mock.html">开始诊断</a><a class="st-cta-link" href="section.html">直接去练习 →</a></div>
+      <p class="st-lead">选一个题型，做完就能看到解析。</p>
+      <div class="st-actions"><a class="btn big st-cta-btn" href="section.html">开始练习</a></div>
     </div>
   </section>
 </main>
@@ -160,9 +160,11 @@
 
 <script src="js/data/goals.js?v=20261226"></script>
 <script src="js/data/skills.js?v=20261226"></script>
-<script src="js/data/stats.js?v=20270102"></script>
-<script src="js/data/plan.js?v=20261228"></script>
+<script src="js/data/reviewed.js?v=20270104"></script>
+<script src="js/data/eligibility.js?v=20270104"></script>
+<script src="js/data/stats.js?v=20270104"></script>
+<script src="js/data/plan.js?v=20270104"></script>
 <script src="js/data/content.js?v=20261226b"></script>
-<script src="js/pages/home.js?v=20261228"></script>
+<script src="js/pages/home.js?v=20270104"></script>
 </body>
 </html>

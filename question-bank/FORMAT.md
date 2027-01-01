@@ -24,7 +24,7 @@
 | `tags` | 否 | 自由标签，方便以后做错题分类 |
 | `source` | 是 | `original`（原创）或 `licensed`（有授权）。网站只收这两种 |
 | `author` | 是 | 出题人 |
-| `status` | 是 | `draft`（草稿）→ `reviewed`（已审）。网站只显示 `reviewed` |
+| `status` | 是 | `draft`（草稿）→ `reviewed`（人工审核过）。草稿只在普通练习里出现；诊断、模考、掌握验证和分析只用 `reviewed`。不要手改，用 `question-bank/approve.js` |
 
 ## 大类（domain）
 
