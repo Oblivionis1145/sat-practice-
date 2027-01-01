@@ -1,5 +1,5 @@
 // 模考：规则按 Digital SAT。
-// 两个科目（阅读和写作、数学），每科两个模块，各自单独计时；第二模块根据第一模块的正确率变难或变易；
+// 两个科目（阅读和写作、数学），每科两个模块，各自单独计时；两个第二模块题目不同时，才按第一模块的正确率分（现在的两套完整模考都是固定的第二模块）；
 // 两科之间休息；模块内可以前后翻题、标记、排除选项；时间到自动交卷；进入下一模块后不能返回。
 // 模考题目在 tests/ 文件夹里，格式见 README。
 {
@@ -140,7 +140,7 @@
     const attempts = read(ATTEMPTS_KEY, []);
     $('screen').innerHTML = `<div class="sc-wrap">
       <h2 class="sc-title">Full-length practice tests</h2>
-      <p class="sc-lead">Timed like the real Digital SAT: two sections, two modules each, an adaptive second module, and a 10-minute break between sections.</p>
+      <p class="sc-lead">Timed like the real Digital SAT: two sections, two modules each, and a 10-minute break between sections. The real SAT picks Module 2 based on your Module 1 results. These full tests use one fixed Module 2 for everyone.</p>
       ${saved && saved.phase !== 'done' ? `<div class="resume">You have a test in progress. <button type="button" class="blue" id="resume">Resume</button> <button type="button" class="pill big" id="discard">Discard</button></div>` : ''}
       <div class="tlist">${index.tests.map((e, i) => `
         <article class="tcard">
@@ -166,6 +166,15 @@
   }
 
   // ---------- 2. 规则说明 ----------
+  // 第 2 模块会不会随第 1 模块的表现变：两个第 2 模块都在，而且题目不一样
+  const m2Ids = (s, k) => (s.modules[k]?.questions || []).map((q) => q.id).join();
+  const isAdaptive = (s) => !!s.modules.m2_easier && !!s.modules.m2_harder && m2Ids(s, 'm2_easier') !== m2Ids(s, 'm2_harder');
+  function adaptiveRule() {
+    const ad = test.sections.filter(isAdaptive);
+    if (!ad.length) return 'Module 2 is the same set of questions for everyone. On the real SAT, Module 2 depends on how you do on Module 1. This test does not do that.';
+    const where = ad.length < test.sections.length ? `In ${ad.map((s) => SECTION_TITLES[s.section]).join(' and ')}, how` : 'How';
+    return `${where} you do on Module 1 decides whether Module 2 is easier or harder.`;
+  }
   const singleModule = (s) => !s.modules.m2_easier && !s.modules.m2_harder;
   function showIntro() {
     chrome('screen');
@@ -182,7 +191,7 @@
       <ul class="rules">
         <li>Each section has two modules. Each module is timed separately, and the clock keeps running if you leave the page.</li>
         <li>Within a module you can move between questions, mark questions for review, and cross out answer choices.</li>
-        <li>How you do on Module 1 decides whether Module 2 is easier or harder.</li>
+        <li>${adaptiveRule()}</li>
         <li>${test.allow_early_submit !== false ? 'If you finish early, you can review your answers and move on to the next module.' : 'You can only move on to the next module when time runs out.'} When time runs out, the module is submitted automatically.</li>
         <li>Once you move to the next module, you can't go back.</li>
         <li>There is a ${fmt(test.break_seconds ?? 600)} break between the two sections.</li>
@@ -502,8 +511,7 @@
       const c1 = correctCount(i, 'm1'), n1 = s.modules.m1.questions.length;
       const c2 = correctCount(i, m2), n2 = s.modules[m2].questions.length;
       // 两个第二模块是同一套题时（比如 Practice Test 1），路线不改变题目难度，不按路线封顶，免得第 1 模块差一题就差 100 多分
-      const ids = (k) => (s.modules[k]?.questions || []).map((q) => q.id).join();
-      const sameM2 = !!s.modules.m2_easier && !!s.modules.m2_harder && ids('m2_easier') === ids('m2_harder');
+      const sameM2 = !!s.modules.m2_easier && !!s.modules.m2_harder && !isAdaptive(s);
       const score = sameM2 ? Math.round((200 + 600 * (c1 + c2) / Math.max(1, n1 + n2)) / 10) * 10 : scaled(c1, n1, c2, n2, m2 === 'm2_harder');
       result.scores[s.section] = score;
       result.total += score;
@@ -512,6 +520,7 @@
         s.modules[mk].questions.forEach((q, qi) => result.detail.push({ sec: s.section, mod: mk, n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.${mk}`]?.[q.id] != null ? Math.round(st.times[`${i}.${mk}`][q.id]) : null, at: st.answeredAt?.[`${i}.${mk}`]?.[q.id] ?? null }));
       }
       result[`route_${s.section}`] = m2;
+      if (isAdaptive(s)) (result.adaptive ||= {})[s.section] = true; // 只有真的按表现分了难易，成绩页才说「难 / 简单」
       result[`count_${s.section}`] = { c1, n1, c2, n2 };
     });
     if (test.file !== 'preview') { // 管理员试做不算成绩
@@ -622,6 +631,8 @@
     $('to-list').addEventListener('click', showList);
   }
 
+  const m2Label = (r, k) => (r.adaptive?.[k] ? ` · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}` : '');
+
   async function showResults(r) {
     stopTimer();
     // 换设备拉回的、较早的模考没存题目内容：先从模考文件补回来
@@ -637,7 +648,7 @@
       <p class="muted">${esc(r.title)} · ${new Date(r.at).toLocaleString()}</p>
       <div class="score-hero">
         ${SHOW_EST ? `<div><span class="lbl">Total score (estimate)</span><span class="big">${r.total}</span><span class="muted">400–1600</span></div>` : ''}
-        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span>${SHOW_EST ? `<span class="mid">${r.scores[k]}</span><span class="muted">200–800 · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>` : `<span class="big">${r['count_' + k].c1 + r['count_' + k].c2}/${r['count_' + k].n1 + r['count_' + k].n2}</span><span class="muted">correct · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>`}
+        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span>${SHOW_EST ? `<span class="mid">${r.scores[k]}</span><span class="muted">200–800${m2Label(r, k)}</span>` : `<span class="big">${r['count_' + k].c1 + r['count_' + k].c2}/${r['count_' + k].n1 + r['count_' + k].n2}</span><span class="muted">correct${m2Label(r, k)}</span>`}
           <span class="muted">M1 ${r['count_' + k].c1}/${r['count_' + k].n1} · M2 ${r['count_' + k].c2}/${r['count_' + k].n2}</span></div>`).join('')}
       </div>
       <p class="note">${SHOW_EST ? 'This score is an estimate. The real SAT uses a statistical model (item response theory) that also weighs how hard each question is, so your official score can differ.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores. Add your official or Bluebook scores on the Performance page.'}</p>

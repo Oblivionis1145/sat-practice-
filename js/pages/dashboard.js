@@ -615,7 +615,7 @@
     const ra = recsOfAttempt(A), rp = P ? recsOfAttempt(P) : [];
     const secName = (k) => t(k === 'math' ? '数学' : '阅读和写作');
     const tile = (label, cur, prev, sub) => `<div class="rtile"><p class="dlabel">${escH(label)}</p><p class="stat-num">${cur ?? '–'} ${delta(cur, prev)}</p>${sub ? `<p class="muted small">${sub}</p>` : ''}</div>`;
-    const route = (k) => (A['route_' + k] ? escH(A['route_' + k] === 'm2_harder' ? t('第 2 模块：难') : t('第 2 模块：简单')) : '');
+    const route = (k) => (A.adaptive?.[k] ? escH(A['route_' + k] === 'm2_harder' ? t('第 2 模块：难') : t('第 2 模块：简单')) : '');
     let html = `<p class="muted small">${P ? escH(t('和上一次比：{n}（{d}）', { n: P.title, d: fmtDate(ymd(new Date(P.at))) })) : escH(t(A.diagnostic ? '这是第一次做这个诊断测试，以后重做就能和这次对比。' : '这是第一次模考，下次就能和这次对比。'))}</p>`;
     html += SHOW_EST
       ? `<div class="rtiles">${A.total != null ? tile(t('总分'), A.total, P?.total) : ''}${secsOf(A).map((k) => tile(secName(k), A.scores?.[k], P?.scores?.[k], route(k))).join('')}</div>`
