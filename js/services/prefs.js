@@ -46,7 +46,7 @@ window.Prefs = (() => {
   }
 
   // ---------- 云端同步（只对登录的人） ----------
-  const signedIn = () => !!(Pilot.enabled && Pilot.client && Pilot.state.user);
+  const signedIn = () => !!(!Store.ownerChanged() && Pilot.enabled && Pilot.client && Pilot.state.user);
   async function push() {
     if (!signedIn()) return false;
     const r = raw();
@@ -67,7 +67,7 @@ window.Prefs = (() => {
     const { data: row, error } = await Pilot.client.from('user_preferences')
       .select('ui_language,explanation_language,vocabulary_language,onboarding_completed,updated_at')
       .eq('user_id', Pilot.state.user.id).maybeSingle();
-    if (error) return 'offline';
+    if (error || !signedIn()) return 'offline';
     const local = raw();
     if (row) {
       if (local?._dirty && time(local) > time(row)) { await push(); return 'pushed'; }

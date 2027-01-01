@@ -7,7 +7,7 @@
     inactive: 'This account has been deactivated. Please contact your teacher.',
     noaccess: 'This account is not part of the pilot.',
     signedout: 'You have signed out.',
-    storage: 'This browser is out of storage space, so another student\'s records cannot be set aside safely. Free some space or use another browser, then sign in again.',
+    storage: 'This browser does not have enough storage space to switch accounts safely. Nothing has been deleted. Use another browser, or sign back in with the previous account.',
   };
   const say = (s, bad) => { $('l-status').textContent = s || ''; $('l-status').classList.toggle('bad', !!bad); };
   say(MSG[params.get('msg')], params.get('msg') && params.get('msg') !== 'signedout');
