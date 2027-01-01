@@ -5,7 +5,7 @@
 //   1. 还没完成复盘的错题：先看最近做错的，一次最多 5 道
 //   2. 已复盘或待验证的技能（没有合格新题的不推荐）：等得最久的先来
 //   3. 需要重新验证的薄弱技能：复盘后又做错、学生标了「需要再练」、或到了约好的重做时间；离目标越远、考得越多的先来
-//   还有空位时才补：没做的诊断 → 第一次做错比例最高、考得多的题型（至少 10 道合格的题）→ 数据不够的题型 → 错题里存的生词
+//   还有空位时才补：第一次做错比例最高、考得多的题型（至少 10 道合格的题），或数据不够的题型 → 错题里存的生词 → 没做的诊断（选做）
 // 不按「哪里错题最多」挑重点。
 window.Plan = (() => {
   const { read, KEYS } = Store;
@@ -99,7 +99,7 @@ window.Plan = (() => {
       min: step.min, href: step.href, done: Goals.today('questions') >= step.n };
   }
 
-  // 返回最多 3 个 { kind, title, why, min, href, done }。bank：题库 { id: 题目 }；没读到题库时传空的，链接退回到按技能练习
+  // 返回最多 3 个 { kind, title, why, min, href, done, optional? }。bank：题库 { id: 题目 }；没读到题库时传空的，链接退回到按技能练习
   function tasks(bank = {}) {
     const { list, seen, reviews } = mistakes(bank);
     const start = dayStart(), out = [];
@@ -139,29 +139,28 @@ window.Plan = (() => {
     add(list.filter((x) => x.status === 'needs').sort((a, b) => gap(b) - gap(a) || (a.rv?.at || 0) - (b.rv?.at || 0)), 'reverify');
 
     // 有空位才补的
-    // 诊断里的题没全部审核完时不推荐（eligibility.js）
-    const dg = Stats.diagState(), canDo = { dm: Eligibility.isOpen('diagnostic-math.json'), dr: Eligibility.isOpen('diagnostic-rw.json') };
-    dg.show &&= (!dg.dm && canDo.dm) || (!dg.dr && canDo.dr);
-    if (dg.show) {
-      const est = !!window.SAT_FLAGS?.showScoreEstimates;
-      if (!dg.dm && canDo.dm) out.push({ kind: 'diagnostic', title: t('做数学诊断'), why: t(est ? '22 题 · 估分并找出最该先练的技能' : '22 题 · 找出最该先练的技能'), min: 35, href: 'mock.html#diagnostic-math', done: false });
-      if (!dg.dr && canDo.dr) out.push({ kind: 'diagnostic', title: t('做阅读写作诊断'), why: t(est ? '27 题 · 估分并找出最该先练的技能' : '27 题 · 找出最该先练的技能'), min: 32, href: 'mock.html#diagnostic-rw', done: false });
-    }
     const share = (d) => t('占{s} {p}%', { s: t(Catalog.SECTION_NAMES[d.sec]), p: Math.round(d.w * 100) });
     const weak = Stats.priorityList(acc);
     if (weak[0]) out.push(practiceTask(weak[0], recs, t('第一次做对 {ok}/{n}，{s}，先从这里练', { ok: acc[weak[0].code].ok, n: acc[weak[0].code].n, s: share(weak[0]) })));
-    else if (!dg.show) {
+    else {
       const d = Catalog.DOMAINS.filter((x) => !Stats.atLeast(acc[x.code].n, 'desc')).sort((a, b) => b.w - a.w)[0];
       if (d) out.push(practiceTask(d, [], t('这个题型还没有足够的数据，考得又多（{s}）', { s: share(d) })));
     }
     const book = new Set(read(KEYS.wordbook, []).map((w) => w.word));
     const words = new Set(read(KEYS.wordSources, []).map((l) => l.word).filter((w) => book.has(w)));
     if (words.size) out.push({ kind: 'words', title: t('复习 {n} 个单词', { n: Math.min(8, words.size) }), why: t('从你的错题里存的生词'), min: 5, href: 'vocab.html#mine', done: false });
+    // 诊断是选做的：排在练习和单词后面，一次只放一科。题没全部审核完时不推荐（eligibility.js）
+    const dg = Stats.diagState();
+    const est = !!window.SAT_FLAGS?.showScoreEstimates;
+    const diag = !dg.show ? null
+      : !dg.dm && Eligibility.isOpen('diagnostic-math.json') ? { title: t('数学诊断（选做）'), why: t(est ? '22 题 · 估分并找出最该先练的技能' : '22 题 · 找出最该先练的技能'), min: 35, href: 'mock.html#diagnostic-math' }
+        : !dg.dr && Eligibility.isOpen('diagnostic-rw.json') ? { title: t('阅读写作诊断（选做）'), why: t(est ? '27 题 · 估分并找出最该先练的技能' : '27 题 · 找出最该先练的技能'), min: 32, href: 'mock.html#diagnostic-rw' } : null;
+    if (diag) out.push({ kind: 'diagnostic', optional: true, done: false, ...diag });
     if (weak[1]) out.push(practiceTask(weak[1], recs, t('第一次做对 {ok}/{n}，{s}', { ok: acc[weak[1].code].ok, n: acc[weak[1].code].n, s: share(weak[1]) })));
     return out.slice(0, MAX);
   }
-  // 下一步：今天第一个还没做完的任务；都做完了是 null
-  const next = (bank) => tasks(bank).find((x) => !x.done) || null;
+  // 下一步：今天第一个还没做完的任务（选做的不算）；都做完了是 null
+  const next = (bank) => tasks(bank).find((x) => !x.done && !x.optional) || null;
 
   return { mistakes, tasks, next };
 })();

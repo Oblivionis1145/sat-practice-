@@ -71,11 +71,18 @@ P = run(many.map((q) => ans(q, false, ago(1))), five);
 check('今天复盘了 5 道：这一项完成，下一步是验证', P.tasks(bank)[0].done && P.next(bank).kind === 'verify', P.tasks(bank));
 check('任何时候都不超过 3 个', P.tasks(bank).length <= 3);
 
-// 诊断不排在错题前面；没有数据时先诊断
-P = run([ans(A, false, ago(1))], {}, { 'sat-dashboard-v1': {} });
-check('有错题没复盘：先复盘，再诊断', kinds(P.tasks(bank)) === 'review,diagnostic,diagnostic', P.tasks(bank));
-P = run([], {}, { 'sat-dashboard-v1': {} });
-check('没有数据：先诊断', P.next(bank).kind === 'diagnostic');
+// 诊断是选做的：排在复盘和练习后面，一次一科，不当成「下一步」
+const DASH = { 'sat-dashboard-v1': {} };
+P = run([ans(A, false, ago(1))], {}, DASH);
+check('有错题没复盘：复盘、练习、选做的诊断', kinds(P.tasks(bank)) === 'review,practice,diagnostic', P.tasks(bank));
+P = run([], {}, DASH);
+l = P.tasks(bank);
+check('没有数据：先练习，诊断标明选做', kinds(l) === 'practice,diagnostic' && l[1].optional && /选做/.test(l[1].title), l);
+check('诊断不会成为「下一步」', P.next(bank).kind === 'practice', P.next(bank));
+P = run([ans(A, false, ago(5)), ans(B, false, ago(9)), ans(C, false, ago(9))], { [B.id]: rv(8), [C.id]: rv(8, 'needs') }, DASH);
+check('复盘和验证占满三项时不放诊断', kinds(P.tasks(bank)) === 'review,verify,reverify', P.tasks(bank));
+P = run([], {});
+check('学生说不用提醒：不再出现', !P.tasks(bank).some((x) => x.kind === 'diagnostic'));
 
 // 空白作答和演示题不算；题库里没有同技能新题时不推荐做不到的事；没读到题库也能用
 P = run([{ ...ans(A, false, ago(1)), ans: null }, { ...ans(A, false, ago(1)), id: 'demo-rw-1' }]);

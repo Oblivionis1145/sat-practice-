@@ -106,7 +106,7 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
     const ctx = await ctxWith(browser, {});
     const p = await ctx.newPage(); await p.goto(BASE + 'index.html');
     const a = await p.evaluate(() => Plan.next());
-    check('next step: no data → math diagnostic', a.kind === 'diagnostic' && a.href === 'mock.html#diagnostic-math', JSON.stringify(a));
+    check('next step: no data → practice, the diagnostic is optional', a.kind === 'practice' && a.href === 'practice.html#algebra', JSON.stringify(a));
     await ctx.close();
   }
 
