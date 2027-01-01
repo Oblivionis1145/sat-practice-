@@ -877,6 +877,7 @@ window.I18N_EN = {
   '删除这条成绩？删除后不能恢复。': 'Delete this score? This can’t be undone.',
   '已删除这条成绩。': 'Score deleted.',
   '没能删除：浏览器存储空间可能满了。': 'Couldn’t delete: your browser storage may be full.',
+  '最多保存 {n} 条成绩（包括已经删除的）。': 'You can save up to {n} scores, including deleted ones.',
   '成绩没有保存：浏览器存储空间可能满了。': 'Score not saved: your browser storage may be full.',
   '成绩已保存。': 'Score saved.',
   '网络已断开。做题记录会先保存在这台设备上，联网后自动上传。': 'You’re offline. Your answers are saved on this device and will upload when you’re back online.',

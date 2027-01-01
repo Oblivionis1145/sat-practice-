@@ -96,6 +96,12 @@ http.createServer(async (req, res) => {
       let rows = db.settings.filter((r) => r.user_id === u?.id || isAdmin(u));
       rows = filt(rows, url.searchParams); return out(pick(rows, url.searchParams.get('select')));
     }
+    if (req.method === 'PATCH') { // 只改读到的那一版（?updated_at=eq.…）
+      const rows = filt(db.settings.filter((r) => r.user_id === u?.id), url.searchParams);
+      if ((json.scores || []).length > 200) return send(res, 400, { code: '23514', message: 'check constraint' });
+      for (const r of rows) { Object.assign(r, json); if (!r.updated_at || Date.parse(r.updated_at) > Date.now()) r.updated_at = new Date().toISOString(); }
+      return out(pick(rows, url.searchParams.get('select')));
+    }
     if (req.method === 'POST') {
       const rows = Array.isArray(json) ? json : [json];
       for (const r of rows) {
@@ -104,6 +110,7 @@ http.createServer(async (req, res) => {
         if (r.target_score != null && !(r.target_score >= 400 && r.target_score <= 1600 && r.target_score % 10 === 0)) return send(res, 400, { code: '23514', message: 'check constraint' });
         if (!r.updated_at || Date.parse(r.updated_at) > Date.now()) r.updated_at = new Date().toISOString();
         const old = db.settings.find((x) => x.user_id === r.user_id);
+        if (old && !/merge-duplicates/.test(req.headers.prefer || '')) return send(res, 409, { code: '23505', message: 'duplicate' });
         if (old) Object.assign(old, r); else db.settings.push({ exam_date: null, target_score: null, goals: null, scores: [], hide_onboard: false, ...r });
       }
       return send(res, 201);
