@@ -33,7 +33,7 @@
     $('hero-stats').innerHTML = [
       [S.answered, t('已做题数')], [acc == null ? '—' : acc + '%', t('首次正确率')], [S.toReview, t('待复习错题')],
     ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
-    if (acc == null) $('hero-stats').title = t('做够 {m} 道题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n });
+    if (acc == null) $('hero-stats').title = t('做够 {m} 道人工审核过的题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n });
     else $('hero-stats').removeAttribute('title');
     // 主按钮就是下一步，下面一行写理由；和看板的任务是同一套规则（plan.js）
     const next = Plan.next(bank);

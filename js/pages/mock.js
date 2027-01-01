@@ -552,14 +552,14 @@
     const rows = test.sections.map((s) => `<tr><td>${SECTION_TITLES[s.section]}</td><td>${s.modules.m1.questions.length}</td><td>${fmt(s.modules.m1.time)}</td></tr>`).join('');
     $('screen').innerHTML = `<div class="sc-wrap">
       <h2 class="sc-title">${esc(test.title)}</h2>
-      <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so you can see your level in each skill and what to practice first.')}</p>
+      <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so you can see which question types to practice first.')}</p>
       ${test.sections.length === 1 ? '<p>It works like Module 1 of the real test: the same number of questions, the same time limit, and questions from easy to hard. Question types appear in about the same proportions as on the real test.</p>' : ''}
 ${blockedNote()}
       <table class="att"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
       <ul class="rules">
         <li>${n} questions in total, from easy to hard, covering all ${test.sections.length === 1 ? 4 : 8} question types${test.sections.length === 1 ? ' in this section' : ''}.</li>
         <li>Each section is timed. You can move between questions, mark them for review, and cross out choices.</li>
-        <li>Answers are shown at the end, with ${SHOW_EST ? 'an estimated score' : 'the number you got right'}, your level in each skill, and a study plan on the dashboard.</li>
+        <li>Answers are shown at the end, with ${SHOW_EST ? 'an estimated score' : 'the number you got right'}, with a report by question type.</li>
         ${test.sections.some((s) => s.section === 'math') ? '<li>Math: the Desmos calculator and the reference sheet are available.</li>' : ''}
       </ul>
       <div class="row-actions"><button type="button" class="blue" id="begin"${n && !test.blocked ? '' : ' disabled'}>Begin</button><button type="button" class="pill big" id="back-list">Back</button></div>
@@ -599,7 +599,7 @@ ${blockedNote()}
     if (r.total != null || !index) return '';
     const done = new Set(read(ATTEMPTS_KEY, []).filter((a) => a.diagnostic).map((a) => a.file));
     const e = index.tests.find((x) => x.diagnostic && x.file !== r.file && !done.has(x.file) && !shut(x));
-    return e ? `<p>${SHOW_EST ? 'Take the other section too, and the dashboard will combine both into a predicted total score.' : 'Take the other section too, so your skill levels cover both sections.'} <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
+    return e ? `<p>${SHOW_EST ? 'Take the other section too, and the dashboard will combine both into a predicted total score.' : 'Take the other section too, so you have results for both sections.'} <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
   }
   // 交卷后的逐题解析：按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。考试本身始终是英文
   const expl = (q) => Explain.explain(q, { source: 'mock' });
@@ -616,9 +616,9 @@ ${blockedNote()}
           ? `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k] ?? '–'}</span><span class="muted">${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`
           : `<div><span class="lbl">Estimated ${SECTION_TITLES[k]} score</span><span class="big">${r.scores[k] ?? '–'}</span><span class="muted">200–800 · about ±40 · ${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`).join('')}`}
       </div>
-      <p class="note">${SHOW_EST ? 'This is a rough estimate from one module. It weighs harder questions more, but a full practice test gives a more reliable score.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores. Your skill levels on the dashboard use every answer here.'}</p>
+      <p class="note">${SHOW_EST ? 'This is a rough estimate from one module. It weighs harder questions more, but a full practice test gives a more reliable score.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores.'}</p>
       ${otherDiag(r)}
-      <div class="row-actions"><a class="blue" href="dashboard.html#report-${r.at}">See your skill levels and study plan</a><button type="button" class="pill big" id="to-list">Back to practice tests</button></div>
+      <div class="row-actions"><a class="blue" href="dashboard.html#report-${r.at}">See the full report</a><button type="button" class="pill big" id="to-list">Back to practice tests</button></div>
       <h3 class="sc-sub">Question review</h3>${r.slim ? '<p class="note">The full question text is not kept for this older attempt on this device. Your answers and results are kept.</p>' : ''}
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">

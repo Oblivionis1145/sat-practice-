@@ -11,18 +11,24 @@
 //     很早的练习记录没有 ans 字段（2026-12 加试点账号之前），那些是真作答，照常算。
 //   做过的题（answered）：至少有一次非空白作答的不同题目数。演示模考（demo.json / demo- 开头）不算。
 //   作答次数（answers）：全部非空白作答，包括重做。
-//   首次正确率（first-try accuracy）：每道题按时间排在最前面的那次非空白作答，答对的题数 ÷ 有首次作答的题数。
+//   首次正确率（first-try accuracy）：只算人工审核过的题（2027-01-01 起）。每道题按时间排在最前面的那次非空白作答，答对的题数 ÷ 有首次作答的题数。
 //     之后重做对了也不改变首次结果。少于 MIN_N 道题时不显示百分比。
 //   待复习（to review）：最近一次非空白作答是错的题。
 //   老记录：sat-progress-v1 里有、但没有任何作答明细的题，算「做过」，待复习看 lastCorrect，
 //     不知道第一次对不对，所以不进首次正确率的样本。
 //   全空白的模考：交了卷但一道都没答。单独列出来，用来在首页说明为什么这些题没算进去。
 (() => {
-  const MIN_N = 10;
+  // 一组题里有几道合格的题，决定能说到什么程度（Gary 2027-01-01 定的暂行门槛，不是验证过的能力标准）：
+  //   少于 5：数据不足；5–9：只写答对几道和正确率；10–19：可以说初步趋势；20 以上：可以细分
+  // 合格的题：人工审核过的不同题目，每道只看第一次作答。空白、重做、没审核的题都不算。不显示能力分和预测分。
+  const TIERS = [{ k: 'detail', min: 20 }, { k: 'trend', min: 10 }, { k: 'desc', min: 5 }, { k: 'none', min: 0 }];
+  const tierOf = (n) => TIERS.find((x) => n >= x.min).k;
+  const atLeast = (n, k) => n >= TIERS.find((x) => x.k === k).min;
+  const MIN_N = 5;
   const { read, KEYS } = Store;
   const { isBlank, blankRec, isDemo } = Attempts;
 
-  // 每道题的全部作答（含空白），按时间排好：Map<id, [{ t, ok, ans, blank, src, n, elig }]>。elig：题人工审核过，能用来验证掌握和分析（eligibility.js）
+  // 每道题的全部作答（含空白），按时间排好：Map<id, [{ t, ok, ans, blank, src, n, first, elig }]>。elig：题人工审核过，能用来验证掌握和分析（eligibility.js）
   function history() {
     const map = new Map();
     let n = 0; // 同一时间的记录保持写入顺序
@@ -33,17 +39,22 @@
     };
     for (const a of read(KEYS.answers, [])) {
       if (!a || isDemo(a.id)) continue;
-      add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, blank: blankRec(a, 'ans'), src: 'practice', domain: a.domain, skill: a.skill, elig: Eligibility.counts(a.id, a.t || 0) });
+      add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, blank: blankRec(a, 'ans'), src: 'practice', domain: a.domain, skill: a.skill, diff: a.diff, sec: a.sec ?? null, vl: a.vl, elig: Eligibility.counts(a.id, a.t || 0) });
     }
     for (const m of read(KEYS.mockAttempts, [])) {
       if (!m || m.file === 'preview') continue;
       for (const d of m.detail || []) {
         const id = d?.q?.id;
         if (isDemo(id, m.file)) continue;
-        add(id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, blank: blankRec(d, 'ans'), src: 'mock', domain: d.q.domain, skill: d.q.skill, elig: Eligibility.counts(id, d.at || m.at || 0, d.q, m.file) });
+        add(id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, blank: blankRec(d, 'ans'), src: 'mock', domain: d.q.domain, skill: d.q.skill, diff: d.q.difficulty, sec: d.time ?? null, at: m.at, elig: Eligibility.counts(id, d.at || m.at || 0, d.q, m.file) });
       }
     }
-    for (const list of map.values()) list.sort((a, b) => a.t - b.t || a.n - b.n);
+    const progress = read(KEYS.progress, {});
+    for (const [id, list] of map) {
+      list.sort((a, b) => a.t - b.t || a.n - b.n);
+      // first：第一次见到这道题。有明细之前就做过的（progress 里的次数更多）不算
+      list[0].first = !((progress[id]?.tries || 0) > list.filter((r) => !r.blank).length);
+    }
     return map;
   }
 
@@ -79,13 +90,27 @@
       .map((m) => ({ title: m.title || '', at: m.at || 0, n: m.detail.length }));
   }
 
+  // 分析用的样本：每道合格的题一条，只取第一次非空白作答。bank：题库 { id: 题目 }，补老记录缺的技能和难度
+  function sample(bank = {}) {
+    const out = [];
+    for (const [id, list] of history()) {
+      const r = list.find((x) => !x.blank);
+      if (!r || !r.elig || !list[0].first) continue;
+      const q = bank[id] || {};
+      const domain = r.domain || q.domain;
+      if (domain) out.push({ ...r, id, domain, skill: r.skill || q.skill, diff: r.diff || q.difficulty });
+    }
+    return out.sort((a, b) => a.t - b.t || a.n - b.n);
+  }
+
   function summary() {
     const qs = questions();
-    let answers = 0, firstN = 0, firstOk = 0;
+    let answers = 0;
+    const sm = [...history().values()].filter((l) => l[0].first).map((l) => l.find((x) => !x.blank)).filter((x) => x?.elig);
+    const firstN = sm.length, firstOk = sm.filter((x) => x.ok).length;
     const review = [];
     for (const [id, s] of qs) {
       answers += s.legacy ? 0 : s.answers;
-      if (s.first) { firstN += 1; if (s.first.ok) firstOk += 1; }
       if (s.last.ok === false) review.push(id);
     }
     const legacyAnswers = [...qs.values()].filter((s) => s.legacy).reduce((a, s) => a + s.answers, 0);
@@ -110,43 +135,27 @@
     return out;
   }
 
-  // ---------- 题型和能力分（看板和首页共用） ----------
+  // ---------- 题型（看板和首页共用） ----------
   const { DOMAINS } = Catalog; // 题型列表在 catalog.js
-  // 能力分 0–100 取整；没有作答时是 null。公式在 scoring.js
-  const abilityOf = (rs) => (rs.length ? Math.round(Scoring.ability(rs)) : null);
   // 正式考试的平均节奏：阅读和写作 32 分钟 27 题 ≈ 71 秒；数学 35 分钟 22 题 ≈ 95 秒
   const PACE = { reading_writing: 1920 / 27, math: 2100 / 22 };
   const skillLink = (code) => 'practice.html#skill-' + code.replace(/_/g, '-');
   const domainLink = (code) => 'practice.html#' + code.replace(/_/g, '-');
 
-  // 所有非空白作答（练习 + 模考），带题型和难度。bank：题库 { id: 题目 }，用来补老记录缺的技能和难度（可以不传）
-  function records(bank = {}) {
-    const out = [];
-    for (const a of realAnswers()) out.push({ id: a.id, domain: a.domain || bank[a.id]?.domain, skill: a.skill || bank[a.id]?.skill, diff: a.diff || bank[a.id]?.difficulty, ok: !!a.ok });
-    for (const m of read(KEYS.mockAttempts, [])) {
-      if (!m || m.file === 'demo.json' || m.file === 'preview') continue;
-      for (const d of m.detail || []) if (d?.q && !blankRec(d, 'ans')) out.push({ id: d.q.id, domain: d.q.domain, skill: d.q.skill, diff: d.q.difficulty, ok: !!d.ok });
-    }
-    return out.filter((r) => r.domain);
-  }
-  // 先练哪个题型：能力分离目标差多少 × 题型占比（和看板的「今天的优先任务」同一条规则）
-  function benchmark() {
-    const target = read(KEYS.dashboard, {}).target;
-    return Math.max(30, Math.min(95, Math.round(((target || 1400) / 2 - 200) / 6)));
-  }
   function domainStats(recs) {
     const out = {};
     for (const d of DOMAINS) {
-      const rs = recs.filter((r) => r.domain === d.code);
-      out[d.code] = { n: rs.length, ok: rs.filter((r) => r.ok).length, ability: abilityOf(rs) };
+      const rs = recs.filter((r) => r.domain === d.code), ok = rs.filter((r) => r.ok).length;
+      out[d.code] = { n: rs.length, ok, pct: rs.length ? Math.round((ok / rs.length) * 100) : null, tier: tierOf(rs.length) };
     }
     return out;
   }
-  const priorityOf = (d, v) => (v && v.n >= 3 && v.ability != null ? Math.max(0, benchmark() - v.ability) * d.w : 0);
+  // 先练哪个题型：第一次就做错的比例 × 题型占比。至少 10 道合格的题才比较，再少不排先后
+  const priorityOf = (d, v) => (v && atLeast(v.n, 'trend') ? ((v.n - v.ok) / v.n) * d.w : 0);
   function weakestSkillIn(dcode, recs) {
     const list = SAT_SKILLS.filter((k) => k.domain === dcode)
-      .map((k) => { const rs = recs.filter((r) => r.skill === k.code); return { k, n: rs.length, a: abilityOf(rs) }; })
-      .filter((x) => x.n >= 2).sort((a, b) => a.a - b.a);
+      .map((k) => { const rs = recs.filter((r) => r.skill === k.code); return { k, n: rs.length, p: rs.filter((r) => r.ok).length / rs.length }; })
+      .filter((x) => atLeast(x.n, 'trend') && x.p < 1).sort((a, b) => a.p - b.p);
     return list[0]?.k || null;
   }
   function practiceStep(d, recs) {
@@ -167,5 +176,5 @@
   }
 
   window.Stats = { MIN_N, isBlank, blankRec, isDemo, history, questions, summary, reviewSet, blankTests, realAnswers,
-    DOMAINS, abilityOf, PACE, records, domainStats, priorityOf, priorityList, practiceStep, skillLink, domainLink, diagState };
+    DOMAINS, PACE, TIERS, tierOf, atLeast, sample, domainStats, priorityOf, priorityList, weakestSkillIn, practiceStep, skillLink, domainLink, diagState };
 })();

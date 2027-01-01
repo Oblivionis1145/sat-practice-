@@ -18,7 +18,7 @@ flowchart TD
 |---|---|
 | `js/config` | `supabase-config` 网址、公开 key、功能开关 |
 | `js/core` | `store` localStorage 唯一入口和全部键名 · `kit` `$`、`esc`、`t` · `i18n`、`i18n-en` 翻译 · `theme` 深浅色 |
-| `js/data` | `catalog` 科目和 8 个大类 · `skills` 30 个技能 · `attempts` 空白、演示题怎么算 · `scoring` 判分和能力分 · `stats` 统计口径 · `plan` 错题状态和今天的任务 · `goals` 学习目标 · `words` 单词 · `classify` 按题干猜考点 · `mistake-cats` 错题分类 · `content` 读题库、模考、词表 |
+| `js/data` | `catalog` 科目和 8 个大类 · `skills` 30 个技能 · `attempts` 空白、演示题怎么算 · `scoring` 判分和能力分 · `scores` 合并自己填的成绩 · `reviewed` 审核名单（自动生成）· `eligibility` 哪些题能进诊断、模考、验证和分析 · `stats` 统计口径和门槛 · `plan` 错题状态和今天的任务 · `goals` 学习目标 · `words` 单词 · `classify` 按题干猜考点 · `mistake-cats` 错题分类 · `content` 读题库、模考、词表 |
 | `js/services` | `pilot` 账号、换人、上传和拉取 · `prefs` 学习偏好和同步 · `pdftext`、`docxread` 读文件 |
 | `js/ui` | `ui` 提示和表单组件 · `nav` 顶栏 · `tour` 导览 · `account-status` 顶栏账号、待上传、断网提示 · `prefs-ui` 偏好表单和首次引导 · `question-view` 题目文字、配图、公式 · `explain` 解析和单词释义 · `ink`、`reveal` 动效 · `exam-tools` 计算器、公式表 · `annotate` 高亮和笔记 |
 | `js/pages` | `home`（index.html）· `section` · `app`（practice.html）· `mock` · `dashboard`（dashboard.html 和 performance.html）· `review` + `uploads`（mistakes.html）· `vocab` · `goals-page` · `settings` · `login` · `admin` |

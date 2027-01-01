@@ -5,7 +5,7 @@
 //   1. 还没完成复盘的错题：先看最近做错的，一次最多 5 道
 //   2. 已复盘或待验证的技能（没有合格新题的不推荐）：等得最久的先来
 //   3. 需要重新验证的薄弱技能：复盘后又做错、学生标了「需要再练」、或到了约好的重做时间；离目标越远、考得越多的先来
-//   还有空位时才补：没做的诊断 → 提分空间最大的题型 → 还没做够 3 题的题型 → 错题里存的生词
+//   还有空位时才补：没做的诊断 → 第一次做错比例最高、考得多的题型（至少 10 道合格的题）→ 数据不够的题型 → 错题里存的生词
 // 不按「哪里错题最多」挑重点。
 window.Plan = (() => {
   const { read, KEYS } = Store;
@@ -25,11 +25,7 @@ window.Plan = (() => {
   const logOf = (rv) => (rv?.log?.length ? rv.log : rv ? [{ at: rv.at, status: rv.status }] : []);
   function replay(hist, reviews, skillOf) {
     const ev = [], M = new Map();
-    const progress = read(KEYS.progress, {});
-    for (const [id, list] of hist) {
-      const older = (progress[id]?.tries || 0) > list.filter((r) => !r.blank).length; // 有明细之前就做过
-      list.forEach((r, i) => ev.push({ t: r.t, k: 0, n: r.n, id, r, first: i === 0 && !older }));
-    }
+    for (const [id, list] of hist) for (const r of list) ev.push({ t: r.t, k: 0, n: r.n, id, r, first: !!r.first });
     for (const [id, rv] of Object.entries(reviews)) for (const l of logOf(rv)) ev.push({ t: l.at || 0, k: 1, n: 0, id, needs: l.status === 'needs' });
     ev.sort((a, b) => a.t - b.t || a.k - b.k || a.n - b.n);
     const fresh = (t) => ({ wrongAt: t, reviewedAt: 0, redoAt: 0, at: 0 });
@@ -136,7 +132,7 @@ window.Plan = (() => {
         return;
       }
     };
-    const recs = Stats.records(bank), acc = Stats.domainStats(recs);
+    const recs = Stats.sample(bank), acc = Stats.domainStats(recs);
     const gap = (x) => { const d = domainOf(x.domain); return d ? Stats.priorityOf(d, acc[d.code]) : 0; };
     // 约好了以后再重做的（due 还没到），先不催
     add(list.filter((x) => (x.status === 'pending' && !x.blocked) || (x.status === 'reviewed' && !x.rv?.due)).sort((a, b) => (a.rv?.at || 0) - (b.rv?.at || 0)), 'verify');
@@ -153,15 +149,15 @@ window.Plan = (() => {
     }
     const share = (d) => t('占{s} {p}%', { s: t(Catalog.SECTION_NAMES[d.sec]), p: Math.round(d.w * 100) });
     const weak = Stats.priorityList(acc);
-    if (weak[0]) out.push(practiceTask(weak[0], recs, t('提分空间最大（{s}）', { s: share(weak[0]) })));
+    if (weak[0]) out.push(practiceTask(weak[0], recs, t('第一次做对 {ok}/{n}，{s}，先从这里练', { ok: acc[weak[0].code].ok, n: acc[weak[0].code].n, s: share(weak[0]) })));
     else if (!dg.show) {
-      const d = Catalog.DOMAINS.filter((x) => acc[x.code].n < 3).sort((a, b) => b.w - a.w)[0];
-      if (d) out.push(practiceTask(d, [], t('这个题型还没做够 3 题，先看看水平')));
+      const d = Catalog.DOMAINS.filter((x) => !Stats.atLeast(acc[x.code].n, 'desc')).sort((a, b) => b.w - a.w)[0];
+      if (d) out.push(practiceTask(d, [], t('这个题型还没有足够的数据，考得又多（{s}）', { s: share(d) })));
     }
     const book = new Set(read(KEYS.wordbook, []).map((w) => w.word));
     const words = new Set(read(KEYS.wordSources, []).map((l) => l.word).filter((w) => book.has(w)));
     if (words.size) out.push({ kind: 'words', title: t('复习 {n} 个单词', { n: Math.min(8, words.size) }), why: t('从你的错题里存的生词'), min: 5, href: 'vocab.html#mine', done: false });
-    if (weak[1]) out.push(practiceTask(weak[1], recs, t('第二大提分机会（{s}）', { s: share(weak[1]) })));
+    if (weak[1]) out.push(practiceTask(weak[1], recs, t('第一次做对 {ok}/{n}，{s}', { ok: acc[weak[1].code].ok, n: acc[weak[1].code].n, s: share(weak[1]) })));
     return out.slice(0, MAX);
   }
   // 下一步：今天第一个还没做完的任务；都做完了是 null

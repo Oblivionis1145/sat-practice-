@@ -19,7 +19,7 @@
 - `practice.html`：做题页，网址后加 `#math`、`#reading-writing`、`#wrong` 或考点名（如 `#algebra`）可以直接进入对应内容
 - `dashboard.html`：学习看板首页，只回答三件事：现在的水平（估分范围和目标分；数据不够时写「还不能估分」，不编造分数）、今天做什么（最多 3 个任务，每个带理由，规则在 `plan.js`：没复盘的错题 → 已复盘但没验证掌握的技能 → 需要重新验证的薄弱技能；有空位再补诊断、弱项练习和生词；首页的主按钮就是其中第一个没做完的）、最需要提高的 2–3 个题型，再加一块「学习观察」（学生自报的错因分布，只用来推荐下一步，不当作能力结论；答题节奏偏慢的提醒）。考试倒计时是顶部一行小字
 - `performance.html`：学习表现页，从看板底部进入。考试日期设置（官方日期写在 `dashboard.js` 开头的 `OFFICIAL`，每年要按 College Board 日历更新一次）、成绩折线图、添加成绩和上传成绩单 PDF、模考报告（`#report-时间戳`，旧的 `dashboard.html#report-…` 链接会自动跳过来）、各题型对比、技能详情（默认收起，`#dom-题型代码` 展开一个）、答题节奏、详细分析和考前计划（没有数据时不排计划）
-- `dashboard.js`、`dashboard.css`：两个页面共用。做题页和模考会记录每道题的用时（`sat-answers-v1` 的 `sec`、模考成绩里的 `time`），用来分析答题节奏；能力分按题目难度加权（Rasch 模型，简单 -1、中等 0、难 +1）。看板不加新指标，估分范围用诊断说明里的每科 ±40
+- `dashboard.js`、`dashboard.css`：两个页面共用。做题页和模考会记录每道题的用时（`sat-answers-v1` 的 `sec`、模考成绩里的 `time`），用来分析答题节奏；口径和门槛见「分析的门槛」。估分默认不显示，打开 `showScoreEstimates` 时范围用每科 ±40
 - `skills.js`：College Board 的 30 个具体技能和每个技能的提高建议，看板、做题页（`practice.html#skill-words-in-context` 只练一个技能）和管理员后台共用。看板的技能详情里每个技能都有 Khan Academy 链接（Khan 的具体课程地址经常变，所以链到站内搜索；总课程是 https://www.khanacademy.org/digital-sat）
 - `vocab.html`：查单词和单词本，分「高频词」和「我的单词本」两栏（中英切换、遮住一边自测）。「我的单词本」可以上传 PDF：单词表按行识别（单词、词性、中英文意思、例句），文章会挑出比较难的词，勾选后加进单词本
 - `words.js`：查词、高频词、单词本和从文字里挑单词的公共代码
@@ -64,7 +64,7 @@
   - `question` 填题目 id（引用 questions.json）或完整题目对象，就固定用这道题
   - `question` 为 null 时，从题库（questions.json 加上演示模考 `tests/demo.json` 里写的完整题目；不用 Practice Test 1 等正式模考的题，免得学生先在诊断里见过）自动挑一道：先找同技能同难度，再同技能，再同题型同难度，最后同题型
   - 题库不够时会少几道，说明页会提示「X of 22 questions are available」
-- 估分：这一科的能力分（Rasch 模型，和看板一样）换算成 200 + 6 × 能力分，取整到 10 分，误差大约 ±40。成绩里 `total` 是 null；两科都做过时，看板用各自最近一次合成一个预测总分
+- 估分（默认不显示，没有校准过）：这一科的能力分（Rasch 模型，`scoring.js`）换算成 200 + 6 × 能力分，取整到 10 分，误差大约 ±40。成绩里 `total` 是 null；两科都做过时，看板用各自最近一次合成一个预测总分
 - 题目要原创或有授权，不能用真题，也不能改编真题
 
 看板的题型占比（`catalog.js` 里 `DOMAINS` 的 `w` 和 `qs`）来自 College Board 公布的考试结构。建议和每周计划按「离目标的差距 × 占比」排先练哪个题型，技能详情里会标出「先练第 1/2/3」。
@@ -192,6 +192,10 @@ Supabase 免费版一周内用得太少会自动暂停，暂停后登录和同�
 - 批准以后又改了题，`node dev-tests/content/check-questions.js` 会报错，要重新审核。
 - 一套诊断或模考里的题全部审核完才开放。后台发布的模考看每道题有没有勾「我已人工审核这道题」，勾了以后再改内容会自动取消。
 - 测试：`node dev-tests/stats/mastery.js`、`dev-tests/system/eligibility-e2e.js`。其他测试用 `dev-tests/fixtures/approve-all.js` 假装全部审核过。
+
+### 分析的门槛
+
+按合格题数（人工审核过的不同题目，每道只看第一次作答，空白不算）决定写什么，都在 `js/data/stats.js` 的 `TIERS`：少于 5 道写数据不足；5–9 道只写答对几道；10–19 道写初步趋势；20 道以上再细分。这是暂行门槛，不是验证过的能力标准。网站不显示能力分、等级和预测分。测试：`dev-tests/stats/analytics-e2e.js`。
 
 `node dev-tests/stats/plan.js` 检查今天的任务排序和「已掌握」的规则，不用浏览器，不到一秒。
 

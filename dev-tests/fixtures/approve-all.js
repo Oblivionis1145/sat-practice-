@@ -20,8 +20,10 @@ function data(except = () => false) {
   for (const t of list) tests[t.file] = { kind: t.diagnostic ? 'diagnostic' : t.demo ? 'demo' : 'full', ...ctx.Eligibility.inspect(files['tests/' + t.file], bank, [...qs, ...demo]) };
   return { files, reviewed: { questions, tests } };
 }
-async function install(ctx, except) {
+// extra：再把这些不存在的题目 id 也当作审核过（测试自己编的作答记录用）
+async function install(ctx, except, extra = []) {
   const d = data(except);
+  for (const id of extra) d.reviewed.questions[id] = 0;
   await ctx.route(/js\/data\/reviewed\.js/, (r) => r.fulfill({ contentType: 'application/javascript', body: 'window.SAT_REVIEWED = ' + JSON.stringify(d.reviewed) }));
   for (const [f, body] of Object.entries(d.files)) await ctx.route((u) => u.pathname.endsWith('/' + f), (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) }));
 }

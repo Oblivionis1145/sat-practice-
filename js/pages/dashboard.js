@@ -137,48 +137,46 @@
     return [...mine, ...site].sort((a, b) => a.date.localeCompare(b.date) || (a.at || 0) - (b.at || 0));
   }
 
-  // 题目作答记录：网站练习 + 网站模考
-  function answerRecords() {
-    const inc = incDemo();
-    // 以前的练习记录没有存技能和难度，用题库补上
-    // 空白作答（模考里没答的题）不算：口径在 attempts.js
-    const recs = Stats.realAnswers().map((r) => ({ ...r, skill: r.skill || BANK[r.id]?.skill, diff: r.diff || BANK[r.id]?.difficulty, src: 'practice' }));
-    read(KEYS.mockAttempts, []).forEach((a) => {
-      if (!inc && a.file === 'demo.json') return;
-      (a.detail || []).forEach((d) => Attempts.blankRec(d, 'ans') || recs.push({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, t: a.at, src: 'mock', at: a.at, sec: d.time ?? null }));
-    });
-    return recs.filter((r) => r.domain).map((r) => ({ ...r, section: SEC_OF[r.domain] }));
+  // 分析用的作答：每道人工审核过的题一条，只看第一次作答；空白、重做、没审核的题不算（stats.js 的 sample）
+  const answerRecords = () => Stats.sample(BANK).map((r) => ({ ...r, section: SEC_OF[r.domain] })).filter((r) => r.section);
+  // 做过的题里有几道能用来分析，写在页面上，免得学生奇怪为什么数字对不上
+  function sampleNote() {
+    const all = Stats.summary().answered, n = answerRecords().length;
+    return t('你做过 {a} 道题，其中 {n} 道能用来分析。只算人工审核过的题，每道只看第一次作答。', { a: all, n });
   }
   const SEC_OF = Object.fromEntries(DOMAINS.map((d) => [d.code, d.sec]));
   let BANK = {};
   const SKILLS = SAT_SKILLS;
 
-  // ---------- 等级：和目标分需要的水平比（参考 Leetify 的 5 档颜色） ----------
-  // 每科目标 = 目标总分 ÷ 2；需要的能力分 ≈ (每科目标 − 200) ÷ 6，比如每科 700 分需要约 83
-  const benchmark = () => Math.max(30, Math.min(95, Math.round(((cfg.target || 1400) / 2 - 200) / 6)));
-  const LEVELS = [
-    { k: 'great', min: 8, name: '优秀', icon: '★' },
-    { k: 'good', min: 0, name: '达标', icon: '✓' },
-    { k: 'avg', min: -10, name: '接近', icon: '–' },
-    { k: 'sub', min: -20, name: '偏弱', icon: '!' },
-    { k: 'poor', min: -Infinity, name: '很弱', icon: '!!' },
-  ];
-  // 先练哪个：能力分离目标差多少 × 题型占比。比如代数和几何差得一样多，代数题多（35% 对 15%），先练代数
-  const priorityOf = (d, v) => (v && v.n >= 3 && v.ability != null ? Math.max(0, benchmark() - v.ability) * d.w : 0);
-  function priorityList(acc) {
-    return DOMAINS.filter((d) => priorityOf(d, acc[d.code]) > 0).sort((a, b) => priorityOf(b, acc[b.code]) - priorityOf(a, acc[a.code]));
-  }
+  // ---------- 数据够不够：只写数据能支持的话（门槛在 stats.js） ----------
+  const TIER_NAMES = { none: '数据不足', desc: '只有基本统计', trend: '初步趋势', detail: '数据较多' };
+  const chip = (v) => `<span class="lvl lvl-t-${v.tier}">${escH(t(TIER_NAMES[v.tier]))}</span>`;
+  const { priorityList, weakestSkillIn, atLeast } = Stats;
   const shareText = (d) => t('占{s} {p}%', { s: t(d.sec === 'math' ? '数学' : '阅读和写作'), p: Math.round(d.w * 100) });
-  const levelOf = (v) => (!v || v.n < 3 || v.ability == null ? { k: 'none', name: '数据不够', icon: '?' } : LEVELS.find((l) => v.ability - benchmark() >= l.min));
-  const chip = (lv) => `<span class="lvl lvl-${lv.k}"><i aria-hidden="true">${lv.icon}</i>${escH(t(lv.name))}</span>`;
+  const pctOf = (rs) => Math.round((rs.filter((r) => r.ok).length / rs.length) * 100);
   function statOf(rs) {
     const ok = rs.filter((r) => r.ok).length;
     const timed = rs.filter((r) => r.sec != null && r.sec > 0);
     return {
-      n: rs.length, ok, pct: rs.length ? Math.round((ok / rs.length) * 100) : null, ability: abilityOf(rs),
+      n: rs.length, ok, pct: rs.length ? Math.round((ok / rs.length) * 100) : null, tier: Stats.tierOf(rs.length),
       avgSec: timed.length ? Math.round(timed.reduce((a, r) => a + r.sec, 0) / timed.length) : null,
-      hard: rs.filter((r) => r.diff === 'hard').length,
+      hard: rs.filter((r) => r.diff === 'hard').length, recs: rs,
     };
+  }
+  // 一组题能写出来的话：不足 5 道只写还差几道；5–9 写答对几道；10–19 加前后两半的变化；20 以上加难度和用时
+  function describe(v) {
+    if (v.tier === 'none') return t('做过 {n} 道合格的题，做够 5 道后显示结果', { n: v.n });
+    const out = [t('第一次做对 {ok}/{n}（{p}%）', { ok: v.ok, n: v.n, p: v.pct })];
+    if (atLeast(v.n, 'trend')) {
+      const h = Math.floor(v.n / 2), a = pctOf(v.recs.slice(0, h)), b = pctOf(v.recs.slice(-h));
+      out.push(t(v.tier === 'trend' ? '初步趋势：前 {h} 道 {a}%，后 {h} 道 {b}%' : '前 {h} 道 {a}%，后 {h} 道 {b}%', { h, a, b }));
+    }
+    if (v.tier === 'detail') {
+      const by = Object.entries({ easy: '简单', medium: '中等', hard: '难' }).map(([k, name]) => { const rs = v.recs.filter((r) => r.diff === k); return atLeast(rs.length, 'desc') ? `${t(name)} ${rs.filter((r) => r.ok).length}/${rs.length}` : ''; }).filter(Boolean);
+      if (by.length) out.push(by.join(t('，')));
+      if (v.avgSec != null) out.push(t('平均 {s}', { s: fmtSec(v.avgSec) }));
+    }
+    return out.join(' · ');
   }
 
   // ---------- 技能详情 ----------
@@ -189,37 +187,30 @@
   let openDom = (location.hash.match(/^#dom-([a-z_]+)$/) || [])[1] || null;
   function renderSkills() {
     const recs = answerRecords();
-    const B = benchmark();
-    $('bench-note').textContent = cfg.target ? t('目标 {t} 分：每个题型的能力分要到 {b} 左右', { t: cfg.target, b: B }) : t('还没填目标分，先按 1400 分算：能力分要到 {b} 左右', { b: B });
-    $('lvl-legend').innerHTML = LEVELS.map((l) => chip(l)).join(' ') + ' ' + chip({ k: 'none', name: '数据不够', icon: '?' });
-    const prio = priorityList(accuracy(recs)).slice(0, 3);
+    $('bench-note').textContent = sampleNote();
+    $('lvl-legend').textContent = t('按合格题数决定写多少：少于 5 道写数据不足，5–9 道只写答对几道，10–19 道写初步趋势，20 道以上再细分。这是暂行的门槛，不是能力标准。');
     $('skills').innerHTML = ['reading_writing', 'math'].map((sec) => `<h3 class="h3">${escH(t(sec === 'math' ? '数学' : '阅读和写作'))}</h3>`
       + DOMAINS.filter((d) => d.sec === sec).sort((a, b) => b.w - a.w).map((d) => {
         const drs = recs.filter((r) => r.domain === d.code);
-        const dv = statOf(drs), dl = levelOf(dv);
-        const pi = prio.indexOf(d);
+        const dv = statOf(drs);
         const skills = SKILLS.filter((k) => k.domain === d.code);
         const untagged = drs.filter((r) => !r.skill || !skills.some((k) => k.code === r.skill)).length;
         // 默认都收起（手机上页面太长）；从看板「最需要提高」点进来的题型会展开
         return `<details class="dom" id="dom-${d.code}"${openDom === d.code ? ' open' : ''}>
-          <summary><span class="dname">${escH(t(d.name))}</span>${chip(dl)}${pi >= 0 ? `<span class="prio">${escH(t('先练第 {n}', { n: pi + 1 }))}</span>` : ''}<span class="muted small dshare">${escH(shareText(d) + ' · ' + t('每次考试 {q} 题', { q: d.qs }))}</span><span class="muted small">${dv.n >= 3 ? escH(t('能力分 {a} / 需要 {b}', { a: dv.ability, b: B })) + ' · ' : ''}${escH(t('{n} 题', { n: dv.n }))}</span></summary>
+          <summary><span class="dname">${escH(t(d.name))}</span>${chip(dv)}<span class="muted small dshare">${escH(shareText(d) + ' · ' + t('每次考试 {q} 题', { q: d.qs }))}</span><span class="muted small">${escH(describe(dv))}</span></summary>
           <ul class="skill-list">${skills.map((k) => {
-            const v = statOf(drs.filter((r) => r.skill === k.code)), lv = levelOf(v);
+            const v = statOf(drs.filter((r) => r.skill === k.code));
             return `<li>
-              <div class="sk-top"><b>${escH(t(k.name))}</b>${chip(lv)}<span class="muted small">${v.n ? escH(t('能力分 {a} · 正确率 {p}%', { a: v.ability, p: v.pct })) + ` (${v.ok}/${v.n})` + (v.avgSec != null ? ' · ' + escH(t('平均 {s}', { s: fmtSec(v.avgSec) })) : '') : escH(t('还没做过'))}</span>
+              <div class="sk-top"><b>${escH(t(k.name))}</b>${chip(v)}<span class="muted small">${escH(describe(v))}</span>
                 <span class="sk-go"><a href="practice.html#skill-${k.code.replace(/_/g, '-')}">${escH(t('练这个技能'))} →</a><a href="${khanLink(k)}" target="_blank" rel="noopener" title="${escH(t('在 Khan Academy 搜这个技能的免费课程'))}">Khan Academy ↗</a></span></div>
               <p class="sk-tip"><span>${escH(t('怎么提高：'))}</span>${escH(t(k.tip))}</p>
             </li>`;
           }).join('')}</ul>
-          ${untagged ? `<p class="muted small">${escH(t('另有 {n} 道题没有标技能，只算进题型的能力分。', { n: untagged }))}</p>` : ''}
+          ${untagged ? `<p class="muted small">${escH(t('另有 {n} 道题没有标技能，只算进题型。', { n: untagged }))}</p>` : ''}
         </details>`;
       }).join('')).join('');
   }
 
-  // 能力分：按题目难度加权（Rasch 模型）。难题做对加分多，简单题做错扣分多。
-  // 题目难度：简单 -1、中等 0、难 +1。用 MAP 估计（先验 N(0,1)），题少时分数会往 50 收一点，不会因为做对 2 道就显示满分。
-  // 能力分 = 答对一道中等难度题的把握，0–100。
-  const abilityOf = Stats.abilityOf; // 公式在 scoring.js
   function accuracy(recs) {
     const out = {};
     for (const d of DOMAINS) out[d.code] = statOf(recs.filter((r) => r.domain === d.code));
@@ -249,8 +240,9 @@
   function renderPace() {
     const ps = paceStats(answerRecords());
     const box = $('pace');
-    if (ps.reading_writing.n + ps.math.n === 0) {
-      box.innerHTML = `<div class="empty">${escH(t('从现在开始，做题页和模考会记录每道题的用时。做几道题后，这里会显示你的答题节奏。'))}</div>`;
+    if (!atLeast(Math.max(ps.reading_writing.n, ps.math.n), 'desc')) {
+      box.innerHTML = `<div class="empty">${escH(t('数据不足：一科至少要有 5 道带用时的合格题，才显示答题节奏。'))} ${escH(sampleNote())}</div>`;
+      $('pace-legend').innerHTML = '';
       $('pace-table').innerHTML = '';
       return ps;
     }
@@ -261,11 +253,11 @@
       const head = document.createElement('div'); head.className = 'pace-head';
       const modMin = v.avg != null ? Math.round((v.avg * (sec === 'math' ? 22 : 27)) / 60) : null;
       head.innerHTML = `<b>${escH(t(sec === 'math' ? '数学' : '阅读和写作'))}</b>`
-        + (v.n ? `<span>${escH(t('平均每题 {a}，正式考试约 {p}', { a: fmtSec(v.avg), p: fmtSec(v.pace) }))}</span>`
+        + (atLeast(v.n, 'desc') ? `<span>${escH(t('平均每题 {a}，正式考试约 {p}', { a: fmtSec(v.avg), p: fmtSec(v.pace) }))}</span>`
           + `<span class="${modMin > (sec === 'math' ? 35 : 32) ? 'bad' : 'muted'}">${escH(t('按这个速度一个模块要 {m} 分钟（限时 {l} 分钟）', { m: modMin, l: sec === 'math' ? 35 : 32 }))}</span>`
-          : `<span class="muted">${escH(t('还没有用时记录'))}</span>`);
+          : `<span class="muted">${escH(t('数据不足（{n} 道）', { n: v.n }))}</span>`);
       row.appendChild(head);
-      if (v.n) {
+      if (atLeast(v.n, 'desc')) {
         const bar = document.createElement('div'); bar.className = 'segbar';
         bar.setAttribute('role', 'img');
         bar.setAttribute('aria-label', QUAD.map((q) => `${t(q.name)} ${v[q.k]}`).join(', '));
@@ -292,7 +284,7 @@
     requestAnimationFrame(() => box.querySelectorAll('.seg').forEach((sg) => { const l = sg.firstChild; l.hidden = l.scrollWidth + 12 > sg.clientWidth; }));
     $('pace-legend').innerHTML = QUAD.map((q) => `<span><i class="sw ${q.cls}"></i>${escH(t(q.name))}</span>`).join('');
     $('pace-table').innerHTML = `<thead><tr><th></th><th>${t('平均用时')}</th>${QUAD.map((q) => `<th>${escH(t(q.name))}</th>`).join('')}</tr></thead><tbody>`
-      + ['reading_writing', 'math'].map((sec) => { const v = ps[sec]; return `<tr><td>${escH(t(sec === 'math' ? '数学' : '阅读和写作'))}</td><td>${fmtSec(v.avg)}</td>${QUAD.map((q) => `<td>${v[q.k]}${v.n ? ` (${Math.round((v[q.k] / v.n) * 100)}%)` : ''}</td>`).join('')}</tr>`; }).join('') + '</tbody>';
+      + ['reading_writing', 'math'].map((sec) => { const v = ps[sec]; return `<tr><td>${escH(t(sec === 'math' ? '数学' : '阅读和写作'))}</td><td>${fmtSec(v.avg)}</td>${QUAD.map((q) => `<td>${v[q.k]}${atLeast(v.n, 'desc') ? ` (${Math.round((v[q.k] / v.n) * 100)}%)` : ''}</td>`).join('')}</tr>`; }).join('') + '</tbody>';
     return ps;
   }
 
@@ -482,7 +474,7 @@
     box.innerHTML = '';
     const rows = DOMAINS.map((d) => ({ d, a: A[d.code], b: B[d.code] }));
     if (rows.every((r) => !r.a.n && !r.b.n)) {
-      box.innerHTML = `<div class="empty">${escH(t('还没有做题记录。去练习或做一次模考后，这里会显示各题型的正确率。'))}</div>`;
+      box.innerHTML = `<div class="empty">${escH(t('数据不足。') + sampleNote())}</div>`;
       return;
     }
     const W = Math.max(300, box.clientWidth);
@@ -505,18 +497,17 @@
         lab.addEventListener('click', () => (location.href = DOMAIN_LINK(r.d.code)));
         [['a', r.a, 'ser-a', nameA], ['b', r.b, 'ser-b', nameB]].forEach(([k, v, cls, nm], j) => {
           const by = y + j * (barH + gap);
-          if (v.n < 3) {
+          if (!atLeast(v.n, 'desc')) {
             txt(svg, x0 + 4, by + barH - 1, v.n ? t('题太少') : '–', { class: 'na' });
           } else {
-            const val = metric === 'ability' ? v.ability : v.pct;
+            const val = v.pct;
             const w = Math.max(4, X(val) - x0);
             // 右端 4px 圆角，左端（基线）是直角
             el('path', { d: `M${x0},${by}h${w - 4}a4,4 0 0 1 4,4v${barH - 8}a4,4 0 0 1 -4,4h${-(w - 4)}z`, class: 'bar ' + cls }, svg);
-            if (k === 'b') txt(svg, x0 + w + 6, by + barH - 1, metric === 'ability' ? String(val) : val + '%', { class: 'barval' });
+            if (k === 'b') txt(svg, x0 + w + 6, by + barH - 1, val + '%', { class: 'barval' });
           }
           const hit = el('rect', { x: x0, y: by - 1, width: x1 - x0, height: barH + 2, fill: 'transparent', tabindex: 0 }, svg);
-          const html = `<div class="tt-date">${escH(name)}</div><div class="tt-row"><span class="key ${cls} box"></span><b>${v.n < 3 ? '–' : metric === 'ability' ? v.ability : v.pct + '%'}</b> <span>${escH(nm)}</span></div>`
-            + `<div class="tt-sub">${escH(t('能力分 {a} · 正确率 {p}%', { a: v.ability ?? '–', p: v.pct ?? '–' }))}</div>`
+          const html = `<div class="tt-date">${escH(name)}</div><div class="tt-row"><span class="key ${cls} box"></span><b>${atLeast(v.n, 'desc') ? v.pct + '%' : '–'}</b> <span>${escH(nm)}</span></div>`
             + `<div class="tt-sub">${escH(t('{ok} / {n} 题答对，其中难题 {h} 道', { ok: v.ok, n: v.n, h: v.hard }))}${v.avgSec != null ? ' · ' + escH(t('平均 {s}', { s: fmtSec(v.avgSec) })) : ''}</div>`;
           hit.addEventListener('pointermove', (e) => showTip(html, e.clientX, e.clientY));
           hit.addEventListener('pointerleave', hideTip);
@@ -530,14 +521,8 @@
     // 刻度：0 50 100
     [0, 25, 50, 75, 100].forEach((v) => {
       el('line', { x1: X(v), x2: X(v), y1: gridTop + secH - 6, y2: y - 10, class: v === 0 ? 'axis' : 'grid' }, svg).parentNode.insertBefore(svg.lastChild, svg.firstChild);
-      txt(svg, X(v), y + 8, metric === 'ability' ? String(v) : v + '%', { class: 'tick', 'text-anchor': 'middle' });
+      txt(svg, X(v), y + 8, v + '%', { class: 'tick', 'text-anchor': 'middle' });
     });
-    // 目标水平参考线（只在看能力分时显示）
-    if (metric === 'ability') {
-      const bx = X(benchmark());
-      el('line', { x1: bx, x2: bx, y1: gridTop + secH - 10, y2: y - 10, class: 'bench' }, svg);
-      txt(svg, bx, gridTop + secH - 14, t('目标 {b}', { b: benchmark() }), { class: 'benchlab', 'text-anchor': 'middle' });
-    }
   }
 
   // ---------- 对比项 ----------
@@ -550,8 +535,7 @@
     opts.push({ id: 'p-all', name: t('全部练习题'), recs: pr });
     opts.push({ id: 'p-14', name: t('最近 14 天的练习'), recs: pr.filter((r) => r.t >= cut) });
     opts.push({ id: 'p-old', name: t('14 天以前的练习'), recs: pr.filter((r) => r.t < cut) });
-    const inc = incDemo();
-    read(KEYS.mockAttempts, []).filter((a) => inc || a.file !== 'demo.json').slice().reverse().forEach((a) => {
+    read(KEYS.mockAttempts, []).filter((a) => a.file !== 'demo.json').slice().reverse().forEach((a) => {
       opts.push({ id: 'm-' + a.at, name: t('模考：{n}', { n: `${a.title} · ${fmtDate(ymd(new Date(a.at)), { month: 'short', day: 'numeric' })}` }), recs: recs.filter((r) => r.src === 'mock' && r.at === a.at) });
     });
     return opts;
@@ -565,7 +549,6 @@
     return ['p-all', 'all'];
   }
   let pair = null;
-  let metric = 'ability'; // ability 能力分 / pct 正确率
   function renderBars() {
     const opts = compareOptions();
     if (!pair || !opts.some((o) => o.id === pair[0]) || !opts.some((o) => o.id === pair[1])) pair = defaultPair(opts);
@@ -576,11 +559,10 @@
     const accA = accuracy(A.recs), accB = accuracy(B.recs);
     $('lg-bars').innerHTML = `<span><i class="sw ser-a"></i>${escH(A.name)}</span><span><i class="sw ser-b"></i>${escH(B.name)}</span>`;
     barChart($('ch-bars'), accA, accB, A.name, B.name);
-    const cell = (v) => (v.n ? `${escH(t('能力分 {a}', { a: v.ability }))} · ${v.pct}% (${v.ok}/${v.n})${v.avgSec != null ? ' · ' + escH(fmtSec(v.avgSec)) : ''}` : '–');
+    const cell = (v) => (v.n ? escH(describe(v)) : '–');
     $('bar-table').innerHTML = `<thead><tr><th>${escH(t('题型'))}</th><th>${escH(A.name)}</th><th>${escH(B.name)}</th></tr></thead><tbody>`
       + DOMAINS.map((d) => `<tr><td><a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a></td><td>${cell(accA[d.code])}</td><td>${cell(accB[d.code])}</td></tr>`).join('') + '</tbody>';
   }
-  on('metric', 'change', (e) => { metric = e.target.value; renderBars(); });
   on('cmp-a', 'change', (e) => { pair[0] = e.target.value; renderBars(); });
   on('cmp-b', 'change', (e) => { pair[1] = e.target.value; renderBars(); });
 
@@ -595,7 +577,8 @@
     const inc = incDemo();
     return read(KEYS.mockAttempts, []).filter((a) => a.detail && (inc || a.file !== 'demo.json')).sort((a, b) => a.at - b.at);
   }
-  const recsOfAttempt = (a) => (a.detail || []).map((d) => ({ domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, sec: d.time ?? null, section: d.sec, mod: d.mod, n: d.n, ans: d.ans }));
+  // 空白不算答错，也不进正确率；没审核过的题只列答对几道，不做分析
+  const recsOfAttempt = (a) => (a.detail || []).map((d) => ({ blank: Attempts.blankRec(d, 'ans'), elig: Eligibility.counts(d.q?.id, d.at || a.at || 0, d.q, a.file), domain: d.q?.domain, skill: d.q?.skill, diff: d.q?.difficulty, ok: d.ok, sec: d.time ?? null, section: d.sec, mod: d.mod, n: d.n, ans: d.ans }));
   // 这次考了哪几科：看逐题记录（换设备拉回的模考没有估分）
   const secsOf = (a) => ['reading_writing', 'math'].filter((k) => a.scores?.[k] != null || (a.detail || []).some((d) => d.sec === k));
   function renderReport() {
@@ -612,7 +595,10 @@
     const i = list.findIndex((a) => a.at === repAt);
     const A = list[i];
     const P = list.slice(0, i).reverse().find((x) => secsOf(x).join() === secsOf(A).join()) || null;
-    const ra = recsOfAttempt(A), rp = P ? recsOfAttempt(P) : [];
+    const allA = recsOfAttempt(A), ra = allA.filter((r) => !r.blank), rp = P ? recsOfAttempt(P).filter((r) => !r.blank) : [];
+    const clean = ra.every((r) => r.elig), canCompare = clean && rp.every((r) => r.elig);
+    const pct = (v) => (clean && atLeast(v.n, 'desc') ? v.pct + '%' : '–');
+    const change = (a, p) => (canCompare && atLeast(a.n, 'trend') && atLeast(p.n, 'trend') ? delta(a.pct, p.pct, '%') : '');
     const secName = (k) => t(k === 'math' ? '数学' : '阅读和写作');
     const tile = (label, cur, prev, sub) => `<div class="rtile"><p class="dlabel">${escH(label)}</p><p class="stat-num">${cur ?? '–'} ${delta(cur, prev)}</p>${sub ? `<p class="muted small">${sub}</p>` : ''}</div>`;
     const route = (k) => (A.adaptive?.[k] ? escH(A['route_' + k] === 'm2_harder' ? t('第 2 模块：难') : t('第 2 模块：简单')) : '');
@@ -622,14 +608,16 @@
       : `<div class="rtiles">${secsOf(A).map((k) => tile(t('{s} 答对', { s: secName(k) }), countText(A, k), null, route(k))).join('')}</div>`;
 
     // 按题型
-    const domRows = DOMAINS.map((d) => ({ d, a: statOf(ra.filter((r) => r.domain === d.code)), p: statOf(rp.filter((r) => r.domain === d.code)) })).filter((x) => x.a.n);
-    html += `<h3 class="h3">${escH(t('按题型'))}</h3><div class="plan-wrap"><table class="dtable"><thead><tr><th>${escH(t('题型'))}</th><th>${escH(t('答对'))}</th><th>${escH(t('能力分'))}</th><th>${escH(t('等级'))}</th><th>${escH(t('平均用时'))}</th></tr></thead><tbody>`
-      + domRows.map((x) => `<tr><td><a href="${DOMAIN_LINK(x.d.code)}">${escH(t(x.d.name))}</a></td><td>${x.a.ok}/${x.a.n}</td><td>${x.a.ability} ${x.p.n ? delta(x.a.ability, x.p.ability) : ''}</td><td>${chip(levelOf(x.a))}</td><td>${fmtSec(x.a.avgSec)}</td></tr>`).join('') + '</tbody></table></div>';
+    const domRows = DOMAINS.map((d) => ({ d, a: statOf(ra.filter((r) => r.domain === d.code)), p: statOf(rp.filter((r) => r.domain === d.code)), blank: allA.filter((r) => r.blank && r.domain === d.code).length })).filter((x) => x.a.n || x.blank);
+    if (!clean) html += `<p class="note">${escH(t('这次有 {n} 道题还没有人工审核，所以只列答对几道，不算正确率，也不做分析。', { n: ra.filter((r) => !r.elig).length }))}</p>`;
+    html += `<h3 class="h3">${escH(t('按题型'))}</h3><div class="plan-wrap"><table class="dtable"><thead><tr><th>${escH(t('题型'))}</th><th>${escH(t('答对 / 作答'))}</th><th>${escH(t('没作答'))}</th><th>${escH(t('正确率'))}</th><th>${escH(t('平均用时'))}</th></tr></thead><tbody>`
+      + domRows.map((x) => `<tr><td><a href="${DOMAIN_LINK(x.d.code)}">${escH(t(x.d.name))}</a></td><td>${x.a.ok}/${x.a.n}</td><td>${x.blank || '–'}</td><td>${pct(x.a)} ${change(x.a, x.p)}</td><td>${fmtSec(x.a.avgSec)}</td></tr>`).join('') + '</tbody></table></div>'
+      + (clean ? `<p class="muted small">${escH(t('没作答的题不算做错。作答不到 5 道的不写正确率，两次都有 10 道以上才比较。'))}</p>` : '');
 
     // 按难度
     const DN = { easy: '简单', medium: '中等', hard: '难' };
-    html += `<h3 class="h3">${escH(t('按难度'))}</h3><div class="plan-wrap"><table class="dtable"><thead><tr><th>${escH(t('难度'))}</th><th>${escH(t('答对'))}</th><th>${escH(t('正确率'))}</th></tr></thead><tbody>`
-      + Object.keys(DN).map((k) => { const a = statOf(ra.filter((r) => (r.diff || 'medium') === k)), p = statOf(rp.filter((r) => (r.diff || 'medium') === k)); return a.n ? `<tr><td>${escH(t(DN[k]))}</td><td>${a.ok}/${a.n}</td><td>${a.pct}% ${p.n ? delta(a.pct, p.pct, '%') : ''}</td></tr>` : ''; }).join('') + '</tbody></table></div>';
+    html += `<h3 class="h3">${escH(t('按难度'))}</h3><div class="plan-wrap"><table class="dtable"><thead><tr><th>${escH(t('难度'))}</th><th>${escH(t('答对 / 作答'))}</th><th>${escH(t('正确率'))}</th></tr></thead><tbody>`
+      + Object.keys(DN).map((k) => { const a = statOf(ra.filter((r) => (r.diff || 'medium') === k)), p = statOf(rp.filter((r) => (r.diff || 'medium') === k)); return a.n ? `<tr><td>${escH(t(DN[k]))}</td><td>${a.ok}/${a.n}</td><td>${pct(a)} ${change(a, p)}</td></tr>` : ''; }).join('') + '</tbody></table></div>';
 
     // 用时
     const timed = ra.filter((r) => r.sec != null);
@@ -646,17 +634,17 @@
 
     // 小结
     const notes = [];
-    const ch = domRows.filter((x) => x.p.n >= 3 && x.a.n >= 3).map((x) => ({ ...x, dd: x.a.ability - x.p.ability }));
-    const up = ch.filter((x) => x.dd >= 5).sort((a, b) => b.dd - a.dd)[0];
-    const down = ch.filter((x) => x.dd <= -5).sort((a, b) => a.dd - b.dd)[0];
-    if (up) notes.push(['ok', t('进步最大：{d}，能力分 +{n}。', { d: t(up.d.name), n: up.dd })]);
-    if (down) notes.push(['warn', t('退步最多：{d}，能力分 {n}，这周优先复习这个题型的错题。', { d: t(down.d.name), n: down.dd })]);
+    const ch = canCompare ? domRows.filter((x) => atLeast(x.p.n, 'trend') && atLeast(x.a.n, 'trend')).map((x) => ({ ...x, dd: x.a.pct - x.p.pct })) : [];
+    const up = ch.filter((x) => x.dd >= 10).sort((a, b) => b.dd - a.dd)[0];
+    const down = ch.filter((x) => x.dd <= -10).sort((a, b) => a.dd - b.dd)[0];
+    if (up) notes.push(['ok', t('初步趋势：{d} 的正确率比上次高 {n} 个百分点。', { d: t(up.d.name), n: up.dd })]);
+    if (down) notes.push(['warn', t('初步趋势：{d} 的正确率比上次低 {n} 个百分点，这周先复习这个题型的错题。', { d: t(down.d.name), n: -down.dd })]);
     const careless = ra.filter((r) => !r.ok && r.ans != null && r.sec != null && r.sec < PACE[r.section] * 0.5).length;
     if (careless) notes.push(['warn', t('有 {n} 道题答得很快却错了，可能是粗心，回头看看是不是没读完题。', { n: careless })]);
-    const omitted = ra.filter((r) => r.ans == null).length;
+    const omitted = allA.length - ra.length;
     if (omitted) notes.push(['warn', t('有 {n} 道题没作答。SAT 答错不扣分，时间快到时也要每题都选一个答案。', { n: omitted })]);
-    const weakest = domRows.filter((x) => x.a.n >= 3).sort((a, b) => a.a.ability - b.a.ability)[0];
-    if (weakest) notes.push(['', t('这次最弱的题型是 {d}（能力分 {n}）。', { d: t(weakest.d.name), n: weakest.a.ability }) + ` <a href="${DOMAIN_LINK(weakest.d.code)}">${escH(t('去练习'))}</a>`]);
+    const weakest = clean ? domRows.filter((x) => atLeast(x.a.n, 'trend') && x.a.pct < 100).sort((a, b) => a.a.pct - b.a.pct)[0] : null;
+    if (weakest) notes.push(['', t('作答 10 道以上的题型里，这次正确率最低的是 {d}（{ok}/{n}）。', { d: t(weakest.d.name), ok: weakest.a.ok, n: weakest.a.n }) + ` <a href="${DOMAIN_LINK(weakest.d.code)}">${escH(t('去练习'))}</a>`]);
     if (notes.length) html += `<h3 class="h3">${escH(t('小结'))}</h3><ul class="advice">${notes.map(([k, x]) => `<li class="${k}">${x}</li>`).join('')}</ul>`;
     box.innerHTML = html;
   }
@@ -731,23 +719,22 @@
           const perWeek = Math.round(need / weeks);
           add(need / weeks > 25
             ? t('目标还差 {n} 分，平均每周要提高 {p} 分，压力比较大。可以考虑多练一些，或者把目标或考试日期往后调。', { n: need, p: perWeek })
-            : t('目标还差 {n} 分，平均每周提高 {p} 分就能达到，按下面的计划来。', { n: need, p: perWeek }), need / weeks > 25 ? 'warn' : '');
+            : t('目标还差 {n} 分，算下来平均每周 {p} 分。这只是除法，不是预测。', { n: need, p: perWeek }), need / weeks > 25 ? 'warn' : '');
         }
       }
     }
 
     // 3. 题型
-    const known = DOMAINS.filter((d) => acc[d.code].n >= 3);
-    // 用等级判断强弱（和目标分需要的能力分比）：「偏弱」「很弱」算弱项，「达标」「优秀」算稳
-    const prioAll = priorityList(acc);
-    const weak = prioAll.filter((d) => ['sub', 'poor'].includes(levelOf(acc[d.code]).k));
-    const strong = known.filter((d) => ['good', 'great'].includes(levelOf(acc[d.code]).k)).sort((a, b) => acc[b.code].ability - acc[a.code].ability);
-    const ab = (d) => t('（能力分 {a}）', { a: acc[d.code].ability });
-    if (weak.length) add(t('最需要加强（按离目标的差距和考试占比排）：') + weak.slice(0, 3).map((d) => `<a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a>${escH(t('（{s}，能力分 {a}）', { s: shareText(d), a: acc[d.code].ability }))}`).join(t('、')) + t('。排在前面的题型离目标差得多、考试里题也多，先练提分最快。'), 'warn');
-    if (strong.length) add(t('比较稳的题型：') + strong.slice(0, 3).map((d) => `${escH(t(d.name))}${ab(d)}`).join(t('、')) + t('，保持每周练一点就行。'), 'ok');
-    // 正确率高但几乎没做过难题：能力分会比正确率低，提醒多做难题
-    const easyOnly = known.filter((d) => acc[d.code].pct >= 80 && acc[d.code].hard === 0 && acc[d.code].n >= 5);
-    if (easyOnly.length) add(t('这些题型正确率不错，但还没做过难题：') + easyOnly.slice(0, 3).map((d) => `<a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a>`).join(t('、')) + t('。考试的第 2 模块如果是难的版本，难题会很多，建议多练难题。'));
+    const known = DOMAINS.filter((d) => atLeast(acc[d.code].n, 'desc'));
+    const frac = (d) => t('（第一次做对 {ok}/{n}）', { ok: acc[d.code].ok, n: acc[d.code].n });
+    // 至少 10 道合格的题才排先后；少于 20 道写明是初步的
+    const weak = priorityList(acc).filter((d) => acc[d.code].pct < 80);
+    const strong = DOMAINS.filter((d) => acc[d.code].tier === 'detail' && acc[d.code].pct >= 80);
+    const names = (l) => l.slice(0, 3).map((d) => `<a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a>${escH(frac(d))}`).join(t('、'));
+    if (weak.length) add(t(weak.slice(0, 3).some((d) => acc[d.code].tier === 'trend') ? '初步看，可以先练：' : '可以先练：') + names(weak) + t('。按第一次做错的比例和考试占比排。'), 'warn');
+    if (strong.length) add(t('第一次就做对八成以上的题型：') + names(strong) + t('。每周练一点就行。'), 'ok');
+    const easyOnly = known.filter((d) => atLeast(acc[d.code].n, 'trend') && acc[d.code].pct >= 80 && acc[d.code].hard === 0);
+    if (easyOnly.length) add(t('这些题型正确率不错，但还没做过难题：') + easyOnly.slice(0, 3).map((d) => `<a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a>`).join(t('、')) + t('。可以加几道难题。'));
 
     // 4. 答题节奏（只用有用时记录的题，每科至少 10 道）
     const ps = paceStats(answerRecords());
@@ -758,14 +745,15 @@
       const wrong = v.fastbad + v.slowbad, right = v.fastok + v.slowok;
       if (v.avg > v.pace * 1.1) add(t('{s}平均每题 {a}，比正式考试的节奏（约 {p}）慢，一个模块可能做不完。练习时开着计时，每道题尽量不超过 {p}。', { s: nm, a: fmtSec(v.avg), p: fmtSec(v.pace) }), 'warn');
       else if (v.avg < v.pace * 0.6 && right / v.n < 0.7) add(t('{s}平均每题只用 {a}，比正式考试快很多，但正确率不高。时间是够的，慢一点，把题读完再选。', { s: nm, a: fmtSec(v.avg) }), 'warn');
+      if (v.n < 20) continue; // 细分要 20 道以上
       if (wrong >= 4 && v.fastbad / wrong >= 0.5) add(t('{s}做错的题里有 {p}% 答得很快，可能是粗心或没读完题。选之前再看一眼题目问的是什么。', { s: nm, p: Math.round((v.fastbad / wrong) * 100) }));
       else if (wrong >= 4 && v.slowbad / wrong >= 0.6) add(t('{s}做错的题大多花了很长时间还是错，说明是方法没掌握，不是粗心。先回去看这些题的解析，弄懂方法再刷题。', { s: nm }));
       if (right >= 6 && v.slowok / right >= 0.4) add(t('{s}有 {p}% 做对的题用时偏长：会做但不够熟练。多做同类题，把速度练上来。', { s: nm, p: Math.round((v.slowok / right) * 100) }));
     }
 
-    const unknown = DOMAINS.filter((d) => acc[d.code].n < 3);
+    const unknown = DOMAINS.filter((d) => !atLeast(acc[d.code].n, 'desc'));
     if (unknown.length && unknown.length < DOMAINS.length) add(t('这些题型做得太少，还看不出水平：') + unknown.map((d) => `<a href="${DOMAIN_LINK(d.code)}">${escH(t(d.name))}</a>`).join(t('、')) + t('。各做几道，分析会更准。'));
-    if (!known.length) add(t('还没有足够的做题记录来分析题型。每个题型至少做 3 道题后，这里会告诉你哪里最弱。') + ` <a href="section.html">${t('去练习')}</a>`);
+    if (!known.length) add(t('数据不足，还不能分析题型。') + escH(sampleNote()) + ` <a href="section.html">${t('去练习')}</a>`);
 
     // 5. 错题
     const wrong = openMistakes().length;
@@ -777,7 +765,7 @@
     const perWeek = need / weeks;
     const daily = Math.max(10, Math.min(60, Math.round((15 + perWeek * 0.6) / 5) * 5));
     const reviews = Math.max(3, Math.round(daily / 3));
-    const focusList = (weak.length ? weak : prioAll.concat(DOMAINS.filter((d) => acc[d.code].n < 3).sort((a, b) => b.w - a.w))).slice(0, 4);
+    const focusList = (weak.length ? weak : DOMAINS.slice().sort((a, b) => b.w - a.w)).slice(0, 4);
     const rows = [];
     const start = today();
     const examD = ex ? parse(ex.date) : addDays(start, weeks * 7);
@@ -803,9 +791,9 @@
     const a = analyze();
     $('advice').innerHTML = a.advice.map((x) => `<li class="${x.kind}">${x.html}</li>`).join('');
     // 还没有成绩也没有足够的做题记录时不排计划，免得看起来像诊断结论
-    const hasData = allScores().length || DOMAINS.some((d) => accuracy(answerRecords())[d.code].n >= 3);
+    const hasData = allScores().length || DOMAINS.some((d) => atLeast(accuracy(answerRecords())[d.code].n, 'desc'));
     $('plan').innerHTML = !hasData
-      ? `<tbody><tr><td class="muted">${t('做完诊断测试或一些练习后，这里会按你的弱项排每周计划。')}</td></tr></tbody>`
+      ? `<tbody><tr><td class="muted">${t('填一次成绩，或者有一个题型做够 5 道合格的题以后，这里会排每周计划。')}</td></tr></tbody>`
       : a.rows.length
       ? `<thead><tr><th>${t('周')}</th><th>${t('重点')}</th><th>${t('每天做题')}</th><th>${t('模考')}</th></tr></thead><tbody>`
         + a.rows.map((r) => `<tr><td>${r.range}</td><td>${r.focus}</td><td>${t('{n} 题', { n: r.daily })}</td><td>${r.mock}</td></tr>`).join('') + '</tbody>'
@@ -826,9 +814,9 @@
   // ==================================================================
   // 学习看板首页（dashboard.html）：只回答三件事
   //   1. 我现在的水平怎么样？（估分 + 目标）
-  //   2. 我最需要改善什么？（最弱的 2–3 个题型）
+  //   2. 可以先练什么？（至少 10 道合格的题才比较）
   //   3. 我今天应该做什么？（最多 3 个任务，从错题、弱项、错题生词里自动生成）
-  // 不加新的指标：用的都是原来就有的估分、能力分、等级、优先顺序和答题节奏规则。
+  // 数字的口径和「够不够说」的门槛都在 stats.js；不显示能力分、等级和预测分。
   // 错因是学生自己选的，只用来推荐下一步，不据此下能力结论。
   // ==================================================================
   const REASONS = [
@@ -912,7 +900,7 @@
     }
     if (document.activeElement !== $('target')) $('target').value = cfg.target || '';
     const gap = $('ov-gap');
-    if (!cfg.target) gap.textContent = t('填一个目标分数，任务会按离目标的差距排。');
+    if (!cfg.target) gap.textContent = t('填一个目标分数，有成绩以后会显示还差多少。');
     else if (!e || e.section) gap.textContent = t(SHOW_EST ? '估出总分后会显示还差多少。' : '添加一次正式考试或 Bluebook 成绩后显示还差多少。');
     else gap.textContent = cfg.target - e.mid > 0 ? t('还差约 {n} 分', { n: cfg.target - e.mid }) : t('已经达到目标，可以再定高一点');
 
@@ -936,17 +924,12 @@
   }
 
   // ---------- 2. 今天的优先任务 ----------
-  function weakestSkillIn(dcode, recs) {
-    const list = SKILLS.filter((k) => k.domain === dcode).map((k) => ({ k, v: statOf(recs.filter((r) => r.skill === k.code)) })).filter((x) => x.v.n >= 2);
-    list.sort((a, b) => a.v.ability - b.v.ability);
-    return list[0]?.k || null;
-  }
   // 规则和理由在 plan.js，首页的「下一步」也从那里取
   function renderPriorities() {
     const tasks = Plan.tasks(BANK);
     const list = $('tasks');
     if (!tasks.length) {
-      list.innerHTML = `<li class="kp-empty">${escH(t('今天没有待办：没有错题，也还看不出弱项。随便练几道题，系统就会开始给你排任务。'))}</li>`;
+      list.innerHTML = `<li class="kp-empty">${escH(t('今天没有待办。练几道题，做错的会排进复盘任务。'))}</li>`;
     } else {
       list.innerHTML = tasks.map((x, i) => `<li><a class="kp-row${x.done ? ' done' : ''}" href="${x.href}">
         <span class="kp-n" aria-hidden="true">${x.done ? '✓' : i + 1}</span>
@@ -968,33 +951,29 @@
     const idx = left.length ? tasks.indexOf(left[0]) + 1 : 0;
     start.innerHTML = `<span>${escH(left.length ? t('开始第 {i} 项：{s}', { i: idx, s: left[0].title }) : t('再练几道题'))}</span>`;
     const dg = Stats.diagState();
-    $('td-extra').innerHTML = dg.show ? `<button type="button" class="linkish small" id="skip-diag">${escH(t('不做诊断，直接练习'))}</button>` : '';
+    $('td-extra').innerHTML = dg.show && tasks.some((x) => x.kind === 'diagnostic') ? `<button type="button" class="linkish small" id="skip-diag">${escH(t('不做诊断，直接练习'))}</button>` : '';
   }
   on('td-extra', 'click', (e) => { if (e.target.id === 'skip-diag') { edit((c) => { c.hideOnboard = true; }); renderAll(); } });
 
-  // ---------- 3. 最弱的 2–3 项 ----------
-  // 每项一条细进度条：能力分（填充）和目标需要的能力分（竖线）
+  // ---------- 3. 可以先练的 2–3 个题型 ----------
+  // 每项一条细进度条：第一次做对的比例。至少 10 道合格的题才列出来
   function renderFocus() {
-    const recs = answerRecords();
-    const acc = accuracy(recs);
-    const B = benchmark();
+    const recs = answerRecords(), acc = accuracy(recs);
     const prio = priorityList(acc).slice(0, 3);
     const box = $('focus');
     if (!prio.length) {
-      const known = DOMAINS.filter((d) => acc[d.code].n >= 3);
-      box.innerHTML = `<li class="kp-empty">${escH(known.length === DOMAINS.length
-        ? t('每个题型都达到了目标需要的水平。可以把目标分定高一点。')
-        : t('每个题型至少做 3 道题后，这里会列出最需要提高的 2–3 项（还有 {n} 个题型没做够）。', { n: DOMAINS.length - known.length }))}</li>`;
+      const known = DOMAINS.filter((d) => atLeast(acc[d.code].n, 'trend'));
+      box.innerHTML = `<li class="kp-empty">${escH(known.length === DOMAINS.length ? t('每个题型都第一次就做对了，可以加几道难题。')
+        : t('数据不足，还不能说哪个题型最弱。一个题型做够 10 道合格的题以后才会比较。') + sampleNote())}</li>`;
       return { empty: true, allGood: known.length === DOMAINS.length };
     }
-    box.innerHTML = prio.map((d, i) => {
-      const v = acc[d.code];
-      const lv = levelOf(v);
-      const sk = weakestSkillIn(d.code, recs);
-      return `<li class="kp-skill ${lv.k}">
-        <div class="kp-skill-top"><span class="kp-t">${escH(t(d.name))}${i === 0 ? `<span class="kp-badge">${escH(t('最大提分机会'))}</span>` : ''}</span><span class="kp-lv ${lv.k}"><span aria-hidden="true">${lv.icon}</span>${escH(t(lv.name))}</span></div>
-        <div class="kp-meter" role="img" aria-label="${escH(t('能力分 {a}，目标需要 {b}', { a: v.ability, b: B }))}"><i style="width:${Math.max(0, Math.min(100, v.ability))}%"></i><b style="left:${B}%"></b></div>
-        <div class="kp-skill-foot"><span>${escH(t('能力分 {a}，目标需要 {b}', { a: v.ability, b: B }))} · ${escH(shareText(d))}</span>
+    box.innerHTML = prio.map((d) => {
+      const v = acc[d.code], sk = weakestSkillIn(d.code, recs);
+      const text = t('第一次做对 {ok}/{n}（{p}%）', { ok: v.ok, n: v.n, p: v.pct });
+      return `<li class="kp-skill">
+        <div class="kp-skill-top"><span class="kp-t">${escH(t(d.name))}</span>${chip(v)}</div>
+        <div class="kp-meter" role="img" aria-label="${escH(text)}"><i style="width:${v.pct}%"></i></div>
+        <div class="kp-skill-foot"><span>${escH(text)} · ${escH(shareText(d))}</span>
         <span class="kp-links"><a class="kp-go" href="${sk ? skillLink(sk.code) : DOMAIN_LINK(d.code)}">${escH(sk ? t('先练：{s}', { s: t(sk.name) }) : t('去练习'))}</a><a href="performance.html#dom-${d.code}">${escH(t('详细'))}</a></span></div>
       </li>`;
     }).join('');
@@ -1061,7 +1040,7 @@
     $('sec-focus').hidden = collapse;
     $('sec-insights').hidden = collapse || ins.empty;
     $('later').hidden = !collapse;
-    if (collapse) $('later').textContent = t('做完诊断或练够题以后，这里会显示你最弱的技能和学习观察（错因、英语阅读、答题节奏）。');
+    if (collapse) $('later').textContent = t('数据还不够。') + sampleNote() + t('够了以后，这里会显示可以先练的题型和学习观察。');
   }
 
   // ---------- 更多数据：都在学习表现页 ----------
@@ -1069,7 +1048,7 @@
     const pts = allScores();
     const mocks = attemptsList().filter((a) => !a.diagnostic);
     const acc = accuracy(answerRecords());
-    const known = DOMAINS.filter((d) => acc[d.code].n >= 3).length;
+    const known = DOMAINS.filter((d) => atLeast(acc[d.code].n, 'desc')).length;
     const ps = paceStats(answerRecords());
     const enough = ['reading_writing', 'math'].filter((s) => ps[s].n >= 10);
     const slow = enough.filter((s) => ps[s].avg > ps[s].pace * 1.1);
