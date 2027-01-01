@@ -1,43 +1,41 @@
-// 学习语言偏好的界面：设置表单（settings.html 用）、首次引导、顶栏的「设置」入口。
+// 学习语言偏好的界面：设置表单（settings.html 用）、第一次来时问网站语言、顶栏的「设置」入口。
 // 数据和云端同步在 prefs.js；解析和单词怎么显示在 explain.js。
 window.PrefsUI = (() => {
   const { esc } = Kit;
   const { get, FIELDS, OPTIONS } = Prefs;
-  // 不弹引导的页面：登录页、设置页本身、限时模考、管理员后台
-  const NO_ONBOARDING = /(^|\/)(login|settings|mock|admin)\.html$/;
+  // 不问网站语言的页面：登录页、设置页本身、模考、管理员后台（做题页没有顶栏导航，也不问）
+  const NO_ASK = /(^|\/)(login|settings|mock|admin)\.html$/;
 
-  // ---------- 表单（引导和设置页共用） ----------
-  // 引导页是双语的（还不知道用户要什么语言）；设置页用中文写，英文界面时由 i18n 翻译
+  // ---------- 设置页的表单 ----------
+  // 用中文写，英文界面时由 i18n 翻译
   const COPY = {
     ui_language: {
-      title: ['Website language', '网站语言'],
-      ask: ['Menus, buttons and navigation', '菜单、按钮和导航用哪种语言？'],
-      opts: { en: ['English', '英文'], zh: ['简体中文', '简体中文'] },
+      title: '网站语言',
+      ask: '菜单、按钮和导航用哪种语言？',
+      opts: { en: '英文', zh: '简体中文' },
     },
     explanation_language: {
-      title: ['Explanations', '解析语言'],
-      ask: ['Which language helps you understand explanations best?', '哪种语言最能帮你看懂解析？'],
-      opts: { en: ['English', '英文'], zh: ['中文', '中文'], both: ['Both (English + 中文)', '双语（英文 + 中文）'] },
+      title: '解析语言',
+      ask: '哪种语言最能帮你看懂解析？',
+      opts: { en: '英文', zh: '中文', both: '双语（英文 + 中文）' },
     },
     vocabulary_language: {
-      title: ['Vocabulary', '单词学习'],
-      ask: ['How do you want to learn new SAT words?', '查单词时想看什么？'],
+      title: '单词学习',
+      ask: '查单词时想看什么？',
       opts: {
-        en: ['English definitions and examples', '英文释义和例句'],
-        both: ['English + Chinese meaning', '英文释义 + 中文意思'],
-        zh: ['Chinese meaning + English examples', '中文意思 + 英文例句'],
+        en: '英文释义和例句',
+        both: '英文释义 + 中文意思',
+        zh: '中文意思 + 英文例句',
       },
     },
   };
-  // mode: 'bi'（引导，双语）| 'zh'（设置页，交给 i18n 翻译）
-  function formHtml(p, mode) {
-    const txt = (pair) => (mode === 'bi' ? `${esc(pair[0])}${pair[0] !== pair[1] ? ` <span class="pf-zh">${esc(pair[1])}</span>` : ''}` : esc(pair[1]));
+  function formHtml(p) {
     return FIELDS.map((f, i) => {
       const c = COPY[f];
       return `<fieldset class="pf-q" data-field="${f}">
-        <legend><span class="pf-n">${i + 1}</span> ${txt(c.title)}</legend>
-        <p class="pf-ask">${txt(c.ask)}</p>
-        <div class="pf-opts">${OPTIONS[f].map((v) => `<label class="pf-opt"><input type="radio" name="pf-${f}" value="${v}" ${p[f] === v ? 'checked' : ''}><span>${txt(c.opts[v])}</span></label>`).join('')}</div>
+        <legend><span class="pf-n">${i + 1}</span> ${esc(c.title)}</legend>
+        <p class="pf-ask">${esc(c.ask)}</p>
+        <div class="pf-opts">${OPTIONS[f].map((v) => `<label class="pf-opt"><input type="radio" name="pf-${f}" value="${v}" ${p[f] === v ? 'checked' : ''}><span>${esc(c.opts[v])}</span></label>`).join('')}</div>
       </fieldset>`;
     }).join('');
   }
@@ -54,37 +52,27 @@ window.PrefsUI = (() => {
     return false;
   }
 
-  // ---------- 首次引导 ----------
-  function showOnboarding() {
-    if (document.getElementById('pf-onboard')) return;
-    const p = get();
-    const box = document.createElement('div');
-    box.id = 'pf-onboard';
-    box.className = 'pf-overlay';
+  // ---------- 第一次来：只问网站语言 ----------
+  // 页面最上面的一行，不挡内容，也不用先回答才能用。解析语言等第一次看到解析时再问（explain.js）
+  function askUi() {
+    const main = document.querySelector('main');
+    if (!main || document.getElementById('pf-ask')) return;
+    const box = document.createElement('section');
+    box.id = 'pf-ask';
+    box.className = 'pf-askbar';
     box.setAttribute('data-no-i18n', '');
-    box.innerHTML = `<div class="pf-dialog" role="dialog" aria-modal="true" aria-labelledby="pf-title">
-      <p class="pf-kicker">KnowPath SAT · Setup <span class="pf-zh">设置</span></p>
-      <h2 id="pf-title">Personalize your learning <span class="pf-zh">选择你的学习方式</span></h2>
-      <p class="pf-lead">You can change these anytime in Settings. <span class="pf-zh">以后可以随时在「设置」里修改。</span></p>
-      <form id="pf-form">${formHtml(p, 'bi')}
-        <p class="pf-rule">SAT questions, answer choices and timed tests always stay in English, like the real exam.
-          <span class="pf-zh">SAT 题目、选项和限时模考始终是英文，和真实考试一样。</span></p>
-        <div class="pf-actions">
-          <button type="submit" class="primary" id="pf-save">Save <span class="pf-zh">保存</span></button>
-          <button type="button" class="ghost" id="pf-skip">Skip — use English <span class="pf-zh">跳过（全部英文）</span></button>
-        </div>
-      </form>
-    </div>`;
-    document.body.appendChild(box);
-    const done = (partial, how) => {
-      Prefs.set({ ...partial, onboarding_completed: true });
-      Prefs.log({ event: 'preferences_set', language: get().explanation_language, trigger: how, source: 'onboarding' });
+    box.setAttribute('aria-label', 'Website language 网站语言');
+    box.innerHTML = `<p>Website language <span class="pf-zh" lang="zh-CN">网站语言</span></p>
+      <div class="pf-askbtns"><button type="button" data-l="en">English</button><button type="button" data-l="zh" lang="zh-CN">简体中文</button></div>`;
+    main.before(box);
+    box.addEventListener('click', (e) => {
+      const l = e.target.closest('[data-l]')?.dataset.l;
+      if (!l) return;
+      Prefs.chooseUi(l);
+      Prefs.log({ event: 'preferences_set', language: get().explanation_language, trigger: 'save', source: 'onboarding' });
       box.remove();
       applyUi();
-    };
-    box.querySelector('#pf-form').addEventListener('submit', (e) => { e.preventDefault(); done(readForm(box), 'save'); });
-    box.querySelector('#pf-skip').addEventListener('click', () => done({ ui_language: 'en', explanation_language: 'en', vocabulary_language: 'en' }, 'skip'));
-    box.querySelector('input')?.focus();
+    });
   }
 
   // ---------- 顶栏加「设置」入口 ----------
@@ -106,8 +94,8 @@ window.PrefsUI = (() => {
     addLink();
     const synced = await Prefs.ready;
     if (synced === 'pulled' && applyUi()) return;
-    if (!get().onboarding_completed && !NO_ONBOARDING.test(location.pathname)) showOnboarding();
+    if (!get().onboarding_completed && document.querySelector('.top .topnav') && !NO_ASK.test(location.pathname)) askUi();
   })();
 
-  return { formHtml, readForm, applyUi, showOnboarding };
+  return { formHtml, readForm, applyUi };
 })();

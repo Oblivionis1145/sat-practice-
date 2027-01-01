@@ -53,7 +53,32 @@ window.Explain = (() => {
     Prefs.log({ event: 'explanation_view', language: el.dataset.shown, trigger, question_id: r?.q?.id, source: r?.source });
   }
   // 解析在页面上直接显示（做题页判分后）时调用；放在收起的 <details> 里的，展开时自动记录
-  function markShown(root) { root?.querySelectorAll?.('.xl').forEach((el) => { if (!el.closest('details:not([open])')) { seen(el, 'default'); Ink.reveal(el.querySelector('.xl-body')); } }); }
+  // 第一次看到解析时，在解析上面问一次用哪种语言。不回答也能照常看
+  function ask(root) {
+    const el = root && [...root.querySelectorAll('.xl')].find((x) => !x.closest('details:not([open])'));
+    const q = el && registry.get(el.id)?.q;
+    if (!q || !Prefs.needsExplain() || document.querySelector('.xl-ask')) return;
+    const P = explParts(q);
+    if (!P.hasEn || !P.hasZh) return; // 只有一种语言的题没得选，下一道再问
+    const box = document.createElement('div');
+    box.className = 'xl-ask';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Explanation language 解析语言');
+    box.innerHTML = `<p><b>Which language helps you most here?</b> <span class="pf-zh" lang="zh-CN">看解析用哪种语言最清楚？</span></p>
+      <div class="pf-askbtns"><button type="button" data-ask="en">English</button><button type="button" data-ask="zh" lang="zh-CN">中文</button><button type="button" data-ask="both">Both <span lang="zh-CN">双语</span></button></div>
+      <p class="xl-asknote">Word lookups will follow. Change either in Settings. <span lang="zh-CN">查单词也会跟着用，都可以在设置里改。</span></p>`;
+    el.querySelector('.xl-body').before(box);
+    box.addEventListener('click', (e) => {
+      const l = e.target.closest('[data-ask]')?.dataset.ask;
+      if (!l) return;
+      Prefs.chooseExplain(l);
+      Prefs.log({ event: 'preferences_set', language: l, trigger: 'save', source: 'onboarding' });
+      box.remove();
+      const b = el.querySelector(`.xl-seg button[data-xl="${l}"]`);
+      b.click(); b.focus({ preventScroll: true });
+    });
+  }
+  function markShown(root) { ask(root); root?.querySelectorAll?.('.xl').forEach((el) => { if (!el.closest('details:not([open])')) { seen(el, 'default'); Ink.reveal(el.querySelector('.xl-body')); } }); }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.xl-seg button[data-xl]');
     if (!b || b.disabled) return;
@@ -69,6 +94,7 @@ window.Explain = (() => {
     seen(el, 'toggle');
   });
   document.addEventListener('toggle', (e) => {
+    if (e.target.tagName === 'DETAILS' && e.target.open && e.target.querySelector('.xl')) ask(e.target);
     if (e.target.tagName === 'DETAILS' && e.target.open) e.target.querySelectorAll('.xl').forEach((el) => { if (!el.closest('details:not([open])')) { seen(el, 'default'); Ink.reveal(el.querySelector('.xl-body')); } });
   }, true);
 
