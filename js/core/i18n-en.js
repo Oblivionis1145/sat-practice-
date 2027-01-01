@@ -937,6 +937,7 @@ window.I18N_EN = {
   '填一个目标分数，有成绩以后会显示还差多少。': "Set a target. Once you have a score, you’ll see how far it is.",
   '数据不足。': "Not enough data. ",
   '这道题已经放进错题本。看完解析，去那里记下为什么错，以后再验证是不是真的会了。': "This question is now in Mistake Review. After reading the explanation, note why you missed it there. Later you’ll check that you’ve really got it.",
+  '打开错题本': "Open Mistake Review",
   '最多保存 {n} 条成绩（包括已经删除的）。': 'You can save up to {n} scores, including deleted ones.',
   '成绩没有保存：浏览器存储空间可能满了。': 'Score not saved: your browser storage may be full.',
   '成绩已保存。': 'Score saved.',
