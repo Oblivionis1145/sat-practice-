@@ -33,39 +33,90 @@ window.Pilot = (() => {
   // ---------- 换人登录时收起 / 放回本地数据 ----------
   // 访客也算一个「主人」（GUEST）：试点学生登录时把访客的本地数据收起来，退出时放回去。
   // 返回 true 表示换好了（或者本来就是这个人）。存不下（浏览器存储满了）时返回 false：
-  // 这时不换、也不删上一个人的数据，调用的地方必须拦住，不能让下一个人看到或写进上一个人的记录
+  // 这时恢复原样、两个人的数据都不删，调用的地方必须拦住，不能让下一个人看到或写进上一个人的记录
+  const SWAP_KEY = KEYS.swap;
+  const dropPersonal = () => PERSONAL_KEYS.forEach((k) => localStorage.removeItem(k));
+  // 把收起来的一份放回去。有一项存不下或这份数据读不出来就返回 false；收起来的那份在这里不删
+  function unpack(uid) {
+    const packed = localStorage.getItem(stashKey(uid));
+    if (packed == null) return true;
+    try {
+      const data = JSON.parse(packed);
+      if (!data || typeof data !== 'object') return false;
+      for (const k of PERSONAL_KEYS) if (typeof data[k] === 'string') localStorage.setItem(k, data[k]);
+      return true;
+    } catch { return false; }
+  }
+  // 换人的后半段：上一个人（from）的数据已经完整收好。页面中途关掉时，下次打开从这里重来，结果一样
+  function finishSwap({ from, to }) {
+    dropPersonal();
+    if (unpack(to)) {
+      localStorage.setItem(OWNER_KEY, to);
+      localStorage.removeItem(SWAP_KEY);
+      localStorage.removeItem(stashKey(to)); // 全部放回以后才删
+      return true;
+    }
+    // 放不回去：退回上一个人。to 的那份还完整地收着
+    dropPersonal();
+    if (unpack(from)) { localStorage.removeItem(SWAP_KEY); localStorage.removeItem(stashKey(from)); }
+    return false;
+  }
   function adoptOwner(uid) {
     if (!uid) return true;
-    // 以前没人登录过的电脑：原有的本地记录归访客，不归第一个登录的学生，也不会上传，免得混进试点数据
-    const owner = localStorage.getItem(OWNER_KEY) || (uid === GUEST ? null : GUEST);
-    if (owner === uid) return true;
-    if (owner) {
-      const stash = {};
-      for (const k of PERSONAL_KEYS) { const v = localStorage.getItem(k); if (v != null) stash[k] = v; }
-      try { localStorage.setItem(stashKey(owner), JSON.stringify(stash)); } catch { return false; } // 存不下就不换，免得丢数据
-      PERSONAL_KEYS.forEach((k) => localStorage.removeItem(k));
-    }
-    const mine = readJSON(stashKey(uid), null);
-    if (mine) {
-      for (const [k, v] of Object.entries(mine)) { try { localStorage.setItem(k, v); } catch { /* 忽略 */ } }
-      localStorage.removeItem(stashKey(uid));
-    }
-    localStorage.setItem(OWNER_KEY, uid);
+    try {
+      const half = readJSON(SWAP_KEY, null);
+      if (half?.from && half?.to && !finishSwap(half) && localStorage.getItem(SWAP_KEY)) return false;
+      // 以前没人登录过的电脑：原有的本地记录归访客，不归第一个登录的学生，也不会上传，免得混进试点数据
+      const owner = localStorage.getItem(OWNER_KEY) || GUEST;
+      if (owner !== uid) {
+        const stash = {};
+        for (const k of PERSONAL_KEYS) { const v = localStorage.getItem(k); if (v != null) stash[k] = v; }
+        localStorage.setItem(stashKey(owner), JSON.stringify(stash)); // 存不下就抛错，什么都还没动
+        try { localStorage.setItem(SWAP_KEY, JSON.stringify({ from: owner, to: uid })); } catch { localStorage.removeItem(stashKey(owner)); return false; }
+        if (!finishSwap({ from: owner, to: uid })) return false;
+      } else if (localStorage.getItem(OWNER_KEY) == null) localStorage.setItem(OWNER_KEY, uid);
+    } catch { return false; }
+    Store.bindOwner(uid);
     return true;
   }
-  // 换不了主人时：盖住页面，说明原因。不显示任何学习数据
-  function blockForStorage() {
+  // 盖住整个页面，不显示任何学习数据
+  function cover(title, lines, button) {
     const show = () => {
+      if (document.querySelector('.pilot-block')) return;
       document.getElementById('pilot-wait')?.remove();
       const box = document.createElement('div');
       box.className = 'pilot-block';
-      box.setAttribute('role', 'alert');
+      box.setAttribute('role', 'alertdialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', 'pilot-block-t');
+      box.setAttribute('data-no-i18n', '');
       box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--bg,#fff);color:inherit;font:16px/1.5 system-ui,sans-serif;text-align:center';
-      box.innerHTML = '<div style="max-width:30em"><h2 style="margin:0 0 .5em">This browser is out of storage space</h2><p>Another account\'s study records are saved in this browser, and there is not enough space to set them aside safely. To keep each student\'s records separate, nothing is shown until space is freed.</p><p>Free space by clearing other websites\' data, or use a different browser. Nothing has been deleted.</p></div>';
+      box.innerHTML = `<div style="max-width:30em"><h2 id="pilot-block-t" style="margin:0 0 .5em">${title}</h2>${lines.map((x) => `<p>${x}</p>`).join('')}${button ? `<button type="button" class="btn primary">${button}</button>` : ''}</div>`;
       document.body.appendChild(box);
+      for (const el of document.body.children) if (el !== box) el.inert = true; // 键盘也到不了后面的页面
+      const b = box.querySelector('button');
+      if (b) { b.addEventListener('click', () => location.reload()); b.focus(); }
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show, { once: true }); else show();
   }
+  // 换不了主人时：说明原因
+  const blockForStorage = () => cover('This browser is out of storage space', [
+    'Another account\'s study records are saved in this browser, and there is not enough space to switch accounts safely. Nothing has been deleted.',
+    'Use a different browser for this account, or sign back in with the previous account.',
+    '这个浏览器的存储空间不够，不能安全地切换账号。两个账号的记录都还在，没有删除。请换一个浏览器，或登录回原来的账号。']);
+  // 别的标签页换了账号：这个旧页面停下来，不再读写和上传（store.js 也会拦住读写）
+  let detached = false;
+  function checkOwner() {
+    if (!Store.ownerChanged()) return true;
+    if (!detached) {
+      detached = true;
+      cover('The account changed in another tab', ['This page belongs to the previous account, so it has stopped saving. Answers already submitted are kept with that account.',
+        '另一个标签页换了账号，这个页面已停止记录。之前提交的作答仍保存在原来的账号里。'], 'Reload · 重新打开');
+    }
+    return false;
+  }
+  addEventListener('storage', (e) => { if (e.key === KEYS.owner || e.key === null) checkOwner(); });
+  addEventListener('pageshow', checkOwner);
 
   const GUEST = 'guest';
   const state = { user: null, pilotId: null, role: null }; // role: 'pilot' | 'admin' | null（null = 访客）
@@ -80,6 +131,7 @@ window.Pilot = (() => {
   let swapFailed = false;
   if (!onLoginPage && !adoptOwner(early ? early.id : GUEST)) {
     swapFailed = true;
+    Store.bindOwner(early ? early.id : GUEST); // 本地数据还是上一个人的：登记成现在这个人，store.js 就会挡住读写
     // 不让页面脚本读到别人的数据：先把个人数据的读取挡住（页面会被盖住，不渲染）
     const st = document.createElement('style'); st.id = 'pilot-wait'; st.textContent = 'body>*:not(.pilot-block){visibility:hidden}';
     document.head.appendChild(st);
@@ -131,7 +183,10 @@ window.Pilot = (() => {
       // 连不上数据库：先按登录信息里的代号算，联网后再上传
       state.pilotId = pilotIdOf(user); state.role = state.pilotId ? 'pilot' : null;
     }
+    if (!checkOwner()) return; // 确认身份的时候，别的标签页换了账号
     if (!adoptOwner(user.id)) return blockForStorage();
+    // 页面脚本已经按另一个人读过数据了：重新打开，不让两个人的数据混在一页
+    if (user.id !== (early?.id || GUEST) && storedUser()?.id === user.id) return location.reload();
     reveal();
     readyResolve(state);
     if (syncsRecords()) { backfill(); flush(); pull().catch(() => {}); }
@@ -149,6 +204,7 @@ window.Pilot = (() => {
   const statusChanged = () => dispatchEvent(new CustomEvent('pilot:status'));
 
   async function signOut() {
+    if (!checkOwner()) return;
     await flush().catch(() => {});
     await sb.auth.signOut().catch(() => {});
     // 退出时不删除本地数据：收起来，本人再登录时放回；换回访客自己的本地数据
@@ -189,7 +245,7 @@ window.Pilot = (() => {
   ];
   // 只有试点学生的学习记录上传。管理员账号不上传（Gary 2026-12-16 决定：测试学习数据用试点代号登录）
   const syncsRecords = () => state.role === 'pilot';
-  const canRecord = (u) => enabled && u && (syncsRecords() || (!state.role && pilotIdOf(u)));
+  const canRecord = (u) => enabled && u && checkOwner() && (syncsRecords() || (!state.role && pilotIdOf(u)));
   // 浏览器存储满了：记下来，顶栏提示（页面脚本存不下自己的本地记录时也调用）
   function noteStorageFull(full = true) { if (state.storageFull !== full) { state.storageFull = full; statusChanged(); } }
   function enqueue(key, row) {
@@ -367,15 +423,22 @@ window.Pilot = (() => {
     let uploaded = 0, backlog = 0, failed = false;
     flushing = (async () => {
       if (!enabled || !syncsRecords() || !navigator.onLine) return;
+      const uid = state.user.id;
       for (const T of TABLES) for (let round = 0; round < 50; round++) {
+        if (!checkOwner()) return;
         const batch = mineIn(T.key).slice(0, 200);
         if (!batch.length) break;
-        const rows = batch.map((r) => { const o = {}; for (const k of T.fields) if (r[k] !== undefined) o[k] = r[k]; return o; });
+        // 写明记录是谁的：登录信息几个标签页共用，万一已经换成别人，数据库会拒收，不会记到别人名下
+        const rows = batch.map((r) => { const o = { user_id: r._u }; for (const k of T.fields) if (r[k] !== undefined) o[k] = r[k]; return o; });
         const { error } = await sb.from(T.table).upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
         let sent = new Set(batch.map((r) => r.id));
         if (error) {
           // 42501：没有写入权限（比如账号被停用）。记录留在本机，顶栏提示，不再重试这一轮
-          if (error.code === '42501') { state.blocked = 'inactive'; statusChanged(); return; }
+          if (error.code === '42501') {
+            const now = await sb.auth.getSession().then((x) => x.data.session?.user?.id, () => null);
+            if (now !== uid) { failed = true; return; } // 登录的已经是别人（或已退出）：不是账号停用，记录留着等本人登录
+            state.blocked = 'inactive'; statusChanged(); return;
+          }
           // 22xxx / 23xxx：数据本身不合格。逐条重传，把不合格的挪到 sat-sync-rejected-v1（带主人 id，不删），别让它卡住后面的记录
           if (!/^2[23]/.test(error.code || '')) { console.warn('[pilot] upload failed, will retry later:', T.table, error.message); failed = true; break; }
           const bad = [];
@@ -425,12 +488,12 @@ window.Pilot = (() => {
   // 两次拉取至少隔 30 秒。打开页面、切回这个标签页时都会拉一次，另一台设备刚做的题很快就能看到
   const PULL_GAP = 30 * 1000;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || !syncsRecords()) return;
+    if (document.visibilityState !== 'visible' || !checkOwner() || !syncsRecords()) return;
     flush(); pull().catch(() => {});
     syncSettings().catch(() => {});
   });
   async function pull(force) {
-    if (!state.user) return;
+    if (!state.user || !checkOwner()) return;
     const PULLED = 'sat-pulled-v1:' + state.user.id;
     const last = Number(sessionStorage.getItem(PULLED) || 0);
     if (!force && Date.now() - last < PULL_GAP) return;
@@ -438,7 +501,7 @@ window.Pilot = (() => {
       fetchAll('pilot_attempts', 'id,question_id,source,section,domain,skill,difficulty,selected_answer,is_correct,time_spent_seconds,vocabulary_lookup_count,set_id,created_at'),
       fetchAll('pilot_mock_results', 'id,test_file,test_title,kind,sections,items,started_at,created_at'),
     ]);
-    if (!atts) return;
+    if (!atts || !checkOwner()) return;
     sessionStorage.setItem(PULLED, String(Date.now()));
     await pullReasons().catch(() => {});
     await pullReviews().catch(() => {});
@@ -592,7 +655,7 @@ window.Pilot = (() => {
   // 本地数据在 sat-dashboard-v1 和 sat-goals-v1；sat-settings-meta-v1 记本地最后修改时间和「待上传」。
   // 和学习偏好（prefs.js）一样：两边以修改时间较新的为准。
   const SETTINGS_META = KEYS.settingsMeta;
-  const settingsUser = () => (enabled && state.user && state.role ? state.user : null);
+  const settingsUser = () => (enabled && state.user && state.role && checkOwner() ? state.user : null);
   function touchSettings() {
     writeJSON(SETTINGS_META, { updatedAt: Date.now(), dirty: true });
     clearTimeout(touchSettings.h);
@@ -626,7 +689,7 @@ window.Pilot = (() => {
     const u = settingsUser();
     if (!u) return 'guest';
     const { data: row, error } = await sb.from('user_study_settings').select('exam_date,target_score,goals,scores,hide_onboard,updated_at').eq('user_id', u.id).maybeSingle();
-    if (error) return 'offline';
+    if (error || !checkOwner()) return 'offline';
     const meta = readJSON(SETTINGS_META, {});
     if (row) {
       const rt = Date.parse(row.updated_at);
@@ -638,7 +701,7 @@ window.Pilot = (() => {
       d.scores = Array.isArray(row.scores) ? row.scores : [];
       if (row.hide_onboard) d.hideOnboard = true; else delete d.hideOnboard;
       writeJSON(KEYS.dashboard, d);
-      if (row.goals) writeJSON(KEYS.goals, row.goals); else localStorage.removeItem(KEYS.goals);
+      if (row.goals) writeJSON(KEYS.goals, row.goals); else Store.remove(KEYS.goals);
       writeJSON(SETTINGS_META, { updatedAt: rt, dirty: false });
       dispatchEvent(new CustomEvent('sat:synced'));
       return 'pulled';

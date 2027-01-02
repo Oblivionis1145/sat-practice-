@@ -29,6 +29,7 @@ window.Store = (() => {
     theme: 'sat-theme',                      // 深浅色
     lang: 'sat-lang',                        // 界面语言（旧的，prefs 没有时才看）
     owner: 'sat-owner-v1',                   // 现在的本地数据属于谁
+    swap: 'sat-swap-v1',                     // 换人换到一半的记号 { from, to }，中途关掉页面时靠它接着换完
     syncQueue: 'sat-sync-queue-v1',          // 待上传：作答
     syncReports: 'sat-sync-reports-v1',      // 待上传：错因
     syncReviews: 'sat-sync-reviews-v1',      // 待上传：复盘状态
@@ -47,14 +48,33 @@ window.Store = (() => {
   const PERSONAL_KEYS = Object.values(PERSONAL);
   const stashKey = (owner) => 'sat-stash-v1:' + owner; // 换人登录时，收起来的那个人的数据
 
+  // 这个页面是替谁打开的（pilot.js 换好主人后登记）。别的标签页换了账号以后，这个旧页面不能再读写学生数据，
+  // 不然上一个人的作答会写进下一个人的记录，或者看到别人的数据
+  let pageOwner = null;
+  const personal = new Set(PERSONAL_KEYS);
+  const bindOwner = (id) => { pageOwner = id; };
+  function ownerChanged() {
+    if (pageOwner == null) return false;
+    try { const now = localStorage.getItem(KEYS.owner); return now != null && now !== pageOwner; } catch { return false; }
+  }
+  const locked = (key) => personal.has(key) && ownerChanged();
+
   // 读 JSON：没有、坏了、或浏览器不让读时返回 fallback
-  function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
-  // 写 JSON：返回有没有存成功（存储满了是 false）。学习记录要看返回值，不能存丢了还说成功
+  function read(key, fallback) { try { return JSON.parse(raw(key)) ?? fallback; } catch { return fallback; } }
+  // 写 JSON：返回有没有存成功（存储满了、或这个页面的账号已经换掉时是 false）。学习记录要看返回值，不能存丢了还说成功
   function write(key, value) { return setRaw(key, JSON.stringify(value)); }
   // 不是 JSON 的简单字符串
-  function raw(key) { try { return localStorage.getItem(key); } catch { return null; } }
-  function setRaw(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
-  function remove(key) { try { localStorage.removeItem(key); } catch { /* 忽略 */ } }
+  function raw(key) { try { return locked(key) ? null : localStorage.getItem(key); } catch { return null; } }
+  function setRaw(key, value) {
+    if (locked(key)) return false;
+    try {
+      // 浏览器数据被清空过：补上主人，免得接下来的记录算到访客头上
+      if (pageOwner != null && personal.has(key) && localStorage.getItem(KEYS.owner) == null) localStorage.setItem(KEYS.owner, pageOwner);
+      localStorage.setItem(key, value);
+      return true;
+    } catch { return false; }
+  }
+  function remove(key) { if (locked(key)) return; try { localStorage.removeItem(key); } catch { /* 忽略 */ } }
 
-  return { KEYS, PERSONAL_KEYS, stashKey, read, write, raw, setRaw, remove };
+  return { KEYS, PERSONAL_KEYS, stashKey, bindOwner, ownerChanged, read, write, raw, setRaw, remove };
 })();

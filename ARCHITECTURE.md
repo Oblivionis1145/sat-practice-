@@ -41,6 +41,7 @@ flowchart TD
 ## 常见改动
 
 - **新加一个本地数据键**：写进 `store.js`。学生自己的数据放 `PERSONAL`，换人登录时会自动收起；放错会让下一个学生看到上一个人的记录。
+- **换账号**：换人的步骤在 `pilot.js` 的 `adoptOwner`（先收好上一个人的，全部放回这个人的以后才删收起来的那份；中途关掉页面靠 `sat-swap-v1` 接着换完）。页面打开时登记自己是替谁开的（`Store.bindOwner`）；别的标签页换了账号，`store.js` 会拒绝这个旧页面再读写 `PERSONAL` 里的数据。所以学生数据一律经过 `Store`，不要直接用 `localStorage`。测试：`dev-tests/pilot/account-safety-e2e.js`。
 - **改统计或判分规则**：只改 `attempts.js`、`scoring.js` 或 `stats.js`。
 - **新页面**：HTML 里不写内联脚本，逻辑放 `js/pages/`。
 - **改了某个 js 文件**：把加载它的 HTML 里的 `?v=` 换成新的日期。
