@@ -49,7 +49,14 @@
   let cfg = read(KEY, {});
   cfg.scores ||= [];
   // 考试日期、目标分、自己填的成绩：试点学生登录时同步到云端（pilot.js 的学习设置）
-  const save = () => { const ok = write(KEY, cfg); dispatchEvent(new CustomEvent('sat:settings-changed')); return ok; };
+  // 改之前先重读：别的标签页或同步可能刚写过，不能拿打开页面时的旧数据盖回去。detail.scoresOnly：只改了成绩
+  function edit(fn, detail) {
+    const fresh = read(KEY, {}); fresh.scores ||= [];
+    fn(fresh);
+    const ok = write(KEY, fresh);
+    if (ok) { cfg = fresh; dispatchEvent(new CustomEvent('sat:settings-changed', { detail })); }
+    return ok;
+  }
 
   // ---------- 倒计时 ----------
   const nextOfficial = () => OFFICIAL.find((o) => parse(o.d) >= today());
@@ -108,14 +115,14 @@
     } else if (ex.o?.est) dl = t('报名时间还没公布');
     $('cd-deadline').textContent = dl;
   }
-  on('cd-official', 'change', (e) => { if (e.target.value) { cfg.examDate = e.target.value; save(); renderAll(); } });
-  on('cd-custom', 'change', (e) => { if (e.target.value) { cfg.examDate = e.target.value; save(); renderAll(); } });
-  on('cd-reset', 'click', () => { delete cfg.examDate; save(); renderAll(); });
+  on('cd-official', 'change', (e) => { if (e.target.value) { edit((c) => { c.examDate = e.target.value; }); renderAll(); } });
+  on('cd-custom', 'change', (e) => { if (e.target.value) { edit((c) => { c.examDate = e.target.value; }); renderAll(); } });
+  on('cd-reset', 'click', () => { edit((c) => { delete c.examDate; }); renderAll(); });
 
   // ---------- 成绩数据 ----------
   function allScores() {
     const inc = incDemo();
-    const mine = cfg.scores.map((s) => ({ ...s, total: s.rw + s.math, official: s.kind === 'official' || s.kind === 'psat' }));
+    const mine = Scores.live(cfg.scores).map((s) => ({ ...s, total: s.rw + s.math, official: s.kind === 'official' || s.kind === 'psat' }));
     if (!SHOW_EST) return mine.sort((a, b) => a.date.localeCompare(b.date));
     const attempts = read(KEYS.mockAttempts, []).filter((a) => a.scores && (inc || a.file !== 'demo.json'));
     const site = attempts.filter((a) => a.scores.reading_writing != null && a.scores.math != null)
@@ -318,8 +325,9 @@
     const kind = $('sf-kind').value;
     if (!UI.validate(form)) return;
     const rw = Number($('sf-rw').value), math = Number($('sf-math').value);
-    cfg.scores.push({ id: 's' + Date.now(), date: $('sf-date').value, kind, rw, math, note: $('sf-note').value.trim() });
-    if (!save()) { cfg.scores.pop(); UI.toast(t('成绩没有保存：浏览器存储空间可能满了。'), { tone: 'error' }); return; }
+    if (read(KEY, {}).scores?.length >= Scores.MAX) { UI.toast(t('最多保存 {n} 条成绩（包括已经删除的）。', { n: Scores.MAX }), { tone: 'error' }); return; }
+    const row = { date: $('sf-date').value, kind, rw, math, note: $('sf-note').value.trim() };
+    if (!edit((c) => { c.scores = Scores.add(c.scores, row); }, { scoresOnly: true })) { UI.toast(t('成绩没有保存：浏览器存储空间可能满了。'), { tone: 'error' }); return; }
     form.reset(); scoreFields.forEach((f) => f.reset()); sfDrop?.clear(); form.hidden = true; renderAll();
     UI.toast(t('成绩已保存。'));
   });
@@ -367,8 +375,8 @@
   }
   on('target', 'change', (e) => {
     const v = Number(e.target.value);
-    if (v >= 400 && v <= 1600) cfg.target = Math.round(v / 10) * 10; else delete cfg.target;
-    save(); renderAll();
+    if (v >= 400 && v <= 1600) edit((c) => { c.target = Math.round(v / 10) * 10; }); else edit((c) => { delete c.target; });
+    renderAll();
   });
   on('inc-demo', 'change', renderAll);
 
@@ -667,7 +675,7 @@
     $('lg-sections').innerHTML = `<span><i class="lk s1"></i>${escH(t('阅读和写作'))}</span><span><i class="lk s2"></i>${escH(t('数学'))}</span>`;
     $('score-table').innerHTML = pts.length
       ? `<thead><tr><th>${t('日期')}</th><th>${t('类型')}</th><th>${t('总分')}</th><th>${t('阅读和写作')}</th><th>${t('数学')}</th><th>${t('备注')}</th><th></th></tr></thead><tbody>`
-        + pts.slice().reverse().map((p) => `<tr><td>${escH(fmtDate(p.date))}</td><td>${escH(t(KIND_NAMES[p.kind] || p.kind))}</td><td><b>${p.total}</b></td><td>${p.rw}</td><td>${p.math}</td><td>${escH(p.note || '')}</td><td>${p.site ? `<a href="mock.html">${t('查看')}</a>` : `<button type="button" class="linkish" data-del="${p.id}">${t('删除')}</button>`}</td></tr>`).join('') + '</tbody>'
+        + pts.slice().reverse().map((p) => `<tr><td>${escH(fmtDate(p.date))}</td><td>${escH(t(KIND_NAMES[p.kind] || p.kind))}</td><td><b>${p.total}</b></td><td>${p.rw}</td><td>${p.math}</td><td>${escH(p.note || '')}</td><td>${p.site ? `<a href="mock.html">${t('查看')}</a>` : `<button type="button" class="linkish" data-del="${escH(p.id)}">${t('删除')}</button>`}</td></tr>`).join('') + '</tbody>'
       : `<tbody><tr><td class="muted">${t('还没有成绩')}</td></tr></tbody>`;
   }
   on('score-table', 'click', (e) => {
@@ -675,8 +683,7 @@
     // 成绩删掉就找不回来，先在按钮旁边确认
     UI.confirm(b, { text: t('删除这条成绩？删除后不能恢复。'), ok: t('删除') }).then((ok) => {
       if (!ok) return;
-      cfg.scores = cfg.scores.filter((s) => s.id !== b.dataset.del);
-      const done = save(); renderAll();
+      const done = edit((c) => { c.scores = Scores.remove(c.scores, b.dataset.del); }, { scoresOnly: true }); renderAll();
       UI.toast(done ? t('已删除这条成绩。') : t('没能删除：浏览器存储空间可能满了。'), { tone: done ? 'ok' : 'error' });
     });
   });
@@ -963,7 +970,7 @@
     const dg = Stats.diagState();
     $('td-extra').innerHTML = dg.show ? `<button type="button" class="linkish small" id="skip-diag">${escH(t('不做诊断，直接练习'))}</button>` : '';
   }
-  on('td-extra', 'click', (e) => { if (e.target.id === 'skip-diag') { cfg.hideOnboard = true; save(); renderAll(); } });
+  on('td-extra', 'click', (e) => { if (e.target.id === 'skip-diag') { edit((c) => { c.hideOnboard = true; }); renderAll(); } });
 
   // ---------- 3. 最弱的 2–3 项 ----------
   // 每项一条细进度条：能力分（填充）和目标需要的能力分（竖线）
@@ -1096,7 +1103,9 @@
   if (PERF && location.hash === '#exam') $('exam-edit').open = true;
   renderAll();
   // 换设备登录后，云端的记录和设置拉回来了：重新读一遍再画
-  addEventListener('sat:synced', () => { cfg = read(KEY, {}); cfg.scores ||= []; renderAll(); });
+  const reread = () => { cfg = read(KEY, {}); cfg.scores ||= []; renderAll(); };
+  addEventListener('sat:synced', reread);
+  addEventListener('storage', (e) => { if (e.key === KEY && !Store.ownerChanged()) reread(); }); // 另一个标签页改了
   if (hm) requestAnimationFrame(() => $('report-card').scrollIntoView({ block: 'start' }));
   if (openDom) requestAnimationFrame(() => $('dom-' + openDom)?.scrollIntoView({ block: 'start' }));
   // 题库加载后再算一次（补上以前练习记录的技能和难度）

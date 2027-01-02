@@ -163,7 +163,7 @@
     const diags = read(KEYS.mockAttempts, []).filter((a) => a && a.diagnostic);
     const done = (k) => diags.some((a) => (a.detail || []).some((d) => d.sec === k) || a.scores?.[k] != null);
     const dm = done('math'), dr = done('reading_writing');
-    return { show: !cfg.hideOnboard && !(cfg.scores || []).length && !(dm && dr) && !(!diags.length && summary().answers >= 20), dm, dr };
+    return { show: !cfg.hideOnboard && !(cfg.scores || []).some((s) => !s.deleted) && !(dm && dr) && !(!diags.length && summary().answers >= 20), dm, dr };
   }
 
   window.Stats = { MIN_N, isBlank, blankRec, isDemo, history, questions, summary, reviewSet, blankTests, realAnswers,

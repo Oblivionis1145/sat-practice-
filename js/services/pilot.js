@@ -467,10 +467,10 @@ window.Pilot = (() => {
     });
     return flushing;
   }
-  addEventListener('online', () => { flush(); pushSettings().catch(() => {}); });
+  addEventListener('online', () => { flush(); syncSettings().catch(() => {}); });
   setInterval(() => {
     if (mine().length) flush();
-    if (readJSON(SETTINGS_META, {}).dirty) pushSettings().catch(() => {});
+    if (settingsRetry || readJSON(SETTINGS_META, {}).dirty) syncSettings().catch(() => {});
   }, 60000);
 
   // ---------- 换设备：把云端自己的记录合并回本地，看板、错题本、单词本才完整 ----------
@@ -653,13 +653,14 @@ window.Pilot = (() => {
 
   // ---------- 学习设置（考试日期、目标分、学习目标、自己填的成绩）跨设备同步 ----------
   // 本地数据在 sat-dashboard-v1 和 sat-goals-v1；sat-settings-meta-v1 记本地最后修改时间和「待上传」。
-  // 和学习偏好（prefs.js）一样：两边以修改时间较新的为准。
+  // 考试日期、目标分、学习目标：两边以修改时间较新的为准（和 prefs.js 一样）。成绩：按编号合并，两边加的都留，删过的不复活。
   const SETTINGS_META = KEYS.settingsMeta;
   const settingsUser = () => (enabled && state.user && state.role && checkOwner() ? state.user : null);
-  function touchSettings() {
-    writeJSON(SETTINGS_META, { updatedAt: Date.now(), dirty: true });
+  // 成绩单独合并（scores.js）：改成绩不算改了其他设置，不会把这台设备上较旧的考试日期、目标分盖到云端
+  function touchSettings(detail) {
+    if (!detail?.scoresOnly) writeJSON(SETTINGS_META, { updatedAt: Date.now(), dirty: true });
     clearTimeout(touchSettings.h);
-    touchSettings.h = setTimeout(() => pushSettings().catch(() => {}), 800);
+    touchSettings.h = setTimeout(() => syncSettings().catch(() => {}), 800);
   }
   function settingsRow() {
     const d = readJSON(KEYS.dashboard, {}) || {};
@@ -669,56 +670,77 @@ window.Pilot = (() => {
       exam_date: /^\d{4}-\d{2}-\d{2}$/.test(d.examDate || '') ? d.examDate : null,
       target_score: Number.isInteger(tg) && tg >= 400 && tg <= 1600 && tg % 10 === 0 ? tg : null,
       goals: g && typeof g === 'object' && !Array.isArray(g) ? g : null,
-      scores: (Array.isArray(d.scores) ? d.scores : []).slice(-200),
+      scores: Scores.forCloud(d.scores || []),
       hide_onboard: !!d.hideOnboard,
     };
   }
-  async function pushSettings() {
-    const u = settingsUser();
-    if (!u) return false;
-    const meta = readJSON(SETTINGS_META, {});
-    if (!meta.dirty) return true;
-    const row = { user_id: u.id, ...settingsRow(), updated_at: new Date(meta.updatedAt || Date.now()).toISOString() };
-    const { error } = await sb.from('user_study_settings').upsert(row, { onConflict: 'user_id' });
-    if (error) { console.warn('[pilot] settings upload failed, will retry later:', error.message); return false; }
-    const now = readJSON(SETTINGS_META, {});
-    if (now.updatedAt === meta.updatedAt) writeJSON(SETTINGS_META, { updatedAt: meta.updatedAt, dirty: false });
-    return true;
+  // 一次只跑一个，排队等前一个做完
+  let settingsChain = Promise.resolve(), settingsRetry = false;
+  function syncSettings() {
+    const run = settingsChain.then(syncSettingsOnce).then((r) => { settingsRetry = r === 'offline'; return r; }, (e) => { settingsRetry = true; throw e; });
+    settingsChain = run.catch(() => {});
+    return run;
   }
-  async function syncSettings() {
-    const u = settingsUser();
-    if (!u) return 'guest';
-    const { data: row, error } = await sb.from('user_study_settings').select('exam_date,target_score,goals,scores,hide_onboard,updated_at').eq('user_id', u.id).maybeSingle();
-    if (error || !checkOwner()) return 'offline';
-    const meta = readJSON(SETTINGS_META, {});
-    if (row) {
+  // 先读云端，成绩按编号合并，再写回。写的时候带上「读到的修改时间」：中间被另一台设备改过就写不进去，重读重来，不会盖掉对方
+  async function syncSettingsOnce() {
+    const fail = (error) => { console.warn('[pilot] settings sync failed, will retry later:', error.message); return 'offline'; };
+    for (let round = 0; round < 5; round++) {
+      const u = settingsUser();
+      if (!u) return 'guest';
+      const { data: row, error } = await sb.from('user_study_settings').select('exam_date,target_score,goals,scores,hide_onboard,updated_at').eq('user_id', u.id).maybeSingle();
+      if (error) return fail(error);
+      if (!settingsUser()) return 'guest';
+      const meta = readJSON(SETTINGS_META, {});
+      const mine = settingsRow();
+      const saved = (at) => { const now = readJSON(SETTINGS_META, {}); if ((now.updatedAt || 0) === (meta.updatedAt || 0)) writeJSON(SETTINGS_META, { updatedAt: Date.parse(at), dirty: false }); };
+      if (!row) {
+        // 云端还没有：这个账号以前只存在本机的设置带上去
+        if (!(mine.exam_date || mine.target_score || mine.goals || mine.scores.length || mine.hide_onboard)) return 'none';
+        const at = new Date(meta.updatedAt || Date.now()).toISOString();
+        const { error: e } = await sb.from('user_study_settings').insert({ user_id: u.id, ...mine, updated_at: at });
+        if (e?.code === '23505') continue; // 另一台设备刚建好
+        if (e) return fail(e);
+        if (settingsUser()) saved(at);
+        return 'migrated';
+      }
       const rt = Date.parse(row.updated_at);
-      if (meta.dirty && (meta.updatedAt || 0) > rt) { await pushSettings(); return 'pushed'; }
-      if (!meta.dirty && meta.updatedAt === rt) return 'same';
+      const mineNewer = !!meta.dirty && (meta.updatedAt || 0) > rt;
+      const cloud = Array.isArray(row.scores) ? row.scores : [];
+      const scores = Scores.forCloud(Scores.merge(cloud, mine.scores));
+      let at = row.updated_at;
+      const pushing = mineNewer || !Scores.same(cloud, scores);
+      if (pushing) {
+        const patch = mineNewer ? { ...mine, scores, updated_at: new Date(meta.updatedAt).toISOString() } : { scores, updated_at: new Date(rt + 1).toISOString() };
+        const { data: done, error: e } = await sb.from('user_study_settings').update(patch).eq('user_id', u.id).eq('updated_at', row.updated_at).select('updated_at').maybeSingle();
+        if (e) return fail(e);
+        if (!done) continue; // 读和写之间被另一台设备改过
+        at = done.updated_at;
+        if (!settingsUser()) return 'guest';
+      }
+      // 写回本机。等网络时学生可能又加了一条，所以再读一遍本机的合并
       const d = readJSON(KEYS.dashboard, {}) || {};
-      if (row.exam_date) d.examDate = row.exam_date; else delete d.examDate;
-      if (row.target_score) d.target = row.target_score; else delete d.target;
-      d.scores = Array.isArray(row.scores) ? row.scores : [];
-      if (row.hide_onboard) d.hideOnboard = true; else delete d.hideOnboard;
-      writeJSON(KEYS.dashboard, d);
-      if (row.goals) writeJSON(KEYS.goals, row.goals); else Store.remove(KEYS.goals);
-      writeJSON(SETTINGS_META, { updatedAt: rt, dirty: false });
-      dispatchEvent(new CustomEvent('sat:synced'));
-      return 'pulled';
+      const merged = Scores.merge(d.scores || [], cloud);
+      let changed = !Scores.same(d.scores, merged);
+      d.scores = merged;
+      const edited = (readJSON(SETTINGS_META, {}).updatedAt || 0) !== (meta.updatedAt || 0); // 等网络时又改了设置：留给下一次
+      if (!mineNewer && !edited && meta.updatedAt !== rt) {
+        if (row.exam_date) d.examDate = row.exam_date; else delete d.examDate;
+        if (row.target_score) d.target = row.target_score; else delete d.target;
+        if (row.hide_onboard) d.hideOnboard = true; else delete d.hideOnboard;
+        if (row.goals) writeJSON(KEYS.goals, row.goals); else Store.remove(KEYS.goals);
+        changed = true;
+      }
+      if (changed && !writeJSON(KEYS.dashboard, d)) { noteStorageFull(); return 'offline'; }
+      saved(at);
+      if (changed) dispatchEvent(new CustomEvent('sat:synced'));
+      return pushing ? 'pushed' : changed ? 'pulled' : 'same';
     }
-    // 云端还没有：这个账号以前只存在本机的设置带上去
-    const r = settingsRow();
-    if (r.exam_date || r.target_score || r.goals || r.scores.length || r.hide_onboard) {
-      if (!meta.dirty) writeJSON(SETTINGS_META, { updatedAt: Date.now(), dirty: true });
-      await pushSettings();
-      return 'migrated';
-    }
-    return 'none';
+    return 'offline'; // 一直有别的设备在写：下次打开或切回页面时再来
   }
 
   // ---------- 听本地数据的变化 ----------
   // 数据层（goals.js、words.js）不知道账号的存在，只发事件；登录的试点学生在这里记进上传队列
-  addEventListener('sat:settings-changed', touchSettings);
+  addEventListener('sat:settings-changed', (e) => touchSettings(e.detail));
   addEventListener('sat:wordbook', (e) => recordVocab(e.detail));
 
   // 登录时要先做完的事（prefs.js 用它先同步学习偏好）
