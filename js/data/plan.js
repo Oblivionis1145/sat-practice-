@@ -1,10 +1,10 @@
-// 每道错题现在到哪一步（待复盘 / 已复盘 / 待验证 / 已掌握 / 需要再练），以及「今天做什么」。
+// 每道错题现在到哪一步（待复盘 → 已复盘 → 待验证 → 已掌握），以及「今天做什么」。
 // 首页、看板、错题本都用这里的规则，只写一次。只读 localStorage，不改任何记录。
 //
 // 今天的任务（STRATEGY.md「先告诉学生下一步」），最多 3 个，每个都带理由，按这个顺序排：
-//   1. 还没完成复盘的错题：先看最近做错的，一次最多 5 道
+//   1. 还没完成复盘的错题（包括复盘后又做错的）：先看最近做错的，一次最多 5 道
 //   2. 已复盘或待验证的技能（没有合格新题的不推荐）：等得最久的先来
-//   3. 需要重新验证的薄弱技能：复盘后又做错、学生标了「需要再练」、或到了约好的重做时间；离目标越远、考得越多的先来
+//   3. 需要重新验证的薄弱技能：学生标了「需要再练」、或到了约好的重做时间；离目标越远、考得越多的先来
 //   还有空位时才补：第一次做错比例最高、考得多的题型（至少 10 道合格的题），或数据不够的题型 → 错题里存的生词 → 没做的诊断（选做）
 // 不按「哪里错题最多」挑重点。
 window.Plan = (() => {
@@ -13,7 +13,8 @@ window.Plan = (() => {
   const MAX = 3, BATCH = 5;
 
   // ---------- 一道错题的状态 ----------
-  // 待复盘 unreviewed → 已复盘 reviewed → 待验证 pending → 已掌握 mastered；另有 needs 需要再练。
+  // 只有四种：待复盘 unreviewed → 已复盘 reviewed → 待验证 pending → 已掌握 mastered。
+  // redo 写明为什么要再做一次，不是另一种状态：again 复盘后又做错（退回待复盘）、marked 学生标了「需要再练」、due 到了约好的重做时间（这两种停在已复盘）。
   // 已掌握要按顺序做到三件事（Gary 2027-01-01）：
   //   1. 最近一次做错之后保存过复盘；
   //   2. 复盘之后原题独立重做对（redoAt）；
@@ -47,11 +48,11 @@ window.Plan = (() => {
     return M;
   }
   function judge(m, rv, blocked, now) {
-    if (!m?.reviewedAt) return rv ? { status: 'needs', redoneOk: false, why: 'again' } : { status: 'unreviewed', redoneOk: false }; // 复盘之后又做错了
+    if (!m?.reviewedAt) return rv ? { status: 'unreviewed', redoneOk: false, redo: 'again' } : { status: 'unreviewed', redoneOk: false }; // 复盘之后又做错了
     if (m.at) return { status: 'mastered', redoneOk: false, at: m.at };
     if (m.redoAt) { const b = blocked(); return { status: 'pending', redoneOk: true, redoneAt: m.redoAt, ...(b ? { blocked: b } : {}) }; }
-    if (rv?.status === 'needs') return { status: 'needs', redoneOk: false, why: 'marked' };
-    if (rv?.due && rv.due <= now) return { status: 'needs', redoneOk: false, why: 'due' };
+    if (rv?.status === 'needs') return { status: 'reviewed', redoneOk: false, redo: 'marked' };
+    if (rv?.due && rv.due <= now) return { status: 'reviewed', redoneOk: false, redo: 'due' };
     return { status: 'reviewed', redoneOk: false };
   }
   // 能用来验证某个技能的新题：同技能、审核过、没见过
@@ -90,8 +91,8 @@ window.Plan = (() => {
     const next = verifyPool(it.skill, bank, seen)[0];
     return next ? { title: t('做 1 道新题：{s}', { s }), href: qLink(next.id) } : null;
   }
-  const NEEDS_WHY = { again: '复盘以后又做错了，需要重新验证', marked: '你标了「需要再练」', due: '到了约好的重做时间' };
-  const whyOf = (it) => (it.redoneOk ? t('错题重做对了。第一次就做对 1 道没见过的同技能题，才算掌握') : t(it.status === 'needs' ? NEEDS_WHY[it.why] : '已经复盘，还没重做对，不算掌握'));
+  const REDO_WHY = { again: '复盘以后又做错了，再复盘一次', marked: '你标了「需要再练」', due: '到了约好的重做时间' };
+  const whyOf = (it) => (it.redoneOk ? t('错题重做对了。第一次就做对 1 道没见过的同技能题，才算掌握') : t(it.redo ? REDO_WHY[it.redo] : '已经复盘，还没重做对，不算掌握'));
 
   function practiceTask(d, recs, why) {
     const step = Stats.practiceStep(d, recs);
@@ -111,7 +112,7 @@ window.Plan = (() => {
     if (goal) {
       const done = doneToday >= goal, n = done ? goal : goal - doneToday;
       out.push({ kind: 'review', title: t('复盘 {n} 道错题', { n }), href: 'mistakes.html#untagged', min: Math.ceil((n * 3) / 5) * 5, done,
-        why: done ? t('今天这一批已经复盘完') : t('还有 {m} 道没复盘，先看最近做错的', { m: open.length }) });
+        why: done ? t('今天这一批已经复盘完') : open.every((x) => x.redo) ? t(REDO_WHY.again) : t('还有 {m} 道没复盘，先看最近做错的', { m: open.length }) });
     }
 
     // 2 和 3. 验证：一天最多两个技能。今天刚验证通过的留在列表里打勾，不再往后补
@@ -135,8 +136,8 @@ window.Plan = (() => {
     const recs = Stats.sample(bank), acc = Stats.domainStats(recs);
     const gap = (x) => { const d = domainOf(x.domain); return d ? Stats.priorityOf(d, acc[d.code]) : 0; };
     // 约好了以后再重做的（due 还没到），先不催
-    add(list.filter((x) => (x.status === 'pending' && !x.blocked) || (x.status === 'reviewed' && !x.rv?.due)).sort((a, b) => (a.rv?.at || 0) - (b.rv?.at || 0)), 'verify');
-    add(list.filter((x) => x.status === 'needs').sort((a, b) => gap(b) - gap(a) || (a.rv?.at || 0) - (b.rv?.at || 0)), 'reverify');
+    add(list.filter((x) => (x.status === 'pending' && !x.blocked) || (x.status === 'reviewed' && !x.redo && !x.rv?.due)).sort((a, b) => (a.rv?.at || 0) - (b.rv?.at || 0)), 'verify');
+    add(list.filter((x) => x.status === 'reviewed' && x.redo).sort((a, b) => gap(b) - gap(a) || (a.rv?.at || 0) - (b.rv?.at || 0)), 'reverify');
 
     // 有空位才补的
     const share = (d) => t('占{s} {p}%', { s: t(Catalog.SECTION_NAMES[d.sec]), p: Math.round(d.w * 100) });
@@ -162,5 +163,5 @@ window.Plan = (() => {
   // 下一步：今天第一个还没做完的任务（选做的不算）；都做完了是 null
   const next = (bank) => tasks(bank).find((x) => !x.done && !x.optional) || null;
 
-  return { mistakes, tasks, next };
+  return { mistakes, tasks, next, REDO_WHY };
 })();

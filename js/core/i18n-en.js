@@ -128,7 +128,7 @@ window.I18N_EN = {
 
   // ---------- 做题页 ----------
   '还没有做题记录': 'No practice yet',
-  '已做 {a} 题 · 答对 {b} 题 · 错题 {c} 道': '{a} done · {b} correct · {c} to review',
+  '已做 {a} 题 · 答对 {b} 题 · 错题 {c} 道': '{a} done · {b} correct · {c} still wrong',
   '选题': 'Choose questions',
   '科目': 'Section',
   '大类': 'Skill area',
@@ -954,6 +954,14 @@ window.I18N_EN = {
   '你还没选考试日期。下面按下一次官方 SAT（{d}，还有 {n} 天）排，选好日期以后会重新算。': "You haven’t chosen a test date. This plan uses the next official SAT ({d}, {n} days away) and will update when you choose.",
   '选择或修改考试日期': "Choose or change your test date",
   '清除我选的日期': "Clear my date",
+  '待复盘错题': "Mistakes to review",
+  '还没弄清为什么错': "Not yet looked at why",
+  '下一步：独立重做对': "Next: redo it on your own",
+  '下一步：做对一道新题': "Next: get a new question right",
+  '新题第一次就做对了': "Got a new question right first try",
+  '复盘以后又做错了，再复盘一次': "Missed again after your review, so review it once more",
+  '已标为需要再练。重做对以后再验证。': "Marked for more practice. Redo it correctly, then verify.",
+  '保存复盘后，3 天后会提醒你，到时候不看解析重做一遍。': "After you save, we’ll remind you in 3 days to redo it without the explanation.",
   '最多保存 {n} 条成绩（包括已经删除的）。': 'You can save up to {n} scores, including deleted ones.',
   '成绩没有保存：浏览器存储空间可能满了。': 'Score not saved: your browser storage may be full.',
   '成绩已保存。': 'Score saved.',

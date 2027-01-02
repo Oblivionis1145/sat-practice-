@@ -43,11 +43,11 @@ is('空白作答：不算重做', st([a('M1', false, 1), a('M1', false, 3, { ans
 const two = [a('M1', false, 1), a('M2', false, 1), a('M1', true, 3), a('M2', true, 3.5)], R2 = { M1: rv(2), M2: rv(2) };
 is('一道验证题只确认一道错题，给等得久的', st([...two, a('V1', true, 4)], R2), { M1: 'mastered', M2: 'pending' });
 is('两道验证题确认两道错题', st([...two, a('V1', true, 4), a('V2', true, 5)], R2), { M1: 'mastered', M2: 'mastered' });
-is('用过的验证不会因为原题又做错而转给另一道', st([...two, a('V1', true, 4), a('M1', false, 6)], R2), { M1: 'needs', M2: 'pending' });
-is('掌握后又做错：需要再练', st([...base, a('V1', true, 4), a('M1', false, 5)], R1).M1, 'needs');
+is('用过的验证不会因为原题又做错而转给另一道', st([...two, a('V1', true, 4), a('M1', false, 6)], R2), { M1: 'unreviewed', M2: 'pending' });
+is('掌握后又做错：退回待复盘', st([...base, a('V1', true, 4), a('M1', false, 5)], R1).M1, 'unreviewed');
 is('又做错、再复盘、重做、新验证题：重新掌握', st([...base, a('V1', true, 4), a('M1', false, 5), a('M1', true, 7), a('V2', true, 8)], { M1: rv(6, 'reviewed', { log: [{ at: at(2), status: 'reviewed' }, { at: at(6), status: 'reviewed' }] }) }).M1, 'mastered');
 is('掌握后「更新复盘」不丢掉掌握', st([...base, a('V1', true, 4)], { M1: rv(9, 'reviewed', { log: [{ at: at(2), status: 'reviewed' }, { at: at(9), status: 'reviewed' }] }) }).M1, 'mastered');
-is('掌握后标「需要再练」：重新来', st([...base, a('V1', true, 4)], { M1: rv(9, 'needs', { log: [{ at: at(2), status: 'reviewed' }, { at: at(9), status: 'needs' }] }) }).M1, 'needs');
+is('掌握后标「需要再练」：重新来', st([...base, a('V1', true, 4)], { M1: rv(9, 'needs', { log: [{ at: at(2), status: 'reviewed' }, { at: at(9), status: 'needs' }] }) }).M1, 'reviewed');
 
 is('没有技能标签：待验证，说明原因', st([a('N1', false, 1), a('N1', true, 3), a('N2', true, 4)], { N1: rv(2) }).N1, 'pending:skill');
 is('没有合格的新题：待验证，说明原因', st([a('L1', false, 1), a('L1', true, 3)], { L1: rv(2) }).L1, 'pending:inventory');

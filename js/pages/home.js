@@ -11,7 +11,7 @@
   if (Eligibility.anyOpen('diagnostic')) { $('cta-second').textContent = t('先做一科诊断'); $('cta-second').href = 'mock.html'; }
 
   // 做过题的人：首屏换成居中的「欢迎回来」、三个数字和今日目标，故事照常在下面。
-  // 数字来自 stats.js（空白作答不算、首次正确率、待复习看最近一次作答），和看板、错题本是同一个口径。
+  // 数字来自 stats.js（空白作答不算、首次正确率），待复盘看 plan.js，和看板、错题本是同一个口径。
   const HERO = { title: $('hero-title').innerHTML, main: [$('cta-main').textContent, $('cta-main').getAttribute('href')], second: [$('cta-second').textContent, $('cta-second').getAttribute('href')], note: $('hero-note').textContent };
   let bank = {}; // 题库：用来找同技能的新题；没读到也能推荐，只是链接到按技能练习
   function renderHome() {
@@ -31,7 +31,7 @@
     const acc = S.firstTry.pct;
     $('hero-title').textContent = t('欢迎回来');
     $('hero-stats').innerHTML = [
-      [S.answered, t('已做题数')], [acc == null ? '—' : acc + '%', t('首次正确率')], [S.toReview, t('待复习错题')],
+      [S.answered, t('已做题数')], [acc == null ? '—' : acc + '%', t('首次正确率')], [Plan.mistakes(bank).list.filter((x) => x.status === 'unreviewed').length, t('待复盘错题')],
     ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
     if (acc == null) $('hero-stats').title = t('做够 {m} 道人工审核过的题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n });
     else $('hero-stats').removeAttribute('title');

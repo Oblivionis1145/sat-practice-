@@ -56,7 +56,7 @@ check('以前就掌握的题今天再做一遍，不算今天的任务', !P.task
 // 需要重新验证的几种原因
 P = run([ans(B, false, ago(9)), ans(B, false, ago(1))], { [B.id]: rv(8) });
 l = P.tasks(bank);
-check('复盘后又做错：重新验证', l[0].kind === 'reverify' && /又做错/.test(l[0].why), l);
+check('复盘后又做错：退回待复盘，先再复盘一次', l[0].kind === 'review' && /又做错/.test(l[0].why), l);
 P = run([ans(B, false, ago(9))], { [B.id]: rv(8, 'reviewed', { due: ago(1) }) });
 check('到了重做时间：重新验证', P.tasks(bank)[0].kind === 'reverify', P.tasks(bank));
 P = run([ans(B, false, ago(2))], { [B.id]: rv(1, 'reviewed', { due: today + 2 * DAY }) });
