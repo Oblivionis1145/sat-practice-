@@ -21,7 +21,7 @@ window.Tour = (() => {
   const STEPS = [
     { href: 'dashboard.html', title: '看板', text: '今天该做什么：最多三个任务、最需要提高的技能；数据够了以后，这里也会显示你的水平。' },
     { href: 'section.html', title: '练习', text: '按阅读和写作、数学或单个技能选题。做错的题会自动收进错题本。' },
-    { href: 'mock.html', title: '模考', text: '正式计时，第二模块按表现变难或变易。第一次来，可以先做一科诊断。' },
+    { href: 'mock.html', title: '模考', text: '按正式考试的时间做一套完整的题。第二模块是固定的，不随表现变化。' },
     { href: 'mistakes.html', title: '错题本', text: '回看做错的题，选出错的原因，按原因给你下一步。' },
     { href: 'vocab.html', title: '单词', text: '查单词，管理自己的单词本，包括从题目里存下来的生词。' },
     { href: 'goals.html', title: '目标', text: '每天和每周的学习目标。做题、复习错题、新单词会自动记录。' },
