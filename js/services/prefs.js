@@ -10,7 +10,7 @@
 // - 试点学生（登录后）：同时存在 Supabase 的 user_preferences 表（RLS：只能读写自己那一行）。
 //   换设备登录时以云端为准，不会被新设备上的本地设置覆盖；
 //   第一次登录、云端还没有记录时，把这台设备上访客已经选好的偏好带上去。
-// 这里只管数据和同步，不碰页面：设置表单和首次引导在 prefs-ui.js，解析和单词怎么显示在 explain.js。
+// 这里只管数据和同步，不碰页面：设置表单和第一次来时的提问在 prefs-ui.js，解析和单词怎么显示在 explain.js。
 window.Prefs = (() => {
   const { KEYS, read: readJSON, write: writeJSON } = Store;
   const KEY = KEYS.prefs;
@@ -35,8 +35,12 @@ window.Prefs = (() => {
   const get = () => clean(raw());
   const time = (p) => Date.parse(p?.updated_at || 0) || 0;
 
+  const ASK = 'ask-explanation';
+  const tips = () => readJSON(KEYS.tips, {}) || {};
+
   // 改偏好：存本地（标记「待上传」），登录的人再上传到云端
   function set(partial) {
+    if (partial.explanation_language) writeJSON(KEYS.tips, { ...tips(), [ASK]: Date.now() }); // 选过解析语言，看解析时不用再问
     const next = { ...get(), ...partial, updated_at: new Date().toISOString(), _dirty: true };
     const c = clean(next);
     writeJSON(KEY, { ...c, _dirty: true });
@@ -92,8 +96,22 @@ window.Prefs = (() => {
     try { return Pilot.recordLanguageEvent(e) || null; } catch { return null; }
   }
 
+  // ---------- 用到时再问 ----------
+  // 第一次来只问网站语言（prefs-ui.js 的一行横条，不挡页面）；解析语言等第一次看到解析时再问（explain.js）。
+  // 以前在设置里选过的人（onboarding_completed）两样都不再问。
+  // ASK 在 sat-tips-v1 里：'open' = 网站语言选过了，解析语言还没问；时间 = 问过了
+  const needsExplain = () => !get().onboarding_completed || tips()[ASK] === 'open';
+  function chooseUi(l) {
+    if (!get().onboarding_completed) writeJSON(KEYS.tips, { ...tips(), [ASK]: 'open' });
+    return set({ ui_language: l, onboarding_completed: true });
+  }
+  // 查单词跟着解析语言走：选了中文或双语，就显示英文释义和中文意思。设置里可以分开改
+  function chooseExplain(l) {
+    return set({ explanation_language: l, vocabulary_language: l === 'en' ? 'en' : 'both', onboarding_completed: true });
+  }
+
   // ---------- 接到别的模块上 ----------
-  I18N.onSetLang((l) => set({ ui_language: l })); // 顶栏切换语言 = 改学习偏好里的 ui_language
+  I18N.onSetLang((l) => chooseUi(l)); // 顶栏切换语言 = 改学习偏好里的 ui_language
   Pilot.onLogin(sync); // 登录时先同步偏好，再拉学习记录
 
   // 打开页面时和云端同步一次（最多等 4 秒）。结果：'pulled'（用了云端的）、'pushed'、'offline'、'timeout'…，没登录是 null
@@ -104,5 +122,5 @@ window.Prefs = (() => {
     return Promise.race([sync().catch(() => 'offline'), new Promise((res) => setTimeout(() => res('timeout'), 4000))]);
   })();
 
-  return { get, set, sync, push, log, FIELDS, OPTIONS, DEFAULTS, KEY, ready };
+  return { get, set, needsExplain, chooseUi, chooseExplain, sync, push, log, FIELDS, OPTIONS, DEFAULTS, KEY, ready };
 })();

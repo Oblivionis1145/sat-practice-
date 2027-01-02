@@ -1,22 +1,13 @@
-// 第一次来的导览（spotlight tour）：依次圈出顶栏的 6 个主要入口和「帮助」，每一步一句话说明，约一分钟。
-// - 每个账号只自动出现一次。状态存在 sat-tour-v1（pilot.js 的 PERSONAL_KEYS 里有它，同一台电脑换人登录时各是各的）。
-// - 已经做过题的老用户不自动弹，只出一条提示，点「开始」才看。
-// - 顶栏的「帮助」按钮随时可以重看。
-// - 跳过、按 Esc、点暗处、点完成都算看过，以后不再自动出现。
+// 功能导览（spotlight tour）：依次圈出顶栏的 6 个主要入口和「帮助」，每一步一句话说明，约一分钟。
+// - 不自动出现：学生点顶栏的「帮助」才开始。第一次用到某个功能时的提示在各自的页面里（UI.hint、explain.js、prefs-ui.js）。
 // - 键盘：左右方向键上一步 / 下一步，Tab 在按钮间切换，Esc 结束；结束后焦点回到原来的位置。
 // - 手机（窄屏）：打开顶栏抽屉，说明卡片放在屏幕底部，不挡住圈出的入口。
 // 放在有顶栏导航的页面（首页、看板、练习选择、错题本、目标、单词、学习表现、设置），在 nav.js、ui.js 之后加载。
 window.Tour = (() => {
-  const { KEYS } = Store;
-  const KEY = KEYS.tour;
-  const VERSION = 1;
   const { t } = Kit;
   // 和 nav.js 的抽屉断点一致：抽屉布局时先打开抽屉再圈入口
   const MOBILE = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px)');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const read = () => Store.read(KEY, null);
-  const mark = (status) => Store.write(KEY, { version: VERSION, status, at: new Date().toISOString() }); // 存不下就下次再问
-  const seen = () => (read()?.version || 0) >= VERSION;
 
   const STEPS = [
     { href: 'dashboard.html', title: '看板', text: '今天该做什么：最多三个任务、最需要提高的技能；数据够了以后，这里也会显示你的水平。' },
@@ -45,7 +36,7 @@ window.Tour = (() => {
     b.title = t('重新看一遍导览');
     b.innerHTML = `<span class="nav-face">${HELP_ICON}<span class="nav-label"><span class="nav-text"></span></span></span>`;
     b.querySelector('.nav-text').textContent = t('帮助');
-    b.addEventListener('click', () => start({ replay: true }));
+    b.addEventListener('click', () => start());
     placeHelp(n, b);
   }
   // 放在「深色模式」「设置」「登录」这组的最前面（只在位置不对时才移动，免得和 MutationObserver 互相触发）
@@ -57,7 +48,7 @@ window.Tour = (() => {
 
   // ---------- 导览本体 ----------
   let state = null;
-  function start({ replay = false } = {}) {
+  function start() {
     if (state) return;
     const steps = STEPS.filter((s) => targetOf(s)); // 页面上没有的入口跳过，不圈空白
     if (!steps.length) return;
@@ -82,7 +73,6 @@ window.Tour = (() => {
     document.body.appendChild(layer);
     document.documentElement.classList.add('tour-on');
     state = { steps, i: 0, layer, hole, card, before, openedDrawer: false };
-    if (!replay) mark('started');
 
     card.querySelector('.tour-skip').addEventListener('click', () => end('skipped'));
     card.querySelector('.tour-prev').addEventListener('click', () => go(state.i - 1));
@@ -158,7 +148,6 @@ window.Tour = (() => {
   function end(status) {
     if (!state) return;
     const { layer, before, openedDrawer } = state;
-    mark(status);
     document.removeEventListener('keydown', onKey, true);
     removeEventListener('resize', reposition);
     removeEventListener('scroll', reposition);
@@ -171,39 +160,15 @@ window.Tour = (() => {
     if (status === 'finished') UI.toast(t('导览结束。随时可以点「帮助」再看一遍。'), { tone: 'info' });
   }
 
-  // ---------- 什么时候自动出现 ----------
-  // 等语言设置（prefs.js 的第一次弹窗）关掉、登录状态确认之后；老用户只给一条可以点开的提示
-  function hasHistory() {
-    return Object.keys(Store.read(KEYS.progress, {})).length > 0 || Store.read(KEYS.answers, []).length > 0;
-  }
-  function whenQuiet(fn) {
-    const busy = () => document.querySelector('.pf-dialog, .ui-modal-bg') || document.documentElement.classList.contains('nav-open');
-    const tick = () => (busy() ? setTimeout(tick, 400) : fn());
-    tick();
-  }
-  function auto() {
-    if (seen() || new URLSearchParams(location.search).has('notour')) return;
-    whenQuiet(() => {
-      if (seen() || state) return;
-      if (hasHistory()) {
-        mark('offered');
-        UI.toast(t('新功能：用一分钟认识 KnowPath 的主要功能。'), { tone: 'info', action: { label: t('开始导览'), onClick: () => start({ replay: true }) } });
-        return;
-      }
-      start();
-    });
-  }
-
   function run() {
     if (!nav()) return;
     addHelp();
     // 顶栏是 nav.js 和 pilot.js 后加的，有变化时把「帮助」补回来
     new MutationObserver(addHelp).observe(nav(), { childList: true });
-    Pilot.ready.then(() => setTimeout(auto, 300));
   }
   // nav.js 在 DOMContentLoaded 时才装好顶栏，排在它后面
   if (document.readyState === 'complete') run();
   else document.addEventListener('DOMContentLoaded', () => setTimeout(run, 0), { once: true });
 
-  return { start, seen, KEY };
+  return { start };
 })();

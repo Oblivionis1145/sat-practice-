@@ -1,7 +1,7 @@
 // 学习语言设置页（settings.html）的逻辑。
 {
   const { $, t } = Kit;
-  const draw = () => { $('settings-fields').innerHTML = PrefsUI.formHtml(Prefs.get(), 'zh'); };
+  const draw = () => { $('settings-fields').innerHTML = PrefsUI.formHtml(Prefs.get()); };
   draw();
   // 登录的人：云端的设置同步完再显示一次
   Prefs.ready.then(draw);
