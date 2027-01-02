@@ -8,8 +8,14 @@ window.Eligibility = (() => {
   const LIST = window.SAT_REVIEWED || { questions: {}, tests: {} };
   const since = (id) => (Object.prototype.hasOwnProperty.call(LIST.questions, id) ? LIST.questions[id] : null);
 
+  // 没审核完的诊断和模考要不要关着（supabase-config.js 的 reviewedTestsOnly，没写就是要）。不影响 isReviewed 和 counts
+  const GATE = window.SAT_FLAGS?.reviewedTestsOnly !== false;
+
   // 一道完整的题
   const isReviewed = (q) => !!q && q.status === 'reviewed' && (!!q.approved_at || since(q.id) != null);
+
+  // 能不能放进诊断的空题位
+  const canUse = (q) => !!q && (!GATE || isReviewed(q));
 
   // 一次作答能不能算进验证和分析：题审核过，而且是在现在这一版内容之后做的。
   // q：后台模考的作答里带着题目（题不在审核名单里，看它自己的 approved_at）
@@ -56,8 +62,9 @@ window.Eligibility = (() => {
 
   // ---------- 网站自带的诊断和模考现在能不能做 ----------
   const info = (file) => LIST.tests[file] || null;
-  const isOpen = (file) => { const i = info(file); return !!i && i.total > 0 && i.ready >= i.total; };
+  const allReviewed = (file) => { const i = info(file); return !!i && i.total > 0 && i.ready >= i.total; };
+  const isOpen = (file) => !!info(file) && (!GATE || allReviewed(file));
   const anyOpen = (kind) => Object.keys(LIST.tests).some((f) => LIST.tests[f].kind === kind && isOpen(f));
 
-  return { isReviewed, counts, pickSlots, inspect, info, isOpen, anyOpen };
+  return { GATE, isReviewed, canUse, allReviewed, counts, pickSlots, inspect, info, isOpen, anyOpen };
 })();

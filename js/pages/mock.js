@@ -65,11 +65,11 @@
       else {
         // 只用审核过的题；没做过的排前面
         const seen = Stats.history();
-        picks = Eligibility.pickSlots(data, all.filter(Eligibility.isReviewed).sort((x, y) => seen.has(x.id) - seen.has(y.id)));
+        picks = Eligibility.pickSlots(data, all.filter(Eligibility.canUse).sort((x, y) => seen.has(x.id) - seen.has(y.id)));
       }
     }
     // 开始之前检查：有没审核的题就不能开始（管理员试做除外）。已经开始的让学生做完，成绩里没审核的题不进分析
-    if (!saved && entry.file !== 'preview') {
+    if (Eligibility.GATE && !saved && entry.file !== 'preview') {
       const n = Eligibility.inspect(data, bank, all);
       if (!n.total || n.ready < n.total) data.blocked = n;
     }
@@ -130,6 +130,7 @@
   }
   // 网站自带的题目有没审核完的：先关着。后台发布的要读出来才知道，点开始以后在说明页拦
   const shut = (e) => !!Eligibility.info(e.file) && !Eligibility.isOpen(e.file);
+  const unreviewed = (e) => !!Eligibility.info(e.file) && !Eligibility.allReviewed(e.file);
   const reviewedText = (n) => `${n.ready} of ${n.total} questions have passed review.`;
   const blockedNote = () => (test.blocked ? `<p class="note" role="status" id="blocked">This test is not open yet. ${reviewedText(test.blocked)} It opens when a person has checked all of them. Until then, <a href="section.html">practice by question type</a>.</p>` : '');
   function showList() {
@@ -143,12 +144,13 @@
       <p class="sc-lead">Timed like the real Digital SAT: two sections, two modules each, and a 10-minute break between sections. The real SAT picks Module 2 based on your Module 1 results. These full tests use one fixed Module 2 for everyone.</p>
       ${saved && saved.phase !== 'done' ? `<div class="resume">You have a test in progress. <button type="button" class="blue" id="resume">Resume</button> <button type="button" class="pill big" id="discard">Discard</button></div>` : ''}
       ${index.tests.some(shut) ? `<div class="note" id="closed-note"><b>Some tests are not open yet.</b> Every question is checked by a person before it is used in a practice test or a diagnostic. A test opens when all of its questions have passed. Until then, <a href="section.html">practice by question type</a>.</div>` : ''}
+      ${!Eligibility.GATE && index.tests.some(unreviewed) ? '<div class="note" id="unreviewed-note"><b>Some questions here have not been checked by a person yet.</b> You can take these tests, but unchecked questions do not count toward your performance analysis or mastery.</div>' : ''}
       <div class="tlist">${index.tests.map((e, i) => `
         <article class="tcard">
           <h3>${esc(e.title)} ${e.demo ? '<span class="badge">Demo</span>' : ''}${shut(e) ? '<span class="badge">Not open yet</span>' : ''}</h3>
           <p class="muted">${esc(e.summary || '')}</p>
           ${e.diagnostic ? lastDiag(attempts, e) : ''}
-          ${shut(e) ? `<p class="small" id="why-${i}">${esc(reviewedText(Eligibility.info(e.file)))}</p>` : ''}
+          ${unreviewed(e) ? `<p class="small" id="why-${i}">${esc(reviewedText(Eligibility.info(e.file)))}</p>` : ''}
           <button type="button" class="blue" data-start="${i}"${shut(e) ? ` disabled aria-describedby="why-${i}"` : ''}>${e.diagnostic && attempts.some((a) => a.file === e.file) ? 'Retake' : 'Start'}</button>
         </article>`).join('') || '<p class="muted">No practice tests yet.</p>'}</div>
       ${attempts.length ? `<h3 class="sc-sub">Past attempts</h3><table class="att"><thead><tr><th>Test</th><th>Date</th>${SHOW_EST ? '<th>Total</th><th>R&amp;W</th><th>Math</th>' : '<th>R&amp;W correct</th><th>Math correct</th>'}<th></th></tr></thead><tbody>
