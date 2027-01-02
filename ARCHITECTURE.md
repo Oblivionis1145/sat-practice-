@@ -18,9 +18,9 @@ flowchart TD
 |---|---|
 | `js/config` | `supabase-config` 网址、公开 key、功能开关 |
 | `js/core` | `store` localStorage 唯一入口和全部键名 · `kit` `$`、`esc`、`t` · `i18n`、`i18n-en` 翻译 · `theme` 深浅色 |
-| `js/data` | `catalog` 科目和 8 个大类 · `skills` 30 个技能 · `attempts` 空白、演示题怎么算 · `scoring` 判分和能力分 · `stats` 统计口径 · `plan` 错题状态和今天的任务 · `goals` 学习目标 · `words` 单词 · `classify` 按题干猜考点 · `mistake-cats` 错题分类 · `content` 读题库、模考、词表 |
+| `js/data` | `catalog` 科目和 8 个大类 · `skills` 30 个技能 · `attempts` 空白、演示题怎么算 · `scoring` 判分和能力分 · `scores` 合并自己填的成绩 · `reviewed` 审核名单（自动生成）· `eligibility` 哪些题能进诊断、模考、验证和分析 · `stats` 统计口径和门槛 · `plan` 错题状态和今天的任务 · `goals` 学习目标 · `words` 单词 · `classify` 按题干猜考点 · `mistake-cats` 错题分类 · `content` 读题库、模考、词表 |
 | `js/services` | `pilot` 账号、换人、上传和拉取 · `prefs` 学习偏好和同步 · `pdftext`、`docxread` 读文件 |
-| `js/ui` | `ui` 提示和表单组件 · `nav` 顶栏 · `tour` 导览 · `account-status` 顶栏账号、待上传、断网提示 · `prefs-ui` 偏好表单和首次引导 · `question-view` 题目文字、配图、公式 · `explain` 解析和单词释义 · `ink`、`reveal` 动效 · `exam-tools` 计算器、公式表 · `annotate` 高亮和笔记 |
+| `js/ui` | `ui` 提示和表单组件 · `nav` 顶栏 · `tour` 导览 · `account-status` 顶栏账号、待上传、断网提示 · `prefs-ui` 偏好表单和第一次来时的网站语言 · `question-view` 题目文字、配图、公式 · `explain` 解析和单词释义 · `ink`、`reveal` 动效 · `exam-tools` 计算器、公式表 · `annotate` 高亮和笔记 |
 | `js/pages` | `home`（index.html）· `section` · `app`（practice.html）· `mock` · `dashboard`（dashboard.html 和 performance.html）· `review` + `uploads`（mistakes.html）· `vocab` · `goals-page` · `settings` · `login` · `admin` |
 
 ## 下层要通知上层时
@@ -42,6 +42,7 @@ flowchart TD
 
 - **新加一个本地数据键**：写进 `store.js`。学生自己的数据放 `PERSONAL`，换人登录时会自动收起；放错会让下一个学生看到上一个人的记录。
 - **换账号**：换人的步骤在 `pilot.js` 的 `adoptOwner`（先收好上一个人的，全部放回这个人的以后才删收起来的那份；中途关掉页面靠 `sat-swap-v1` 接着换完）。页面打开时登记自己是替谁开的（`Store.bindOwner`）；别的标签页换了账号，`store.js` 会拒绝这个旧页面再读写 `PERSONAL` 里的数据。所以学生数据一律经过 `Store`，不要直接用 `localStorage`。测试：`dev-tests/pilot/account-safety-e2e.js`。
+- **学生自己填的成绩**：加和删只用 `js/data/scores.js` 的 `Scores.add` / `Scores.remove`（删除留墓碑），显示用 `Scores.live`。同步时按编号合并；考试日期、目标分、学习目标仍是较新的一份为准。
 - **改统计或判分规则**：只改 `attempts.js`、`scoring.js` 或 `stats.js`。
 - **新页面**：HTML 里不写内联脚本，逻辑放 `js/pages/`。
 - **改了某个 js 文件**：把加载它的 HTML 里的 `?v=` 换成新的日期。

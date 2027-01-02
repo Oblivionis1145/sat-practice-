@@ -11,6 +11,7 @@ const PREFS = { ui_language: 'en', explanation_language: 'en', vocabulary_langua
 async function ctxWith(browser, seed = {}) {
   const ctx = await browser.newContext();
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr|dictionaryapi|supabase\.co/, (r) => r.abort());
+  await require('../fixtures/approve-all').install(ctx, undefined, IDS); // 当作全部题目都人工审核过
   await ctx.addInitScript(([prefs, seed]) => {
     if (localStorage.getItem('_seeded')) return;
     localStorage.setItem('_seeded', '1');
@@ -31,6 +32,7 @@ async function summaryOf(browser, seed) {
   return s;
 }
 const T = Date.UTC(2026, 11, 1);
+const IDS = ['p1', 'p2', 'm1', 'm2', 'm3', 'x1', 'old3', ...Array.from({ length: 12 }, (_, i) => 'n' + i), ...Array.from({ length: 12 }, (_, i) => 'w' + i)]; // 当作审核过的题
 const mc = (id, extra = {}) => ({ id, section: 'math', domain: 'algebra', skill: 'linear_equations_one', difficulty: 'easy', type: 'multiple_choice', answer: 'A', ...extra });
 const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {}, total: 0, detail: items.map(([id, ans, ok], i) => ({ sec: 'math', mod: 'm1', n: i + 1, q: mc(id), ans, ok, time: 30, at: at + i })) });
 
@@ -81,12 +83,12 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
   s = await summaryOf(browser, { 'sat-mock-attempts-v1': [mockAttempt('demo.json', [['demo-1', 'A', true], ['demo-2', 'B', false]])] });
   check('demo test is excluded', s.answered === 0 && s.toReview === 0, JSON.stringify(s));
 
-  // 8. 样本量门槛：9 道题不显示百分比，10 道显示
-  const n9 = Array.from({ length: 9 }, (_, i) => ({ id: 'n' + i, ans: 'A', ok: i % 3 !== 0, t: T + i }));
+  // 8. 样本量门槛（2027-01-01 起）：4 道审核过的题不显示百分比，5 道显示
+  const n9 = Array.from({ length: 4 }, (_, i) => ({ id: 'n' + i, ans: 'A', ok: i % 3 !== 0, t: T + i }));
   s = await summaryOf(browser, { 'sat-answers-v1': n9 });
-  check('9 questions: accuracy hidden', s.firstTry.pct === null && s.firstTry.n === 9, JSON.stringify(s.firstTry));
+  check('4 questions: accuracy hidden', s.firstTry.pct === null && s.firstTry.n === 4, JSON.stringify(s.firstTry));
   s = await summaryOf(browser, { 'sat-answers-v1': n9.concat({ id: 'n9', ans: 'A', ok: true, t: T + 9 }) });
-  check('10 questions: accuracy shown (7/10 = 70%)', s.firstTry.pct === 70, JSON.stringify(s.firstTry));
+  check('5 questions: accuracy shown (3/5 = 60%)', s.firstTry.pct === 60, JSON.stringify(s.firstTry));
 
   // 9. 下一步：有错题时一次最多复习 5 道
   {
@@ -104,7 +106,7 @@ const mockAttempt = (file, items, at = T) => ({ title: file, file, at, scores: {
     const ctx = await ctxWith(browser, {});
     const p = await ctx.newPage(); await p.goto(BASE + 'index.html');
     const a = await p.evaluate(() => Plan.next());
-    check('next step: no data → math diagnostic', a.kind === 'diagnostic' && a.href === 'mock.html#diagnostic-math', JSON.stringify(a));
+    check('next step: no data → practice, the diagnostic is optional', a.kind === 'practice' && a.href === 'practice.html#algebra', JSON.stringify(a));
     await ctx.close();
   }
 

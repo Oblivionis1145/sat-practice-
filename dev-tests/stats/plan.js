@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const ROOT = path.join(__dirname, '../..');
-const bank = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'questions.json'), 'utf8')).questions.map((q) => [q.id, q]));
+const fixture = require('../fixtures/approve-all').data(); // 当作全部题目都人工审核过
+const bank = Object.fromEntries(fixture.files['questions.json'].questions.map((q) => [q.id, q]));
 const results = [];
 const check = (name, ok, extra) => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  — ' + JSON.stringify(extra)}`);
 
@@ -11,9 +12,9 @@ function load(data) {
   const mem = new Map(Object.entries(data).map(([k, v]) => [k, JSON.stringify(v)]));
   const ctx = vm.createContext({ console, document: { documentElement: { dataset: {} }, addEventListener() {} }, addEventListener() {}, dispatchEvent() {},
     localStorage: { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) } });
-  ctx.window = ctx;
+  ctx.window = ctx; ctx.SAT_REVIEWED = fixture.reviewed;
   vm.runInContext("window.I18N = { t: (s, v) => (v ? s.replace(/\\{(\\w+)\\}/g, (m, k) => v[k] ?? m) : s), lang: () => 'zh' };", ctx);
-  for (const f of ['config/supabase-config', 'core/store', 'data/catalog', 'data/attempts', 'data/scoring', 'data/goals', 'data/skills', 'data/stats', 'data/plan']) vm.runInContext(fs.readFileSync(path.join(ROOT, `js/${f}.js`), 'utf8'), ctx);
+  for (const f of ['config/supabase-config', 'core/store', 'data/catalog', 'data/attempts', 'data/scoring', 'data/goals', 'data/skills', 'data/eligibility', 'data/stats', 'data/plan']) vm.runInContext(fs.readFileSync(path.join(ROOT, `js/${f}.js`), 'utf8'), ctx);
   return ctx.Plan;
 }
 const of = (skill) => Object.values(bank).filter((q) => q.skill === skill);
@@ -44,7 +45,7 @@ P = run([ans(B, false, ago(9)), ans(B, true, ago(2))], { [B.id]: rv(8) });
 l = P.tasks(bank);
 const nid = decodeURIComponent(l[0].href.split('#q-')[1] || '');
 check('重做对了：下一步是同技能、没做过的题', bank[nid]?.skill === 'boundaries' && nid !== B.id, l[0]);
-check('重做对了但没做新题：不算已掌握', P.mistakes(bank).list[0].status === 'reviewed');
+check('重做对了但没做新题：待验证', P.mistakes(bank).list[0].status === 'pending');
 P = run([ans(B, false, ago(9)), ans(B, true, ago(2)), ans(B2, true, today)], { [B.id]: rv(8) });
 l = P.tasks(bank);
 check('新题也做对：已掌握', P.mistakes(bank).list[0].status === 'mastered');
@@ -55,7 +56,7 @@ check('以前就掌握的题今天再做一遍，不算今天的任务', !P.task
 // 需要重新验证的几种原因
 P = run([ans(B, false, ago(9)), ans(B, false, ago(1))], { [B.id]: rv(8) });
 l = P.tasks(bank);
-check('复盘后又做错：重新验证', l[0].kind === 'reverify' && /又做错/.test(l[0].why), l);
+check('复盘后又做错：退回待复盘，先再复盘一次', l[0].kind === 'review' && /又做错/.test(l[0].why), l);
 P = run([ans(B, false, ago(9))], { [B.id]: rv(8, 'reviewed', { due: ago(1) }) });
 check('到了重做时间：重新验证', P.tasks(bank)[0].kind === 'reverify', P.tasks(bank));
 P = run([ans(B, false, ago(2))], { [B.id]: rv(1, 'reviewed', { due: today + 2 * DAY }) });
@@ -70,11 +71,18 @@ P = run(many.map((q) => ans(q, false, ago(1))), five);
 check('今天复盘了 5 道：这一项完成，下一步是验证', P.tasks(bank)[0].done && P.next(bank).kind === 'verify', P.tasks(bank));
 check('任何时候都不超过 3 个', P.tasks(bank).length <= 3);
 
-// 诊断不排在错题前面；没有数据时先诊断
-P = run([ans(A, false, ago(1))], {}, { 'sat-dashboard-v1': {} });
-check('有错题没复盘：先复盘，再诊断', kinds(P.tasks(bank)) === 'review,diagnostic,diagnostic', P.tasks(bank));
-P = run([], {}, { 'sat-dashboard-v1': {} });
-check('没有数据：先诊断', P.next(bank).kind === 'diagnostic');
+// 诊断是选做的：排在复盘和练习后面，一次一科，不当成「下一步」
+const DASH = { 'sat-dashboard-v1': {} };
+P = run([ans(A, false, ago(1))], {}, DASH);
+check('有错题没复盘：复盘、练习、选做的诊断', kinds(P.tasks(bank)) === 'review,practice,diagnostic', P.tasks(bank));
+P = run([], {}, DASH);
+l = P.tasks(bank);
+check('没有数据：先练习，诊断标明选做', kinds(l) === 'practice,diagnostic' && l[1].optional && /选做/.test(l[1].title), l);
+check('诊断不会成为「下一步」', P.next(bank).kind === 'practice', P.next(bank));
+P = run([ans(A, false, ago(5)), ans(B, false, ago(9)), ans(C, false, ago(9))], { [B.id]: rv(8), [C.id]: rv(8, 'needs') }, DASH);
+check('复盘和验证占满三项时不放诊断', kinds(P.tasks(bank)) === 'review,verify,reverify', P.tasks(bank));
+P = run([], {});
+check('学生说不用提醒：不再出现', !P.tasks(bank).some((x) => x.kind === 'diagnostic'));
 
 // 空白作答和演示题不算；题库里没有同技能新题时不推荐做不到的事；没读到题库也能用
 P = run([{ ...ans(A, false, ago(1)), ans: null }, { ...ans(A, false, ago(1)), id: 'demo-rw-1' }]);
@@ -82,7 +90,7 @@ check('空白和演示题不进任务', !P.tasks(bank).some((x) => x.kind === 'r
 const only = { [B.id]: B };
 P = run([ans(B, false, ago(9)), ans(B, true, ago(2))], { [B.id]: rv(8) });
 check('没有同技能新题：不出现这一步', !P.tasks(only).some((x) => x.kind === 'verify'), P.tasks(only));
-check('没读到题库：退回到按技能练习', P.tasks({})[0].href === 'practice.html#skill-boundaries', P.tasks({}));
+check('没读到题库：不推荐没法确认合格的验证题', !P.tasks({}).some((x) => x.kind === 'verify'), P.tasks({}));
 
 console.log(results.join('\n'));
 const fails = results.filter((r) => r.startsWith('FAIL')).length;

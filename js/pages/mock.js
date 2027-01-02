@@ -1,5 +1,5 @@
 // 模考：规则按 Digital SAT。
-// 两个科目（阅读和写作、数学），每科两个模块，各自单独计时；第二模块根据第一模块的正确率变难或变易；
+// 两个科目（阅读和写作、数学），每科两个模块，各自单独计时；两个第二模块题目不同时，才按第一模块的正确率分（现在的两套完整模考都是固定的第二模块）；
 // 两科之间休息；模块内可以前后翻题、标记、排除选项；时间到自动交卷；进入下一模块后不能返回。
 // 模考题目在 tests/ 文件夹里，格式见 README。
 {
@@ -39,7 +39,8 @@
 
   // ---------- 读取题目 ----------
   const PREVIEW_KEY = KEYS.mockPreview;
-  async function loadTest(entry) {
+  // saved：接着做以前没做完的那次。诊断的题位按当时选好的题放回去，不重新挑
+  async function loadTest(entry, saved) {
     let data;
     if (entry.file === 'preview') data = read(PREVIEW_KEY, null);
     else if (entry.file.startsWith('remote:')) data = await Content.remoteTest(entry.id);
@@ -55,43 +56,38 @@
       for (const q of await Content.questions()) bank[q.id] = q;
     }
     const empty = items.some((q) => q && q.slot && !q.question);
-    const pool = empty ? await questionPool(bank) : [];
-    const used = new Set();
-    const pick = (slot, sec) => {
-      const free = pool.filter((q) => q.section === sec && !used.has(q.id));
-      const tries = [
-        (q) => q.skill === slot.skill && q.difficulty === slot.difficulty,
-        (q) => q.skill === slot.skill,
-        (q) => q.domain === slot.domain && q.difficulty === slot.difficulty,
-        (q) => q.domain === slot.domain,
-      ];
-      for (const f of tries) { const q = free.find(f); if (q) return q; }
-      return null;
-    };
-    let filled = 0, slots = 0;
-    for (const s of data.sections) {
-      for (const m of Object.values(s.modules)) {
-        // 先放固定的题，再给空题位挑题，避免挑到后面固定要用的题
-        m.questions.forEach((q) => { const id = typeof q === 'string' ? q : q?.slot ? (typeof q.question === 'string' ? q.question : q.question?.id) : q?.id; if (id) used.add(id); });
-        m.questions = m.questions.map((q) => {
-          if (typeof q === 'string') return bank[q];
-          if (q && q.slot) {
-            slots++;
-            const got = typeof q.question === 'string' ? bank[q.question] : q.question || pick(q, s.section);
-            if (got) { filled++; used.add(got.id); }
-            return got;
-          }
-          return q;
-        }).filter(Boolean);
+    const all = empty ? await questionPool(bank) : [];
+    let picks = [], slots = 0;
+    if (empty) {
+      const byId = new Map(all.map((q) => [q.id, q]));
+      if (saved?.picks) picks = saved.picks.map((id) => byId.get(id) || null);
+      else if (saved) picks = Eligibility.pickSlots(data, all); // 旧版本存下的进度没记选了哪些题：按旧规则再挑一次，结果和当时一样
+      else {
+        // 只用审核过的题；没做过的排前面
+        const seen = Stats.history();
+        picks = Eligibility.pickSlots(data, all.filter(Eligibility.isReviewed).sort((x, y) => seen.has(x.id) - seen.has(y.id)));
       }
     }
-    data.slotInfo = slots ? { slots, filled } : null;
+    // 开始之前检查：有没审核的题就不能开始（管理员试做除外）。已经开始的让学生做完，成绩里没审核的题不进分析
+    if (!saved && entry.file !== 'preview') {
+      const n = Eligibility.inspect(data, bank, all);
+      if (!n.total || n.ready < n.total) data.blocked = n;
+    }
+    data.picks = picks.map((q) => q?.id || null);
+    for (const s of data.sections) for (const m of Object.values(s.modules)) {
+      m.questions = m.questions.map((q) => {
+        if (typeof q === 'string') return bank[q];
+        if (!q?.slot) return q;
+        if (q.question) return typeof q.question === 'string' ? bank[q.question] : q.question;
+        return picks[slots++];
+      }).filter(Boolean);
+    }
     data.file = entry.file;
     return data;
   }
   // 诊断测试的题库：questions.json + 演示模考里写好的原创题
   async function questionPool(bank) {
-    const pool = Object.values(bank).filter((q) => q.status !== 'retired');
+    const pool = Object.values(bank);
     try {
       const demo = await Content.testFile('demo.json');
       demo.sections.forEach((s) => Object.values(s.modules).forEach((m) => m.questions.forEach((q) => { if (typeof q === 'object' && q.id && !bank[q.id]) pool.push(q); })));
@@ -132,6 +128,10 @@
       : Object.keys(a.scores || {}).map((k) => `${SECTION_TITLES[k]} ${secCount(a, k)} correct`).join(' · ');
     return `<p class="small">Last result: <b>${esc(v)}</b> (${new Date(a.at).toLocaleDateString()}) · <a href="dashboard.html#report-${a.at}">Report</a></p>`;
   }
+  // 网站自带的题目有没审核完的：先关着。后台发布的要读出来才知道，点开始以后在说明页拦
+  const shut = (e) => !!Eligibility.info(e.file) && !Eligibility.isOpen(e.file);
+  const reviewedText = (n) => `${n.ready} of ${n.total} questions have passed review.`;
+  const blockedNote = () => (test.blocked ? `<p class="note" role="status" id="blocked">This test is not open yet. ${reviewedText(test.blocked)} It opens when a person has checked all of them. Until then, <a href="section.html">practice by question type</a>.</p>` : '');
   function showList() {
     stopTimer();
     chrome('screen');
@@ -140,14 +140,16 @@
     const attempts = read(ATTEMPTS_KEY, []);
     $('screen').innerHTML = `<div class="sc-wrap">
       <h2 class="sc-title">Full-length practice tests</h2>
-      <p class="sc-lead">Timed like the real Digital SAT: two sections, two modules each, an adaptive second module, and a 10-minute break between sections.</p>
+      <p class="sc-lead">Timed like the real Digital SAT: two sections, two modules each, and a 10-minute break between sections. The real SAT picks Module 2 based on your Module 1 results. These full tests use one fixed Module 2 for everyone.</p>
       ${saved && saved.phase !== 'done' ? `<div class="resume">You have a test in progress. <button type="button" class="blue" id="resume">Resume</button> <button type="button" class="pill big" id="discard">Discard</button></div>` : ''}
+      ${index.tests.some(shut) ? `<div class="note" id="closed-note"><b>Some tests are not open yet.</b> Every question is checked by a person before it is used in a practice test or a diagnostic. A test opens when all of its questions have passed. Until then, <a href="section.html">practice by question type</a>.</div>` : ''}
       <div class="tlist">${index.tests.map((e, i) => `
         <article class="tcard">
-          <h3>${esc(e.title)} ${e.demo ? '<span class="badge">Demo</span>' : ''}${e.diagnostic ? '<span class="badge diag">Start here</span>' : ''}</h3>
+          <h3>${esc(e.title)} ${e.demo ? '<span class="badge">Demo</span>' : ''}${shut(e) ? '<span class="badge">Not open yet</span>' : ''}</h3>
           <p class="muted">${esc(e.summary || '')}</p>
           ${e.diagnostic ? lastDiag(attempts, e) : ''}
-          <button type="button" class="blue" data-start="${i}">${e.diagnostic && attempts.some((a) => a.file === e.file) ? 'Retake' : 'Start'}</button>
+          ${shut(e) ? `<p class="small" id="why-${i}">${esc(reviewedText(Eligibility.info(e.file)))}</p>` : ''}
+          <button type="button" class="blue" data-start="${i}"${shut(e) ? ` disabled aria-describedby="why-${i}"` : ''}>${e.diagnostic && attempts.some((a) => a.file === e.file) ? 'Retake' : 'Start'}</button>
         </article>`).join('') || '<p class="muted">No practice tests yet.</p>'}</div>
       ${attempts.length ? `<h3 class="sc-sub">Past attempts</h3><table class="att"><thead><tr><th>Test</th><th>Date</th>${SHOW_EST ? '<th>Total</th><th>R&amp;W</th><th>Math</th>' : '<th>R&amp;W correct</th><th>Math correct</th>'}<th></th></tr></thead><tbody>
         ${attempts.slice().reverse().map((a, i) => `<tr><td>${esc(a.title)}</td><td>${new Date(a.at).toLocaleDateString()}</td>${SHOW_EST ? `<td><b>${a.total ?? '–'}</b></td><td>${a.scores.reading_writing ?? '–'}</td><td>${a.scores.math ?? '–'}</td>` : `<td>${secCount(a, 'reading_writing')}</td><td>${secCount(a, 'math')}</td>`}<td><button type="button" class="linkish" data-att="${attempts.length - 1 - i}">Review</button></td></tr>`).join('')}
@@ -166,6 +168,15 @@
   }
 
   // ---------- 2. 规则说明 ----------
+  // 第 2 模块会不会随第 1 模块的表现变：两个第 2 模块都在，而且题目不一样
+  const m2Ids = (s, k) => (s.modules[k]?.questions || []).map((q) => q.id).join();
+  const isAdaptive = (s) => !!s.modules.m2_easier && !!s.modules.m2_harder && m2Ids(s, 'm2_easier') !== m2Ids(s, 'm2_harder');
+  function adaptiveRule() {
+    const ad = test.sections.filter(isAdaptive);
+    if (!ad.length) return 'Module 2 is the same set of questions for everyone. On the real SAT, Module 2 depends on how you do on Module 1. This test does not do that.';
+    const where = ad.length < test.sections.length ? `In ${ad.map((s) => SECTION_TITLES[s.section]).join(' and ')}, how` : 'How';
+    return `${where} you do on Module 1 decides whether Module 2 is easier or harder.`;
+  }
   const singleModule = (s) => !s.modules.m2_easier && !s.modules.m2_harder;
   function showIntro() {
     chrome('screen');
@@ -182,23 +193,25 @@
       <ul class="rules">
         <li>Each section has two modules. Each module is timed separately, and the clock keeps running if you leave the page.</li>
         <li>Within a module you can move between questions, mark questions for review, and cross out answer choices.</li>
-        <li>How you do on Module 1 decides whether Module 2 is easier or harder.</li>
+        <li>${adaptiveRule()}</li>
         <li>${test.allow_early_submit !== false ? 'If you finish early, you can review your answers and move on to the next module.' : 'You can only move on to the next module when time runs out.'} When time runs out, the module is submitted automatically.</li>
         <li>Once you move to the next module, you can't go back.</li>
         <li>There is a ${fmt(test.break_seconds ?? 600)} break between the two sections.</li>
         <li>Math: the Desmos calculator and the reference sheet are available for every question. There is no penalty for wrong answers.</li>
         <li>Answers are not shown during the test. You'll see ${SHOW_EST ? 'your estimated score' : 'how many you got right'} and a full review at the end.</li>
       </ul>
-      <div class="row-actions"><button type="button" class="blue" id="begin">Begin test</button><button type="button" class="pill big" id="back-list">Back</button></div>
+      ${blockedNote()}
+      <div class="row-actions"><button type="button" class="blue" id="begin"${test.blocked ? ' disabled aria-describedby="blocked"' : ''}>Begin test</button><button type="button" class="pill big" id="back-list">Back</button></div>
     </div>`;
     $('begin').addEventListener('click', begin);
     $('back-list').addEventListener('click', showList);
   }
   // 开始考试。只能存一份进度：已经有一套没做完时，先问清楚再覆盖
   function begin() {
+    if (test.blocked) return;
     const start = () => {
       for (const k of Object.keys(struck)) delete struck[k]; // 上一次考试划掉的选项不带过来
-      st = { testFile: test.file, title: test.title, phase: 'module', sec: 0, mod: 'm1', q: 0, answers: {}, flags: {}, routes: {}, startedAt: Date.now() };
+      st = { testFile: test.file, title: test.title, phase: 'module', sec: 0, mod: 'm1', q: 0, answers: {}, flags: {}, routes: {}, startedAt: Date.now(), ...(test.picks.length ? { picks: test.picks } : {}) };
       startModule();
     };
     const old = read(STATE_KEY, null);
@@ -480,7 +493,7 @@
   }
   // 以前只留最近 20 次模考，更早的整条删掉（成绩和逐题记录都没了）。
   // 现在全部保留：最近 20 次保留完整题目（可以逐题复盘），更早的只留统计要用的字段，省空间
-  const SLIM_KEYS = ['id', 'section', 'domain', 'skill', 'difficulty', 'answer'];
+  const SLIM_KEYS = ['id', 'section', 'domain', 'skill', 'difficulty', 'answer', 'status', 'approved_at'];
   function slimOld(attempts) {
     return attempts.map((a, i) => (i >= attempts.length - 20 || a.slim ? a : {
       ...a, slim: true, detail: (a.detail || []).map((d) => ({ ...d, q: Object.fromEntries(SLIM_KEYS.filter((k) => d.q?.[k] != null).map((k) => [k, d.q[k]])) })),
@@ -502,8 +515,7 @@
       const c1 = correctCount(i, 'm1'), n1 = s.modules.m1.questions.length;
       const c2 = correctCount(i, m2), n2 = s.modules[m2].questions.length;
       // 两个第二模块是同一套题时（比如 Practice Test 1），路线不改变题目难度，不按路线封顶，免得第 1 模块差一题就差 100 多分
-      const ids = (k) => (s.modules[k]?.questions || []).map((q) => q.id).join();
-      const sameM2 = !!s.modules.m2_easier && !!s.modules.m2_harder && ids('m2_easier') === ids('m2_harder');
+      const sameM2 = !!s.modules.m2_easier && !!s.modules.m2_harder && !isAdaptive(s);
       const score = sameM2 ? Math.round((200 + 600 * (c1 + c2) / Math.max(1, n1 + n2)) / 10) * 10 : scaled(c1, n1, c2, n2, m2 === 'm2_harder');
       result.scores[s.section] = score;
       result.total += score;
@@ -512,6 +524,7 @@
         s.modules[mk].questions.forEach((q, qi) => result.detail.push({ sec: s.section, mod: mk, n: qi + 1, q, ans: a[q.id] ?? null, ok: isCorrect(q, a[q.id]), time: st.times?.[`${i}.${mk}`]?.[q.id] != null ? Math.round(st.times[`${i}.${mk}`][q.id]) : null, at: st.answeredAt?.[`${i}.${mk}`]?.[q.id] ?? null }));
       }
       result[`route_${s.section}`] = m2;
+      if (isAdaptive(s)) (result.adaptive ||= {})[s.section] = true; // 只有真的按表现分了难易，成绩页才说「难 / 简单」
       result[`count_${s.section}`] = { c1, n1, c2, n2 };
     });
     if (test.file !== 'preview') { // 管理员试做不算成绩
@@ -537,21 +550,19 @@
   function showDiagIntro() {
     const n = test.sections.reduce((a, s) => a + s.modules.m1.questions.length, 0);
     const rows = test.sections.map((s) => `<tr><td>${SECTION_TITLES[s.section]}</td><td>${s.modules.m1.questions.length}</td><td>${fmt(s.modules.m1.time)}</td></tr>`).join('');
-    const info = test.slotInfo;
     $('screen').innerHTML = `<div class="sc-wrap">
       <h2 class="sc-title">${esc(test.title)}</h2>
-      <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so you can see your level in each skill and what to practice first.')}</p>
+      <p class="sc-lead">${esc(test.description || 'A short test that covers every question type, so you can see which question types to practice first.')}</p>
       ${test.sections.length === 1 ? '<p>It works like Module 1 of the real test: the same number of questions, the same time limit, and questions from easy to hard. Question types appear in about the same proportions as on the real test.</p>' : ''}
-      ${info && info.filled < info.slots ? `<p class="note">The question bank is still growing: ${info.filled} of ${info.slots} questions are available right now, so the results will be rough.</p>` : ''}
+${blockedNote()}
       <table class="att"><thead><tr><th>Section</th><th>Questions</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>
       <ul class="rules">
         <li>${n} questions in total, from easy to hard, covering all ${test.sections.length === 1 ? 4 : 8} question types${test.sections.length === 1 ? ' in this section' : ''}.</li>
         <li>Each section is timed. You can move between questions, mark them for review, and cross out choices.</li>
-        <li>Answers are shown at the end, with ${SHOW_EST ? 'an estimated score' : 'the number you got right'}, your level in each skill, and a study plan on the dashboard.</li>
+        <li>Answers are shown at the end, with ${SHOW_EST ? 'an estimated score' : 'the number you got right'}, with a report by question type.</li>
         ${test.sections.some((s) => s.section === 'math') ? '<li>Math: the Desmos calculator and the reference sheet are available.</li>' : ''}
       </ul>
-      <div class="row-actions"><button type="button" class="blue" id="begin"${n ? '' : ' disabled'}>Begin</button><button type="button" class="pill big" id="back-list">Back</button></div>
-      ${n ? '' : '<p class="note">Not enough questions in the bank yet.</p>'}
+      <div class="row-actions"><button type="button" class="blue" id="begin"${n && !test.blocked ? '' : ' disabled'}>Begin</button><button type="button" class="pill big" id="back-list">Back</button></div>
     </div>`;
     $('begin').addEventListener('click', begin);
     $('back-list').addEventListener('click', showList);
@@ -587,8 +598,8 @@
   function otherDiag(r) {
     if (r.total != null || !index) return '';
     const done = new Set(read(ATTEMPTS_KEY, []).filter((a) => a.diagnostic).map((a) => a.file));
-    const e = index.tests.find((x) => x.diagnostic && x.file !== r.file && !done.has(x.file));
-    return e ? `<p>${SHOW_EST ? 'Take the other section too, and the dashboard will combine both into a predicted total score.' : 'Take the other section too, so your skill levels cover both sections.'} <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
+    const e = index.tests.find((x) => x.diagnostic && x.file !== r.file && !done.has(x.file) && !shut(x));
+    return e ? `<p>${SHOW_EST ? 'Take the other section too, and the dashboard will combine both into a predicted total score.' : 'Take the other section too, so you have results for both sections.'} <a href="#${esc(e.id)}">${esc(e.title)} →</a></p>` : '';
   }
   // 交卷后的逐题解析：按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。考试本身始终是英文
   const expl = (q) => Explain.explain(q, { source: 'mock' });
@@ -605,9 +616,9 @@
           ? `<div><span class="lbl">${SECTION_TITLES[k]}</span><span class="mid">${r.scores[k] ?? '–'}</span><span class="muted">${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`
           : `<div><span class="lbl">Estimated ${SECTION_TITLES[k]} score</span><span class="big">${r.scores[k] ?? '–'}</span><span class="muted">200–800 · about ±40 · ${r['count_' + k].c1} of ${r['count_' + k].n1} correct</span></div>`).join('')}`}
       </div>
-      <p class="note">${SHOW_EST ? 'This is a rough estimate from one module. It weighs harder questions more, but a full practice test gives a more reliable score.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores. Your skill levels on the dashboard use every answer here.'}</p>
+      <p class="note">${SHOW_EST ? 'This is a rough estimate from one module. It weighs harder questions more, but a full practice test gives a more reliable score.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores.'}</p>
       ${otherDiag(r)}
-      <div class="row-actions"><a class="blue" href="dashboard.html#report-${r.at}">See your skill levels and study plan</a><button type="button" class="pill big" id="to-list">Back to practice tests</button></div>
+      <div class="row-actions"><a class="blue" href="dashboard.html#report-${r.at}">See the full report</a><button type="button" class="pill big" id="to-list">Back to practice tests</button></div>
       <h3 class="sc-sub">Question review</h3>${r.slim ? '<p class="note">The full question text is not kept for this older attempt on this device. Your answers and results are kept.</p>' : ''}
       ${secs.map((k) => `<h4>${SECTION_TITLES[k]}</h4><div class="rv-list">${r.detail.filter((d) => d.sec === k).map((d) => `
         <details class="rv ${d.ok ? 'ok' : d.ans == null ? 'skip' : 'bad'}">
@@ -621,6 +632,8 @@
     renderMath($('screen'));
     $('to-list').addEventListener('click', showList);
   }
+
+  const m2Label = (r, k) => (r.adaptive?.[k] ? ` · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}` : '');
 
   async function showResults(r) {
     stopTimer();
@@ -637,7 +650,7 @@
       <p class="muted">${esc(r.title)} · ${new Date(r.at).toLocaleString()}</p>
       <div class="score-hero">
         ${SHOW_EST ? `<div><span class="lbl">Total score (estimate)</span><span class="big">${r.total}</span><span class="muted">400–1600</span></div>` : ''}
-        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span>${SHOW_EST ? `<span class="mid">${r.scores[k]}</span><span class="muted">200–800 · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>` : `<span class="big">${r['count_' + k].c1 + r['count_' + k].c2}/${r['count_' + k].n1 + r['count_' + k].n2}</span><span class="muted">correct · Module 2: ${r['route_' + k] === 'm2_harder' ? 'harder' : 'easier'}</span>`}
+        ${secs.map((k) => `<div><span class="lbl">${SECTION_TITLES[k]}</span>${SHOW_EST ? `<span class="mid">${r.scores[k]}</span><span class="muted">200–800${m2Label(r, k)}</span>` : `<span class="big">${r['count_' + k].c1 + r['count_' + k].c2}/${r['count_' + k].n1 + r['count_' + k].n2}</span><span class="muted">correct${m2Label(r, k)}</span>`}
           <span class="muted">M1 ${r['count_' + k].c1}/${r['count_' + k].n1} · M2 ${r['count_' + k].c2}/${r['count_' + k].n2}</span></div>`).join('')}
       </div>
       <p class="note">${SHOW_EST ? 'This score is an estimate. The real SAT uses a statistical model (item response theory) that also weighs how hard each question is, so your official score can differ.' : 'KnowPath does not estimate SAT scores yet, because our estimates have not been checked against real scores. Add your official or Bluebook scores on the Performance page.'}</p>
@@ -665,7 +678,7 @@
     const entry = index.tests.find((e) => e.file === file)
       || (file.startsWith('remote:') ? { id: file.slice(7), file } : null);
     if (!entry) { Store.remove(STATE_KEY); st = null; return showList(); }
-    try { test = await loadTest(entry); }
+    try { test = await loadTest(entry, st); }
     catch {
       st = null; showList();
       toast('Could not load this test. Your progress is still saved. Check your connection and try again.', 'error');

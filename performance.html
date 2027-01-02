@@ -11,24 +11,25 @@
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261226b">
-<link rel="stylesheet" href="dashboard.css?v=20261215c">
+<link rel="stylesheet" href="style.css?v=20270109">
+<link rel="stylesheet" href="dashboard.css?v=20270105">
 <link rel="stylesheet" href="ui.css?v=20261215c">
-<script src="js/core/i18n-en.js?v=20261228"></script>
+<script src="js/core/i18n-en.js?v=20270109"></script>
 <script src="js/core/i18n.js?v=20261226"></script>
 <script src="js/core/kit.js?v=20261226"></script>
 <script src="js/ui/ui.js?v=20261226"></script>
 <script src="js/ui/nav.js?v=20261226"></script>
-<script src="js/ui/tour.js?v=20261226" defer></script>
+<script src="js/ui/tour.js?v=20270106" defer></script>
 <script src="vendor/supabase.js?v=20261215c"></script>
 <script src="js/config/supabase-config.js?v=20261226"></script>
 <script src="js/data/catalog.js?v=20261226"></script>
 <script src="js/data/attempts.js?v=20261226"></script>
 <script src="js/data/scoring.js?v=20261226b"></script>
-<script src="js/services/pilot.js?v=20270101"></script>
-<script src="js/services/prefs.js?v=20270101"></script>
+<script src="js/data/scores.js?v=20270102"></script>
+<script src="js/services/pilot.js?v=20270104"></script>
+<script src="js/services/prefs.js?v=20270106"></script>
 <script src="js/ui/account-status.js?v=20261226"></script>
-<script src="js/ui/prefs-ui.js?v=20261226"></script>
+<script src="js/ui/prefs-ui.js?v=20270106"></script>
 </head>
 <body>
 <header class="top">
@@ -132,10 +133,6 @@
     <div class="dhead">
       <h2>各题型表现</h2>
       <div class="row compare-pick">
-        <select id="metric" aria-label="指标">
-          <option value="ability">能力分（按难度加权）</option>
-          <option value="pct">正确率</option>
-        </select>
         <select id="cmp-a" aria-label="对比项 A"></select>
         <span class="muted small">对比</span>
         <select id="cmp-b" aria-label="对比项 B"></select>
@@ -143,7 +140,7 @@
     </div>
     <div class="legend" id="lg-bars"></div>
     <div class="chart bars" id="ch-bars"></div>
-    <p class="muted small">能力分 0–100，表示答对一道中等难度题的把握：难题做对加分多，简单题做错扣分多；做的题少时会往 50 靠，避免几道题就下结论。数据来自网站上的练习和模考，少于 3 道题的题型不显示。</p>
+    <p class="muted small">每道人工审核过的题只算第一次作答。少于 5 道的题型不显示正确率。</p>
     <details class="tableview">
       <summary>查看表格</summary>
       <table class="dtable" id="bar-table"></table>
@@ -171,13 +168,13 @@
     <ul class="advice" id="advice"></ul>
     <h3 class="h3">考前计划</h3>
     <div class="plan-wrap"><table class="dtable plan" id="plan"></table></div>
-    <p class="muted small">建议是根据你的成绩、各题型能力分、答题节奏和剩下的时间按固定规则算出来的，只作参考。</p>
+    <p class="muted small">建议是根据你的成绩、各题型第一次做对的比例、答题节奏和剩下的时间按固定规则算出来的，只作参考。</p>
     <p class="muted small" id="apply-status"></p>
   </section>
 
   <!-- 考试日期 -->
   <section class="dcard countdown" id="exam">
-      <p class="dlabel" id="cd-label">距离下一次考试</p>
+      <p class="dlabel" id="cd-label">考试日期</p>
       <div class="cd-clock" id="cd-clock" role="timer" aria-label="考试倒计时">
         <div class="cd-unit"><span class="cd-num" data-u="d">–</span><span class="cd-cap">天</span></div>
         <div class="cd-unit"><span class="cd-num" data-u="h">--</span><span class="cd-cap">小时</span></div>
@@ -188,14 +185,14 @@
       <p class="muted" id="cd-date"></p>
       <p class="muted small" id="cd-deadline"></p>
       <details class="inline-edit" id="exam-edit">
-        <summary>修改考试日期</summary>
+        <summary>选择或修改考试日期</summary>
         <div class="row">
           <select id="cd-official" aria-label="官方考试日期"></select>
           <span class="muted small">或</span>
           <input type="date" id="cd-custom" aria-label="自定义日期">
         </div>
         <div class="row">
-          <button type="button" class="btn small" id="cd-reset">用下一次官方考试</button>
+          <button type="button" class="btn small" id="cd-reset">清除我选的日期</button>
         </div>
         <p class="muted small">官方日期来自 <a href="https://satsuite.collegeboard.org/sat/dates-deadlines" target="_blank" rel="noopener">College Board 考试日历</a>，2027 年秋季以后的是官方公布的预计日期。</p>
       </details>
@@ -207,9 +204,11 @@
 <script src="vendor/pdf.min.js?v=20261215c"></script>
 <script src="js/data/goals.js?v=20261226"></script>
 <script src="js/data/skills.js?v=20261226"></script>
-<script src="js/data/stats.js?v=20261228"></script>
-<script src="js/data/plan.js?v=20261228"></script>
+<script src="js/data/reviewed.js?v=20270104"></script>
+<script src="js/data/eligibility.js?v=20270104"></script>
+<script src="js/data/stats.js?v=20270105"></script>
+<script src="js/data/plan.js?v=20270108"></script>
 <script src="js/data/content.js?v=20261226b"></script>
-<script src="js/pages/dashboard.js?v=20261228"></script>
+<script src="js/pages/dashboard.js?v=20270107"></script>
 </body>
 </html>

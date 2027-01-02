@@ -28,6 +28,7 @@ const acts = async (q) => (await events(q)).map((r) => r.action).join();
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 } });
     await ctx.route(/\/supabase-config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
     await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr|dictionaryapi/, (r) => r.abort());
+    await require('../fixtures/approve-all').install(ctx); // 当作全部题目都人工审核过
     await ctx.addInitScript(() => {
       if (!localStorage.getItem('sat-prefs-v1')) localStorage.setItem('sat-prefs-v1', JSON.stringify({ ui_language: 'zh', explanation_language: 'zh', vocabulary_language: 'en', onboarding_completed: true, updated_at: '2026-01-01T00:00:00Z' }));
       localStorage.setItem('sat-tour-v1', JSON.stringify({ version: 1, status: 'finished' }));
@@ -69,12 +70,12 @@ const acts = async (q) => (await events(q)).map((r) => r.action).join();
   await b.login('P01', 'pass-p01');
   const ra = await a.get(R), rb = await b.get(R);
   check('换设备登录：复盘状态和重做时间一致', JSON.stringify(ra[A.id]) === JSON.stringify(rb[A.id]) && rb[B.id].status === 'needs', { ra, rb });
-  check('设备 B 的错题本显示一致', (await b.tag(A)) === '已复盘' && (await b.tag(B)) === '需要再练' && (await b.tag(A2)) === '待复盘');
+  check('设备 B 的错题本显示一致', (await b.tag(A)) === '已复盘' && (await b.tag(B)) === '已复盘' && /需要再练/.test(await b.row(B).innerText()) && (await b.tag(A2)) === '待复盘');
 
   // B 改标，再撤销；A 跟着变
   await b.row(A).click(); await b.click('[data-act=needs]'); await b.sync(); await a.sync();
   await a.waitForTimeout(400);
-  check('设备 B 改标需要再练，设备 A 不刷新就更新', (await a.tag(A)) === '需要再练', await a.tag(A));
+  check('设备 B 改标需要再练，设备 A 不刷新就更新', (await a.tag(A)) === '已复盘' && /需要再练/.test(await a.row(A).innerText()), await a.row(A).innerText());
   const undo = (p) => p.locator('button', { hasText: /^撤销/ }).last().click();
   await undo(b);
   check('撤销后设备 B 回到已复盘', (await b.get(R))[A.id].eid === ra[A.id].eid);

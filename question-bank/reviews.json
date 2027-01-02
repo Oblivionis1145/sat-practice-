@@ -1,0 +1,4 @@
+{
+  "note": "人工审核名单。只有 Gary 明确批准的题才能加进来，用 question-bank/approve.js 加，不要手改。",
+  "approvals": {}
+}

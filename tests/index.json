@@ -5,14 +5,14 @@
       "file": "diagnostic-math.json",
       "title": "Diagnostic Test: Math",
       "diagnostic": true,
-      "summary": "22 questions, 35 minutes, like Module 1 of the real Math section. Shows your level in each Math skill."
+      "summary": "22 questions, 35 minutes, like Module 1 of the real Math section. Shows which question types to practice first."
     },
     {
       "id": "diagnostic-rw",
       "file": "diagnostic-rw.json",
       "title": "Diagnostic Test: Reading and Writing",
       "diagnostic": true,
-      "summary": "27 questions, 32 minutes, like Module 1 of the real Reading and Writing section. Shows your level in each Reading and Writing skill."
+      "summary": "27 questions, 32 minutes, like Module 1 of the real Reading and Writing section. Shows which question types to practice first."
     },
     {
       "id": "mock-1",

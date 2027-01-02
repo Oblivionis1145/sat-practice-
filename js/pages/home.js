@@ -3,11 +3,12 @@
   const { $, esc, t } = Kit;
   const en = I18N.lang() === 'en';
 
-  // 「为什么错」那句跟着界面语言
-  if (en) $('why-text').textContent = '“Although … modest in size” signals a contrast, so the second half must mean the opposite of small. Cramped doesn’t fit.';
+  // 诊断、模考里的题全部人工审核过才开放（eligibility.js）。没开放时首页不推荐
+  if (Eligibility.anyOpen('full')) $('mock-closed').hidden = true;
+  if (Eligibility.anyOpen('diagnostic')) { $('cta-second').textContent = t('先做一科诊断'); $('cta-second').href = 'mock.html'; }
 
   // 做过题的人：首屏换成居中的「欢迎回来」、三个数字和今日目标，故事照常在下面。
-  // 数字来自 stats.js（空白作答不算、首次正确率、待复习看最近一次作答），和看板、错题本是同一个口径。
+  // 数字来自 stats.js（空白作答不算、首次正确率），待复盘看 plan.js，和看板、错题本是同一个口径。
   const HERO = { title: $('hero-title').innerHTML, main: [$('cta-main').textContent, $('cta-main').getAttribute('href')], second: [$('cta-second').textContent, $('cta-second').getAttribute('href')], note: $('hero-note').textContent };
   let bank = {}; // 题库：用来找同技能的新题；没读到也能推荐，只是链接到按技能练习
   function renderHome() {
@@ -27,15 +28,15 @@
     const acc = S.firstTry.pct;
     $('hero-title').textContent = t('欢迎回来');
     $('hero-stats').innerHTML = [
-      [S.answered, t('已做题数')], [acc == null ? '—' : acc + '%', t('首次正确率')], [S.toReview, t('待复习错题')],
+      [S.answered, t('已做题数')], [acc == null ? '—' : acc + '%', t('首次正确率')], [Plan.mistakes(bank).list.filter((x) => x.status === 'unreviewed').length, t('待复盘错题')],
     ].map(([n, l]) => `<span><b>${esc(n)}</b>${esc(l)}</span>`).join('');
-    if (acc == null) $('hero-stats').title = t('做够 {m} 道题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n });
+    if (acc == null) $('hero-stats').title = t('做够 {m} 道人工审核过的题后显示（现在 {n} 道）', { m: S.minN, n: S.firstTry.n });
     else $('hero-stats').removeAttribute('title');
     // 主按钮就是下一步，下面一行写理由；和看板的任务是同一套规则（plan.js）
     const next = Plan.next(bank);
     const set = (id, text, href) => { $(id).textContent = text; $(id).href = href; };
     if (next) { set('cta-main', next.title, next.href); set('cta-second', t('继续练习'), 'practice.html'); }
-    else { set('cta-main', t('继续练习'), 'practice.html'); set('cta-second', t('做一套模考'), 'mock.html'); }
+    else { set('cta-main', t('继续练习'), 'practice.html'); set('cta-second', ...(Eligibility.anyOpen('full') ? [t('做一套模考'), 'mock.html'] : [t('背单词'), 'vocab.html'])); }
     $('hero-note').hidden = false;
     $('hero-note').textContent = next ? next.why : t('今天的任务都完成了');
 

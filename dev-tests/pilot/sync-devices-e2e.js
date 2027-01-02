@@ -20,6 +20,7 @@ async function newCtx(browser) {
   const ctx = await browser.newContext();
   await ctx.route(/\/supabase-config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'application/javascript', body: CONFIG }));
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr|dictionaryapi/, (r) => r.abort());
+  await require('../fixtures/approve-all').install(ctx); // 当作全部题目都人工审核过
   await ctx.addInitScript(() => {
     if (!localStorage.getItem('sat-prefs-v1')) localStorage.setItem('sat-prefs-v1', JSON.stringify({ ui_language: 'zh', explanation_language: 'zh', vocabulary_language: 'en', onboarding_completed: true, updated_at: '2026-01-01T00:00:00Z' }));
     localStorage.setItem('sat-tour-v1', JSON.stringify({ version: 1, status: 'finished' }));

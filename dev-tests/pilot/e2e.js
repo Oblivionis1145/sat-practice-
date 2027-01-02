@@ -12,6 +12,7 @@ async function newCtx(browser, config = CONFIG) {
   await ctx.route(/\/supabase-config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'application/javascript', body: config }));
   await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr/, (r) => r.abort());
   // 这套测试不管首次语言设置（那部分在 prefs-e2e.js）：当作已经设置过
+  await require('../fixtures/approve-all').install(ctx); // 当作全部题目都人工审核过
   await ctx.addInitScript(() => { if (!localStorage.getItem('sat-prefs-v1')) localStorage.setItem('sat-prefs-v1', JSON.stringify({ ui_language: 'zh', explanation_language: 'zh', vocabulary_language: 'both', onboarding_completed: true, updated_at: '2026-01-01T00:00:00Z' })); });
   return ctx;
 }

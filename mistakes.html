@@ -12,24 +12,25 @@
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261226b">
+<link rel="stylesheet" href="style.css?v=20270109">
 <link rel="stylesheet" href="ui.css?v=20261215c">
-<link rel="stylesheet" href="mistakes.css?v=20261216x">
-<script src="js/core/i18n-en.js?v=20261228"></script>
+<link rel="stylesheet" href="mistakes.css?v=20270108">
+<script src="js/core/i18n-en.js?v=20270109"></script>
 <script src="js/core/i18n.js?v=20261226"></script>
 <script src="js/core/kit.js?v=20261226"></script>
 <script src="js/ui/ui.js?v=20261226"></script>
 <script src="js/ui/nav.js?v=20261226"></script>
-<script src="js/ui/tour.js?v=20261226" defer></script>
+<script src="js/ui/tour.js?v=20270106" defer></script>
 <script src="vendor/supabase.js?v=20261215c"></script>
 <script src="js/config/supabase-config.js?v=20261226"></script>
 <script src="js/data/catalog.js?v=20261226"></script>
 <script src="js/data/attempts.js?v=20261226"></script>
 <script src="js/data/scoring.js?v=20261226b"></script>
-<script src="js/services/pilot.js?v=20270101"></script>
-<script src="js/services/prefs.js?v=20270101"></script>
+<script src="js/data/scores.js?v=20270102"></script>
+<script src="js/services/pilot.js?v=20270104"></script>
+<script src="js/services/prefs.js?v=20270106"></script>
 <script src="js/ui/account-status.js?v=20261226"></script>
-<script src="js/ui/prefs-ui.js?v=20261226"></script>
+<script src="js/ui/prefs-ui.js?v=20270106"></script>
 </head>
 <body>
 <header class="top">
@@ -50,11 +51,12 @@
     <p class="mr-lede">把做错的题弄明白，再用新题确认已经掌握。</p>
   </div>
 
-  <!-- A. 概览：三种状态分开数。「已复盘」不等于「已掌握」 -->
+  <!-- A. 概览：四种状态，按先后顺序。「已复盘」不等于「已掌握」 -->
   <section class="mr-ov" aria-label="错题概览">
-    <button type="button" class="mr-stat" data-goto="unreviewed"><b id="ov-unreviewed">–</b><span>待复盘</span></button>
-    <button type="button" class="mr-stat" data-goto="reviewed"><b id="ov-reviewed">–</b><span>已复盘（还没验证）</span></button>
-    <button type="button" class="mr-stat" data-goto="needs"><b id="ov-needs">–</b><span>需要再练</span></button>
+    <button type="button" class="mr-stat" data-goto="unreviewed"><b id="ov-unreviewed">–</b><span>待复盘</span><small>还没弄清为什么错</small></button>
+    <button type="button" class="mr-stat" data-goto="reviewed"><b id="ov-reviewed">–</b><span>已复盘</span><small>下一步：独立重做对</small></button>
+    <button type="button" class="mr-stat" data-goto="pending"><b id="ov-pending">–</b><span>待验证</span><small>下一步：做对一道新题</small></button>
+    <button type="button" class="mr-stat" data-goto="mastered"><b id="ov-mastered">–</b><span>已掌握</span><small>新题第一次就做对了</small></button>
   </section>
 
   <!-- B. 两个来源分开 -->
@@ -149,16 +151,18 @@
 <script src="vendor/docx.iife.js?v=20261215c"></script>
 <script src="js/data/goals.js?v=20261226"></script>
 <script src="js/data/skills.js?v=20261226"></script>
-<script src="js/data/stats.js?v=20261228"></script>
-<script src="js/data/plan.js?v=20261228"></script>
+<script src="js/data/reviewed.js?v=20270104"></script>
+<script src="js/data/eligibility.js?v=20270104"></script>
+<script src="js/data/stats.js?v=20270105"></script>
+<script src="js/data/plan.js?v=20270108"></script>
 <script src="js/data/classify.js?v=20261226"></script>
 <script src="js/data/mistake-cats.js?v=20261226"></script>
 <script src="js/data/content.js?v=20261226b"></script>
 <script src="js/data/words.js?v=20261226b"></script>
 <script src="js/ui/ink.js?v=20261226"></script>
 <script src="js/ui/question-view.js?v=20261226b"></script>
-<script src="js/ui/explain.js?v=20261226"></script>
+<script src="js/ui/explain.js?v=20270106"></script>
 <script src="js/pages/uploads.js?v=20261226"></script>
-<script src="js/pages/review.js?v=20261230"></script>
+<script src="js/pages/review.js?v=20270108"></script>
 </body>
 </html>

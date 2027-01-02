@@ -128,12 +128,8 @@
 .sw.q1, .key.q1 { background: var(--q1); } .sw.q2, .key.q2 { background: var(--q2); }
 .sw.q3, .key.q3 { background: var(--q3); } .sw.q4, .key.q4 { background: var(--q4); }
 /* 等级（5 档，参考 Leetify）：颜色 + 图标 + 文字，不只靠颜色 */
-.dash { --lv-great: light-dark(#0aac23, #0aac23); --lv-good: light-dark(#0aac23, #0aac23); --lv-avg: light-dark(#9a9fa8, #6b7280); --lv-sub: #f18a59; --lv-poor: #dc3c3d; --lv-none: light-dark(#c9ccd2, #4a5260); }
-.lvl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 8px 4px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: nowrap; }
-.lvl i { font-style: normal; display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 999px; font-size: 10px; color: #fff; }
-.lvl-great i { background: var(--lv-great); } .lvl-good i { background: var(--lv-good); } .lvl-avg i { background: var(--lv-avg); }
-.lvl-sub i { background: var(--lv-sub); color: #0b0b0b; } .lvl-poor i { background: var(--lv-poor); } .lvl-none i { background: var(--lv-none); color: var(--ink); }
-.lvl-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.lvl { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: nowrap; }
+.lvl-legend { font-size: 13px; color: var(--muted); margin: 0 0 8px; max-width: 70ch; }
 .skills .h3 { margin-top: 12px; }
 .dom { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: var(--bg); }
 .dom summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; cursor: pointer; }
@@ -255,15 +251,12 @@ a.kp-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px;
 .kp-skill { padding: 14px 16px 12px; }
 .kp-skill-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .kp-skill-top .kp-t { font-size: var(--fs-headline); font-weight: 600; }
-.kp-lv { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-foot); font-weight: 600; white-space: nowrap; }
-.kp-lv.poor { color: var(--bad); } .kp-lv.sub { color: var(--warn); } .kp-lv.avg { color: var(--muted); }
-.kp-skill .kp-meter > i { background: var(--muted); }
-.kp-skill.poor .kp-meter > i { background: var(--bad); }
-.kp-skill.sub .kp-meter > i { background: var(--warn); }
+.kp-skill .kp-meter > i { background: var(--accent); }
+.lvl.lvl-t-none { color: var(--muted); }
+.lvl.lvl-t-detail { color: var(--accent); }
 .kp-skill-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; font-size: var(--fs-foot); color: var(--muted); }
 .kp-links { display: inline-flex; gap: 16px; }
 .kp-links a { color: var(--accent); font-size: var(--fs-sub); }
-.kp-badge { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-bg); border-radius: 999px; padding: 2px 8px; margin-left: 8px; vertical-align: 2px; }
 
 /* 4. 学习观察 */
 .kp-ins { padding: 14px 16px; display: grid; gap: 4px; font-size: var(--fs-sub); line-height: 1.55; }

@@ -20,10 +20,13 @@ async function newPage(browser) {
   page.on('pageerror', (e) => errors.push(e.message));
   return page;
 }
+// 网站语言在页面最上面的横条里选；解析和单词在设置页选
 async function choose(page, { ui, ex, vo }) {
-  if (ui) await page.check(`#pf-onboard input[name=pf-ui_language][value=${ui}]`);
-  if (ex) await page.check(`#pf-onboard input[name=pf-explanation_language][value=${ex}]`);
-  if (vo) await page.check(`#pf-onboard input[name=pf-vocabulary_language][value=${vo}]`);
+  await page.click(`#pf-ask [data-l=${ui}]`); await page.waitForTimeout(600);
+  await page.goto(BASE + 'settings.html'); await page.waitForSelector('#settings-fields input');
+  await page.check(`input[name=pf-explanation_language][value=${ex}]`);
+  await page.check(`input[name=pf-vocabulary_language][value=${vo}]`);
+  await page.click('#settings-save'); await page.waitForTimeout(800);
 }
 async function login(page, id, pass, next = 'index.html') {
   await page.goto(BASE + 'login.html?next=' + next);
@@ -41,25 +44,22 @@ async function answerFirst(page) {
 (async () => {
   const browser = await chromium.launch();
 
-  // 1. 访客第一次打开首页：弹出设置，默认英文
+  // 1. 访客第一次打开首页：只有一行网站语言，不弹窗、不自动开始导览
   let page = await newPage(browser);
   await page.goto(BASE + 'index.html');
-  await page.waitForSelector('#pf-onboard', { timeout: 8000 });
-  check('访客第一次打开首页弹出设置', await page.isVisible('#pf-onboard'));
+  await page.waitForSelector('#pf-ask', { timeout: 8000 }); await page.waitForTimeout(1000);
+  check('第一次打开首页只问网站语言，没有弹窗和导览', await page.isVisible('#pf-ask') && !(await page.$('.pf-dialog, .ui-modal-bg, .tour-layer, .ui-hint')));
+  check('不回答也能直接用页面', await page.evaluate(() => { const r = document.getElementById('cta-main').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id === 'cta-main'; }));
   check('还没选时界面默认英文', (await page.getAttribute('html', 'lang')) === 'en');
-  check('引导一屏三个问题', (await page.$$('#pf-onboard fieldset')).length === 3);
-  check('引导默认选中英文', await page.isChecked('input[name=pf-ui_language][value=en]') && await page.isChecked('input[name=pf-explanation_language][value=en]'));
-  check('引导说明题目永远是英文', /always stay in English/.test(await page.textContent('#pf-onboard .pf-rule')));
   await choose(page, { ui: 'zh', ex: 'both', vo: 'zh' });
-  await Promise.all([page.waitForEvent('load'), page.click('#pf-save')]);
-  await page.waitForTimeout(500);
   let lp = await local(page);
   check('保存后界面换成中文', (await page.getAttribute('html', 'lang')) === 'zh-CN');
   check('三项偏好存在本地', lp.ui_language === 'zh' && lp.explanation_language === 'both' && lp.vocabulary_language === 'zh' && lp.onboarding_completed, JSON.stringify(lp));
-  check('设置过就不再弹出', !(await page.$('#pf-onboard')));
+  await page.goto(BASE + 'index.html'); await page.waitForTimeout(800);
+  check('设置过就不再问', !(await page.$('#pf-ask')));
   check('顶栏有「设置」入口', await page.isVisible('.topnav a[href="settings.html"]'));
   await page.goto(BASE + 'dashboard.html'); await page.waitForTimeout(800);
-  check('换页面也不再弹出', !(await page.$('#pf-onboard')));
+  check('换页面也不再问，也没有导览', !(await page.$('#pf-ask, .tour-layer')));
   check('访客偏好不上传', (await db()).prefs.length === 0);
 
   // 2. 做题页：题目始终英文；解析按偏好双语显示，单题切换不改全局设置
@@ -67,6 +67,7 @@ async function answerFirst(page) {
   await answerFirst(page);
   check('做题页界面仍是英文（考试界面固定英文）', (await page.getAttribute('html', 'lang')) === 'en');
   check('题目是英文', /Which choice completes the text/.test(await page.textContent('.question, .stem, #card')));
+  check('在设置里选过解析语言，看解析时不再问', !(await page.$('.xl-ask')));
   let shown = await page.$$eval('.result .xl-lang', (els) => els.map((e) => e.lang));
   check('按偏好显示双语解析（EN + 中）', shown.join(',') === 'en,zh-CN', shown.join(','));
   await page.click('.result .xl-seg button[data-xl=en]');
@@ -87,21 +88,36 @@ async function answerFirst(page) {
   check('单词按偏好显示中文意思 + 英文例句，不显示英文释义', /宽敞的/.test(word) && /an expansive room/.test(word) && !/covering a wide area/.test(word));
   check('访客的语言使用不记录', (await page.evaluate(() => localStorage.getItem('sat-sync-lang-v1'))) === null);
 
-  // 3. 模考页不弹出设置（即使没设置过）
+  // 3. 模考页不问网站语言（即使没设置过）
   const pageM = await newPage(browser);
   await pageM.goto(BASE + 'mock.html'); await pageM.waitForTimeout(1500);
-  check('模考页不弹出设置', !(await pageM.$('#pf-onboard')));
+  check('模考页不问网站语言', !(await pageM.$('#pf-ask')));
   await pageM.context().close();
 
-  // 4. 跳过：全部英文
+  // 4. 用到时再问：选英文界面 → 第一次看到解析时问解析语言 → 只问一次；做错第一道题时说明错题去哪了
   const pageS = await newPage(browser);
   await pageS.goto(BASE + 'goals.html');
-  await pageS.waitForSelector('#pf-onboard');
-  await pageS.click('#pf-skip');
-  await pageS.waitForTimeout(600);
+  await pageS.click('#pf-ask [data-l=en]'); await pageS.waitForTimeout(400);
+  check('选英文：横条收起，不重新打开页面', (await pageS.getAttribute('html', 'lang')) === 'en' && !(await pageS.$('#pf-ask')));
+  await pageS.goto(BASE + 'practice.html'); await pageS.waitForSelector('.ui-hint');
+  check('第一次做题只出现一条小提示', (await pageS.$$('.ui-hint')).length === 1);
+  await pageS.click('.ui-hint button'); await pageS.waitForTimeout(600);
+  check('关掉以后不会接着弹下一条', !(await pageS.$('.ui-hint')));
+  await pageS.click('.choice >> nth=0'); await pageS.click('#submit');
+  await pageS.waitForSelector('.xl-ask');
+  check('不回答也能看到解析', await pageS.isVisible('.xl .xl-body'));
+  check('第一次做错：说明在错题本里', await pageS.isVisible('.first-wrong a[href="mistakes.html"]'));
+  await pageS.click('.xl-ask [data-ask=both]');
   lp = await local(pageS);
-  check('跳过 = 全部英文，记为已设置', lp.ui_language === 'en' && lp.explanation_language === 'en' && lp.vocabulary_language === 'en' && lp.onboarding_completed, JSON.stringify(lp));
-  check('跳过后界面是英文', (await pageS.getAttribute('html', 'lang')) === 'en' && !(await pageS.$('#pf-onboard')));
+  check('选了双语：存为偏好，查单词也跟着用', lp.ui_language === 'en' && lp.explanation_language === 'both' && lp.vocabulary_language === 'both' && lp.onboarding_completed, JSON.stringify(lp));
+  check('这道题的解析马上变成双语', (await pageS.$$('.xl .xl-lang')).length === 2 && !(await pageS.$('.xl-ask')));
+  await pageS.reload(); await pageS.waitForSelector('.choice:not([disabled])'); await pageS.waitForTimeout(1200);
+  check('下一次来才出现第二条小提示', (await pageS.$$('.ui-hint')).length === 1);
+  await pageS.click('.ui-hint button');
+  await pageS.click('.choice >> nth=0'); await pageS.click('#submit'); await pageS.waitForSelector('.result .xl');
+  check('解析语言和错题本的说明都只出现一次', !(await pageS.$('.xl-ask, .first-wrong')));
+  await pageS.goto(BASE + 'dashboard.html'); await pageS.click('.nav-help');
+  check('点「帮助」才打开导览', await pageS.isVisible('.tour-card'));
   await pageS.context().close();
 
   // 5. 已有试点账号第一次登录：云端没有记录 → 把这台设备上访客的设置带上去
@@ -110,7 +126,7 @@ async function answerFirst(page) {
   let d = await db();
   let sp = prefsOf(d, P01);
   check('P01 登录时访客设置迁移到云端', sp && sp.ui_language === 'zh' && sp.explanation_language === 'both' && sp.vocabulary_language === 'zh' && sp.onboarding_completed, JSON.stringify(sp));
-  check('P01 登录后不弹出设置', !(await page.$('#pf-onboard')));
+  check('P01 登录后不再问', !(await page.$('#pf-ask')));
   // 语言使用记录：P01 切换解析
   await page.goto(BASE + 'practice.html');
   await answerFirst(page);
@@ -137,8 +153,7 @@ async function answerFirst(page) {
 
   // 6. P01 换一台设备，那台设备上访客选的是全英文 → 以云端为准，不覆盖
   const page2 = await newPage(browser);
-  await page2.goto(BASE + 'index.html'); await page2.waitForSelector('#pf-onboard');
-  await page2.click('#pf-skip'); await page2.waitForTimeout(400);
+  await page2.goto(BASE + 'index.html'); await page2.click('#pf-ask [data-l=en]'); await page2.waitForTimeout(400);
   await login(page2, 'p01', 'pass-p01');
   await page2.waitForTimeout(1000);
   sp = prefsOf(await db(), P01);
@@ -146,13 +161,13 @@ async function answerFirst(page) {
   check('换设备登录：云端设置没被新设备覆盖', sp.ui_language === 'zh' && sp.explanation_language === 'en' && sp.vocabulary_language === 'zh', JSON.stringify(sp));
   check('换设备登录：本地用云端的设置，界面中文', lp.ui_language === 'zh' && lp.explanation_language === 'en' && (await page2.getAttribute('html', 'lang')) === 'zh-CN', JSON.stringify(lp));
 
-  // 7. P02 在新设备上第一次登录（没有访客设置，云端也没有）→ 弹出设置，选好后存到云端
+  // 7. P02 在新设备上第一次登录（没有访客设置，云端也没有）→ 问网站语言，选好后存到云端
   const page3 = await newPage(browser);
   await login(page3, 'p02', 'pass-p02', 'dashboard.html');
-  await page3.waitForSelector('#pf-onboard', { timeout: 8000 });
-  check('已建好的账号第一次登录也弹出设置', await page3.isVisible('#pf-onboard'));
+  await page3.waitForSelector('#pf-ask', { timeout: 8000 });
+  check('已建好的账号第一次登录也问网站语言', await page3.isVisible('#pf-ask'));
   await choose(page3, { ui: 'en', ex: 'zh', vo: 'both' });
-  await page3.click('#pf-save'); await page3.waitForTimeout(1500);
+  await page3.waitForTimeout(700);
   sp = prefsOf(await db(), P02);
   check('P02 的选择存到云端', sp && sp.ui_language === 'en' && sp.explanation_language === 'zh' && sp.vocabulary_language === 'both' && sp.onboarding_completed, JSON.stringify(sp));
   d = await db();

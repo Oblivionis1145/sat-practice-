@@ -321,6 +321,12 @@
     // 解析按学习偏好的语言显示，每道题可以单独切换中英（prefs.js）。题目本身始终是英文
     html += Explain.explain(q, { source: 'practice' });
     if (!correct) html += `<button type="button" class="pill similar" data-similar="${esc(q.id)}">${esc(t('再来一道同类题'))}</button>`;
+    // 第一次做错时说明错题去哪了，只说一次
+    const tips = read(KEYS.tips, {});
+    if (!correct && !tips['first-mistake'] && !tips.all) {
+      html += `<p class="first-wrong">${esc(t('这道题已经放进错题本。看完解析，去那里记下为什么错，以后再验证是不是真的会了。'))} <a href="mistakes.html">${esc(t('打开错题本'))}</a></p>`;
+      write(KEYS.tips, { ...tips, 'first-mistake': now });
+    }
     $('result').innerHTML = html + '</div>';
     renderMath($('result'));
     Explain.markShown($('result'));
@@ -461,15 +467,13 @@
     });
 }
 
-// 第一次做题时的两条小提示（每个账号各一次）：先说高亮和查词，关掉后再说在哪里换题目范围
+// 做题页的小提示（每个账号各一次）：第一次来说高亮和查词；以后再来时才说在哪里换题目范围，一次只出现一条
 addEventListener('load', () => {
   const t = (s) => I18N.t(s);
-  const go = () => {
-    if (document.querySelector('.pf-dialog')) { setTimeout(go, 500); return; } // 等语言设置关掉
-    UI.hint(document.getElementById('ann-btn'), { key: 'practice-annotate', title: t('高亮、笔记和查词'),
-      text: t('选中文章或题目里的文字，可以高亮、加下划线或写笔记。双击英文单词可以直接查意思。') })
-      .then(() => UI.hint(document.getElementById('more-btn'), { key: 'practice-filters', title: t('换题目范围'),
-        text: t('在「更多」里可以选科目、大类、难度，或者只做错题。') }));
-  };
-  setTimeout(go, 800);
+  setTimeout(async () => {
+    const shown = await UI.hint(document.getElementById('ann-btn'), { key: 'practice-annotate', title: t('高亮、笔记和查词'),
+      text: t('选中文章或题目里的文字，可以高亮、加下划线或写笔记。双击英文单词可以直接查意思。') });
+    if (!shown) UI.hint(document.getElementById('more-btn'), { key: 'practice-filters', title: t('换题目范围'),
+      text: t('在「更多」里可以选科目、大类、难度，或者只做错题。') });
+  }, 800);
 });

@@ -1,11 +1,11 @@
 // 错题本：概览、两个来源（练习错题 / 我上传的题）、筛选列表、五步复盘。
 // 规范：
 //   - 错因是学生自己的判断，只用来推荐下一步，不下能力结论；不按语言偏好或查词次数猜错因。
-//   - 「已复盘」不等于「已掌握」。练习错题只有在复盘后独立重做对、并且同一技能另做对一道新题，才算已掌握。
+//   - 「已复盘」不等于「已掌握」。练习错题只有在复盘后独立重做对、再第一次就做对一道没见过的、审核过的同技能题，才算已掌握（plan.js）。
 //   - SAT 原题和选项始终是英文；界面、解析、单词释义跟学习偏好走。
 // 数据（都在浏览器 localStorage）：
 //   sat-reasons-v1       { 题目id: { reason, at } }   学生自报的错因（试点学生同步到 pilot_error_reports）
-//   sat-review-v1        { 题目id: { status: 'reviewed'|'needs', at, due?, eid?, verified? } }  复盘状态（试点学生同步到 pilot_review_events，eid 是那条事件的 id）
+//   sat-review-v1        { 题目id: { status: 'reviewed'|'needs', at, due?, eid?, verified?, log? } }  复盘状态（试点学生同步到 pilot_review_events，eid 是那条事件的 id）
 //   sat-word-sources-v1  [{ word, qid, at, created, sentence? }]  「单词 ↔ 来源题目」关联和原句
 //   sat-mymistakes-v1    上传的题（uploads.js）；复盘字段 status、reason、reviewedAt、due 也存在每一项里
 // 错因的值和试点数据库 pilot_error_reports.reason 一致（time_pressure 需要 setup.sql 第 11 部分）。
@@ -29,13 +29,14 @@
   const DIFF = { easy: '简单', medium: '中等', hard: '困难' };
   const PACE = { reading_writing: 71, math: 95 }; // 正式考试平均每题秒数：阅读和写作 64 分钟 54 题，数学 70 分钟 44 题
   // ---------- 状态 ----------
+  // 全站只有这四种，和 plan.js 一样。为什么要再做一次（it.redo）写在题目下面，不另算一种状态
   const STATUS = {
     unreviewed: { label: '待复盘', cls: 'un' },
     reviewed: { label: '已复盘', cls: 'rv' },
-    needs: { label: '需要再练', cls: 'np' },
+    pending: { label: '待验证', cls: 'vp' },
     mastered: { label: '已掌握', cls: 'ms' },
   };
-  const STATUS_ORDER = { needs: 0, unreviewed: 1, reviewed: 2, mastered: 3 };
+  const STATUS_ORDER = { unreviewed: 0, reviewed: 1, pending: 2, mastered: 3 };
   const reasons = () => read(KEYS.reasons, {});
   const reviews = () => read(KEYS.review, {});
   const links = () => read(KEYS.wordSources, []);
@@ -44,11 +45,11 @@
   const ui = { tab: 'practice', status: 'all', sec: '', skill: '', q: '', sort: 'new', open: null };
   let practice = [];            // 练习和模考里做错过的题
   let loadState = 'loading';    // loading | ok | error
-  let correctLog = [];          // 所有做对的作答 { id, key: [skill, domain], t }，用来做同技能迁移检查
+  let pool = {};                // 题库 + 模考里的题 { id: 题目 }，判断状态要用技能
   const explOpened = new Set(); // 这次打开过解析的题（步骤条第 3 步）
 
   // ---------- 练习错题：从作答记录整理 ----------
-  function buildPractice(pool) {
+  function buildPractice(qs) {
     const answers = read(KEYS.answers, []);
     const mocks = read(KEYS.mockAttempts, []);
     const progress = read(KEYS.progress, {});
@@ -60,27 +61,20 @@
     for (const a of answers) { if (a.id) seen.add(a.id); if (!blank(a)) add(a.id, { t: a.t || 0, ok: !!a.ok, ans: a.ans, sec: a.sec }); }
     // 演示模考的题不进错题本（和 stats.js、做题页的口径一样）
     for (const m of mocks) if (!Attempts.isDemo('', m.file)) for (const d of m.detail || []) { if (d.q?.id) seen.add(d.q.id); if (!blank(d)) add(d.q?.id, { t: d.at || m.at || 0, ok: !!d.ok, ans: d.ans, sec: d.time }); }
-    correctLog = [];
-    for (const [id, list] of att) {
-      list.sort((a, b) => a.t - b.t);
-      const q = pool.get(id);
-      for (const r of list) if (r.ok) correctLog.push({ id, skill: q?.skill || '', domain: q?.domain || '', t: r.t });
-    }
+    for (const list of att.values()) list.sort((a, b) => a.t - b.t);
     const ids = new Set([...att].filter(([, l]) => l.some((r) => !r.ok)).map(([id]) => id));
     // 只有 sat-progress-v1、没有作答明细的老记录
     for (const [id, p] of Object.entries(progress)) if (p && p.lastCorrect === false && !seen.has(id)) ids.add(id);
     const out = [];
     for (const id of ids) {
-      const q = pool.get(id);
+      const q = qs.get(id);
       if (!q) continue;
       const list = att.get(id) || [];
       const wrongs = list.filter((r) => !r.ok);
       const lastWrong = wrongs[wrongs.length - 1] || null;
-      // 最近一次非空白作答对不对；没有明细的老记录看 sat-progress-v1
-      const lastOk = list.length ? !!list[list.length - 1].ok : progress[id]?.lastCorrect === true;
       const cat = catOf(q);
       out.push({
-        kind: 'practice', id, q, cat, lastOk,
+        kind: 'practice', id, q, cat,
         lastWrongAt: lastWrong?.t || 0, mine: lastWrong?.ans != null ? String(lastWrong.ans) : null, sec: lastWrong?.sec ?? null,
         title: skillNameOf(q.skill) || domainName(q.domain) || q.id,
         date: lastWrong?.t || 0, diff: q.difficulty || '',
@@ -102,17 +96,19 @@
   function statusOf(it) {
     if (it.kind === 'upload') {
       const m = it.raw;
-      if (m.status === 'mastered') return 'mastered';
-      if (m.status === 'needs' || (m.status === 'reviewed' && m.due && m.due <= Date.now())) return 'needs';
-      return m.status === 'reviewed' ? 'reviewed' : 'unreviewed';
+      it.redo = m.status === 'needs' ? 'marked' : m.status === 'reviewed' && m.due && m.due <= Date.now() ? 'due' : null;
+      if (m.status === 'mastered') return 'pending'; // 学生自己说会了。上传的题没有技能标签，没法用新题验证，不能算已掌握
+      return m.status === 'reviewed' || m.status === 'needs' ? 'reviewed' : 'unreviewed';
     }
     // 练习错题的规则在 plan.js，和首页、看板的任务推荐用同一套
-    const r = Plan.judge({ id: it.id, skill: it.q.skill, domain: it.q.domain, lastOk: it.lastOk, lastWrongAt: it.lastWrongAt }, reviews()[it.id], correctLog);
-    it.redoneOk = r.redoneOk;
-    return r.status;
+    const p = plan.get(it.id);
+    it.redoneOk = !!p?.redoneOk; it.blocked = p?.blocked || null; it.redo = p?.redo || null;
+    return p?.status || 'unreviewed';
   }
+  let plan = new Map(); // 题目 id → Plan.mistakes 算出来的状态
+  const readPlan = () => { plan = new Map(Plan.mistakes(pool).list.map((x) => [x.id, x])); };
 
-  const items = () => (ui.tab === 'practice' ? practice : uploadsItems()).map((it) => ({ ...it, status: statusOf(it) }));
+  const items = () => { if (ui.tab === 'practice') readPlan(); return (ui.tab === 'practice' ? practice : uploadsItems()).map((it) => { const x = { ...it }; x.status = statusOf(x); return x; }); };
 
   // ---------- 列表 ----------
   const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString(I18N.lang() === 'en' ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric' }) : '');
@@ -133,18 +129,15 @@
 
   function renderOverview(all) {
     const n = (s) => all.filter((x) => x.status === s).length;
-    $('ov-unreviewed').textContent = n('unreviewed');
-    $('ov-reviewed').textContent = n('reviewed');
-    $('ov-needs').textContent = n('needs');
+    for (const s of Object.keys(STATUS)) $('ov-' + s).textContent = n(s);
     document.querySelectorAll('.mr-stat').forEach((b) => b.setAttribute('aria-pressed', String(ui.status === b.dataset.goto)));
   }
   function renderChips(all) {
     const base = filtered(all, { ignoreStatus: true });
     const count = (s) => (s === 'all' ? base.length : base.filter((x) => x.status === s).length);
-    const opts = [['all', '全部'], ['unreviewed', '待复盘'], ['reviewed', '已复盘'], ['needs', '需要再练']];
-    if (count('mastered') || ui.status === 'mastered') opts.push(['mastered', '已掌握']);
+    const opts = [['all', '全部'], ...Object.entries(STATUS).map(([k, v]) => [k, v.label])];
     $('mr-chips').innerHTML = opts.map(([k, l]) => `<button type="button" data-status="${k}" aria-pressed="${ui.status === k}">${esc(t(l))}<span class="n">${count(k)}</span></button>`).join('')
-      + (ui.tab === 'practice' && !count('mastered') && ui.status !== 'mastered' ? `<span class="mr-chip-note">${esc(t('“已掌握”要等你复盘后独立做对，才会出现。'))}</span>` : '');
+      + (ui.tab === 'practice' && !count('mastered') && ui.status !== 'mastered' ? `<span class="mr-chip-note">${esc(t('“已掌握”要等你复盘后重做对，再第一次就做对一道没见过的同技能题，才会出现。'))}</span>` : '');
   }
   function renderSkillMenu(all) {
     const inSec = all.filter((x) => !ui.sec || x.cat.section === ui.sec);
@@ -177,10 +170,16 @@
     return x.replace(/\^\\circ/g, '°').replace(/\\([a-zA-Z]+)/g, (m, c) => SYM[c] ?? c).replace(/\\([%$,;! ])/g, (m, c) => (/[%$]/.test(c) ? c : ' ')).replace(/[{}]|__/g, '').replace(/\s+/g, ' ').trim();
   };
   const plainLines = (s) => String(s || '').split('\n').map(plain).join('\n');
+  // 待验证的题还差什么
+  const pendingNote = (it) => (it.kind === 'upload' ? t('你自己确认会做了。上传的题没有技能标签，不能用新题验证，所以停在待验证。')
+    : it.blocked === 'skill' ? t('重做对了。这道题没有技能标签，暂时没法验证。')
+      : it.blocked === 'inventory' ? t('重做对了。这个技能暂时没有审核过的新题，有了以后再验证。')
+        : t('重做对了，再做 1 道没见过的同技能题确认'));
   function rowHtml(it) {
     const meta = [t(SECTION[it.cat.section] || '') || t('未分类'), DIFF[it.diff] ? t(DIFF[it.diff]) : '', fmtDate(it.date)].filter(Boolean).join(' · ');
     const snip = it.kind === 'practice' ? (it.q.passage || it.q.question || '') : (it.raw.text || '');
-    const sub = it.kind === 'practice' && it.redoneOk ? `<span class="mr-row-hint">${esc(t('重做对了，再做 1 道同技能新题确认'))}</span>` : '';
+    const note = it.redo ? t(Plan.REDO_WHY[it.redo]) : it.kind === 'practice' && it.redoneOk ? pendingNote(it) : '';
+    const sub = note ? `<span class="mr-row-hint${it.redo ? ' redo' : ''}">${esc(note)}</span>` : '';
     return `<li><button type="button" class="mr-row" data-id="${esc(it.id)}" aria-current="${ui.open === it.id}">
       <span class="mr-row-main"><b>${esc(it.title)}</b><small>${esc(meta)}</small><span class="mr-snip" lang="en">${esc(plain(snip).slice(0, 110))}</span>${sub}</span>
       ${tag(it.status)}</button></li>`;
@@ -292,7 +291,7 @@
     }
     if (r === 'reasoning_mistake') {
       return `<h3>${esc(t('下一步：过几天再做一次'))}</h3>
-        <p>${esc(t('保存复盘后，这道题 3 天后会回到“需要再练”，到时候不看解析重做一遍。'))}</p>
+        <p>${esc(t('保存复盘后，3 天后会提醒你，到时候不看解析重做一遍。'))}</p>
         <p class="mr-fine">${esc(t('做题时圈出题目真正问的是什么，交卷前回头核对一遍。'))}</p>
         ${redo ? `<div class="row-actions">${redo.replace('btn primary small', 'btn small')}</div>` : ''}`;
     }
@@ -303,25 +302,25 @@
       return `<h3>${esc(t('下一步：练节奏'))}</h3>
         ${facts ? `<p>${esc(facts)}。</p>` : ''}
         <p>${esc(t('做一组计时练习，遇到卡住的题先标记跳过，最后再回来。'))}</p>
-        <div class="row-actions"><a class="btn primary small" href="mock.html">${esc(t('做计时模考'))}</a><a class="btn small" href="${skill}">${esc(t('练同技能的题'))}</a></div>`;
+        <div class="row-actions">${Eligibility.anyOpen('full') ? `<a class="btn primary small" href="mock.html">${esc(t('做计时模考'))}</a>` : ''}<a class="btn small" href="${skill}">${esc(t('练同技能的题'))}</a></div>`;
     }
     return `<h3>${esc(t('下一步'))}</h3><p>${esc(t('对照正确思路再看一遍，想清楚卡在哪一步，再重做。'))}</p>${redo ? `<div class="row-actions">${redo}</div>` : ''}`;
   }
 
   function stepsHtml(it, r, st) {
-    const done = [true, !!r, explOpened.has(it.id), !!r, !!savedAt(it) || st === 'mastered'];
+    const done = [true, !!r, explOpened.has(it.id), !!r, !!savedAt(it) || st === 'mastered' || st === 'pending'];
     const names = ['看原题', '为什么错', '正确思路', '下一步', '保存'];
     return `<ol class="mr-steps" aria-label="${esc(t('复盘步骤'))}">${names.map((n, i) => `<li${done[i] ? ' class="d"' : ''}><a href="#st-${i + 1}" data-step="${i + 1}">${i + 1} ${esc(t(n))}<span class="sr-only">${esc(done[i] ? t('（已完成）') : '')}</span></a></li>`).join('')}</ol>`;
   }
 
   function saveBarHtml(it, st) {
     const at = savedAt(it);
-    const note = st === 'mastered'
-      ? (it.kind === 'upload' ? t('你自己确认已经会做了。') : t('复盘后独立重做对了，同技能的新题也做对了。'))
-      : it.redoneOk ? t('重做对了。再做 1 道同技能的新题，才算已掌握。')
+    const note = st === 'mastered' ? t('复盘后独立重做对了，没见过的同技能题也第一次就做对了。')
+      : st === 'pending' ? pendingNote(it)
+        : it.redo ? t(Plan.REDO_WHY[it.redo])
         : at ? t('{d} 保存过复盘。复盘不等于掌握，之后独立做对才算。', { d: fmtDate(at) })
           : t('复盘不等于掌握。之后独立做对，才算已掌握。');
-    const self = it.kind === 'upload' && st !== 'mastered' ? `<button type="button" class="btn small" data-act="self">${esc(t('我现在会做了'))}</button>` : '';
+    const self = it.kind === 'upload' && it.raw.status !== 'mastered' ? `<button type="button" class="btn small" data-act="self">${esc(t('我现在会做了'))}</button>` : '';
     return `<footer class="mr-save" id="st-5"><p>${esc(note)}</p><div class="row-actions">
       ${self}<button type="button" class="btn small" data-act="needs">${esc(t('标为需要再练'))}</button>
       <button type="button" class="btn primary small" data-act="save">${esc(at ? t('更新复盘') : t('保存复盘'))}</button></div></footer>`;
@@ -390,19 +389,20 @@
   // 开始复盘：点开一道还没复盘（或需要再练）的错题，或者在它上面做了操作。宽屏自动显示的第一道不算；每次打开页面每道题只记一次
   const started = new Set();
   function markStarted(it) {
-    if (!it || it.kind !== 'practice' || !['unreviewed', 'needs'].includes(it.status) || started.has(it.id)) return;
+    if (!it || it.kind !== 'practice' || !(it.status === 'unreviewed' || it.redo) || started.has(it.id)) return;
     started.add(it.id);
     Pilot.recordReview({ question_id: it.id, action: 'started' });
   }
   // 验证掌握：复盘过的题变成「已掌握」时记一条，时间是做到的那一刻。verified 存在复盘记录里，不重复记
   function noteVerified() {
+    readPlan();
     const all = reviews();
     let n = 0;
     for (const it of practice) {
       const rv = all[it.id];
       if (!rv?.eid) continue;
-      const r = Plan.judge({ id: it.id, skill: it.q.skill, domain: it.q.domain, lastOk: it.lastOk, lastWrongAt: it.lastWrongAt }, rv, correctLog);
-      if (r.status !== 'mastered' || rv.verified >= r.at) continue;
+      const r = plan.get(it.id);
+      if (r?.status !== 'mastered' || rv.verified >= r.at) continue;
       if (!Pilot.recordReview({ question_id: it.id, action: 'verified', at: r.at })) continue;
       rv.verified = r.at; n++;
     }
@@ -421,7 +421,9 @@
       const at = Date.now();
       // 试点学生：记一条「完成复盘」；撤销时再记一条「撤销」，不删原来的。没登录时 eid 是 null，只存本机
       const eid = Pilot.recordReview({ question_id: it.id, action: 'finished', status, due, at });
-      all[it.id] = { status, at, ...(due ? { due } : {}), ...(eid ? { eid } : {}) };
+      // log：全部复盘的时间。「更新复盘」不能让已经做到的验证重新算，所以不只留最后一次
+      const log = [...(before?.log || (before ? [{ at: before.at, status: before.status }] : [])), { at, status }];
+      all[it.id] = { status, at, ...(due ? { due } : {}), ...(eid ? { eid } : {}), log };
       write(KEYS.review, all);
       undo = () => {
         const a = reviews();
@@ -433,7 +435,7 @@
       };
     }
     render();
-    toast(status === 'mastered' ? t('已标为已掌握（自己确认）。') : status === 'needs' ? t('已标为需要再练。') : due ? t('已保存复盘。3 天后会提醒你重做。') : t('已保存复盘。'), undo);
+    toast(status === 'mastered' ? t('已记下：你觉得会做了。没有新题验证，先标为待验证。') : status === 'needs' ? t('已标为需要再练。重做对以后再验证。') : due ? t('已保存复盘。3 天后会提醒你重做。') : t('已保存复盘。'), undo);
   }
 
   // 存词：单词只在单词本里存一份；这里加一条「单词 ↔ 题目」关联，带上原句
@@ -675,10 +677,11 @@
   function loadQuestions({ quiet = false } = {}) {
     if (!quiet) { loadState = 'loading'; render(); }
     Content.questions().then(async (bank) => {
-      const pool = new Map(bank.map((q) => [q.id, q]));
+      const qs = new Map(bank.map((q) => [q.id, q]));
       // 换设备拉回来的模考只有题目 id，先从模考文件补上题目内容
-      for (const a of await Content.fillQuestions(read(KEYS.mockAttempts, []), bank)) for (const x of a.detail || []) if (x.q?.id && !pool.has(x.q.id)) pool.set(x.q.id, x.q);
-      practice = buildPractice(pool);
+      for (const a of await Content.fillQuestions(read(KEYS.mockAttempts, []), bank)) for (const x of a.detail || []) if (x.q?.id && !qs.has(x.q.id)) qs.set(x.q.id, x.q);
+      pool = Object.fromEntries(qs);
+      practice = buildPractice(qs);
       loadState = 'ok';
       noteVerified();
       render();

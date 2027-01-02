@@ -8,14 +8,16 @@
 .mr-lede { margin: 0 0 22px; color: var(--muted); font-size: 15px; }
 
 /* ---- A. 概览 ---- */
-.mr-ov { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.mr-ov { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
 .mr-stat {
   display: grid; gap: 2px; justify-items: start; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
   background: var(--paper); border: 0; border-radius: 16px; padding: 16px 20px;
   transition: background-color .2s var(--ease-out), transform .25s var(--ease-spring);
 }
 .mr-stat b { font-size: 30px; line-height: 1.1; font-weight: 650; letter-spacing: -.01em; }
-.mr-stat span { font-size: 14px; color: var(--muted); }
+.mr-stat span { font-size: 15px; font-weight: 600; }
+.mr-stat small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.mr-row-hint.redo { color: var(--warn); }
 .mr-stat:hover { background: color-mix(in oklab, var(--paper), var(--ink) 2%); }
 .mr-stat:active { transform: scale(.985); }
 .mr-stat[aria-pressed=true] { background: var(--accent-bg); }
@@ -116,7 +118,7 @@ body:not(.exam) .mr-tools select { background-color: var(--paper); }
 .mr-tag { flex: none; font-size: 12px; font-weight: 600; line-height: 1; border-radius: 6px; padding: 5px 8px; white-space: nowrap; margin-top: 1px; }
 .s-un { background: var(--warn-bg); color: var(--warn); }
 .s-rv { background: var(--field); color: var(--muted); }
-.s-np { background: var(--bad-bg); color: var(--bad); }
+.s-vp { background: var(--accent-bg); color: var(--accent); }
 .s-ms { background: var(--ok-bg); color: var(--ok); }
 .mr-empty { list-style: none; padding: 28px 20px; text-align: center; display: grid; gap: 8px; justify-items: center; }
 .mr-empty b { font-size: 16px; }
@@ -208,10 +210,9 @@ body:not(.exam) .mr-tools select { background-color: var(--paper); }
 @keyframes mr-sheet { from { transform: translateY(24px); opacity: 0; } }
 @media (max-width: 640px) {
   .mr { padding-top: 16px; }
-  .mr-ov { gap: 8px; margin-bottom: 18px; }
+  .mr-ov { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
   .mr-stat { padding: 12px 12px; border-radius: 14px; }
   .mr-stat b { font-size: 24px; }
-  .mr-stat span { font-size: 12px; line-height: 1.35; }
   .mr-tabs { display: flex; }
   .mr-tabs [role=tab] { flex: 1; padding: 0 8px; }
   .mr-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }

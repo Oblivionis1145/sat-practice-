@@ -11,23 +11,24 @@
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261226b">
+<link rel="stylesheet" href="style.css?v=20270109">
 <link rel="stylesheet" href="ui.css?v=20261215c">
-<script src="js/core/i18n-en.js?v=20261228"></script>
+<script src="js/core/i18n-en.js?v=20270109"></script>
 <script src="js/core/i18n.js?v=20261226"></script>
 <script src="js/core/kit.js?v=20261226"></script>
 <script src="js/ui/ui.js?v=20261226"></script>
 <script src="js/ui/nav.js?v=20261226"></script>
-<script src="js/ui/tour.js?v=20261226" defer></script>
+<script src="js/ui/tour.js?v=20270106" defer></script>
 <script src="vendor/supabase.js?v=20261215c"></script>
 <script src="js/config/supabase-config.js?v=20261226"></script>
 <script src="js/data/catalog.js?v=20261226"></script>
 <script src="js/data/attempts.js?v=20261226"></script>
 <script src="js/data/scoring.js?v=20261226b"></script>
-<script src="js/services/pilot.js?v=20270101"></script>
-<script src="js/services/prefs.js?v=20270101"></script>
+<script src="js/data/scores.js?v=20270102"></script>
+<script src="js/services/pilot.js?v=20270104"></script>
+<script src="js/services/prefs.js?v=20270106"></script>
 <script src="js/ui/account-status.js?v=20261226"></script>
-<script src="js/ui/prefs-ui.js?v=20261226"></script>
+<script src="js/ui/prefs-ui.js?v=20270106"></script>
 </head>
 <body>
 <header class="top">
@@ -42,7 +43,7 @@
   </nav>
 </header>
 
-<!-- 首页按一个故事往下讲：首屏 → 问题 → 解决 → 怎么用 → 和普通题库的区别 → 真实界面 → 开始。
+<!-- 首页按一个故事往下讲：首屏 → 互动示例（同一道题，两种原因）→ 怎么用 → 和普通题库的区别 → 真实界面 → 开始。
      只写已经做好的功能；不写题量、不写「跨设备同步」、不写提分承诺。做过题的人首屏换成「欢迎回来」和今日目标。 -->
 <main class="story">
   <section class="st-hero" id="hero">
@@ -53,7 +54,7 @@
       <p class="hero-stats" id="hero-stats" hidden></p>
       <div class="st-actions">
         <a class="btn primary big" href="section.html" id="cta-main">开始练习</a>
-        <a class="btn big" href="mock.html" id="cta-second">先做一科诊断</a>
+        <a class="btn big" href="vocab.html" id="cta-second">背单词</a>
       </div>
       <p class="st-note" id="hero-note">不用注册就能做题。访客的做题记录只保存在这台设备上。</p>
       <!-- 做过题的人：今日目标 -->
@@ -61,38 +62,30 @@
     </div>
   </section>
 
+  <!-- 互动示例（home-demo.js）：同一道题，两种原因，两条路。不记进学生的记录 -->
   <section class="st st-tint" aria-labelledby="h-problem">
-    <div class="st-wrap st-split">
+    <div class="st-wrap st-split ed-split">
       <div class="rv-story">
-        <p class="st-tag">问题</p>
-        <h2 id="h-problem">概念都懂，<br>做题还是错。</h2>
-        <p class="st-lead">很多时候，卡住你的只是一个不熟的词、一个绕弯的句子，或者一步算错。只对答案，下次还会错在同一个地方。</p>
+        <h2 id="h-problem">做错同一道题，<br>原因可能不一样。</h2>
+        <p class="st-lead">一个人是没读懂英文，另一个人是不会这个考点。下一步也应该不一样。选一个答案试试看。</p>
       </div>
-      <figure class="st-card rv-story" aria-hidden="true">
-        <p class="st-q" data-no-i18n>Although the new library was modest in size, its architect designed the reading room with tall windows that made the space feel ______.</p>
-        <div class="st-choice bad" data-no-i18n><i>A</i>cramped</div>
-        <div class="st-choice" data-no-i18n><i>B</i>expansive</div>
-        <p class="st-why"><b>为什么错？</b><span id="why-text">“Although … modest in size” 是转折：后半句要和“不大”相反，所以不是 cramped（狭窄的）。</span></p>
-      </figure>
+      <div class="st-card ed rv-story" role="group" aria-label="互动示例">
+        <p class="st-q" lang="en" data-no-i18n>Although the new library was modest in size, its architect designed the reading room with tall windows that made the space feel ______.</p>
+        <div class="ed-choices" id="ed-choices" role="group" aria-label="选项" data-no-i18n></div>
+        <div id="ed-why" hidden>
+          <p class="ed-ask" id="ed-result" role="status"></p>
+          <div class="ed-paths" role="group" aria-labelledby="ed-result">
+            <button type="button" data-path="english" aria-pressed="false">没读懂英文</button>
+            <button type="button" data-path="skill" aria-pressed="false">读懂了，不会做</button>
+          </div>
+          <div class="ed-path" id="ed-path" aria-live="polite" data-no-i18n hidden></div>
+          <p class="ed-foot">这是示例，不会记进你的做题记录。 <button type="button" id="ed-again">重新试一次</button></p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="st" aria-labelledby="h-solution">
-    <div class="st-wrap st-split st-flip">
-      <div class="rv-story">
-        <p class="st-tag">解决</p>
-        <h2 id="h-solution">练习、弄懂、<br>有针对地提高。</h2>
-        <p class="st-lead">做错的题会自动收进错题本。你选出错的原因，KnowPath 按原因给出下一步：补知识点、再练同类题，或者把卡住你的生词存进单词本。</p>
-      </div>
-      <figure class="st-card rv-story" aria-hidden="true">
-        <p class="st-card-h">这道题为什么错？</p>
-        <div class="st-chips"><span class="on">英文没读懂</span><span>知识点不会</span><span>推理或计算出错</span><span>说不清</span></div>
-        <p class="st-next">下一步：把题里不认识的词存进单词本，再做一道同类题。</p>
-      </figure>
-    </div>
-  </section>
-
-  <section class="st st-tint" aria-labelledby="h-how">
+  <section class="st" aria-labelledby="h-how">
     <div class="st-wrap">
       <div class="rv-story">
         <p class="st-tag">怎么用</p>
@@ -107,7 +100,7 @@
     </div>
   </section>
 
-  <section class="st" aria-labelledby="h-why">
+  <section class="st st-tint" aria-labelledby="h-why">
     <div class="st-wrap">
       <div class="rv-story">
         <p class="st-tag">和普通题库的区别</p>
@@ -118,13 +111,13 @@
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/></svg><h3>讲思路的解析</h3><p>说明为什么对、其他选项为什么错。解析可以看中文、英文或中英对照。</p></li>
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m14.5 7-5 5"/><path d="m9.5 7 5 5"/></svg><h3>按错因复盘</h3><p>错题自动收集，按你选的原因推荐下一步。</p></li>
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg><h3>题目里的单词</h3><p>做题时双击英文单词就能查，卡住你的词可以存进单词本。</p></li>
-        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><h3>自适应模考</h3><p>按正式规则计时，第二模块按表现变难或变易，结束显示每部分答对多少题。</p></li>
+        <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg><h3>计时模考</h3><p>按正式考试的时间和结构做，结束显示每部分答对多少题。第二模块是固定的，不随表现变化。<span id="mock-closed">题目由人工审核完以后开放。</span></p></li>
         <li class="rv-story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><h3>按你的节奏</h3><p>界面语言和解析语言分开设置，每天、每周的目标自己调。</p></li>
       </ul>
     </div>
   </section>
 
-  <section class="st st-tint" aria-labelledby="h-preview">
+  <section class="st" aria-labelledby="h-preview">
     <div class="st-wrap">
       <div class="rv-story">
         <p class="st-tag">真实界面</p>
@@ -146,8 +139,8 @@
   <section class="st st-end" aria-labelledby="h-cta">
     <div class="st-cta rv-story">
       <h2 id="h-cta">今天就做第一道题。</h2>
-      <p class="st-lead">先做一科诊断，看看从哪里开始最有效。</p>
-      <div class="st-actions"><a class="btn big st-cta-btn" href="mock.html">开始诊断</a><a class="st-cta-link" href="section.html">直接去练习 →</a></div>
+      <p class="st-lead">选一个题型，做完就能看到解析。</p>
+      <div class="st-actions"><a class="btn big st-cta-btn" href="section.html">开始练习</a></div>
     </div>
   </section>
 </main>
@@ -159,9 +152,12 @@
 
 <script src="js/data/goals.js?v=20261226"></script>
 <script src="js/data/skills.js?v=20261226"></script>
-<script src="js/data/stats.js?v=20261228"></script>
-<script src="js/data/plan.js?v=20261228"></script>
+<script src="js/data/reviewed.js?v=20270104"></script>
+<script src="js/data/eligibility.js?v=20270104"></script>
+<script src="js/data/stats.js?v=20270105"></script>
+<script src="js/data/plan.js?v=20270108"></script>
 <script src="js/data/content.js?v=20261226b"></script>
-<script src="js/pages/home.js?v=20261228"></script>
+<script src="js/pages/home.js?v=20270109"></script>
+<script src="js/pages/home-demo.js?v=20270109"></script>
 </body>
 </html>
