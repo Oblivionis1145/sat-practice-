@@ -65,8 +65,9 @@
       const o = OFFICIAL.find((x) => x.d === cfg.examDate);
       return { date: cfg.examDate, custom: !o, o };
     }
+    // 学生没选，或者选的日期已经过了（past）：先按下一次官方考试倒数，auto 为 true 时页面上必须写明这不是学生选的日期
     const o = nextOfficial();
-    return o ? { date: o.d, custom: false, o, auto: true } : null;
+    return o ? { date: o.d, custom: false, o, auto: true, past: cfg.examDate || null } : null;
   }
   const EXAM_HOUR = 8;
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -82,14 +83,15 @@
       set('m', pad2(Math.floor(sec / 60) % 60));
       set('s', pad2(sec % 60));
     };
-    if (!ex) { paint(null); label.textContent = t('距离考试'); return; }
+    const title = t(!ex ? '还没有考试日期' : ex.auto ? '距离下一次官方 SAT' : '距离你的考试');
+    if (!ex) { paint(null); label.textContent = title; return; }
     const p = parse(ex.date);
     const start = new Date(p.getFullYear(), p.getMonth(), p.getDate(), EXAM_HOUR);
     const tick = () => {
       const ms = start - Date.now();
-      if (ms <= 0) { paint(0); label.textContent = t('今天考试，加油！'); clearInterval(root._t); return; }
+      if (ms <= 0) { paint(0); label.textContent = t(ex.auto ? '今天是官方 SAT 考试日' : '今天考试，加油！'); clearInterval(root._t); return; }
       paint(ms);
-      label.textContent = t('距离考试');
+      label.textContent = title;
     };
     tick();
     if (start > Date.now()) root._t = setInterval(tick, 1000);
@@ -98,12 +100,12 @@
     const ex = examInfo();
     const sel = $('cd-official');
     sel.innerHTML = `<option value="">${t('选择官方考试日期…')}</option>` + OFFICIAL.filter((o) => parse(o.d) >= today())
-      .map((o) => `<option value="${o.d}"${ex && ex.date === o.d ? ' selected' : ''}>${fmtDate(o.d)}${o.est ? ' ' + t('（预计）') : ''}</option>`).join('');
+      .map((o) => `<option value="${o.d}"${ex && !ex.auto && ex.date === o.d ? ' selected' : ''}>${fmtDate(o.d)}${o.est ? ' ' + t('（预计）') : ''}</option>`).join('');
     $('cd-custom').value = ex?.custom ? ex.date : '';
     runClock($('cd-clock'), $('cd-label'), ex);
     if (!ex) { $('cd-date').textContent = t('还没有考试日期'); return; }
     $('cd-date').textContent = fmtDate(ex.date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' })
-      + ' · ' + (ex.custom ? t('自定义日期') : ex.auto ? t('下一次官方考试') : t('官方考试')) + (ex.o?.est ? ' ' + t('（预计）') : '')
+      + ' · ' + (ex.custom ? t('你选的日期') : ex.auto ? t('下一次官方 SAT，不是你选的日期') : t('你选的官方考试')) + (ex.o?.est ? ' ' + t('（预计）') : '')
       + ' · ' + t('按早上 8:00 开考计算');
     let dl = '';
     if (ex.o?.reg) {
@@ -688,7 +690,8 @@
     const add = (html, kind = '') => advice.push({ html, kind });
 
     // 1. 时间
-    if (days != null) {
+    if (ex?.auto) add(t('你还没选考试日期。下面按下一次官方 SAT（{d}，还有 {n} 天）排，选好日期以后会重新算。', { d: fmtDate(ex.date, { month: 'short', day: 'numeric' }), n: days }) + ` <a href="#exam">${t('选你的考试日期')}</a>`, 'warn');
+    else if (days != null) {
       if (days <= 7) add(t('离考试只有 {n} 天：不要再学新内容，每天复习错题、保持做题手感，考前一天休息，确认准考证和考场。', { n: days }), 'warn');
       else if (days <= 30) add(t('离考试还有 {n} 天，进入冲刺阶段：以模考和错题复习为主，集中补最弱的 2 个题型。', { n: days }));
       else add(t('离考试还有 {n} 天（约 {w} 周），时间够用：先系统补弱项，再逐步增加模考。', { n: days, w: Math.ceil(days / 7) }));
@@ -712,7 +715,7 @@
       if (Math.abs(gapSec) >= 60) add(gapSec > 0
         ? t('数学比阅读和写作低 {n} 分，数学提分空间更大，建议把 60% 的练习时间放在数学。', { n: gapSec })
         : t('阅读和写作比数学低 {n} 分，提分空间更大，建议把 60% 的练习时间放在阅读和写作。', { n: -gapSec }));
-      if (cfg.target && days != null && days > 0) {
+      if (cfg.target && days != null && days > 0 && !ex.auto) {
         const need = cfg.target - latest.total;
         const weeks = Math.max(1, Math.ceil(days / 7));
         if (need > 0) {
@@ -851,12 +854,14 @@
     if (!ex) { $('home-cd').hidden = true; box.innerHTML = `${escH(now)} · <a href="performance.html#exam">${escH(t('设置考试日期'))}</a>`; return; }
     $('home-cd').hidden = false;
     runClock($('home-cd-clock'), $('home-cd-label'), ex);
-    let html = escH(now) + ' · ' + escH(t('考试日期：{d}', { d: fmtDate(ex.date, { month: 'short', day: 'numeric', weekday: 'short' }) }));
+    const day = fmtDate(ex.date, { month: 'short', day: 'numeric', weekday: 'short' });
+    let html = escH(now) + ' · ' + escH(t(ex.auto ? '下一次官方 SAT：{d}' : '你的考试：{d}', { d: day })) + (ex.o?.est ? ' ' + escH(t('（预计）')) : '');
+    if (ex.past) html = `<span class="warn-text">${escH(t('你选的考试日期（{d}）已经过了。', { d: fmtDate(ex.past, { month: 'short', day: 'numeric' }) }))}</span> ` + html;
     if (ex.o?.reg) {
       const r = daysBetween(today(), parse(ex.o.reg));
       if (r >= 0 && r <= 21) html += ` · <span class="warn-text">${escH(t('报名截止还有 {n} 天', { n: r }))}</span>`;
     }
-    box.innerHTML = html + ` · <a href="performance.html#exam">${escH(t('修改'))}</a>`;
+    box.innerHTML = html + ` · <a href="performance.html#exam">${escH(t(ex.auto ? '选你的考试日期' : '修改'))}</a>`;
   }
 
   // ---------- 1. SAT 概况：分数 + 目标 + 进度 ----------
@@ -937,7 +942,7 @@
         <span class="kp-trail">${escH(x.done ? t('今天已完成') : t('{n} 分钟', { n: x.min }))}</span>
       </a></li>`).join('');
     }
-    const left = tasks.filter((x) => !x.done);
+    const left = tasks.filter((x) => !x.done && !x.optional); // 选做的诊断不算进今天要做的事和时间
     const total = left.reduce((a, x) => a + x.min, 0);
     $('td-total').textContent = left.length ? t('约 {n} 分钟', { n: total }) : '';
     // 首屏标题和主按钮：一眼看到今天做什么
@@ -945,13 +950,11 @@
     const start = $('td-start');
     if (!tasks.length) title.textContent = t('先练几道题，看看你的水平');
     else if (!left.length) title.textContent = t('今天的任务都完成了');
-    else if (left.every((x) => x.kind === 'diagnostic')) title.textContent = t('先做诊断，约 {m} 分钟', { m: total });
     else title.textContent = t('今天先做这 {n} 件事，约 {m} 分钟', { n: left.length, m: total });
     start.href = left[0]?.href || 'section.html';
     const idx = left.length ? tasks.indexOf(left[0]) + 1 : 0;
     start.innerHTML = `<span>${escH(left.length ? t('开始第 {i} 项：{s}', { i: idx, s: left[0].title }) : t('再练几道题'))}</span>`;
-    const dg = Stats.diagState();
-    $('td-extra').innerHTML = dg.show && tasks.some((x) => x.kind === 'diagnostic') ? `<button type="button" class="linkish small" id="skip-diag">${escH(t('不做诊断，直接练习'))}</button>` : '';
+    $('td-extra').innerHTML = tasks.some((x) => x.kind === 'diagnostic') ? `<button type="button" class="linkish small" id="skip-diag">${escH(t('不用提醒我做诊断'))}</button>` : '';
   }
   on('td-extra', 'click', (e) => { if (e.target.id === 'skip-diag') { edit((c) => { c.hideOnboard = true; }); renderAll(); } });
 
@@ -1058,7 +1061,7 @@
       ['report-card', t('模考报告'), mocks.length ? t('{n} 次网站模考', { n: mocks.length }) : t('还没有网站模考')],
       ['skills-card', t('全部技能'), t('{k}/{n} 个题型有数据', { k: known, n: DOMAINS.length })],
       ['pacing', t('答题节奏'), !enough.length ? t('数据还不够') : slow.length === 2 ? t('两科都偏慢') : slow.length ? t('{s}偏慢', { s: secName(slow[0]) }) : t('节奏正常')],
-      ['plan-card', t('考前计划'), ex ? t('还有 {w} 周', { w: Math.max(1, Math.ceil(daysBetween(today(), parse(ex.date)) / 7)) }) : t('先设置考试日期')],
+      ['plan-card', t('考前计划'), ex && !ex.auto ? t('还有 {w} 周', { w: Math.max(1, Math.ceil(daysBetween(today(), parse(ex.date)) / 7)) }) : t('先设置考试日期')],
     ];
     $('more').innerHTML = rows.map(([id, name, meta]) => `<li><a class="kp-row" href="performance.html#${id}"><span class="kp-t">${escH(name)}</span><span class="kp-trail">${escH(meta)}</span></a></li>`).join('');
   }

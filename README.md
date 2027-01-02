@@ -53,9 +53,13 @@
 - `allow_early_submit`：默认允许时间没到就提前交卷（和 Bluebook 一样）；设成 false 就必须等时间用完
 - 分数是估算（200–800 每科，总分 400–1600），不是官方算法
 
+### 考试日期
+
+学生没选日期时，看板和学习表现按下一次官方 SAT 倒数，并写明「下一次官方 SAT，不是你选的日期」；选了才写「你的考试」。选的日期过了会说明，不悄悄换掉。测试：`dev-tests/stats/exam-date-e2e.js`。
+
 ### 诊断测试（`tests/diagnostic-math.json`、`tests/diagnostic-rw.json`）
 
-第一次来的同学先做这个，看板上也有入口（`mock.html#diagnostic-math`、`mock.html#diagnostic-rw` 直接打开说明页）。数学和阅读写作分开做，可以先做一科。
+选做。看板只在还有空位时列一科，写明「选做」，不算进今天的时间，也可以点「不用提醒我做诊断」关掉；看板上也有入口（`mock.html#diagnostic-math`、`mock.html#diagnostic-rw` 直接打开说明页）。数学和阅读写作分开做，可以先做一科。
 
 - `"type": "diagnostic"`，在 `tests/index.json` 里加 `"diagnostic": true`，列表会显示「Start here」和上次的分数
 - 每个文件只有一个部分、一个模块，长度和正式考试的第 1 模块一样：数学 22 题 35 分钟，阅读和写作 27 题 32 分钟
