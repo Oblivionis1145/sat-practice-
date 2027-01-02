@@ -14,7 +14,9 @@ window.SAT_SUPABASE = {
 // 功能开关（全站共用）。
 // showScoreEstimates：网站模考和诊断算出来的估分还没有用真实成绩校准过，先不显示（2026-12-11 Gary 决定）。
 // 只显示答对题数；学生自己填的正式考试 / Bluebook 成绩照常显示。
-window.SAT_FLAGS = { showScoreEstimates: false };
+// reviewedTestsOnly：true 时，诊断、模考和演示里的题全部人工审核过才开放。false：先开放，页面会写明还有题没审核。
+// 只管能不能开始做。没审核的题不管开关怎样，都不算进掌握验证和能力分析。
+window.SAT_FLAGS = { showScoreEstimates: false, reviewedTestsOnly: false };
 
 // 错题本「从 Google Drive 选文件」（可选）。两项都填了才显示按钮，没填不影响别的功能。
 // 在 Google Cloud Console 建项目 → 启用 Google Picker API 和 Google Drive API → OAuth 同意屏幕 →

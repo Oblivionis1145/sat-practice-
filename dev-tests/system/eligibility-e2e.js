@@ -5,9 +5,9 @@ const BASE = 'http://localhost:8000/';
 const results = []; const check = (n, ok, x) => results.push(`${ok ? 'PASS' : 'FAIL'}  ${n}${ok ? '' : '  — ' + JSON.stringify(x)}`);
 (async () => {
   const browser = await chromium.launch(); const errors = [];
-  const open = async (url, { local = {}, lang = 'zh', fixture = null } = {}) => {
+  const open = async (url, { local = {}, lang = 'zh', fixture = null, gate = true } = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 } });
-    await ctx.route(/supabase-config\.js/, (r) => r.fulfill({ contentType: 'application/javascript', body: 'window.SAT_SUPABASE={};window.SAT_FLAGS={showScoreEstimates:false};' }));
+    await ctx.route(/supabase-config\.js/, (r) => r.fulfill({ contentType: 'application/javascript', body: 'window.SAT_SUPABASE={};window.SAT_FLAGS={showScoreEstimates:false,reviewedTestsOnly:' + gate + '};' }));
     await ctx.route(/cdnjs|googleapis|gstatic|desmos|jsdelivr/, (r) => r.abort());
     if (fixture) await approve.install(ctx, fixture);
     await ctx.addInitScript(([d, l]) => { if (localStorage.getItem('init')) return; localStorage.setItem('init', '1'); localStorage.setItem('sat-prefs-v1', JSON.stringify({ ui_language: l, explanation_language: l, vocabulary_language: l, onboarding_completed: true, updated_at: '2026-01-01T00:00:00Z' })); localStorage.setItem('sat-tour-v1', '{"version":1,"status":"finished"}'); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v)); }, [local, lang]);
@@ -57,6 +57,16 @@ const results = []; const check = (n, ok, x) => results.push(`${ok ? 'PASS' : 'F
   p = await open('mistakes.html#uploads', { fixture: all, local: { 'sat-mymistakes-v1': up } });
   check('上传的题自己说会了：待验证，不是已掌握', (await p.locator('.mr-row .mr-tag').innerText()) === '待验证' && /没有技能标签/.test(await p.locator('.mr-save').innerText()), await p.locator('.mr-list, #mr-list').first().innerText());
   check('旧记录没被改', JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('sat-mymistakes-v1')))) === JSON.stringify(up)); await p.context().close();
+
+  // 开关关掉（reviewedTestsOnly: false）：没审核也能做，写明原因；分析和掌握仍然不算
+  p = await open('mock.html', { fixture: none, gate: false });
+  check('开关关掉：5 套都能开始，写明有题没审核', (await p.locator('[data-start]:enabled').count()) === 5 && (await p.locator('#unreviewed-note').isVisible()) && !(await p.locator('#closed-note').count()) && /0 of 98/.test(await p.locator('.tlist').innerText()));
+  await p.goto(BASE + 'index.html'); await p.goto(BASE + 'mock.html#diagnostic-math'); await p.click('#begin'); await p.waitForSelector('#card .qnum');
+  const loose = await p.evaluate(() => JSON.parse(localStorage.getItem('sat-mock-state-v1')).picks);
+  check('开关关掉：诊断 22 个题位都有题', loose.length === 22 && loose.every(Boolean), loose);
+  await p.goto(BASE + 'practice.html'); await p.waitForTimeout(400);
+  const el = await p.evaluate((id) => { localStorage.setItem('sat-answers-v1', JSON.stringify([{ id, ok: true, ans: 'A', t: Date.now() }])); return [Eligibility.counts(id, Date.now()), Stats.history().get(id)[0].elig]; }, loose[0]);
+  check('开关关掉：没审核的题仍不算进分析和掌握', el.every((x) => x === false), el); await p.context().close();
 
   // 仓库现在的名单：只要 reviews.json 里没有批准，就全关着
   p = await open('mock.html'); const real = Object.keys(require('../../question-bank/reviews.json').approvals).length;
